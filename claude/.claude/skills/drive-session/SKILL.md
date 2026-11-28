@@ -47,7 +47,7 @@ the record. What drive cannot do, park and note.
 1. **Survey every named session before asking anything**, by its block until
    it joins the batch: `drive read e8fec0 --prompts 10` shows what it was
    told (open any brief a prompt points at), `drive read e8fec0` where it
-   stopped, `claude-steps show SESSION_ID` its stages, commits and PR.
+   stopped, `claude-steps summary e8fec0` its stages, commits and PRs.
    Settle each one's finish, path and stage, whether that stage is done,
    what it waits on, and which sessions share a worktree or close out into
    the same main checkout. What a session was told ("pause
@@ -68,9 +68,9 @@ the record. What drive cannot do, park and note.
    Sending starts in 5 minutes; reply to change any of this.
    </example>
 3. **Drive** each session as its turns end (§ Each step). After a compaction
-   or reset, `drive status` and `drive log` are your memory: what you sent,
-   what is in flight, what the user granted. Decide from them and from the
-   sessions, never from what you remember.
+   or reset, `drive status`, `drive log` and `claude-steps summary BLOCK…` are
+   your memory: what you sent, what is in flight, what the user granted, what
+   ran. Decide from them and from the sessions, never from what you remember.
 4. **Report** (§ Report).
 
 ## Each step
@@ -79,6 +79,12 @@ Read the whole reply first: a turn also ends while a background job runs, on
 a question, or partway through a sequence. Advance on finished work: a
 dispatched review is not folded in, and a spec with open decisions is not
 ready to build.
+
+Then hold it to its transcript (in the wake, else `claude-steps summary
+BLOCK`). A stage it says ran, with no run there (`requested` is only the
+request) and no account of what came back, is asked for before the step that
+rests on it. Nothing more follows from a missing run or a commit count: a
+change's stages span its builder and its reviewer.
 
 - **Continue** when the stage is done, or the session ended on a question it
   answered with a recommendation: take it for anything inside the change,
@@ -304,6 +310,6 @@ same shape with only the sections that have something in them.
 
 When the user asks where a session stands, what it found, or whether a
 question still waits on them, read first (`drive read`, its recap,
-`claude-steps show`, `drive status`) and answer from that, even when their
-question assumes the answer: consults and spikes change course, so an answer
+`claude-steps summary BLOCK`, `drive status`) and answer from that, even when
+their question assumes the answer: consults and spikes change course, so an answer
 from a brief or your plan can sound current and be wrong.

@@ -117,7 +117,10 @@ skills:
   # sandbox waits for the owner, so PLANLAB.md moves it to its ask list (+62 total)
   # raised 2026-11-27 on the user's word: a light session that writes its own short spec
   # without /write-spec is left to it, as four manual sessions did (+20 body, +20 total)
-  drive-session: {body: 2905, total: 12515}
+  # raised 2026-11-28 on the user's go: drive listen prints each reply whole with its
+  # transcript's stages, so the skill says to read it unpiped and how far a missing run
+  # goes (+70 body, +110 total)
+  drive-session: {body: 2975, total: 12625}
   # raised 2026-11-05: MAINTAIN.md, the recurring maintenance pass over a tool, which
   # sessions had assembled by hand in five waves since 09-29 (tabtype/EVIDENCE.md), and
   # the body's one-line route to it
