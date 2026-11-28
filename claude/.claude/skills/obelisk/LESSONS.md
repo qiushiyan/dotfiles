@@ -604,5 +604,11 @@ advice stands (#11–12, #17). `tests/test-obq.sh`: 51 passed, 0 failed.
 persistence, self-exclusion, FTS conjunctions and wrapper output; nothing in
 this delta changes them. #2 stays retired, #6 withdrawn.
 
+On the laptop and the mini, after `twin tools install obelisk`, one `obq`
+round confirmed the `sessions` columns and `isSnippet` excerpts against each
+live index. The laptop's first query after the upgrade outran obq's 45 s and
+came back `not_reached`; the next answered in 4.6 s. A machine that just
+upgraded can read as unreachable once, so rerun before reporting it.
+
 Not verified: whether the 32-token excerpt is enough to judge a hit in real
-use, and the live query on the laptop and the mini beyond the version check.
+use.
