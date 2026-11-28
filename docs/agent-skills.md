@@ -104,7 +104,7 @@ engine update and why.
   mini2), pinning the version the first machine installed.
 
 ```bash
-agent_browser_version="$(npm view agent-browser version)"
+agent_browser_version="$(pnpm view agent-browser version)"
 pnpm add -g "agent-browser@$agent_browser_version"
 agent-browser skills get core
 agent-browser install
