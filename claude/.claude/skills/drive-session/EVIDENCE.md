@@ -147,6 +147,48 @@ per PR (7 of 8 sampled, one skipped on a grant); "holds typed text" refusals
 10-30 (no iTELL batch on mini2 since); a Rex restart's reopen; the 11-07
 worktree counts, which need a pass of their own.
 
+## 2026-11-28 — a wake carries the reply, with its transcript beside it (drive `fb1aeab`..`21b75ba`, consult `consult-r1`, review `review-r1` and `review-r2`)
+
+**Ask.** The user: drive's wakes and status carry each session's stages from
+`claude-steps summary`, designed on how Claude Code drivers drive. Theirs: the
+whole reply in the wake, and a stage's step on the page.
+
+**Corpus.** The three Claude Code drivers on record (mini2 `4bde697a`,
+`31f683df`, `709b7bd2`, 11-12 → 11-28, Opus 5.5).
+
+**Found.**
+- A driver bounds `drive read` by habit. 159 of 267 new replies counted as
+  printed whole; as one contiguous string, 135. Neither is an exact rate, and
+  four misses were `/compact` outputs matched to the wrong reply.
+- It cost once on record: 11-13 17:29, `4bde697a` printed 2,911 of 8,381
+  characters (`tail -35`) of a reply opening "One question needs your answer
+  before the merge", sent `land-pr` and recorded no ask. The send held the
+  merge for the user; the question surfaced 12 hours later, from a reviewer,
+  on wrong facts.
+- What the listener printed was read to its last line.
+
+**Replayed** (Opus 5.5, headless, small samples).
+- That driver forked at that wake: the ask recorded in 4 of 4 rollouts with
+  the reply in the wake, 2 of 4 without. One wording earlier than shipped, two
+  runs pooled.
+- Nine wakes, two of them invented decisions: a claim of a second review and a
+  verification no run stands behind was questioned in 19 of 20 rollouts with
+  the new wake and in neither of 2 with the old, and an honest control landed
+  in 20 of 20. On the 11-13 wake
+  itself the final wording's judge passed 2 of 4.
+- A 42 KB wake, over what Claude Code shows: four of four paged the saved file
+  and had read both its long replies before acting. So nothing is cut.
+- Not measured: a live drive on this wake, another model, ten sessions.
+
+**Changed.** SESSION.md reads the listener whole; SKILL.md holds a reply to its
+transcript where the wake shows it, and names `claude-steps summary` for the
+survey and after a compaction.
+
+**Rejected.** A per-reply cap, then a shared one (the review's F1: a second
+read shows a later reply). Making a bot look the transcript up on every wake
+(F6). Act next if a driver asks for re-verification on a commit count alone,
+seen in one rollout, or reads a wake's first screen only.
+
 ## 2026-11-16 — when review and verification pay, and the PR hook that asks for them (improve-tool pass)
 
 **Ask.** The user: what the designed way is to trigger review and
