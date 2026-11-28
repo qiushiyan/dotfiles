@@ -394,6 +394,13 @@ now a number someone must read. Reversal: either workflow
 firing on the other's task in more than about one load in ten, or a
 revision that loses the judge rules.
 
+## 2026-11-28 — upstream sync: writing-for-agents unchanged
+
+The global Skills CLI 1.9.1 update left `writing-for-agents` at folder hash
+`ad2925850efb8973a72d2e666f7a975f9a2d4a9b`, the fold baseline, and GitHub's
+tree for `skills/productivity/writing-for-agents` at `mattpocock/skills`
+bbadaa6 has the same hash: an empty delta, nothing to triage.
+
 ## 2026-11-04 — upstream sync: writing-for-agents unchanged
 
 `skills update -g` left `writing-for-agents` at folder hash
