@@ -1,20 +1,22 @@
 Before upgrading, read docs/skill-customizations.md in the dotfiles repo
 (the obelisk entry). It owns the customization intent and preservation constraints.
 
-Pinned from tommy0103/obelisk-skill skills/obelisk/ @ e7c0e35 (2026-11-01,
-built from tommy0103/obelisk@1f8205b). Reviewed and verified byte-identical on
-2026-11-04, excluding this PINNED.txt; ../references/ is a verbatim copy of
+Pinned from tommy0103/obelisk-skill skills/obelisk/ @ 84b5825 (2026-11-28,
+built from tommy0103/obelisk@ae94d18). Reviewed and verified byte-identical on
+2026-11-28, excluding this PINNED.txt; ../references/ is a verbatim copy of
 references/ here.
-Installed CLI: @obelisk-apps/cli 0.3.1, npm's latest tag on 2026-11-04 (rc
-still 0.2.6-rc.0); a stable release, upgraded from 0.3.0 that day on mini2.
-The skill pin and engine version are independent.
+Installed CLI: @obelisk-apps/cli 0.3.2, npm's latest tag on 2026-11-28 (rc
+still 0.2.6-rc.0); a stable release, upgraded from 0.3.1 that day on all three
+machines. The skill pin and engine version are independent.
 
-The skill delta from e883398 (two publishes, db62981 and e7c0e35) corrects
-the sandbox claim (a --query script runs with the CLI's privileges), narrows
-upstream's allowed-tools, lists Copilot and Hermes among providers, and
-documents sessions() resolving a raw provider id by fragment. ../SKILL.md
-adopts the sandbox correction. Fragment resolution (obelisk@1f8205b) postdates
-0.3.1 and is deferred until an engine ships it. LESSONS.md records the review.
+The skill delta from e7c0e35 (six publishes, c643c75 to 84b5825) documents a
+compact search pass (snippetTokens, contextLimit, projectPath), `--` ending
+option parsing after --search, the CodexHost Antigravity, Devin and MiniMax
+providers, sessions.started_by and messages.harness_kind, and parent
+traversal stopping at a repeated uuid. ../SKILL.md adopts the compact pass and
+the fragment resolution deferred last time, both shipped in 0.3.2; the new
+columns, Devin and MiniMax postdate 0.3.2 and wait for an engine that ships
+them. LESSONS.md records the review.
 
 Installed via pnpm global only (/Users/qiushi/Library/pnpm/bin), deliberately:
 pnpm's bin directory survives node upgrades where an nvm-scoped npm global does
@@ -31,7 +33,7 @@ Pin the exact version when upgrading: pnpm's packument cache serves a stale
 `latest` for a day or so after a release, and `pnpm add -g
 @obelisk-apps/cli@latest` installed 0.2.4 while printing "0.2.5 is available".
 
-History: previous pins e883398 (2026-10-21), 5b8c789 (2026-10-08), 3e045af (2026-09-23), b164d90 (2026-09-14), 109b8b1 (2026-08-26), 3226391 (2026-08-24). Before that the skill lived in
+History: previous pins e7c0e35 (2026-11-01), e883398 (2026-10-21), 5b8c789 (2026-10-08), 3e045af (2026-09-23), b164d90 (2026-09-14), 109b8b1 (2026-08-26), 3226391 (2026-08-24). Before that the skill lived in
 tommy0103/obelisk skill-doc/ (pin 7c1b478, 2026-08-04). It now ships from its own docs-only repo.
 
 Upgrade the engine during every skill-upgrade pass, even if the skill hash is

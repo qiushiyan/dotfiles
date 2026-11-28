@@ -79,13 +79,15 @@ return {
     .map(s => ({ id: s.id, title: s.title, ended_at: s.ended_at })),
   prior_memories: memories({ ...scoped, query: topic, limit: 4 })
     .map(m => ({ id: m.id, path: m.path, summary: m.summary?.slice(0, 240) })),
-  evidence: search(topic.replace(/[-_]/g, ' '), { ...scoped, limit: 8, fallback: 'or' })
+  evidence: search(topic, { ...scoped, limit: 8, fallback: 'or', snippetTokens: 32, contextLimit: 0 })
     .filter(h => h.session.id !== self)
     .map(h => ({ session_id: h.session.id, title: h.session.title,
                  uuid: h.message.uuid, ts: h.message.timestamp,
-                 snippet: h.message.text?.slice(0, 220) })),
+                 snippet: h.message.text })),
 };
 ```
+
+Each `text` is then the matched excerpt round 2 expands.
 
 Done when you hold session ids worth expanding on some machine, or an empty
 that survives the reading-an-empty rule below.
@@ -129,11 +131,9 @@ the tool call still resolves, through the script's text, but took 7 s against
 
 ## Hot schema
 
-Verified against CLI 0.3.1's installed schema in an isolated database via
-`pragma_table_info` on 2026-11-04; the columns are unchanged since 0.2.6-rc.0,
-which both machines' live indexes matched on 2026-10-06. Guessed
-column names are the top historical failure class — trust this list over
-instinct:
+Verified against CLI 0.3.2's installed schema in an isolated database via
+`pragma_table_info` on 2026-11-28. Guessed column names are the top
+historical failure class — trust this list over instinct:
 
 - `sessions(id, title, project, project_path, started_at, ended_at, git_branch, version, message_count, jsonl_path, source)`
 - `messages(uuid, session_id, type, parent_uuid, timestamp, role, text, content_type, is_meta, model, is_sidechain, agent_id, input_tokens, output_tokens, cwd, skill, turn_duration_ms, source, visibility)`
@@ -155,8 +155,10 @@ whole chains or sessions unbounded; `messages()` replaces them. `search()`
 rows are `{ message: { uuid, text, content_type, is_meta, role, timestamp, cwd },
 session: { id, title, project, is_invoking? }, rank, context }`, already
 FTS5-ranked — trust the returned order. Common opts:
-`{ limit, sessionId, project, after, before, cwd, source }`, plus `fallback`
-on `search()` (Query rules); on `subagents()`
+`{ limit, sessionId, project, after, before, cwd, source }`, plus `fallback`,
+`snippetTokens` and `contextLimit` on `search()`. `sessions({ sessionId })`
+also takes an id fragment (its first 8 characters); other helpers need exact
+ids. On `subagents()`
 the `after`/`before` pair bounds overlap (still-active / already-started), not
 start time. `sql()` is the escalation for exact joins and aggregations.
 
@@ -195,9 +197,9 @@ start time. `sql()` is the escalation for exact joins and aggregations.
 - Bind values as **named** params — ``sql(`… WHERE skill = :x`, { x: 'update-docs' })``.
   A positional array (`?`, `[value]`) fails with
   `Unknown named parameter '0'`.
-- FTS `MATCH` chokes on hyphens and punctuation: quote the tokenized phrase
-  (`search('"two words"')`) or drop to SQL `LIKE '%two-words%'` for literal
-  punctuation.
+- `search()` splits punctuation into separate terms (`two-words` finds both
+  words anywhere): quote a phrase (`search('"two words"')`) for adjacency, or
+  use SQL `LIKE '%two-words%'` for literal punctuation.
 - **Reading an empty:** FTS ANDs every term, so a long topic string is a
   conjunction that quietly returns nothing (one measured sweep: 1 term 30 hits,
   4 terms 0). Sweep with two or three high-signal terms and widen with `OR`.
@@ -292,9 +294,10 @@ return remember({
 ## Escalation references
 
 Upstream references can run ahead of the installed CLI, which indexes
-Claude, Codex, Copilot, DeepSeek, Hermes, Kimi, Kiro, OMP, OpenCode, Pi and
-ZCode, and whose `sessions()` matches ids exactly. Use their
-provider and visibility guidance only when the runtime and corpus support it.
+Claude, Codex, CodexHost Antigravity, Copilot, DeepSeek, Hermes, Kimi, Kiro,
+OMP, OpenCode, Pi and ZCode, and has no `started_by` or `harness_kind` column.
+Use their provider, column and visibility guidance only when the runtime and
+corpus support it.
 
 | Read | when |
 |---|---|
@@ -318,6 +321,4 @@ wrapper's contract.
 Before upgrading, read the Obelisk entry in `~/dotfiles/docs/skill-customizations.md`
 for the customization intent. Upgrade both the CLI and the skill by
 `.upstream/PINNED.txt` — by hand, since `obelisk install` would overwrite this
-file. Every upgrade re-verifies the hot schema with
-`pragma_table_info` and re-checks each `LESSONS.md` item against the new
-version before anything is folded in here.
+file.

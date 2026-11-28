@@ -534,3 +534,75 @@ Rechecked against 0.3.1:
 Not verified: the laptop and the mini on 0.3.1 (each needs `twin tools
 install obelisk` after pulling the pin), and the bounded lookup's speedup on
 a large index.
+
+## 2026-11-28 — skill delta e7c0e35 → 84b5825, engine 0.3.1 → 0.3.2
+
+Six upstream publishes (c643c75 to 84b5825, obelisk@6415873 to @ae94d18).
+They document a compact first pass, `search(topic, { projectPath, limit: 30,
+snippetTokens: 16, contextLimit: 0 })`, whose hits carry a matched excerpt
+marked `isSnippet` and `textLength`; `--` ending option parsing after
+`--search`; the CodexHost Antigravity, Devin and MiniMax providers;
+`sessions.started_by` and `messages.harness_kind`; and parent traversal that
+stops at a repeated uuid. 0.3.2 (2026-11-10) ships the compact pass, the `--`
+parsing, the Antigravity provider and `sessions()` fragment resolution
+(obelisk@1f8205b); it has no `started_by` or `harness_kind` column and no
+Devin or MiniMax provider. Installed by moving the twin pin and running `twin
+tools install obelisk` on each machine.
+
+Verdicts:
+
+- **`snippetTokens` and `contextLimit: 0` — adopted** in round 1's sweep.
+  `text?.slice(0, 220)` showed a message's first 220 characters, which in a
+  long message need not hold the match; the excerpt is centred on it (#3).
+  Round 1 already dropped the neighbours `context` carries, so `contextLimit:
+  0` only skips their lookup. 32 tokens instead of upstream's 16 keeps about
+  the old 220 characters.
+- **`projectPath` — left upstream.** It matches `sessions.project_path`
+  exactly, and that path begins with each machine's home, so it cannot scope
+  one query across machines; `project` fragments stay (#8).
+- **`sessions()` fragment resolution — retired from deferred, adopted.** On
+  0.3.2 an 8-character prefix resolved its session, a mid-id fragment matched
+  every session holding it, `%` stayed literal, and `search({ sessionId:
+  <fragment> })` returned nothing, as documented.
+- **Round 1's `topic.replace(/[-_]/g, ' ')` — retired.** On 0.3.1 and 0.3.2
+  `search()` answered `zebra-cache`, `zebra_cache`, `quokka.entries`,
+  `early?` and a leading `-` without an error, and `fallback: 'or'` widened a
+  hyphenated pair; the malformed-input quoting the pinned reference already
+  described makes the rewrite redundant. The query rule now says what a
+  hyphen does (both words, anywhere) instead of that it fails.
+- **`started_by`, `harness_kind`, Devin, MiniMax, repeated-uuid traversal —
+  deferred** to an engine that ships them; the escalation note names the
+  missing columns. Host scope stays narrow (#9).
+- **`--` after `--search` — left upstream:** the body sends no search text
+  that begins with `--`.
+
+Rechecked against 0.3.2, unpacked from the registry tarball and run under a
+temporary HOME holding a two-session synthetic Claude fixture (real indexer,
+no live state):
+
+- All six hot-schema column sets match the skill (#1); `messages` and
+  `tool_calls` list them in a new order.
+- Scalar `replace()` and keyword literals succeed; writes and multiple
+  statements are rejected; named parameters work and a positional array
+  fails with `Unknown named parameter '0'` (08-29). The memory guard rejects
+  CJK and a negative `limit` throws (#21).
+- `raw()` and `messages({ around })` return `null` and `messages({ sessionId
+  })` an empty page for an unknown id (#20). The parents window and a session
+  page return `hasMore`, the page with a cursor. `fallback: 'or'` widens only
+  an empty AND result, and `search` ignores `sessions: [...]` (09-15).
+- `snippetTokens` outside 1–64 and `contextLimit` outside 0–6 throw.
+
+Through `obq --on mini2` against the live index (incremental refresh, no
+rebuild): the typed per-session path resolved this session through
+`overview().current` and `is_invoking`, its 8-character fragment found it,
+and a throwing script exited 1 with `{error}`. The first query after the
+upgrade took 40 s and the next 0.1 s. A script whose path and text appear in
+no transcript waited 4.4 s and returned `null`, so the `--on` and batching
+advice stands (#11–12, #17). `tests/test-obq.sh`: 51 passed, 0 failed.
+
+#4–5, #7, #10, #13, #15–16 and #18–19 concern batching, references,
+persistence, self-exclusion, FTS conjunctions and wrapper output; nothing in
+this delta changes them. #2 stays retired, #6 withdrawn.
+
+Not verified: whether the 32-token excerpt is enough to judge a hit in real
+use, and the live query on the laptop and the mini beyond the version check.
