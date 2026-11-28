@@ -40,7 +40,7 @@ Upgrade the engine during every skill-upgrade pass, even if the skill hash is
 unchanged. Resolve the registry's current version and dist-tags first, note
 whether the selected release is a prerelease, then install that exact version:
 
-  npm view @obelisk-apps/cli version dist-tags --json
+  pnpm view @obelisk-apps/cli version dist-tags --json
   pnpm add -g @obelisk-apps/cli@<exact version>
   obelisk --version
   type -a obelisk
