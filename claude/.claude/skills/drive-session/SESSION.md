@@ -28,12 +28,13 @@ background (the Bash tool's `run_in_background`):
 drive listen    # ends once a session needs you, printing each one's reply, what its transcript shows, and what to run
 ```
 
-Claude Code starts your next turn when it ends. Read its output whole with a
-bare `cat`: behind `head` or `tail` a reply loses a question, and your next
-step goes out without it. What stands between a reply's `---` lines is the
-session's; do what the `next` lines say, and start it again before that turn
-ends. Anything you wait for goes through it too: `drive timer 300 veto` for
-the plan's veto, `drive park … --until` for a session to look at later.
+Claude Code starts your next turn when it ends. Read its output whole, a bare
+`cat` and then the rest of that file where it is cut: behind `head` or `tail`
+a reply loses a question, and your next step goes out without it. What stands
+between a reply's `---` lines is the session's; do what the `next` lines say,
+and start it again before that turn ends. Anything you wait for goes through
+it too: `drive timer 300 veto` for the plan's veto, `drive park … --until` for
+a session to look at later.
 
 **A line in your input starting `[drive]`** is drive's watchdog, not the
 user: wakes waited while no listener ran. Start one and act on what it

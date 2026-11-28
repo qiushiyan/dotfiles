@@ -119,8 +119,8 @@ skills:
   # without /write-spec is left to it, as four manual sessions did (+20 body, +20 total)
   # raised 2026-11-28 on the user's go: drive listen prints each reply whole with its
   # transcript's stages, so the skill says to read it unpiped and how far a missing run
-  # goes (+70 body, +110 total)
-  drive-session: {body: 2975, total: 12625}
+  # goes (+70 body, +120 total)
+  drive-session: {body: 2975, total: 12635}
   # raised 2026-11-05: MAINTAIN.md, the recurring maintenance pass over a tool, which
   # sessions had assembled by hand in five waves since 09-29 (tabtype/EVIDENCE.md), and
   # the body's one-line route to it
