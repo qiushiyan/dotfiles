@@ -6,9 +6,10 @@
       "sourceType": "github",
       "sourceUrl": "https://github.com/vercel-labs/agent-browser.git",
       "skillPath": "skills/agent-browser/SKILL.md",
-      "skillFolderHash": "29ba9c12789b1c54ab76ad40e2472e646d141b85",
+      "skillFolderHash": "d75a393c9a371295c6d6be46c34938e76ef21184",
       "installedAt": "2026-07-09T08:59:29.069Z",
-      "updatedAt": "2026-11-04T12:42:29.525Z"
+      "updatedAt": "2026-11-28T21:59:37.741Z",
+      "commit": "3f43a2affd9944298104b7bb39d5f241aef85e91"
     },
     "codebase-design": {
       "source": "mattpocock/skills",
@@ -24,9 +25,10 @@
       "sourceType": "github",
       "sourceUrl": "https://github.com/mattpocock/skills.git",
       "skillPath": "skills/engineering/domain-modeling/SKILL.md",
-      "skillFolderHash": "ea30ee454ba264543dbe40737973b1a5afb9f0e6",
+      "skillFolderHash": "db8ef024fb9a7b2022d57289359ae96cff0d8483",
       "installedAt": "2026-07-09T09:15:02.181Z",
-      "updatedAt": "2026-10-09T15:30:24.469Z"
+      "updatedAt": "2026-11-28T21:59:37.817Z",
+      "commit": "bbadaa631c37af594e5a05c9cefacd9956136b18"
     },
     "grill-with-docs": {
       "source": "mattpocock/skills",
@@ -69,18 +71,20 @@
       "sourceType": "github",
       "sourceUrl": "https://github.com/tt-a1i/archify.git",
       "skillPath": "archify/SKILL.md",
-      "skillFolderHash": "d5fc699feb186e8be4e2d9e86f850a8ea1b6959e",
+      "skillFolderHash": "e91df37318f9adec8b39150a2738beb4cd22bad5",
       "installedAt": "2026-09-04T13:51:01.199Z",
-      "updatedAt": "2026-11-04T12:42:30.642Z"
+      "updatedAt": "2026-11-28T21:59:42.731Z",
+      "commit": "b42e7d7fd769f47159b5894609b25201b4ce6064"
     },
     "find-docs": {
       "source": "upstash/context7",
       "sourceType": "github",
       "sourceUrl": "https://github.com/upstash/context7.git",
       "skillPath": "skills/find-docs/SKILL.md",
-      "skillFolderHash": "9bd51dc72e6807bb88171b59ca2ed8dc117361e2",
+      "skillFolderHash": "146b79feebcd237647c93f0241e7ba9bee7813c9",
       "installedAt": "2026-09-09T08:53:17.063Z",
-      "updatedAt": "2026-10-24T09:21:23.537Z"
+      "updatedAt": "2026-11-28T21:59:42.824Z",
+      "commit": "dd443f807fb8d4d54ed05ffde176b21c159530ae"
     },
     "skill-creator": {
       "source": "anthropics/skills",
@@ -142,9 +146,10 @@
       "sourceType": "github",
       "sourceUrl": "https://github.com/cli/cli.git",
       "skillPath": "skills/gh/SKILL.md",
-      "skillFolderHash": "8b5983f05b6502d3cdce2146383429b8ea59e8fc",
+      "skillFolderHash": "5454ba7bc0d38ab96711667a16da08d715777ec1",
       "installedAt": "2026-09-09T09:20:26.487Z",
-      "updatedAt": "2026-10-24T09:21:27.381Z"
+      "updatedAt": "2026-11-28T21:59:42.978Z",
+      "commit": "aec38089147ae38264668843fa6126022c56a0e4"
     },
     "prototype": {
       "source": "mattpocock/skills",
