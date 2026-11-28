@@ -86,7 +86,9 @@ engine update and why.
   request's reviews, merge or CI without polling. It needs GitHub's Event
   Subscriptions preview, which this account lacks: `gh event subscription
   list` answers HTTP 403, and agents fall back to reading the pull request.
-  **To watch:** each upgrade pass reruns that command. Once it lists
+  Access is granted per account from GitHub's waitlist
+  (`https://gh.io/event-streams-signup`), which this account has joined for
+  itself alone. **To watch:** each upgrade pass reruns that command. Once it lists
   subscriptions, try a one-shot listener on a real pull request, and if it
   holds up, find where our own tools still poll for pull request state.
 - **Engines inside the skill:** Archify (probe: `node bin/archify.mjs doctor`
