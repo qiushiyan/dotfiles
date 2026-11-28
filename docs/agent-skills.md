@@ -81,6 +81,14 @@ engine update and why.
   writes it that way. terminal-browser's link is untracked and gitignored
   instead: its own setup rewrites it as an absolute path at every upgrade,
   so each machine that has the app keeps its own.
+- **gh:** Homebrew owns the CLI on each machine (`brew upgrade gh`, run on
+  every machine). The skill teaches `gh event listen` for waiting on a pull
+  request's reviews, merge or CI without polling. It needs GitHub's Event
+  Subscriptions preview, which this account lacks: `gh event subscription
+  list` answers HTTP 403, and agents fall back to reading the pull request.
+  **To watch:** each upgrade pass reruns that command. Once it lists
+  subscriptions, try a one-shot listener on a real pull request, and if it
+  holds up, find where our own tools still poll for pull request state.
 - **Engines inside the skill:** Archify (probe: `node bin/archify.mjs doctor`
   from its directory), `skill-creator` and `keep-codex-fast` ship their
   helpers in the skill directory, and `find-docs` runs `npx ctx7@latest`, so
