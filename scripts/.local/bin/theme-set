@@ -186,7 +186,7 @@ apply_file() {
     printf 'theme-set --apply: %q is not a theme this checkout knows (pull dotfiles here)\n' "$name" >&2
     exit 2
   fi
-  [ "$(tr -d '[:space:]' < "$APPLIED" 2>/dev/null)" = "$name" ] && exit 0
+  [ -r "$APPLIED" ] && [ "$(tr -d '[:space:]' < "$APPLIED")" = "$name" ] && exit 0
   printf '%s theme → %s (the file changed)\n' "$(date '+%F %T')" "$name"
   push_apps "$name"
 }
