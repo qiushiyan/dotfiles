@@ -307,6 +307,13 @@ status starts empty.
   that wrote it, so Claude Code that crashed back to a shell under the same
   server stays down. `xr` brings back the pane's last conversation, however
   it ended, in the directory it had moved to.
+- **A pane killed under a running server is not restored.** Its block closes
+  with its shell, but its record stays: `rex-resume list` maps the block
+  id to the conversation and its directory, and
+  `x --resume <id>`, typed in a new tab in that directory, brings the
+  conversation back on its account. The server log records no block's close;
+  its connection losses at that second date it, and `docs/recovery.md`
+  § Finding when and why finds what killed it.
 - **A restart interrupts what is mid-turn,** and nothing waits for a quiet
   moment. Pick it while batches run; `drive status` shows what is working. A
   driven session wakes `interrupted` (`~/dev/drive/docs/batches.md` § When Rex
@@ -385,6 +392,10 @@ one exists.
   (`nvim/.config/nvim/lua/config/keymaps.lua`, pinned by
   `test-clipboard.sh`), so it reads its host's pasteboard rather than the
   app's clipboard. A real paste arrives as a `paste` block event, bracketed.
+- **`rex send-key` is not the app's keyboard.** It encodes a chord itself:
+  Hyper+Z reached a program as `ESC z` from `send-key` and as `ctrl+z` from
+  the app. What a key does in a pane is
+  tested by pressing it.
 - **An action has no `rex.sleep`, `rex.wait` or `rex.stop`;** those are a
   `rex do` script's. An action that waits uses a shell sleep
   (`rexkit.shell`'s `pause`), and one that waits on a block polls it, since
@@ -614,6 +625,12 @@ every binding. The shape:
   `ctrl+shift+up/down` every tab in sidebar order
   across sessions and hosts, `shift+up/down` move the tab, ⌘⇧S the steps
   sidecar; the app's own ⌘. for Activity.
+- **Hyper never reaches a terminal.** Caps Lock is Hyper through Karabiner,
+  and Raycast takes the Hyper chords it has hotkeys for before Rex sees them.
+  Rex passes any other one to the pane, where Caps+Z arrived as ctrl+z and
+  suspended the program (Caps+D would end the shell), so `keys.lua`
+  binds every Hyper chord to a handled no-op. A Rex binding on a Hyper chord
+  goes above that key's no-op. No test holds the rule.
 
 ## Open questions
 

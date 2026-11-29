@@ -304,6 +304,20 @@ since.
   fatal's reason in fatal.log). It does not name a signal's sender.
   `~/Library/Logs/tmux-exit-watch.log` shows which servers it is watching;
   it picks up a restarted server by itself (`scripts/.local/bin/tmux-exit-watch`).
+- **launchd's log names who sent a signal** to anything it started (apps,
+  launch agents, brew services), which the watcher cannot:
+
+  ```bash
+  /usr/bin/log show --style compact --start '<time>' --end '<time>' \
+    --predicate 'process == "launchd" AND eventMessage CONTAINS "sent by"'
+  ```
+
+  A burst of `exited due to SIGKILL | sent by pkill[<pid>]` across unrelated
+  apps in one second is a broad kill; the tool calls in agent transcripts
+  at that second name the command. BSD `pkill` takes options only before
+  its first pattern, so in `pkill -9 -f <pattern> -P 1` the `-P` and `1` are
+  more patterns, and `1` matches nearly every process. Check a kill's
+  arguments with `pgrep -lf` first.
 - **When, from everything else:** every transcript that was live at the time
   stops at the same second (file modification time); an `envoy` job's
   `meta.json` records its `terminationRequestedAt` to the millisecond; the
