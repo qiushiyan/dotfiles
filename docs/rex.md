@@ -485,10 +485,14 @@ one exists.
 - **The app owns the colours.** It pushes its theme to every terminal on the
   server, so a server-side `set_theme` is overwritten (it only sets what
   programs see when they query colours). Following our theme means switching
-  the app's theme by name, which knows Ghostty themes only once imported.
-  The import is each machine's app setting, made on its local app client:
+  the app's theme, which knows Ghostty themes only once imported. The import
+  is each machine's app setting, made on its local app client:
   `rex do -C <client> client.theme.import path=<ghostty theme file>`, the
-  client found as `rex-theme` finds it.
+  client found as `rex-theme` finds it. A switch names the theme by its id:
+  `client.theme.change` fuzzy-matches a name and can land on a neighbour.
+  The change refuses while the app has no window (the mini's, often); a
+  closed app reads its settings when it opens, so a theme it already has can
+  be written there. `docs/theming.md` § The Rex app.
 - **A Rex terminal does not inherit the Claude account choice.** Launch
   Claude with the `x` launchers or an explicit `CLAUDE_CONFIG_DIR`.
 - **Claude reports SessionStart before it writes its sessions file,** so a
@@ -588,12 +592,13 @@ failures. `init.lua` only loads them, and its header maps them.
 - **The status chip** is a Claude pane's label (`rex-chip`). A restored pane
   keeps its label, so it can come back wearing the last session's chip, which
   `rex-chip` and `rexd` take for no name (`test-rex-chip.sh` K12).
-- **Theme:** `theme-set` switches the app to the Ghostty theme it chose.
+- **Theme:** `rex-theme`, run by `theme-set` on each machine, makes the app
+  paint the terminal theme (`docs/theming.md`).
 
 It reaches into other packages, which is where a change to them can break it:
 the Claude hooks in `claude/.claude/settings.json` (each guarded by
-`$REX_BLOCK`, so a no-op outside Rex), step 6 of
-`scripts/.local/bin/theme-set`, `zsh/.config/zsh/rex.zsh`, the yank-path block
+`$REX_BLOCK`, so a no-op outside Rex), the Rex step of
+`scripts/.local/bin/theme-set`'s `reconcile`, `zsh/.config/zsh/rex.zsh`, the yank-path block
 in `nvim/.config/nvim/lua/config/autocmds.lua`, the clipboard gate and the
 Rex mark in `nvim/.config/nvim/lua/config/options.lua`, img-clip's
 insert-mode paste in `nvim/.config/nvim/lua/plugins/img-clip.lua`, the Rex route in
