@@ -18,9 +18,11 @@
 # names the theme by its id, so the app's fuzzy match never picks a
 # neighbour; a theme the app lacks is imported from its Ghostty file, which
 # also selects it. Driving the app from outside needs Remote Control (Rex
-# Settings > Rex Server). Without a Rex server, or a Rex app of this
-# machine's own attached to it, there is nothing to switch: one line says so
-# and the exit is 0.
+# Settings > Rex Server). An app that is not running reads its settings when
+# it opens, so a theme it has is written into the painted slot there instead.
+# An app that runs but is not attached to this machine's server, or one that
+# lacks the theme while closed, is left alone: one line says so, and the exit
+# is 0.
 #
 # The other machines' apps can be attached to this server too, which makes
 # the default client ambiguous, so the target is this machine's app: the app
@@ -29,9 +31,10 @@ set -u
 
 GHOSTTY_THEMES=("$HOME/.config/ghostty/themes" "${REX_THEME_BUNDLED:-/Applications/Ghostty.app/Contents/Resources/ghostty/themes}")
 
-# "<painted name>\t<id of NAME, or empty>": what the app paints now and
-# whether NAME is among its imported themes. A built-in Rex theme has no
-# entry in customThemes, so its id stands for its name.
+# "<painted name>\t<painted slot's key>\t<id of NAME, or empty>": what the
+# app paints now, the setting that holds it, and whether NAME is among its
+# imported themes (last, since read collapses an empty field between tabs). A built-in Rex theme has no entry in
+# customThemes, so its id stands for its name.
 app_themes() {
   defaults export com.superlogical.rex - 2>/dev/null | python3 -I -c '
 import json, plistlib, subprocess, sys
@@ -43,9 +46,10 @@ look = p.get("Workspace.appearance", "system")
 if look not in ("dark", "light"):
     r = subprocess.run(["defaults", "read", "-g", "AppleInterfaceStyle"], capture_output=True, text=True)
     look = "dark" if r.stdout.strip() == "Dark" else "light"
-painted = p.get("Workspace.%sThemeID" % look, "")
+key = "Workspace.%sThemeID" % look
+painted = p.get(key, "")
 names = {t.get("id"): t.get("name", "") for t in themes}
-print(names.get(painted) or painted or "(none)", next((t["id"] for t in themes if t.get("name") == want), ""), sep="\t")
+print(names.get(painted) or painted or "(none)", key, next((t["id"] for t in themes if t.get("name") == want), ""), sep="\t")
 ' "$1"
 }
 
@@ -60,6 +64,14 @@ if [ $status = 1 ]; then
   printf '%s (not %s)\n' "${painted:-(unknown)}" "$name"; exit 1
 fi
 
+# A closed app reads its settings when it opens: write the painted slot.
+if ! pgrep -qf '/Rex\.app/Contents/MacOS/Rex$'; then
+  IFS=$'\t' read -r _ key id < <(app_themes "$name")
+  [ -n "$id" ] || { printf 'unchanged (the app is closed and lacks %s; open it and switch again)\n' "$name"; exit 0; }
+  defaults write com.superlogical.rex "$key" -string "$id" && printf '%s (saved; the app is closed)\n' "$name"
+  exit 0
+fi
+
 command -v rex >/dev/null 2>&1 || { echo "unchanged (no rex)"; exit 0; }
 rex --autostart=false --timeout 2s whoami >/dev/null 2>&1 || { echo "unchanged (no Rex server)"; exit 0; }
 
@@ -68,7 +80,7 @@ app=$(rex --autostart=false --timeout 2s client ls --json 2>/dev/null | jq -r '
    | .client_id][0] // empty')
 [ -n "$app" ] || { echo "unchanged (no local Rex.app attached)"; exit 0; }
 
-IFS=$'\t' read -r _ id < <(app_themes "$name")
+IFS=$'\t' read -r _ _ id < <(app_themes "$name")
 if [ -n "$id" ]; then
   how="" args=(client.theme.change "name=$id")
 else

@@ -13,7 +13,8 @@
 #
 # rex-theme: a theme the app has is chosen by its id, one it lacks is
 # imported from its Ghostty file, and one with no file is left alone; with
-# no app of this machine's own nothing is called; --status reads the slot
+# no app of this machine's own attached nothing is called, and a closed app
+# that has it gets it written into its painted slot; --status reads the slot
 # the app's appearance selects, the system's under "system".
 #
 # Usage: bash test-theme-set.sh [T1 T2 … R1 …]
@@ -202,15 +203,18 @@ case ${args[0]} in
 esac
 EOF
 # Stub defaults: the app's settings from STUB_PLIST, the system appearance
-# from STUB_STYLE.
+# from STUB_STYLE; a write is logged. Stub pgrep: the app runs unless
+# STUB_APP_CLOSED.
 cat > "$RBIN/defaults" <<'EOF'
 #!/bin/bash
 case "$*" in
   "export com.superlogical.rex -") cat "$STUB_PLIST" ;;
   "read -g AppleInterfaceStyle") [ -n "${STUB_STYLE:-}" ] && echo "$STUB_STYLE" || exit 1 ;;
+  write\ *) printf 'defaults %s\n' "$*" >> "$STUB_LOG" ;;
   *) exit 1 ;;
 esac
 EOF
+printf '#!/bin/bash\n[ -z "${STUB_APP_CLOSED:-}" ]\n' > "$RBIN/pgrep"
 chmod +x "$RBIN/"*
 
 LOCAL_APP='{"clients":[{"client_id":"client:local","info":{"kind":"app"},"principal":{"transport":"unix"}},{"client_id":"client:remote","info":{"kind":"app"},"principal":{"transport":"tailscale"}}]}'
@@ -234,7 +238,7 @@ rfresh() {
     mkdir -p "$SANDBOX/rhome/.config/ghostty/themes" "$SANDBOX/bundled"
     export HOME="$SANDBOX/rhome" STUB_LOG="$SANDBOX/log" STUB_PLIST="$SANDBOX/app.plist"
     export STUB_CLIENTS=$LOCAL_APP REX_THEME_BUNDLED="$SANDBOX/bundled"
-    unset STUB_NO_SERVER STUB_DO_ERR STUB_STYLE
+    unset STUB_NO_SERVER STUB_DO_ERR STUB_STYLE STUB_APP_CLOSED
     app_settings dark custom-TM sunlit-parchment
 }
 rt() { PATH="$RBIN:/usr/bin:/bin" bash "$REX_THEME" "$@"; }
@@ -288,6 +292,23 @@ CASE=R5; if want; then
     ok "R5 system appearance follows macOS: dark" "gruber-darker" "$(rt --status gruber-darker)"
     unset STUB_STYLE
     ok "R5 a built-in theme shows its id" "sunlit-parchment (not gruber-darker)" "$(rt --status gruber-darker)"
+fi
+
+CASE=R6; if want; then
+    rfresh; export STUB_APP_CLOSED=1 STUB_NO_SERVER=1
+    out=$(rt gruber-darker 2>&1); rc=$?
+    ok "R6 a closed app: the painted slot is written" "0 defaults write com.superlogical.rex Workspace.darkThemeID -string custom-GD" "$rc $(log)"
+    ok "R6 and says so" "gruber-darker (saved; the app is closed)" "$out"
+    app_settings light custom-TM custom-GD; : > "$STUB_LOG"
+    rt "TokyoNight Moon" >/dev/null 2>&1
+    ok "R6 in the slot its appearance paints" "defaults write com.superlogical.rex Workspace.lightThemeID -string custom-TM" "$(log)"
+    : > "$STUB_LOG"
+    out=$(rt nowhere 2>&1)
+    ok "R6 a theme it lacks: nothing written" "" "$(log)"
+    ok "R6 says to open it" yes "$(has 'the app is closed and lacks nowhere' "$out")"
+    rfresh; export STUB_CLIENTS=$REMOTE_ONLY
+    rt gruber-darker >/dev/null 2>&1
+    ok "R6 a running app on another server: no write" "" "$(log)"
 fi
 
 CASE=Z1; if want; then
