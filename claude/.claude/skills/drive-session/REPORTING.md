@@ -88,8 +88,8 @@ recommend.
 
   Meanwhile Summary gate builds A as recommended, and nothing ships until you answer. The card from last night has all three. I'd go with A, "the browse rule ends with the browse", and yes on A23.
   </example>
-- **A message about one session** states its goal as `drive read` prints
-  it, so your message and the page agree, and links its card by its batch and
+- **A message about one session** states its goal as drive prints it, so
+  your message and the page agree, and links its card by its batch and
   label (`…:8444/#2026-10-23/summary-gate`).
 - **When the user asks for an outline** of where things stand, send the
   page and add what it cannot show, from `drive status`, the record and the

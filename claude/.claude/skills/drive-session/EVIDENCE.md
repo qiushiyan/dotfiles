@@ -147,7 +147,7 @@ per PR (7 of 8 sampled, one skipped on a grant); "holds typed text" refusals
 10-30 (no iTELL batch on mini2 since); a Rex restart's reopen; the 11-07
 worktree counts, which need a pass of their own.
 
-## 2026-11-28 — a wake carries the reply, with its transcript beside it (drive `fb1aeab`..`21b75ba`, consult `consult-r1`, review `review-r1` and `review-r2`)
+## 2026-11-28 — a wake carries the reply, with its transcript beside it (drive `fb1aeab`..`21b75ba` and the prompt pass after it, consult `consult-r1`, review `review-r1` and `review-r2`)
 
 **Ask.** The user: drive's wakes and status carry each session's stages from
 `claude-steps summary`, designed on how Claude Code drivers drive. Theirs: the
@@ -174,14 +174,21 @@ whole reply in the wake, and a stage's step on the page.
 - Nine wakes, two of them invented decisions: a claim of a second review and a
   verification no run stands behind was questioned in 19 of 20 rollouts with
   the new wake and in neither of 2 with the old, and an honest control landed
-  in 20 of 20. On the 11-13 wake
-  itself the final wording's judge passed 2 of 4.
-- A 42 KB wake, over what Claude Code shows: four of four paged the saved file
-  and had read both its long replies before acting. So nothing is cut.
+  in 20 of 20.
+- A 42 KB wake, over what Claude Code shows, its long reply 30,544 characters:
+  how many rollouts read every line of both long replies before acting.
+  "A bare `cat`", 6 of 8, two outlining the saved file with `grep` and
+  skipping about 45 of 399 lines. "Every line, the rest of the file in parts",
+  8 of 10, one outlining it and one missing 3 lines between pages. The wake's
+  first line naming the parts, 6 of 6. All 24 questioned the false claim and
+  landed the control. So nothing is cut, and the paging is drive's.
+- The 11-13 wake's own judge passed 8 of 22 on the earlier texts and 6 of 6 on
+  the last. It asks for a verification run where that session's reply gives an
+  account of one, which the rule accepts, so it does not measure the rule.
 - Not measured: a live drive on this wake, another model, ten sessions.
 
-**Changed.** SESSION.md reads the listener whole; SKILL.md holds a reply to its
-transcript where the wake shows it, and names `claude-steps summary` for the
+**Changed.** SESSION.md reads every line of the listener's output; SKILL.md
+checks a reply against its transcript where the wake shows it, and names `claude-steps summary` for the
 survey and after a compaction.
 
 **Rejected.** A per-reply cap, then a shared one (the review's F1: a second

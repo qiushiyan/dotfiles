@@ -80,11 +80,11 @@ a question, or partway through a sequence. Advance on finished work: a
 dispatched review is not folded in, and a spec with open decisions is not
 ready to build.
 
-Where the wake shows its transcript beside it, hold it to that. A stage it
-says ran, with no run there (`requested` is only the request) and no account
-of what came back, is asked for before the step that rests on it. Nothing more
-follows from a missing run or a commit count: a change's stages span its
-builder and its reviewer.
+Where the wake shows a transcript, check the reply against it. When a claimed
+stage has no run there (`requested` is only the request) and no account of
+what came back, ask for that account before the step that rests on it.
+Nothing more follows from a missing run or a commit count: a change's stages
+span its builder and its reviewer.
 
 - **Continue** when the stage is done, or the session ended on a question it
   answered with a recommendation: take it for anything inside the change,
