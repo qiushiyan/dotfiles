@@ -158,7 +158,8 @@ BAND="+lua local h = vim.api.nvim_get_hl(0, { name = 'StatusLine', link = false 
 nvim --clean --headless "+set rtp+=$HOME/.config/nvim" "+colorscheme $DASHED" "$BAND" +q   # → forest-night #222a30, the band
 nvim --headless "+colorscheme $DASHED" "$BAND" +qa
 oh-my-posh cache clear
-theme-set $NAME               # → "tmux:    reloaded (+env)"; "source-file failed" points at the tmux.conf edit
+theme-set --here $NAME        # → "tmux:    reloaded (+env)"; "source-file failed" points at the tmux.conf edit
+                              #   (--here: the other machines know the name only once they pull the commit)
 printf '{"model":{"id":"claude-fable-5-1"},"workspace":{"current_dir":"/tmp"},"session_id":"x","context_window":{"context_window_size":200000,"total_input_tokens":1000,"total_output_tokens":0}}' \
   | bash claude/.claude/commands/statusline-command.sh 2>&1 | cat -v | head -1  # → six escapes render, no "unknown theme"
 ```

@@ -1,32 +1,85 @@
 #!/usr/bin/env bash
-# rex-theme: switch the Rex app to the theme theme-set selected. theme-set
-# calls it.
+# rex-theme: make this machine's Rex app paint the theme theme-set chose.
+# theme-set calls it on each machine with the name of the Ghostty theme file
+# that terminal theme uses, which is also the name Rex gives that file once
+# imported.
 #
-# The app owns Rex's colours and pushes its theme to the server, so the only
-# lever is the app's own theme, chosen by name (client.theme.change
-# fuzzy-matches it). The name is the Ghostty theme theme-set wrote into the
-# include; Rex knows it once that Ghostty theme file has been imported as a
-# custom theme. Driving the app from outside needs Remote Control
-# (Rex Settings > Rex Server). Silent no-op when no Rex server is running.
+#   rex-theme NAME            switch the app to NAME, importing the theme
+#                             file first when the app does not have it yet
+#   rex-theme --status NAME   print the theme the app paints now, and exit 1
+#                             when it is not NAME
 #
-# The other machine's app can be attached to this server too, which makes
+# The app owns Rex's colours: every pane it shows, another machine's
+# included, takes the app's theme, so this is the half of the theme that
+# reaches the screen. The app keeps its themes in its own settings
+# (com.superlogical.rex): imported ones in Workspace.customThemes, the one
+# painted in Workspace.darkThemeID or lightThemeID, whichever
+# Workspace.appearance (or the system's, under "system") selects. A switch
+# names the theme by its id, so the app's fuzzy match never picks a
+# neighbour; a theme the app lacks is imported from its Ghostty file, which
+# also selects it. Driving the app from outside needs Remote Control (Rex
+# Settings > Rex Server). Without a Rex server, or a Rex app of this
+# machine's own attached to it, there is nothing to switch: one line says so
+# and the exit is 0.
+#
+# The other machines' apps can be attached to this server too, which makes
 # the default client ambiguous, so the target is this machine's app: the app
 # client on the unix socket (a remote one arrives over tailscale).
 set -u
-command -v rex >/dev/null 2>&1 || exit 0
-rex --autostart=false --timeout 2s whoami >/dev/null 2>&1 || exit 0
 
-include="$HOME/.config/ghostty/auto/theme.ghostty"
-name=$(sed -n 's/^theme *= *//p' "$include" 2>/dev/null | head -1)
-[ -n "$name" ] || { printf 'no theme in %s\n' "$include"; exit 0; }
+GHOSTTY_THEMES=("$HOME/.config/ghostty/themes" "${REX_THEME_BUNDLED:-/Applications/Ghostty.app/Contents/Resources/ghostty/themes}")
+
+# "<painted name>\t<id of NAME, or empty>": what the app paints now and
+# whether NAME is among its imported themes. A built-in Rex theme has no
+# entry in customThemes, so its id stands for its name.
+app_themes() {
+  defaults export com.superlogical.rex - 2>/dev/null | python3 -I -c '
+import json, plistlib, subprocess, sys
+want = sys.argv[1]
+raw = sys.stdin.buffer.read()
+p = plistlib.loads(raw) if raw else {}
+themes = json.loads(p.get("Workspace.customThemes") or "[]")
+look = p.get("Workspace.appearance", "system")
+if look not in ("dark", "light"):
+    r = subprocess.run(["defaults", "read", "-g", "AppleInterfaceStyle"], capture_output=True, text=True)
+    look = "dark" if r.stdout.strip() == "Dark" else "light"
+painted = p.get("Workspace.%sThemeID" % look, "")
+names = {t.get("id"): t.get("name", "") for t in themes}
+print(names.get(painted) or painted or "(none)", next((t["id"] for t in themes if t.get("name") == want), ""), sep="\t")
+' "$1"
+}
+
+status=0
+if [ "${1:-}" = --status ]; then status=1; shift; fi
+name=${1:-}
+[ -n "$name" ] || { echo "usage: rex-theme [--status] NAME" >&2; exit 2; }
+
+if [ $status = 1 ]; then
+  IFS=$'\t' read -r painted _ < <(app_themes "$name")
+  if [ "$painted" = "$name" ]; then printf '%s\n' "$painted"; exit 0; fi
+  printf '%s (not %s)\n' "${painted:-(unknown)}" "$name"; exit 1
+fi
+
+command -v rex >/dev/null 2>&1 || { echo "unchanged (no rex)"; exit 0; }
+rex --autostart=false --timeout 2s whoami >/dev/null 2>&1 || { echo "unchanged (no Rex server)"; exit 0; }
 
 app=$(rex --autostart=false --timeout 2s client ls --json 2>/dev/null | jq -r '
   [.clients[] | select(.info.kind? == "app" and .principal.transport? == "unix")
    | .client_id][0] // empty')
-[ -n "$app" ] || { printf 'app theme: unchanged (no local Rex.app attached)\n'; exit 0; }
+[ -n "$app" ] || { echo "unchanged (no local Rex.app attached)"; exit 0; }
 
-if out=$(rex --autostart=false -C "$app" do client.theme.change name="$name" 2>&1); then
-  printf 'app theme: %s\n' "$name"
+IFS=$'\t' read -r _ id < <(app_themes "$name")
+if [ -n "$id" ]; then
+  how="" args=(client.theme.change "name=$id")
 else
-  printf 'app theme: unchanged (%s)\n' "$(printf '%s' "$out" | tail -1)"
+  file=""
+  for d in "${GHOSTTY_THEMES[@]}"; do [ -f "$d/$name" ] && { file="$d/$name"; break; }; done
+  [ -n "$file" ] || { printf 'unchanged (the app lacks %s and no Ghostty theme file has that name)\n' "$name"; exit 0; }
+  how=" (imported)" args=(client.theme.import "path=$file")
+fi
+
+if out=$(rex --autostart=false -C "$app" do "${args[@]}" 2>&1); then
+  printf '%s%s\n' "$name" "$how"
+else
+  printf 'unchanged (%s)\n' "$(printf '%s' "$out" | tail -1)"
 fi

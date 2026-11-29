@@ -1,19 +1,34 @@
 #!/usr/bin/env bash
-# theme-set — switch the terminal theme across every terminal app at once.
+# theme-set — switch the terminal theme on every machine at once.
 #
 # Single source of truth: ~/.config/terminal-theme holds one canonical name;
 # each app maps that name to its own hand-tuned palette (zsh ls-colors,
-# oh-my-posh, the Claude statusline, tmux, neovim, ghostty). This command writes
-# the name, then fans out live reloads to the apps that can take one
-# programmatically. It is UI-agnostic on purpose — the tmux `prefix t` popup,
-# the CLI, and anything later all call this same script.
+# oh-my-posh, the Claude statusline, tmux, neovim, ghostty, the Rex app).
+# This command writes the name, then fans out live reloads to the apps that
+# can take one programmatically. It is UI-agnostic on purpose — the tmux
+# `prefix t` popup, the CLI, and anything later all call this same script.
 #
-#   theme-set            print the current theme + the valid names
-#   theme-set <name>     switch to <name>
+#   theme-set                  print this machine's theme + the valid names
+#   theme-set <name>           switch every machine twin.toml lists
+#   theme-set --here <name>    switch this machine only
+#   theme-set --status         each machine's theme and what its Rex app
+#                              paints; exit 1 when they disagree or a
+#                              machine does not answer
+#   theme-set --here --status  this machine's line of that report
+#
+# The name is one choice for the person, not each machine's: a Rex app shows
+# the panes of every machine, painting them in its own theme, while Neovim,
+# the prompt and the statusline inside each pane take their palette from the
+# file on the machine that runs them. So a switch writes the file on every
+# machine (the others over ssh, by the alias the manifest gives them, each
+# running `theme-set --here`), and twin carries the file to a machine that
+# was asleep. The Rex app's own theme picker changes the app alone;
+# `--status` shows what that left behind.
 #
 # Reload is not uniform: tmux / neovim / Claude statusline update live, ghostty
 # is manual (⌘⇧, — macOS has no external config reload), shells catch up at
-# their next prompt via a precmd hook in theme.zsh.
+# their next prompt via a precmd hook in theme.zsh, and the Rex app follows
+# through rex-theme.
 # See docs/theming.md for the full matrix and the system model.
 
 set -euo pipefail
@@ -21,9 +36,14 @@ set -euo pipefail
 STATE="$HOME/.config/terminal-theme"
 GHOSTTY_INCLUDE="$HOME/.config/ghostty/auto/theme.ghostty"   # gitignored runtime file
 TMUX_CONF="$HOME/.config/tmux/tmux.conf"
+MANIFEST=${TWIN_MANIFEST:-$HOME/.config/twin/twin.toml}
+DEFAULT=gruber_darker   # what every consumer falls back to with no file
+SSH_TIMEOUT=5
 
 # Canonical names. Keep in sync with the per-app maps (theme.zsh,
 # statusline-palette.sh, zen.omp.json, nvim config/theme.lua, tmux.conf).
+# A switch reaches a machine whose checkout lists the name: add a theme, then
+# push and pull it everywhere before switching every machine to it.
 THEMES=(gruber_darker catppuccin_mocha tailwind_light tokyo_night_moon gruvbox_dark vitesse_light_soft night_owl orng_light forest_night waffle_cat vellum token_meridian_light token_ultra_dark raindrop)
 
 # --- per-theme ghostty field set ---------------------------------------------
@@ -68,10 +88,22 @@ is_valid() { local t; for t in "${THEMES[@]}"; do [ "$t" = "$1" ] && return 0; d
 
 current() { if [ -r "$STATE" ]; then tr -d '[:space:]' < "$STATE"; else printf '(unset)'; fi; }
 
+# The name every consumer acts on: the file's, else the default they share.
+effective() { local c; c=$(current); [ "$c" = "(unset)" ] && c=$DEFAULT; printf '%s' "$c"; }
+
+# The Rex app's name for a theme: the Ghostty theme its block names, which is
+# the name the app gives that theme file once imported.
+rex_name() { ghostty_block "$1" | sed -n 's/^theme = //p'; }
+
+die() { printf 'theme-set: %s\n' "$1" >&2; exit 2; }
+
 usage() {
   printf 'current: %s\n' "$(current)"
-  printf 'usage:   theme-set <%s>\n' "$(IFS='|'; printf '%s' "${THEMES[*]}")"
+  printf 'usage:   theme-set [--here] <%s>\n' "$(IFS='|'; printf '%s' "${THEMES[*]}")"
+  printf '         theme-set [--here] --status\n'
 }
+
+FOOTER='nvim, the Claude statusline and shells follow the file on their own; Ghostty needs ⌘⇧,'
 
 # write stdin to a path atomically (temp in the same dir, then rename)
 write_atomic() {
@@ -83,14 +115,25 @@ write_atomic() {
   mv -f "$tmp" "$path"
 }
 
-main() {
-  local name="${1:-}"
-  if [ -z "$name" ]; then usage; exit 0; fi
-  if ! is_valid "$name"; then
-    printf 'theme-set: unknown theme %q\n\n' "$name" >&2
-    usage >&2
-    exit 2
-  fi
+# One "<name><TAB><ssh alias>" line per [machines.<name>] table; the alias is
+# the name when the table gives none. (planlab-login-all reads it the same way.)
+machines_in() {
+  awk '
+    /^\[/ { if (name != "") print name "\t" ssh; name = ""; ssh = "" }
+    /^\[machines\.[A-Za-z0-9_-]+\][[:space:]]*$/ {
+      name = $0; sub(/^\[machines\./, "", name); sub(/\].*$/, "", name); ssh = name
+    }
+    name != "" && /^ssh[[:space:]]*=/ {
+      v = $0; sub(/^ssh[[:space:]]*=[[:space:]]*"/, "", v); sub(/".*$/, "", v); ssh = v
+    }
+    END { if (name != "") print name "\t" ssh }
+  ' "$1"
+}
+
+# Switch this machine: the file every consumer reads, the Ghostty include,
+# tmux and the Rex app. Prints one indented line per app that took a push.
+apply_here() {
+  local name=$1
 
   # 1. source of truth
   printf '%s\n' "$name" | write_atomic "$STATE"
@@ -117,21 +160,151 @@ main() {
 
   # 4/5. neovim + Claude statusline self-update from the state file — no push.
 
-  # 6. Rex (an experiment, docs/rex.md): rex-theme switches the Rex app to
-  # the Ghostty theme named in step 2's include; silent with no Rex server.
+  # 6. Rex (docs/rex.md): rex-theme makes this machine's Rex app paint the
+  # Ghostty theme named in step 2's block.
   local rex_msg="skipped (no rex-theme)"
   if command -v rex-theme >/dev/null 2>&1; then
-    rex_msg=$(rex-theme 2>&1 | tr '\n' ' ')
-    [ -n "$rex_msg" ] || rex_msg="skipped (no server)"
+    rex_msg=$(rex-theme "$(rex_name "$name")" 2>&1 | tr '\n' ' ')
+    rex_msg=${rex_msg% }
   fi
 
-  printf 'theme → %s\n' "$name"
   printf '  tmux:    %s\n' "$tmux_msg"
-  printf '  rex:     %s\n' "$rex_msg"
-  printf '  nvim:    live (file watcher)\n'
-  printf '  claude:  live (statusline re-render)\n'
-  printf '  ghostty: include written — press ⌘⇧, in ghostty to reload\n'
-  printf '  shells:  live (theme.zsh precmd re-reads the file before each prompt)\n'
+  printf '  rex app: %s\n' "$rex_msg"
+}
+
+# This machine's line of the status report: "<theme><TAB>rex app <painted>",
+# exit 1 when the Rex app paints another theme than the file names.
+status_here() {
+  local name shown rex_line rc=0
+  name=$(effective); shown=$name
+  [ "$(current)" = "(unset)" ] && shown="$name (no file)"
+  if command -v rex-theme >/dev/null 2>&1; then
+    rex_line=$(rex-theme --status "$(rex_name "$name")" 2>&1) || rc=1
+  else
+    rex_line="(no rex-theme)"
+  fi
+  printf '%s\trex app %s\n' "$shown" "$rex_line"
+  return $rc
+}
+
+# Run one mode on every machine the manifest lists, this one here and the
+# others over ssh at once, then print each machine's answer in manifest order.
+#   fan_out apply <name>   switch them all
+#   fan_out status         report each one, and whether they agree
+fan_out() {
+  local mode=$1 name=${2:-} me="" all="" note=""
+  [ -r "$HOME/.config/machine" ] && me=$(tr -d '[:space:]' < "$HOME/.config/machine")
+  [ -r "$MANIFEST" ] && all=$(machines_in "$MANIFEST")
+  if [ -z "$me" ] || ! printf '%s\n' "$all" | cut -f1 | grep -qxF -- "$me"; then
+    # Never ssh to ourselves under another name: an unnamed machine is here alone.
+    note="(this machine is not a machine in ${MANIFEST/#$HOME/~}; it alone was reached)"
+    all=$(printf '%s\t' "${me:-here}")
+    me=${me:-here}
+  fi
+
+  local names=() hosts=() pids=() rcs=() n h i
+  while IFS=$'\t' read -r n h; do [ -n "$n" ] && { names+=("$n"); hosts+=("$h"); }; done <<<"$all"
+
+  local dir remote
+  dir=$(mktemp -d "${TMPDIR:-/tmp}/theme-set.XXXXXX")
+  FAN_DIR=$dir
+  trap '[ -n "${FAN_DIR:-}" ] && [ -d "$FAN_DIR" ] && rm -rf "$FAN_DIR"' EXIT
+  if [ "$mode" = apply ]; then remote="theme-set --here $(printf '%q' "$name")"
+  else remote="theme-set --here --status"; fi
+
+  for i in "${!names[@]}"; do
+    if [ "${names[$i]}" = "$me" ]; then
+      if [ "$mode" = apply ]; then apply_here "$name" >"$dir/$i" 2>&1 &
+      else status_here >"$dir/$i" 2>&1 & fi
+    else
+      ssh -o ConnectTimeout="$SSH_TIMEOUT" -o BatchMode=yes "${hosts[$i]}" "$remote" >"$dir/$i" 2>&1 </dev/null &
+    fi
+    pids+=($!)
+  done
+  for i in "${!pids[@]}"; do
+    rcs[$i]=0; wait "${pids[$i]}" || rcs[$i]=$?
+  done
+
+  local width=0 failed=0 out label
+  for n in "${names[@]}"; do [ ${#n} -gt $width ] && width=${#n}; done
+
+  if [ "$mode" = apply ]; then
+    printf 'theme → %s\n' "$name"
+    for i in "${!names[@]}"; do
+      out=$(cat "$dir/$i"); label=${names[$i]}
+      if [ "${names[$i]}" = "$me" ]; then
+        printf '%s (here)\n%s\n' "$label" "$out"
+      elif [ "$(printf '%s\n' "$out" | head -n 1)" = "theme → $name (this machine)" ]; then
+        printf '%s\n' "$label"; printf '%s\n' "$out" | grep '^  ' || true
+      else
+        # An older theme-set there takes --here for a theme name and refuses it;
+        # a newer theme there may be unknown to an older checkout.
+        failed=1
+        printf '%s: not switched: %s\n' "$label" "$(printf '%s\n' "$out" | grep -v '^[[:space:]]*$' | head -n 1)"
+        [ "${rcs[$i]}" = 2 ] && printf '  (its dotfiles may be behind: twin repos pull dotfiles there)\n'
+      fi
+    done
+    [ -z "$note" ] || printf '%s\n' "$note"
+    printf '%s\n' "$FOOTER"
+    return $failed
+  fi
+
+  local themes="" line theme
+  for i in "${!names[@]}"; do
+    line=$(head -n 1 "$dir/$i")
+    case $line in
+      *$'\t'"rex app "*)
+        theme=${line%%$'\t'*}; theme=${theme% (no file)}
+        themes+="$theme"$'\n'
+        [ "${rcs[$i]}" = 0 ] || failed=1
+        printf '%-*s  %s\n' "$width" "${names[$i]}" "${line/$'\t'/  }" ;;
+      *)
+        failed=1
+        printf '%-*s  no report: %s\n' "$width" "${names[$i]}" "${line:-(no answer)}"
+        [ "${rcs[$i]}" = 2 ] && printf '%-*s  (its dotfiles may be behind: twin repos pull dotfiles there)\n' "$width" "" ;;
+    esac
+  done
+  if [ "$(printf '%s' "$themes" | sort -u | grep -c .)" -gt 1 ]; then
+    printf 'the machines disagree: theme-set <name> switches them all\n'
+  elif [ $failed = 1 ]; then
+    printf 'not settled: theme-set %s switches every machine again\n' "$(printf '%s' "$themes" | head -n 1)"
+  fi
+  [ -z "$note" ] || printf '%s\n' "$note"
+  return $failed
+}
+
+main() {
+  local here=0 status=0 name=""
+  while [ $# -gt 0 ]; do
+    case $1 in
+      --here) here=1 ;;
+      --status) status=1 ;;
+      -h|--help) usage; exit 0 ;;
+      *) [ -z "$name" ] || die "one theme name at a time (got $name and $1)"; name=$1 ;;
+    esac
+    shift
+  done
+
+  if [ $status = 1 ]; then
+    [ -z "$name" ] || die "--status takes no theme name"
+    if [ $here = 1 ]; then status_here; else fan_out status; fi
+    exit
+  fi
+
+  if [ -z "$name" ]; then usage; exit 0; fi
+  if ! is_valid "$name"; then
+    printf 'theme-set: unknown theme %q\n\n' "$name" >&2
+    usage >&2
+    exit 2
+  fi
+
+  if [ $here = 1 ]; then
+    printf 'theme → %s (this machine)\n' "$name"
+    apply_here "$name"
+    printf '%s\n' "$FOOTER"
+  else
+    fan_out apply "$name"
+  fi
 }
 
 main "$@"
