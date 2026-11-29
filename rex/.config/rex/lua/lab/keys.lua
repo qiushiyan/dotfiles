@@ -44,6 +44,15 @@ local root = {
 for _, dir in ipairs(DIRECTIONS) do root[#root + 1] = { "ctrl+" .. HJKL[dir], "nav", { direction = dir } } end
 bind_all(nil, root)
 
+-- Hyper (Caps Lock, which karabiner.json turns into cmd+ctrl+alt+shift) never
+-- reaches a terminal. Raycast takes the Hyper chords it has hotkeys for before
+-- Rex sees them; any other one would arrive as its ctrl key, so Caps+Z
+-- suspended the program and Caps+D would end the shell and close its pane. A
+-- function that returns true is a handled key that does nothing.
+local HYPER_KEYS = "abcdefghijklmnopqrstuvwxyz0123456789-=[]\\;',./`"
+local function swallow() return true end
+for i = 1, #HYPER_KEYS do rex.bind("cmd+ctrl+alt+shift+" .. HYPER_KEYS:sub(i, i), swallow) end
+
 -- Pane mode (prefix p) ------------------------------------------------------------------
 
 rex.mode("panes", { exclusive = true })
