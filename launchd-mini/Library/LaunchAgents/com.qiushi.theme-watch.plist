@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.qiushi.theme-watch</string>
+
+  <!-- When the terminal theme file changes, by twin carrying another
+       machine's switch or by hand, push it to the apps on this machine that
+       cannot read the file: tmux and the Rex app (theme-set --apply, a no-op
+       when it is the theme already applied here). At load it catches up on a
+       change made while the agent was not running. The watch survives the
+       rename that theme-set and twin's Unison both write by.
+       scripts/.local/bin/theme-set's header. -->
+  <key>ProgramArguments</key>
+  <array>
+    <string>/Users/qiushiyan/.local/bin/theme-set</string>
+    <string>--apply</string>
+  </array>
+
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>PATH</key>
+    <string>/Users/qiushiyan/.local/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+  </dict>
+
+  <key>WatchPaths</key>
+  <array>
+    <string>/Users/qiushiyan/.config/terminal-theme</string>
+  </array>
+
+  <key>RunAtLoad</key>
+  <true/>
+
+  <key>ThrottleInterval</key>
+  <integer>2</integer>
+
+  <key>StandardOutPath</key>
+  <string>/Users/qiushiyan/Library/Logs/theme-watch.log</string>
+
+  <key>StandardErrorPath</key>
+  <string>/Users/qiushiyan/Library/Logs/theme-watch.log</string>
+</dict>
+</plist>

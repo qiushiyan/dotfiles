@@ -49,8 +49,8 @@ carry = [
   ".config/slack",
   ".config/slack-digest",
   # The terminal theme is one choice across machines, since a Rex app paints
-  # every machine's panes: theme-set switches them all over ssh, and this
-  # brings a machine that was asleep up to the last switch.
+  # every machine's panes. theme-set syncs it on a switch; each machine's
+  # com.qiushi.theme-watch agent applies it as it arrives.
   ".config/terminal-theme",
   ".gitconfig.personal",
   # Not ~/.planlab/.env: `planlab backstage login` saves a token there that

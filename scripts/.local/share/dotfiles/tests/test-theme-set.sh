@@ -1,14 +1,15 @@
 #!/usr/bin/env bash
-# test-theme-set.sh — the cross-machine contract of theme-set and rex-theme.
+# test-theme-set.sh — the contract of theme-set, its watcher and rex-theme.
 #
-# theme-set: a switch writes the theme file and the Ghostty include on every
-# machine twin.toml lists, this one here and the others over ssh by the
-# manifest's alias, and asks each machine's rex-theme for the Ghostty name;
-# --here touches this machine alone; a machine that does not answer, or
-# whose older theme-set refuses --here, is named and makes the exit 1 while
-# the others switch; an unknown name changes nothing anywhere; --status
-# reports each machine's theme and what its Rex app paints, and exits 1 when
-# they disagree; a machine the manifest does not list never reaches ssh.
+# theme-set: a switch writes the theme file and the Ghostty include, asks
+# rex-theme for the Ghostty name, records the name as applied before the
+# file changes, and hands the file to twin; --here and a machine without
+# twin stay here; a twin sync that leaves a machine out is named and makes
+# the exit 1; an unknown name changes nothing; --apply pushes a file that
+# changed under it, once, never syncs, and refuses a name this checkout
+# lacks; --status sets the theme beside what the Rex app paints. Each
+# machine's watcher agent watches its own home's file and runs its own
+# theme-set --apply.
 #
 # rex-theme: a theme the app has is chosen by its id, one it lacks is
 # imported from its Ghostty file, and one with no file is left alone; with
@@ -17,12 +18,12 @@
 #
 # Usage: bash test-theme-set.sh [T1 T2 … R1 …]
 #
-# ISOLATION. Each machine is a directory with its own HOME; the stub ssh
-# runs the remote command there, under that HOME. PATH is the stubs plus
-# /usr/bin:/bin, so no real tmux, rex or ssh is reachable: theme-set's tmux
-# step finds no tmux, rex-theme is a logging stub in the theme-set cases and
-# the working tree's script over a stub rex and defaults in the rex-theme
-# cases. Z1 asserts the real ~/.config/terminal-theme is untouched.
+# ISOLATION. HOME is a temporary directory. PATH is the stubs plus
+# /usr/bin:/bin, so no real tmux, rex or twin is reachable: theme-set's tmux
+# step finds no tmux, and twin and rex-theme are logging stubs in the
+# theme-set cases; the rex-theme cases run the working tree's script over a
+# stub rex and defaults. Z1 asserts the real ~/.config/terminal-theme is
+# untouched.
 
 set -uo pipefail
 
@@ -51,24 +52,19 @@ ONLY=("$@")
 
 BIN="$SANDBOX/bin"
 mkdir -p "$BIN"
-ln -s "$TOOL" "$BIN/theme-set"
 ln -s "$(command -v jq)" "$BIN/jq"
-# Stub ssh: logs the call, refuses the hosts in STUB_DOWN, else runs the
-# remote command as that host, under its HOME.
-cat > "$BIN/ssh" <<'EOF'
+# Stub twin: logs the call and what the applied record and the file held
+# when it ran; answers STUB_TWIN_JSON, exiting STUB_TWIN_RC.
+cat > "$BIN/twin" <<'EOF'
 #!/bin/bash
-printf 'ssh %s\n' "$*" >> "$STUB_LOG"
-while [ $# -gt 0 ]; do case $1 in -o) shift 2 ;; -*) shift ;; *) break ;; esac; done
-host=$1; shift
-case " ${STUB_DOWN:-} " in *" $host "*) echo "ssh: connect to host $host port 22: Operation timed out" >&2; exit 255 ;; esac
-[ -d "$MACHINES/$host" ] || { echo "ssh: Could not resolve hostname $host" >&2; exit 255; }
-PATH="$MACHINES/$host/bin:$PATH" HOME="$MACHINES/$host" STUB_HOST=$host exec bash -c "$*"
+printf 'twin %s | applied=%s file=%s\n' "$*" "$(cat "$HOME/.local/state/theme-set/applied" 2>/dev/null)" "$(cat "$HOME/.config/terminal-theme" 2>/dev/null)" >> "$STUB_LOG"
+printf '%s\n' "${STUB_TWIN_JSON:-{\"items\":[{\"machine\":\"mini and mac\",\"attention\":false}]}}"
+exit "${STUB_TWIN_RC:-0}"
 EOF
-# Stub rex-theme for the theme-set cases: logs the call; --status reports
-# the theme in the machine's rex-painted file.
+# Stub rex-theme: logs the call; --status reports the theme in rex-painted.
 cat > "$BIN/rex-theme" <<'EOF'
 #!/bin/bash
-printf 'rex-theme@%s %s\n' "${STUB_HOST:-local}" "$*" >> "$STUB_LOG"
+printf 'rex-theme %s\n' "$*" >> "$STUB_LOG"
 if [ "$1" = --status ]; then
   p=$(cat "$HOME/rex-painted" 2>/dev/null || echo '(none)')
   [ "$p" = "$2" ] && { echo "$p"; exit 0; }; echo "$p (not $2)"; exit 1
@@ -77,123 +73,114 @@ echo "$1"
 EOF
 chmod +x "$BIN/"*
 export PATH="$BIN:/usr/bin:/bin"
-export MACHINES="$SANDBOX/machines"
 
-# fresh: three machines, each a HOME holding the working tree's twin.toml and
-# its own ~/.config/machine; the test runs as mini2.
 fresh() {
-    rm -rf "$MACHINES" "$SANDBOX/log"; : > "$SANDBOX/log"
-    export STUB_LOG="$SANDBOX/log"; unset STUB_DOWN STUB_HOST TWIN_MANIFEST
-    local m
-    for m in mac mini mini2; do
-        mkdir -p "$MACHINES/$m/.config/twin" "$MACHINES/$m/bin"
-        echo "$m" > "$MACHINES/$m/.config/machine"
-        cp "$REPO/twin/.config/twin/twin.toml" "$MACHINES/$m/.config/twin/twin.toml"
-    done
-    export HOME="$MACHINES/mini2"
+    rm -rf "$SANDBOX/home" "$SANDBOX/log"; mkdir -p "$SANDBOX/home/.config"; : > "$SANDBOX/log"
+    export HOME="$SANDBOX/home" STUB_LOG="$SANDBOX/log"
+    unset STUB_TWIN_JSON STUB_TWIN_RC
 }
-theme_of() { cat "$MACHINES/$1/.config/terminal-theme" 2>/dev/null || echo '(none)'; }
-include_of() { cat "$MACHINES/$1/.config/ghostty/auto/theme.ghostty" 2>/dev/null | head -n 1; }
+file() { cat "$HOME/.config/terminal-theme" 2>/dev/null || echo '(none)'; }
+applied() { cat "$HOME/.local/state/theme-set/applied" 2>/dev/null || echo '(none)'; }
+include() { head -n 1 "$HOME/.config/ghostty/auto/theme.ghostty" 2>/dev/null || echo '(none)'; }
 log() { cat "$STUB_LOG"; }
+ts() { bash "$TOOL" "$@"; }
 
 CASE=T1; if want; then
     fresh
-    out=$(theme-set night_owl 2>&1); rc=$?
+    out=$(ts night_owl 2>&1); rc=$?
     ok "T1 exit 0" 0 "$rc"
-    for m in mac mini mini2; do
-        ok "T1 $m's file" night_owl "$(theme_of $m)"
-        ok "T1 $m's Ghostty include" "theme = Night Owl" "$(include_of $m)"
-        ok "T1 $m's rex-theme asked for the Ghostty name" yes "$(has "rex-theme@$([ $m = mini2 ] && echo local || echo $m) Night Owl" "$(log)")"
-    done
-    ok "T1 mac over ssh, without prompting" yes "$(has 'ssh -o ConnectTimeout=5 -o BatchMode=yes mac theme-set --here night_owl' "$(log)")"
-    ok "T1 this machine never over ssh" no "$(has ' mini2 theme-set' "$(log)")"
-    ok "T1 each machine's answer" yes "$(has $'mac\n  tmux:    skipped (no server)\n  rex app: Night Owl' "$out")"
-    ok "T1 this machine marked" yes "$(has 'mini2 (here)' "$out")"
+    ok "T1 the file" night_owl "$(file)"
+    ok "T1 the Ghostty include" "theme = Night Owl" "$(include)"
+    ok "T1 rex-theme asked for the Ghostty name" yes "$(has 'rex-theme Night Owl' "$(log)")"
+    ok "T1 recorded as applied" night_owl "$(applied)"
+    ok "T1 twin syncs the carry target, after both are written" yes "$(has 'twin files sync home --json | applied=night_owl file=night_owl' "$(log)")"
+    ok "T1 says so" yes "$(has '  twin:    carried; each machine applies it as it arrives' "$out")"
     ok "T1 the header names the theme" "theme → night_owl" "$(printf '%s\n' "$out" | head -n 1)"
 fi
 
 CASE=T2; if want; then
     fresh
-    out=$(theme-set --here vellum 2>&1); rc=$?
+    out=$(ts --here vellum 2>&1); rc=$?
     ok "T2 exit 0" 0 "$rc"
-    ok "T2 this machine" vellum "$(theme_of mini2)"
-    ok "T2 no other machine" '(none)' "$(theme_of mac)"
-    ok "T2 no ssh" 0 "$(grep -c '^ssh ' "$STUB_LOG")"
-    ok "T2 says it is this machine only" "theme → vellum (this machine)" "$(printf '%s\n' "$out" | head -n 1)"
+    ok "T2 switched here" vellum "$(file)"
+    ok "T2 no twin" 0 "$(grep -c '^twin ' "$STUB_LOG")"
+    # The same switch on a machine without twin: a PATH with every stub but it.
+    mkdir -p "$SANDBOX/notwin"; ln -sf "$BIN/jq" "$BIN/rex-theme" "$SANDBOX/notwin/"
+    out=$(PATH="$SANDBOX/notwin:/usr/bin:/bin" ts raindrop 2>&1); rc=$?
+    ok "T2 without twin: exit 0" 0 "$rc"
+    ok "T2 switched here" raindrop "$(file)"
+    ok "T2 and says it stays here" yes "$(has 'twin:    not installed; this machine only' "$out")"
 fi
 
 CASE=T3; if want; then
-    fresh; export STUB_DOWN=mac
-    out=$(theme-set gruvbox_dark 2>&1); rc=$?
-    ok "T3 exit 1" 1 "$rc"
-    ok "T3 names the machine and why" yes "$(has 'mac: not switched: ssh: connect to host mac port 22' "$out")"
-    ok "T3 the others switch" "gruvbox_dark gruvbox_dark" "$(theme_of mini) $(theme_of mini2)"
+    fresh
+    export STUB_TWIN_JSON='{"items":[{"machine":"mini and mac","condition":"not reachable","detail":"mac did not answer","attention":true},{"machine":"mini and mini2","attention":false}]}' STUB_TWIN_RC=1
+    out=$(ts gruvbox_dark 2>&1); rc=$?
+    ok "T3 a machine twin did not reach: exit 1" 1 "$rc"
+    ok "T3 names it" yes "$(has 'not carried everywhere: mini and mac: not reachable (mac did not answer)' "$out")"
+    ok "T3 still switched here" gruvbox_dark "$(file)"
+    export STUB_TWIN_JSON='twin: error: this machine is not in the manifest' STUB_TWIN_RC=2
+    out=$(ts gruvbox_dark 2>&1); rc=$?
+    ok "T3 twin failing outright: exit 1, its line quoted" "1 yes" "$rc $(has 'not carried everywhere: twin: error: this machine is not in the manifest' "$out")"
 fi
 
 CASE=T4; if want; then
     fresh
-    # mini's checkout is behind: its theme-set takes --here for a theme name.
-    printf '#!/bin/bash\necho "theme-set: unknown theme $1" >&2; exit 2\n' > "$MACHINES/mini/bin/theme-set"
-    chmod +x "$MACHINES/mini/bin/theme-set"
-    out=$(theme-set raindrop 2>&1); rc=$?
-    ok "T4 exit 1" 1 "$rc"
-    ok "T4 names what it said" yes "$(has 'mini: not switched: theme-set: unknown theme --here' "$out")"
-    ok "T4 says what to do" yes "$(has 'twin repos pull dotfiles there' "$out")"
-    ok "T4 the others switch" "raindrop raindrop" "$(theme_of mac) $(theme_of mini2)"
+    out=$(ts no_such_theme 2>&1); rc=$?
+    ok "T4 unknown: exit 2" 2 "$rc"
+    ok "T4 nothing written" "(none) (none)" "$(file) $(applied)"
+    ok "T4 nothing called" "" "$(log)"
 fi
 
 CASE=T5; if want; then
     fresh
-    out=$(theme-set no_such_theme 2>&1); rc=$?
-    ok "T5 exit 2" 2 "$rc"
-    ok "T5 nothing written here" '(none)' "$(theme_of mini2)"
-    ok "T5 nothing sent" 0 "$(grep -c '^ssh ' "$STUB_LOG")"
+    ts --apply; rc=$?
+    ok "T5 no file: --apply does nothing" "0 " "$rc $(log)"
+    echo tokyo_night_moon > "$HOME/.config/terminal-theme"      # as twin lands it
+    out=$(ts --apply 2>&1); rc=$?
+    ok "T5 a file that changed under it: exit 0" 0 "$rc"
+    ok "T5 pushes it to the apps" "yes theme = TokyoNight Moon" "$(has 'rex-theme TokyoNight Moon' "$(log)") $(include)"
+    ok "T5 records it" tokyo_night_moon "$(applied)"
+    ok "T5 never syncs" 0 "$(grep -c '^twin ' "$STUB_LOG")"
+    ok "T5 logs the change" yes "$(has 'theme → tokyo_night_moon (the file changed)' "$out")"
+    : > "$STUB_LOG"
+    out=$(ts --apply 2>&1); rc=$?
+    ok "T5 the second run does nothing" "0  " "$rc $(log) $out"
+    : > "$STUB_LOG"; ts gruber_darker >/dev/null 2>&1; : > "$STUB_LOG"
+    ts --apply >/dev/null 2>&1
+    ok "T5 the watcher a switch wakes finds it done" "" "$(log)"
+    echo brand_new_theme > "$HOME/.config/terminal-theme"       # a newer checkout's name
+    out=$(ts --apply 2>&1); rc=$?
+    ok "T5 a name this checkout lacks: exit 2, says to pull" "2 yes" "$rc $(has 'pull dotfiles here' "$out")"
+    ok "T5 and pushes nothing" "" "$(log)"
 fi
 
 CASE=T6; if want; then
     fresh
-    for m in mac mini mini2; do echo gruber_darker > "$MACHINES/$m/.config/terminal-theme"; echo gruber-darker > "$MACHINES/$m/rex-painted"; done
-    out=$(theme-set --status 2>&1); rc=$?
-    ok "T6 agreeing machines: exit 0" 0 "$rc"
-    ok "T6 one line each" 3 "$(printf '%s\n' "$out" | grep -c 'gruber_darker  rex app gruber-darker$')"
-    ok "T6 no verdict line" 3 "$(printf '%s\n' "$out" | grep -c .)"
-    ok "T6 in manifest order" "mac mini mini2" "$(printf '%s\n' "$out" | awk '{print $1}' | paste -sd' ' -)"
+    echo gruber_darker > "$HOME/.config/terminal-theme"; echo gruber-darker > "$HOME/rex-painted"
+    out=$(ts --status 2>&1); rc=$?
+    ok "T6 agreeing: exit 0" "0 yes" "$rc $(has $'theme:   gruber_darker\nrex app: gruber-darker' "$out")"
+    echo 'TokyoNight Moon' > "$HOME/rex-painted"
+    out=$(ts --status 2>&1); rc=$?
+    ok "T6 an app painting another theme: exit 1" 1 "$rc"
+    ok "T6 shows it and the fix" yes "$(has $'rex app: TokyoNight Moon (not gruber-darker)\nthe app paints another theme: theme-set gruber_darker' "$out")"
+    rm "$HOME/.config/terminal-theme"; echo gruber-darker > "$HOME/rex-painted"
+    out=$(ts --status 2>&1); rc=$?
+    ok "T6 no file is the default" "0 yes" "$rc $(has 'theme:   gruber_darker (no file)' "$out")"
 fi
 
 CASE=T7; if want; then
-    fresh
-    for m in mac mini mini2; do echo gruber_darker > "$MACHINES/$m/.config/terminal-theme"; echo gruber-darker > "$MACHINES/$m/rex-painted"; done
-    echo 'TokyoNight Moon' > "$MACHINES/mini/rex-painted"
-    out=$(theme-set --status 2>&1); rc=$?
-    ok "T7 an app painting another theme: exit 1" 1 "$rc"
-    ok "T7 shows what it paints" yes "$(has 'mini   gruber_darker  rex app TokyoNight Moon (not gruber-darker)' "$out")"
-    echo night_owl > "$MACHINES/mac/.config/terminal-theme"; echo 'Night Owl' > "$MACHINES/mac/rex-painted"
-    out=$(theme-set --status 2>&1); rc=$?
-    ok "T7 machines on two themes: exit 1" 1 "$rc"
-    ok "T7 says they disagree" yes "$(has 'the machines disagree' "$out")"
-fi
-
-CASE=T8; if want; then
-    fresh
-    for m in mac mini; do echo gruber_darker > "$MACHINES/$m/.config/terminal-theme"; done
-    for m in mac mini mini2; do echo gruber-darker > "$MACHINES/$m/rex-painted"; done
-    out=$(theme-set --status 2>&1); rc=$?
-    ok "T8 no file is the default, and agrees: exit 0" 0 "$rc"
-    ok "T8 and says there is no file" yes "$(has 'mini2  gruber_darker (no file)  rex app gruber-darker' "$out")"
-    export STUB_DOWN=mini
-    out=$(theme-set --status 2>&1); rc=$?
-    ok "T8 a machine that does not answer: exit 1" 1 "$rc"
-    ok "T8 is named" yes "$(has 'mini   no report: ssh: connect to host mini' "$out")"
-fi
-
-CASE=T9; if want; then
-    fresh
-    echo elsewhere > "$HOME/.config/machine"
-    out=$(theme-set forest_night 2>&1); rc=$?
-    ok "T9 an unlisted machine: exit 0" 0 "$rc"
-    ok "T9 switches here" forest_night "$(theme_of mini2)"
-    ok "T9 reaches no one" 0 "$(grep -c '^ssh ' "$STUB_LOG")"
-    ok "T9 and says so" yes "$(has 'it alone was reached' "$out")"
+    for m in mac mini mini2; do
+        f="$REPO/launchd-$m/Library/LaunchAgents/com.qiushi.theme-watch.plist"
+        ok "T7 $m's watcher is a valid plist" yes "$(plutil -lint -s "$f" >/dev/null 2>&1 && echo yes || echo no)"
+        prog="$(plutil -extract ProgramArguments.0 raw -o - "$f" 2>/dev/null) $(plutil -extract ProgramArguments.1 raw -o - "$f" 2>/dev/null)"
+        watch=$(plutil -extract WatchPaths.0 raw -o - "$f" 2>/dev/null)
+        path=$(plutil -extract EnvironmentVariables.PATH raw -o - "$f" 2>/dev/null)
+        h=${watch%/.config/terminal-theme}
+        ok "T7 $m's watcher watches a home's theme file" yes "$([ "$h" != "$watch" ] && [ -n "$h" ] && echo yes || echo no)"
+        ok "T7 $m's watcher runs that home's theme-set --apply" "$h/.local/bin/theme-set --apply" "$prog"
+        ok "T7 $m's watcher finds rex-theme, rex, tmux and jq" yes "$(case $path in "$h/.local/bin:/opt/homebrew/bin:"*) echo yes ;; *) echo no ;; esac)"
+    done
 fi
 
 # ---- rex-theme, the working tree's, over a stub rex and defaults ----------
