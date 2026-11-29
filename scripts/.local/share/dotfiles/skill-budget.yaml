@@ -185,7 +185,7 @@ skills:
   # EVIDENCE.md, 2026-11-16)
   # 11-16, later: the Read-first trigger names its three cases (+20)
   write-spec: {body: 1197, total: 6231}
-  add-theme: {body: 1433, total: 2031}
+  add-theme: {body: 1432, total: 2030}
   rex: {body: 65, total: 65}
   # raised 2026-11-06: routes for work with no prototype (2 of 7 uses) and the closing
   # prep-for-prod pass (asked for by hand in 4 of 7); planlab specifics moved to the README
