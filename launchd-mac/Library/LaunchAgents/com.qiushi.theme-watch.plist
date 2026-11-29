@@ -5,12 +5,14 @@
   <key>Label</key>
   <string>com.qiushi.theme-watch</string>
 
-  <!-- When the terminal theme file changes, by twin carrying another
-       machine's switch or by hand, push it to the apps on this machine that
-       cannot read the file: tmux and the Rex app (theme-set --apply, a no-op
-       when it is the theme already applied here). At load it catches up on a
-       change made while the agent was not running. The watch survives the
-       rename that theme-set and twin's Unison both write by.
+  <!-- When the terminal theme file changes, by a sync tool carrying another
+       machine's switch, by hand, or by theme-set itself, bring the apps on
+       this machine that cannot read the file (tmux, the Rex app) to it with
+       theme-set --apply, which leaves an app that already matches alone.
+       theme-set is watched too: the pull that brings a theme name this
+       checkout lacked applies the waiting file. At load it catches up on
+       whatever changed while the agent was not running. The watch survives
+       the temp-and-rename that theme-set and Unison both write by.
        scripts/.local/bin/theme-set's header. -->
   <key>ProgramArguments</key>
   <array>
@@ -27,6 +29,7 @@
   <key>WatchPaths</key>
   <array>
     <string>/Users/qiushi/.config/terminal-theme</string>
+    <string>/Users/qiushi/dotfiles/scripts/.local/bin/theme-set</string>
   </array>
 
   <key>RunAtLoad</key>

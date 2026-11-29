@@ -20,16 +20,22 @@
 # also selects it. Driving the app from outside needs Remote Control (Rex
 # Settings > Rex Server). An app that is not running reads its settings when
 # it opens, so a theme it has is written into the painted slot there instead.
-# An app that runs but is not attached to this machine's server, or one that
-# lacks the theme while closed, is left alone: one line says so, and the exit
-# is 0.
+#
+# Exit 0 when the app paints NAME (already, or now), or when Rex.app is not
+# installed here; exit 1 when it is installed and could not be brought to
+# NAME (closed and lacking the theme, not attached to this machine's server,
+# the theme file missing, the app refusing), with one line saying why, so
+# theme-set reports the failure and a later --apply retries it.
 #
 # The other machines' apps can be attached to this server too, which makes
 # the default client ambiguous, so the target is this machine's app: the app
 # client on the unix socket (a remote one arrives over tailscale).
 set -u
 
-GHOSTTY_THEMES=("$HOME/.config/ghostty/themes" "${REX_THEME_BUNDLED:-/Applications/Ghostty.app/Contents/Resources/ghostty/themes}")
+REX_APP=${REX_APP:-/Applications/Rex.app}
+# Every theme theme-set names has its file in the ghostty package, so an
+# import never needs Ghostty.app.
+THEME_FILES="$HOME/.config/ghostty/themes"
 
 # "<painted name>\t<painted slot's key>\t<id of NAME, or empty>": what the
 # app paints now, the setting that holds it, and whether NAME is among its
@@ -58,40 +64,39 @@ if [ "${1:-}" = --status ]; then status=1; shift; fi
 name=${1:-}
 [ -n "$name" ] || { echo "usage: rex-theme [--status] NAME" >&2; exit 2; }
 
+[ -d "$REX_APP" ] || { echo "not installed"; exit 0; }
+IFS=$'\t' read -r painted key id < <(app_themes "$name")
+
 if [ $status = 1 ]; then
-  IFS=$'\t' read -r painted _ < <(app_themes "$name")
   if [ "$painted" = "$name" ]; then printf '%s\n' "$painted"; exit 0; fi
   printf '%s (not %s)\n' "${painted:-(unknown)}" "$name"; exit 1
 fi
 
+[ "$painted" = "$name" ] && { printf '%s (already)\n' "$name"; exit 0; }
+fail() { printf 'not switched (%s)\n' "$1"; exit 1; }
+
 # A closed app reads its settings when it opens: write the painted slot.
 if ! pgrep -qf '/Rex\.app/Contents/MacOS/Rex$'; then
-  IFS=$'\t' read -r _ key id < <(app_themes "$name")
-  [ -n "$id" ] || { printf 'unchanged (the app is closed and lacks %s; open it and switch again)\n' "$name"; exit 0; }
-  defaults write com.superlogical.rex "$key" -string "$id" && printf '%s (saved; the app is closed)\n' "$name"
+  [ -n "$id" ] || fail "the app is closed and lacks $name; open it, then theme-set --apply"
+  defaults write com.superlogical.rex "$key" -string "$id" || fail "could not write the app's settings"
+  printf '%s (saved; the app is closed)\n' "$name"
   exit 0
 fi
 
-command -v rex >/dev/null 2>&1 || { echo "unchanged (no rex)"; exit 0; }
-rex --autostart=false --timeout 2s whoami >/dev/null 2>&1 || { echo "unchanged (no Rex server)"; exit 0; }
+command -v rex >/dev/null 2>&1 || fail "no rex CLI"
+rex --autostart=false --timeout 2s whoami >/dev/null 2>&1 || fail "no Rex server"
 
 app=$(rex --autostart=false --timeout 2s client ls --json 2>/dev/null | jq -r '
   [.clients[] | select(.info.kind? == "app" and .principal.transport? == "unix")
    | .client_id][0] // empty')
-[ -n "$app" ] || { echo "unchanged (no local Rex.app attached)"; exit 0; }
+[ -n "$app" ] || fail "the app is not attached to this machine's server"
 
-IFS=$'\t' read -r _ _ id < <(app_themes "$name")
 if [ -n "$id" ]; then
   how="" args=(client.theme.change "name=$id")
 else
-  file=""
-  for d in "${GHOSTTY_THEMES[@]}"; do [ -f "$d/$name" ] && { file="$d/$name"; break; }; done
-  [ -n "$file" ] || { printf 'unchanged (the app lacks %s and no Ghostty theme file has that name)\n' "$name"; exit 0; }
-  how=" (imported)" args=(client.theme.import "path=$file")
+  [ -f "$THEME_FILES/$name" ] || fail "no theme file $THEME_FILES/$name"
+  how=" (imported)" args=(client.theme.import "path=$THEME_FILES/$name")
 fi
 
-if out=$(rex --autostart=false -C "$app" do "${args[@]}" 2>&1); then
-  printf '%s%s\n' "$name" "$how"
-else
-  printf 'unchanged (%s)\n' "$(printf '%s' "$out" | tail -1)"
-fi
+out=$(rex --autostart=false -C "$app" do "${args[@]}" 2>&1) || fail "$(printf '%s' "$out" | tail -1)"
+printf '%s%s\n' "$name" "$how"

@@ -49,7 +49,8 @@ carry = [
   ".config/slack",
   ".config/slack-digest",
   # The terminal theme is one choice across machines, since a Rex app paints
-  # every machine's panes. theme-set syncs it on a switch; each machine's
+  # every machine's panes. A switch reaches the others with the next sync
+  # (twin files sync home, or the hourly tick); each machine's
   # com.qiushi.theme-watch agent applies it as it arrives.
   ".config/terminal-theme",
   ".gitconfig.personal",
