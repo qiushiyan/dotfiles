@@ -62,9 +62,9 @@ drive record note --session summary-decisions 'Done when, as its design settled:
 A better check for the same outcome is a default taken; a goal that
 changes what the user gets is a design question like any other.
 
-**A critical question** (the pipeline doc's § Who decides, with its
-examples on both sides), whether the session marked it or you judge it so,
-goes to the user at once, in a message of its own that says it is critical.
+**A critical question** is yours to judge, by the pipeline doc's § Who
+decides and its examples on both sides. It goes to the user at once, in a
+message of its own that says it is critical.
 The session builds on its recommendation like any other, and its merge
 waits for that answer.
 
@@ -156,9 +156,9 @@ Ask:
 
 Every PR gets a strategic review once its code review is handled (stage 9),
 unless the build session's report opts out on stage 9's terms and its diff
-bears them out. The review session has read the whole change, so it folds
-the findings in and merges; the builder's part ends when it starts. It
-opens on the default model; Fable only when the user asks. Merging and
+bears them out. The review session has read the whole change, so it
+folds the findings in and merges, each when you send that step; the builder's
+part ends when it starts. It opens on the default model; Fable only when the user asks. Merging and
 releasing are yours unless the user says "hold merges":
 
 ```bash
@@ -167,7 +167,8 @@ drive open sr-summary-decisions --dir ~/dev/planlab/main --goal 'Review #9531 be
 drive open sr-summary-decisions --model fable …    # only when the user asks for Fable; --effort xhigh only when asked too
 drive send summary-decisions@… --snippet recap
 drive close summary-decisions@… --asks-to sr-summary-decisions    # its open asks follow the change; its branch and worktree wait for the cleanup after the merge
-drive send sr-summary-decisions@… "F3: <the user's answer>. Fold it in."   # only to a review that left a finding unfolded for the user
+drive send sr-summary-decisions@… 'Fold all in, minors included. I agree with your recommendations; I answer F4 before the merge.'   # on its report; F4 its design question, asked
+drive send sr-summary-decisions@… "F3: <the user's answer>. Fold it in."   # a finding that waited for the user
 drive send sr-summary-decisions@… --snippet merge-when-ready --hold release "Its one red check is the advisory every branch fails. If #9531's merged record has no marker for its owed read, add one on develop in a docs PR and merge it."
 drive send sr-summary-decisions@… --snippet recap
 ```
@@ -196,10 +197,9 @@ drive send sr-summary-decisions@… --snippet recap
 - **A docs pass runs before every merge**, the emergency merge included.
 - **Owed reads and gated checks** run as soon as there is enough data, not
   at their deadline; when clean, go straight on to the merge.
-- **The strategic review folds its own findings** when you opened it, and
-  reports after the fold. Relay to the user only a finding the review calls
-  foundational or could recommend nothing on, or an unrun check its verdict
-  rests on; each holds the merge.
+- **A strategic review stops at its report,** and you send the fold (stage
+  9), in a step that names what waits for the user. It holds the merge, and
+  the rest folds meanwhile.
   Close the builder once its `sr-` session opens, as above. The fold counts toward
   the code review's churn budget, so the merge step after it adds `If the
   review stops on churn, that's my fold: continue with --churn-ok.`

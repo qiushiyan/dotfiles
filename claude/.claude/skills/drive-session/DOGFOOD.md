@@ -58,7 +58,7 @@ You are dogfooding <what changed> before <it reaches the live bot>. <What the la
 
 Read these in full at the start of every run, and trust them and drive's messages over what you remember of earlier runs:
 - <skill dir>/BOT.md (you are the bot it describes), or <skill dir>/SESSION.md (you are the session it describes)
-- SKILL.md and NOTICE.md in the same folder
+- SKILL.md in the same folder
 - <dotfiles checkout>/docs/session-pipeline.md
 
 Your test world:

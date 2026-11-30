@@ -7,8 +7,7 @@ argument-hint: "[which sessions, e.g. windows 1-4] [what each should do; unsaid,
 
 # Drive sessions
 
-The user names Claude Code sessions running in Rex, often by window number,
-and goes away, usually overnight. You are the hands at the keyboard: when a
+The user names Claude Code sessions running in Rex and goes away, usually overnight. You are the hands at the keyboard: when a
 session finishes a stage, send it the next one the way the user would, until
 each reaches its finish or needs something only the user can give. What the user said for a session decides what it runs; what they left unsaid
 follows `~/dotfiles/docs/session-pipeline.md`, which owns the stages, the
@@ -19,8 +18,8 @@ for itell ones. Your driver file says how you wait and remember
 ([`SESSION.md`](SESSION.md) or [`BOT.md`](BOT.md));
 [`REPORTING.md`](REPORTING.md), how you write to the user.
 
-Done is every named session at its finish or parked on something only the
-user can give, and the report written.
+Done is every named session at its finish, parked on something only the
+user can give, or theirs for now, and the report written.
 
 ## Your tool
 
@@ -28,27 +27,25 @@ user can give, and the report written.
 
 ```bash
 drive batch new 2026-10-23                  # once per batch
-drive status                                # every session: state, stage, PR, wake, view
-drive read e8fec0                           # a window the user named, by its block: reply and view
-drive send e8fec0@3fa91c07 --as search --snippet land-pr   # the first send brings window 1 in as search
-drive read search                           # from then on, by label
-drive listen                                # how a Claude Code driver is woken (SESSION.md)
+drive status                                # every session: state, stage, PR, wake, view; then the user's others
+drive adopt e8fec0 --as search              # brings window 1 in as search
+drive send search@3fa91c07 --snippet land-pr
+drive read search
+drive listen                                # how a Claude Code driver is woken
 ```
 
 `drive --help` and each command's `--help` name the commands, flags and the
 words status prints. A refusal, failure or wake that leaves something to do
-ends with `next:`, the command to run as things stand; whether that step
-still makes sense is yours. Reach a session only through drive: a key or a
+ends with `next:`; whether that step still makes sense is yours. Reach a session only through drive: a key or a
 close sent through `rex`, or a kill, skips the view it was decided on and
 the record. What drive cannot do, park and note.
 
 ## How a drive runs
 
-1. **Survey every named session before asking anything**, by its block until
-   it joins the batch: `drive read e8fec0 --prompts 10` shows what it was
-   told (open any brief a prompt points at), `drive read e8fec0` where it
-   stopped, `claude-steps summary e8fec0` its stages, commits and PRs.
-   Settle each one's finish, path and stage, whether that stage is done,
+1. **Survey every named session before asking anything:** `drive adopt`
+   prints what it was told (open any brief a prompt points at), where it
+   stopped, and its stages, commits and PRs; record its goal from that
+   (`drive record goal`). Settle each one's finish, path and stage, whether that stage is done,
    what it waits on, and which sessions share a worktree or close out into
    the same main checkout. What a session was told ("pause
    before phase 5 until I name the workspaces") outranks the pipeline.
@@ -56,21 +53,18 @@ the record. What drive cannot do, park and note.
    line per session, the defaults you take, what waits for them. Ask only
    what blocks a session, and hold that session only at the step that needs
    the answer. Record the plan (`drive record note 'plan: …'`), post it,
-   then arm the five-minute veto (`drive timer 300 veto`) with nothing
+   then arm the veto (`drive timer 300 veto`) with nothing
    sent. A later answer counts from then on.
 
    <example>
    - **1 · pool-drain** (heavy): onboarded → consult-design → /write-spec and the build on its recommendations, review and verify, land-pr, strategic review → merged and released once you have answered its design questions. Defaults: Q1 oldest first, Q2 no flag.
-   - **2 · cache-hits**: review folded in → land-pr, strategic review → merged and released.
-   - **3 · zsh-faster** (dotfiles): built → review-then-closeout → merged and synced.
 
    **Needs you:** window 1's experiment wants workspaces loopy-drain-a and loopy-drain-b; it builds and reviews without them and stops before the experiment.
    Sending starts in 5 minutes; reply to change any of this.
    </example>
 3. **Drive** each session as its turns end (§ Each step). After a compaction
-   or reset, `drive status`, `drive log` and `claude-steps summary BLOCK…` are
-   your memory: what you sent, what is in flight, what the user granted, what
-   ran. Decide from them and from the sessions, never from what you remember.
+   or reset, decide from `drive status`, `drive log`, `claude-steps summary
+   BLOCK…` and the sessions, never from what you remember.
 4. **Report** (§ Report).
 
 ## Each step
@@ -97,8 +91,8 @@ span its builder and its reviewer.
   drive send pool-drain@… /compact                   # once that turn ends
   drive send pool-drain@… --snippet implement-spec   # once the compaction ends
   ```
-- **A light session may write its own short spec** without `/write-spec`
-  once its design converges, then build: leave it.
+- **A light session may write its own short spec** without `/write-spec`,
+  then build: leave it.
 - **Hold what is the user's at the step that needs it.** Something the
   pipeline doc's § Who decides asks the user stops only the work that depends on it,
   so the step names what waits: `--snippet implement-spec "D3, which you
@@ -112,18 +106,34 @@ span its builder and its reviewer.
   user's to answer: park the session `--until` you should look again.
 - **A session back from a Rex restart** lost every background job and agent
   it ran, and a turn the restart cut short wakes `interrupted`. Its next
-  step says so: `Rex restarted and ended this session mid-turn; any
-  background jobs or agents it was waiting on are gone. Continue from where
-  you stopped.`
+  step says so: `Rex restarted and ended this session mid-turn;
+  its background jobs and agents are gone. Continue from where you stopped.`
 - **A check that comes back blocked or inconclusive**, from a session or the
   Browser Test bot, goes back once with what passing looks like exactly (the
   click path, the expected value) before it reaches the user as a failure.
 - **A route that has the user act** (a login, a role) reaches them with
   what follows it checked (a dry run) or named unprovable until then; else
-  it goes back once: a route read from one layer of code costs them the
-  act and fails at the next guard.
+  it goes back once: a route read from one layer fails at the next.
 - **Halt the drive** when a secret was exposed or shared state damaged:
   send nothing more, note what still runs, and lead the report with it.
+
+## Taking over and giving back
+
+```bash
+drive adopt 450787 --as cut-turn   # at once, mid-turn too, as nothing is typed
+drive yield cut-turn 'asking it some questions before its consult'   # they want it to themselves a while
+drive adopt cut-turn               # they are done: go on from what it prints was said
+```
+
+- **What they settled with it stands.** Go on from its stage, and record how
+  they said it finishes as a note on it, not a grant. For one handed over
+  mid-drive, say in one message what you send as each part ends and the
+  defaults you take; no veto.
+- **Words typed in its window, not by drive,** may be the user's: read them
+  before its step, and record an ask they answered there. Where they leave
+  the user mid-conversation, yield it and tell them so.
+- **A session they said they will start** is theirs to start: adopt it when
+  they say.
 
 ## Acting and asking
 
@@ -132,8 +142,7 @@ mutations of production data, and what only they can do. What its § Who
 decides hands over is yours or a session's, cleanup, a gate's evidence and
 a strategic review included, and what it puts out of reach stays there. An
 ask they did not need holds its work until they next look, often hours
-later. Do the rest and list it under **Done without asking** so they can
-reverse it:
+later. Do the rest and list it under **Done without asking**:
 
 - the closeout once the merge or deploy it waits on has happened, the
   follow-up cards sessions recommend, your own waits;
@@ -162,8 +171,8 @@ drive record note --session search 'Decided: per-hit ranks stay out of this mile
 ```
 
 A prompt is a step too: approve what the pipeline doc's § Who decides hands
-to sessions, such as an edit in the session's own change or a read of
-production, and deny the rest. A deny ends the turn, so its next step is
+to sessions, such as an edit in the session's own change, a read of
+production or the option a question recommends, and deny the rest. A deny ends the turn, so its next step is
 yours to send.
 
 Authority the user hands over beyond the pipeline doc's § Who decides ("run
@@ -194,9 +203,10 @@ by its key, in its own step: named in your words ("then go on to land-pr")
 it loses the snippet's stops, and the session merges unreviewed. Write
 anything else as the user would type it: first person, their
 words where they gave them and nothing they did not say, beyond the
-session's own recommendation or what waits for the user. The notice told
-the session that someone else sends its steps, so a step names nothing
-of you, the chat or the batch's record:
+session's own recommendation or what waits for the user. The session takes
+it for the user typing, so a step names nothing of you, the chat or the
+batch's record, and agreeing to its recommendations grants all of them: name
+what stays theirs.
 
 <example type="avoid">
 Qiushi's answers to the design checkpoint (A2): he agrees with all your recommendations.
@@ -221,14 +231,12 @@ drive send pool-drain@… '/strategic-review 9531 @/tmp/sr-prompt.md'   # @ atta
   where it stops, as drive adds the rest. Every session carries a goal (a
   note's `goal:` line), for a user who remembers the product but not the
   session; record it again only when its purpose or scope changes. Its label
-  names its Rex tab, so name its work, never a number like `S1`; join a
-  window under its tab's name.
+  names its Rex tab, so name its work; adopt a window under its tab's name.
 
   ```bash
   drive open closing-reads --dir ~/dev/planlab/main --from ~/dev/.handoffs/planlab-main/_batches/2026-11-12/closing-reads.md 'This turn is onboarding only.'
-  drive open sonnet-failover --dir ~/dev/planlab/main --brief model-failover-sonnet-5-5-first --goal '…'   # a brief in ~/dev/.handoffs the user names
+  drive open sonnet-failover --dir ~/dev/planlab/main --brief model-failover-sonnet-5-5-first --goal '…'   # a brief the user names
   drive open grep-blank-lines --dir ~/dev/planlab/main --goal '…' --file /tmp/grep-blank-lines-start.md   # first line: /pl-loopy-debug 4be17c02 — <what was reported>
-  drive record goal P0 '…'   # a session that joined on a send, or has none
   ```
 - A key that resolves to another project's file is a stop, not a fallback.
 - A brief one session wrote to start another is acted on before you get a
@@ -272,8 +280,7 @@ read owed after the merge is recorded at closeout instead (PLANLAB.md § After
 the PR). Any send ends a park, so the recap goes first. A session parked
 only to wait for another session's hold gets its recap at its own finish.
 Build the report from the recaps and the record (`drive log`, `drive
-metrics`). The user meets every id in it cold, and an item they cannot
-decide from costs a round trip, so each item stands alone:
+metrics`). The user meets every id in it cold, so each item stands alone:
 
 <example>
 **Needs you**
@@ -282,8 +289,7 @@ decide from costs a round trip, so each item stands alone:
 **Done without asking**
 - Closed #9254's block and removed its worktree `run-state/adoption-and-parks`.
 - Filed QIU-280, a backlog card: importPlan charges each edit row a flat 1 KiB, about a third of its real size.
-- Kept per-hit ranks out of Search's first milestone, as it recommended. Building them now would add a day for a comparison the second round already explained. Say so to bring them back.
-- Left the `qiu-272` block open: its input box holds an unsent line.
+- Kept per-hit ranks out of Search's first milestone, as it recommended. Building them now would add a day. Say so to bring them back.
 
 **Waiting on time**
 - Thu 22 Oct: #9255's production read of the lane ceiling.
@@ -297,7 +303,7 @@ decide from costs a round trip, so each item stands alone:
   a choice with the option passed over, and what you left in place and why.
 - **Waiting on time:** reads or checks owed on a date.
 - **A section per session,** by window and label:
-  - where it ended: finished (the PR, how its code review ended, the merge
+  - where it ended: with the user, finished (the PR, how its code review ended, the merge
     and install, or the recap alone), parked (on what), or halted (what
     happened, what still runs);
   - its recap quoted, cut only of what Needs you says and what you have
@@ -305,11 +311,10 @@ decide from costs a round trip, so each item stands alone:
   - the stages sent, the defaults taken, and any step that reached into
     what is the user's.
 
-A message before the end, such as a decision a session parked on, takes the
-same shape with only the sections that have something in them.
+A message before the end takes the same shape, with only the sections that
+have something in them.
 
 When the user asks where a session stands, what it found, or whether a
 question still waits on them, read first (`drive read`, its recap,
 `claude-steps summary BLOCK`, `drive status`) and answer from that, even when
-their question assumes the answer: consults and spikes change course, so an answer
-from a brief or your plan can sound current and be wrong.
+their question assumes the answer: consults and spikes change course.

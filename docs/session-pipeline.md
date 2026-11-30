@@ -104,9 +104,12 @@ says, which for most is `main`. `~/dotfiles` commits on `main`, and its
    `handle-review` is one round of the review handling alone, for when the
    user runs the loop.
 9. **Strategic review** (planlab, by default). `strategic-review-brief` has
-   the build session write the reviewer's prompt, and a fresh session, on
-   Fable when a driver opens it, runs `/strategic-review <PR>`, folds its
-   findings in and merges. A change
+   the build session write the reviewer's prompt, and a fresh session
+   runs `/strategic-review <PR>` and stops at its report. Told to, it folds
+   in all its findings, minors included, a design question as recommended
+   and asked; one it could recommend nothing on, or an unrun check its
+   verdict rests on, waits for the user. Its merge is a step of its own. A
+   change
    skips it when it is contained and isolated, touches no production path,
    and is a simple fix its own review round has settled; the build session
    says so in its report. Elsewhere it runs on a PR the user names, or in an
@@ -202,9 +205,8 @@ the recap where no PR follows.
 ## Who decides
 
 The one home for who decides what, whether the user drives a session by
-hand or `drive-session` drives a batch; the snippets, the driver and its send
-preamble (`claude/.claude/skills/drive-session/NOTICE.md`) follow it. The
-user steps in at two kinds of moment. Everything else the session or the
+hand or `drive-session` drives a batch; the snippets and the driver follow
+it. The user steps in at two kinds of moment. Everything else the session or the
 driver does on its own judgment and reports.
 
 **Ask the user**, holding the work only at the step that would act on the
@@ -221,9 +223,9 @@ the user comes back to everything else done.
   comes back the same way: a review finding the session judges
   foundational, or a design objection it rebutted.
 
-  **A critical question** is marked as one and asked at once, on its own.
-  The session still builds on its recommendation, and the merge waits for
-  the user's agreement. It is a question someone will have built on the
+  **A critical question** is asked at once, on its own, and said to be one:
+  in a driven batch the driver judges which are. The session still builds on
+  its recommendation, and the merge waits for the user's agreement. It is a question someone will have built on the
   answer to by the time it could be changed: customers who form a habit or
   a workflow around it, data stored in its shape, later work that assumes
   it. The test: if the answer changed a month after it ships, who would
@@ -241,8 +243,8 @@ the user comes back to everything else done.
     line; one pull request or two, and which carries a fix; a known limit
     accepted and recorded; behaviour on a path no customer takes yet.
 
-  These are examples to reason from, on both sides: the session judges
-  each case, and one or two critical questions in a batch is usual.
+  These are examples to reason from, on both sides: judge each case, and
+  expect one or two critical questions in a batch.
 - **Mutations of production data**: SQL, a script or a backfill run against
   a production database; a write in a customer's workspace or data; a change
   to production infrastructure, such as taking down or resizing a tier; and a

@@ -16,13 +16,9 @@ would make the design simpler.
 
 The deliverable is one report the user decides from: is it ready, what must
 change before merge, and what would make it better. Report every problem
-you can point at code for, minor ones included. By hand, the user sorts
-them and usually answers "fold these in", in this same session: change no
-code until then. When the session's first message says someone else sends
-your steps while the user is away, do not stop there: fold on your own
-recommendations, then end the turn on the report as it now stands, led by
-any finding you could recommend nothing on, which stays unfolded.
-[Folding the findings in](#folding-the-findings-in) says how to build it.
+you can point at code for, minor ones included. The user sorts them and
+usually answers "fold these in", in this same session: change no code until
+then. [Folding the findings in](#folding-the-findings-in) says how to build it.
 
 ## How to work
 
@@ -82,7 +78,9 @@ moderate is fixed before merge, minor is optional) and its class tag from the ba
 (file:line), the evidence, and how it was confirmed. Give the fix,
 including the reshape when one would make the problem disappear, and name the callers and invariants the
 fix changes, since a right finding with a wrong fix still ships a defect.
-Answer the questions the opening message asks; if one does not fit this
+Mark one that turns on what the product should do, or disputes the design's
+premise, as the user's to decide, with your recommendation or that you have
+none. Answer the questions the opening message asks; if one does not fit this
 PR, say so and answer the nearest question that does.
 
 Then two lists, each omitted when empty: **Investigate** and **Known

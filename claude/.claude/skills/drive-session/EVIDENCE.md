@@ -11,7 +11,7 @@ bot follows `DOGFOOD.md`.
   hold the judgment** (10-22). A mechanism a message states is not explained
   again here.
 - **Who decides what lives in one place,** the pipeline doc's § Who decides
-  (10-27); the notice and the project files follow it.
+  (10-27); the project files follow it.
 - **A step is written as the user would type it** (10-29).
 - **A wake is a paid run, paced in drive** (11-02).
 - **A session follows its own worktree; no slash command moves it** (11-07).
@@ -27,8 +27,17 @@ bot follows `DOGFOOD.md`.
   PLANLAB.md's checkpoint keeps the reason beside the rule: with it cut as
   a duplicate of the pipeline doc's, a driver parked its session at the
   design in 2 of 15 replays, and in none of 15 with it.
-- **A strategic review a driver opened folds its own findings** (11-10); by
-  hand it still stops at its report.
+- **A driven session is told nothing of being driven** (11-30, the user's
+  word, replacing the notice every first step carried): it is talked to as
+  the user would by hand, so it behaves as it does by hand.
+- **A strategic review stops at its report, and the driver sends the fold**
+  (11-30, the user's word, replacing 11-10's fold on its own). Told nothing,
+  it stops: 40 of 44 the user opened by hand did.
+- **Adopt and yield are the two ways a session changes hands** (11-30): the
+  user says it in words, adopting types nothing so it works mid-turn, and
+  while the user has a session no wake of it reaches the driver and no
+  action of the driver's reaches it. Nothing yields on its own: drive names
+  what was typed in a window since the last step, and the driver judges.
 - **A strategic review a driver opens runs on the default model; Fable,
   and `--effort xhigh`, only when the user asks** (11-27, the user's word,
   replacing 11-10's Fable by default).
@@ -45,10 +54,11 @@ bot follows `DOGFOOD.md`.
   notes live in the handoffs clone, and a claim older than today is a lead
   until it is measured. The session-facing words are planlab snippets, which
   a driver may adapt (the user's word).
-- **A critical design question is marked, asked at once on its own, and
-  still built on; its merge waits** (11-11, the user's choice after batch
-  11-10 ran that way and a morning under the hold). Critical is a principle
-  the session judges, with examples on both sides: someone will have built
+- **A critical design question is asked at once on its own, and still built
+  on; its merge waits** (11-11, the user's choice after batch 11-10 ran that
+  way and a morning under the hold). Critical is a principle the driver
+  judges alone (11-30: sessions stop marking, and no global rule takes it
+  up), with examples on both sides: someone will have built
   on the answer by the time it could be changed. The build stops only for a
   question with no recommendation and at a prototype's variants. See open
   comparison 7.
@@ -129,16 +139,25 @@ adding more.
    planned batches. Also count start notes a session found wrong at pickup.
    Drop the third session if its report changes nothing the user notices
    twice running.
-7. **Critical questions.** Per batch: asks marked critical against all
-   design asks, and how many the user took as recommended. Baseline, batch
-   11-10 on the wording before the principle: 8 marked of 51 asks, 7 kept as
-   built. Fresh readers on that batch's 22 design questions marked 5, 5 and
-   5 with the principle alone and 3, 3 and 2 with examples on both sides.
-   Revise the wording if a batch marks more than about three. Owed: a
-   replay of `q-critical-question` and `q-checkpoint-mixed` (`skill-evals`
-   `cases/drive-step`) on an arm rebuilt from the landed files; the mini's
-   accounts had no room on 11-11. The same behaviour on earlier wording
-   replayed 5 of 5 (`next-batch-2`).
+7. **What the notice was holding.** Predicate, over the next two batches:
+   driven sessions that stop and wait where the pipeline doc's § Who decides
+   hands them the choice, and stops that leave a question with no
+   recommendation. Baseline with the notice, two batches to 11-30: 36 of 39
+   driven stops that left a question carried a recommendation, against 100
+   of 118 by hand. Put the sentence that earns it into the first step, not
+   into a file every session reads, if driven stops fall below the by-hand
+   share.
+8. **What an adoption costs.** Predicate: commands from the user's words to
+   the session's wake being armed, and minutes it stood outside the batch.
+   Baseline, 11-28: 11, 32 and 35 minutes for three adopted mid-turn, a
+   grant and a note each; two re-adoptions refused as "label taken".
+9. **Yields that end on the user's word.** Predicate: parks taken with an
+   `--until` nobody named (baseline 2, both faked 24 hours), and a yielded
+   session acted on before the user said so (expected none: drive refuses).
+
+Answered 11-30: critical questions (was 7): 10 of 110 design asks in three
+batches (7 of 61, 1 of 35, 2 of 14), 9 taken as recommended and 1 amended;
+the third batch also labelled 12 asks "not critical".
 
 Retired, answered here: wakes that drew no action (12 of 76 in 11-09,
 against 14 of 124 and the 70% the engine pass began from); strategic reviews
@@ -146,6 +165,87 @@ per PR (7 of 8 sampled, one skipped on a grant); "holds typed text" refusals
 (none in three batches). Retired, not reached: the iTELL comparisons of
 10-30 (no iTELL batch on mini2 since); a Rex restart's reopen; the 11-07
 worktree counts, which need a pass of their own.
+
+## 2026-11-30 — sessions change hands by adopt and yield, and the notice goes (drive `8b6634c`..`8e54fa6`, consult `consult-r1`, improve-tool pass on mini2)
+
+**Ask.** The user: taking over a session they started by hand, at whatever
+stage, is increasingly how they work, so make it more flexible and
+streamlined; NOTICE.md is verbose, buries the first prompt and makes it look
+as if no user runs the session, and only its asking-with-a-recommendation is
+worth anything. Then, on the proposal: the driver decides for them and folds
+everything anyway, nothing is added to the global rules, they type no
+command, and a session they want to themselves for a while is the same
+mechanism the other way.
+
+**Corpus.** Batches 11-10 to 11-28 and the sessions they drove; the driver
+`709b7bd2`; 604 local `pkill` runs in 201 sessions.
+
+**Found.**
+- The notice was 62–97% of a driven session's first file, 91–97% for seven
+  strategic reviews. Driven reviews folded unasked in 14 of 14; 40 of 44 the
+  user opened by hand stopped at their report. Told nothing, a session does
+  what it does by hand.
+- Three sessions adopted in the middle of a turn waited 11, 32 and 35 minutes
+  outside the batch, off the page and the watchdog, since joining rode the
+  first step. Two re-adoptions of a conversation reopened by hand were refused
+  "label taken" and closed on record to free the labels. The watchdog offered
+  `open --resume`, a second process, for conversations that were running.
+- "You don't need to drive it for a moment" was twice a park `--until 24h`
+  nobody named.
+- 23 prompts were typed by hand into 7 of 47 driven sessions and no wake said
+  so. Matching by text 643
+  prompts against 610 sends left 48, 5 of them drive's own steps behind a
+  stray `i`; ids recorded as a step arrives settle it.
+- The running driver's own tab was listed as a session to adopt, its block no
+  longer the registered one: found by running the new build against the live
+  batch, not by any test.
+- 10 of 110 design asks were critical (7 of 61, 1 of 35, 2 of 14): 9 taken as
+  recommended, 1 amended.
+- `pkill`: 84% of runs name a specific pattern; 3 put an option after it,
+  which macOS reads as more patterns, and 2 ended in a confirmed collateral
+  kill. So no general block: one narrow check.
+
+**Changed.** Drive: `adopt`, `yield`; a member is its conversation wherever
+its tab is; who has a session is one fact with one gate, held by a test that
+fails a command reaching a session past it; prompts not sent by drive named in
+wakes and reads; status lists others by tab, directory and account across Rex
+sessions. NOTICE.md deleted, with what delivered it. Strategic review's away
+clause cut: it stops, and marks what is the user's to decide. The driver alone
+judges what is critical. The hook refuses a local macOS `pkill` with an option
+after its pattern.
+
+**Cuts, what each guarded, and the sign that brings it back.**
+- The notice's who-decides paragraphs: a session merging on its own, or
+  writing to production on its own reading. Sign: one does.
+- Its marks on critical questions: a driver sorting by itself. Sign: a batch's
+  critical asks rise past three, or the user finds one it missed.
+- Reading the first prompts before adopting (`drive read BLOCK --prompts`):
+  adopt prints them. Sign: an adoption that records a goal the prompts deny.
+
+**Verified.** By running: drive's checks, and 19 one-line breaks of the new
+code, all caught in the end (two survived until a test named their case, and
+one only a golden file caught); the new build against a
+copy of the live batch's state, members read alike; the hook's 338 cases.
+Replayed (Opus 5.5, medium, headless, 5 each; the old text with the notice
+against the new): adopt mid-turn 0 of 5 and 5 of 5; hand a session back 0 of 5
+and 5 of 5; fold a review's findings 5 of 5 and 5 of 5, so that one only
+guards. That was the text before the reader's fixes; on the text after them,
+3 of 3 each. The first rounds were thrown out for faults of the cases: a report cut
+at its own headings, and shells that could try the real drive. All
+`drive-step` cases on the text less its last 28 words, 3 each and then 8 more
+of the two that leaned worse: critical question, checkpoint and open review
+pass 3 of 3 on both; `q-docs-pr` 8 of 11 old and 7 of 11 new; `q-inside-change`
+5 of 11 old and 2 of 11 new, the driver taking the second question itself,
+within chance at that size; `q-next-batch` 0 of 3 on both, and the written-step
+cases 2 of 9 old and 3 of 9 new, each on strict checks. `q-open-review` still
+asked for Fable by default and was corrected to the 11-27 word.
+By a fresh reader of every surface: 17 findings, the first a gone session its
+owner has being offered back on no word of theirs. One more reading of drive's
+docs is owed to the docs pass.
+
+**Not verified.** That sessions told nothing behave at batch scale as they do
+by hand (open comparison 7); a real yield, or a real mid-turn adopt, in a live
+batch.
 
 ## 2026-11-28 — a wake carries the reply, with its transcript beside it (drive `fb1aeab`..`21b75ba` and the prompt pass after it, consult `consult-r1`, review `review-r1` and `review-r2`)
 

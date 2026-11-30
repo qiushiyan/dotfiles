@@ -41,8 +41,8 @@ shows you have, and take no action.
 
 ## Waiting
 
-A send, open or respond arms a wake for when that session's turn ends or it
-stops on a prompt. A refused command arms none.
+A send, open, respond or adopt arms a wake for when that session's turn ends
+or it stops on a prompt. A refused command arms none.
 
 ```bash
 drive park backfill@… "waits for your call on the backfill (A4)"   # shown on the user's page: write it in their terms

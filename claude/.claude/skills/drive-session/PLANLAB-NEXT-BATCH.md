@@ -112,8 +112,7 @@ In this order, on the user's yes:
 2. **What the last batch still holds** (`drive status`), since the new
    batch stops its wakes and takes it off the user's page. A session parked
    on a date gets a `drive timer` in the new batch, its note naming the
-   session and what to read, and joins on its next step, sent by its block
-   with `--as`. An open ask is recorded again.
+   session's block and what to read, and is adopted when it rings. An open ask is recorded again.
 3. **The new batch and its sessions:**
 
    ```bash
