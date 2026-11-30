@@ -67,6 +67,7 @@ ASSIGNMENT = re.compile(r"[A-Za-z_][A-Za-z0-9_]*=")
 # macOS pkill's options that take a value, and the signal it reads only first.
 PKILL_VALUES = "FGPUdgtu"
 PKILL_SIGNAL = re.compile(r"-(\d+|[A-Z][A-Z0-9]+)")
+EXPANDED = re.compile(r"[$`]|^~")
 # git's global options that take the next word as their value.
 GIT_GLOBAL_ARG = {"-C", "-c", "--git-dir", "--work-tree", "--namespace",
                   "--config-env", "--super-prefix", "--exec-path"}
@@ -395,7 +396,8 @@ def judge(sub, args):
 def misordered_pkill(args):
     """The argument list for `pkill <args>` with its options first, when one
     follows its pattern and so is read as one more pattern; else None. Several
-    patterns become a placeholder: each alone would match on its own."""
+    patterns, or a word the shell expands, become a placeholder, as the words
+    here have lost their quotes; so do two signals, of which macOS reads one."""
     first, rest, late, i = [], [], [], 0
     while i < len(args):
         a = args[i]
@@ -414,8 +416,12 @@ def misordered_pkill(args):
     if not late:
         return None
     options = sorted(first + late, key=lambda o: not PKILL_SIGNAL.fullmatch(o[0]))
+    words = [w for o in options for w in o]
+    if sum(bool(PKILL_SIGNAL.fullmatch(w)) for w in words) > 1 or any(EXPANDED.search(w) for w in words):
+        words = ["[options]"]
     patterns = [w for w in rest if w != "--"]
-    return [w for o in options for w in o] + (rest if len(patterns) == 1 else ["<one pattern>"])
+    one = len(patterns) == 1 and not EXPANDED.search(patterns[0])
+    return words + (rest if one else ["<one pattern>"])
 
 
 def verdict(command):
@@ -425,7 +431,7 @@ def verdict(command):
         if name == "pkill" and sys.platform == "darwin":
             meant = misordered_pkill(argv[1:])
             if meant:
-                return "pkill", " ".join(map(shlex.quote, ["pkill"] + meant))
+                return "pkill", " ".join(w if w in ("[options]", "<one pattern>") else shlex.quote(w) for w in ["pkill"] + meant)
         if name != "git":
             continue
         args, i = argv[1:], 0
@@ -493,7 +499,8 @@ PKILL_MSG = """\
 BLOCKED: '{cmd}' has an option after pkill's pattern.
 
 macOS reads it, and each word after it, as one more pattern, and signals every
-process that any of them matches. Put the options first:
+process that any of them matches. Put the options first, and keep one pattern,
+since each matches on its own:
 
   {label}
 """

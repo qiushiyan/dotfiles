@@ -253,11 +253,19 @@ fi
 
 if [[ $OSTYPE == darwin* ]]; then
   msg=$(payload "pkill node -f vite" | "$HOOK" 2>&1 >/dev/null) || true
-  if [[ "$msg" == *"pkill -f '<one pattern>'"* && "$msg" != *"pkill -f node"* ]]; then
+  if [[ "$msg" == *"pkill -f <one pattern>"* && "$msg" != *"pkill -f node"* ]]; then
     (( PASS++ )) || true; print -r -- "PASS pkill message never offers two patterns"
   else
     (( FAIL++ )) || true; print -r -- "FAIL pkill message with two patterns"; print -r -- "$msg" | sed 's/^/    /'
   fi
+  for cmd in 'pkill "$PAT" -f' 'pkill -f ~/x -9' 'pkill -9 vite -TERM'; do
+    msg=$(payload "$cmd" | "$HOOK" 2>&1 >/dev/null) || true
+    if [[ "$msg" == *"<one pattern>"* || "$msg" == *"pkill [options] vite"* ]] && [[ "$msg" != *"'\$PAT'"* && "$msg" != *"'~/x'"* && "$msg" != *"-9 -TERM"* ]]; then
+      (( PASS++ )) || true; print -r -- "PASS pkill message never prints a command that means something else: $cmd"
+    else
+      (( FAIL++ )) || true; print -r -- "FAIL pkill message: $cmd"; print -r -- "$msg" | sed 's/^/    /'
+    fi
+  done
   msg=$(payload "pkill -f 'vite --port 3000' -9" | "$HOOK" 2>&1 >/dev/null) || true
   if [[ "$msg" == *"pkill -9 -f 'vite --port 3000'"* && "$msg" == *"pattern"* ]]; then
     (( PASS++ )) || true; print -r -- "PASS pkill message gives the command with its options first, the signal before them"
