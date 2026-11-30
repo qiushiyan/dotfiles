@@ -284,9 +284,11 @@ data, ask. Beyond that:
   other internal workspace waits for the user's word, asked for only when
   the sandbox cannot show what the session is proving (planlab:
   `CLAUDE.local.md`; a demo broke under an experiment).
-- **Announcements in a channel**, by the project's own rule for who they
-  notify (planlab: `pl-loopy-handoff-distill` § The announcement). A message
-  addressed to a person goes as a draft the user sends.
+- **Announcements in a channel**, by the project's own rule (planlab:
+  `pl-loopy-handoff-distill` § The announcement — clear user-facing posts send
+  automatically, internal changes skip, only `@channel` or genuine uncertainty
+  holds, and a driver judges the borderline ones). A message addressed to a
+  person goes as a draft the user sends.
 - **A judgment the user would hand to a model**: a spec review, a blind
   comparison, whether a gate's evidence holds. A fresh session decides it.
 

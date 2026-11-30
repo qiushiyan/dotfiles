@@ -117,20 +117,20 @@ and the internal workspaces have no customer behind them (planlab
 - **Clean up a review branch** such as `pr-<N>-review` in the main
   checkout once its PR has merged; `drive cleanup` leaves it.
 - **Leave a Bench card's verifier unnamed:** the card closes itself after a
-  quiet week. Say so under **Done without asking**.
+  quiet week.
 - **An approving review under the user's GitHub account** on a teammate's
   PR the batch reworked, which the automatic approver skips: once its
-  strategic review has folded, never before. Say so under **Done without
-  asking**.
+  strategic review has folded, never before.
 - **A release's migration gate**, by the pipeline doc's § Who decides. First
   check whether a teammate's release already shipped what it holds
   (`pl-check-deployed`, and who ran the last `release prod`): then it needs
   no override. Name an override, what it covered and why it was safe.
-- **A `#loopy` announcement**, by `pl-loopy-handoff-distill`.
+- **A `#loopy` announcement**, by `pl-loopy-handoff-distill`: judge borderline
+  value or audience yourself, and never tell a closeout to send a saved draft
+  as-is.
 
-A workspace is internal when Planlab's own organization owns it; the names
-here are the known ones. Some customer-looking workspaces are run by
-staff, so when you cannot tell, treat it as a customer's.
+A workspace is internal only when Planlab's organization owns it; when unsure,
+treat it as a customer's.
 
 Ask:
 
@@ -149,7 +149,7 @@ Ask:
 - **Production infrastructure:** taking down or resizing a tier on
   `planlab-prod`.
 - **A message addressed to a person** in Slack: draft it for the user to
-  send, and only once what it announces is live.
+  send, once the change it reports is live.
 - **An @channel tag** in `#loopy`: its post waits with it.
 
 ## After the PR: strategic review, merge, release

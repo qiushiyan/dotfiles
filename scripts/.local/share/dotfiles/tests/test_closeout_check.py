@@ -99,7 +99,7 @@ if want("C1"):  # a Loopy merge: domains, both surfaces, reads by verdict, a tag
     ok("C1 app serves, master owes", [("ship", "done"), ("ship", "owes")], [x for x in by_area(lines) if x[0] == "ship"])
     ok("C1 reads: unjudged, waiting on a clause, done",
        [("check", "judge"), ("check", "waits"), ("check", "done")], [x for x in by_area(lines) if x[0] == "check"])
-    ok("C1 a draft that tags someone waits", [("tell", "waits")], [x for x in by_area(lines) if x[0] == "tell"])
+    ok("C1 a non-channel draft is judged by the note", [("tell", "judge")], [x for x in by_area(lines) if x[0] == "tell"])
     ok("C1 the records are named for the Loopy note", True, ("record", "judge") in by_area(lines))
     ok("C1 the spent brief owes", True, ("handoffs", "owes") in by_area(lines))
     held = [l for l in lines if l["area"] == "cleanup"]
@@ -256,6 +256,52 @@ if want("C16"):  # the command: --domains, --json, a refusal exits 2; the checko
     ok("C16 a Planlab checkout is found from inside it", repo, cc.checkout(repo / "sub", HOME))
     other = SANDBOX / "other"; other.mkdir(); subprocess.run(["git", "init", "-q", str(other)], check=True)
     ok("C16 another repository falls back to the main checkout", HOME / "dev/planlab/main", cc.checkout(other, HOME))
+
+if want("C17"):  # Loopy tests/skills/docs-only paths emit tell done when no draft exists, but still surface a saved draft
+    runner, calls = fake(base(**{
+        "gh pr diff": (0, "packages/loopy/src/agent/x.test.ts\npackages/loopy/src/__tests__/y.ts\n.agents/skills/pl-loopy-debug/SKILL.md\n"),
+        "planlab backstage loopy announce": (0, json.dumps([])),
+    }))
+    lines, error = cc.check(12139, SANDBOX, HOME, runner)
+    ok("C17 test-only Loopy PR with no draft is tell done", [("tell", "done")], [x for x in by_area(lines) if x[0] == "tell"])
+    runner, calls = fake(base(**{
+        "gh pr diff": (0, "packages/loopy/src/agent/x.test.ts\n"),
+        "planlab backstage loopy announce": (0, json.dumps([{"id": "d1", "state": "draft", "title": "test", "notify": ["none"]}])),
+    }))
+    lines, error = cc.check(12139, SANDBOX, HOME, runner)
+    ok("C17 saved draft on test-only Loopy PR still surfaces for discard/judge", [("tell", "judge")],
+       [x for x in by_area(lines) if x[0] == "tell"])
+
+if want("C18"):  # announcement wording: neutral no-draft prompt, no internal auto-send rule, @channel draft waits
+    runner, calls = fake(base(**{"planlab backstage loopy announce": (0, json.dumps([]))}))
+    lines, error = cc.check(12139, SANDBOX, HOME, runner)
+    tell_none = [l["what"] for l in lines if l["area"] == "tell"]
+    ok("C18 no-draft does not nudge posting everything", True,
+       len(tell_none) == 1 and "only its reporters" not in tell_none[0] and "skip" in tell_none[0])
+    runner, calls = fake(base(**{"planlab backstage loopy announce": (0, json.dumps([
+        {"id": "d1", "state": "draft", "title": "Model switch", "notify": ["channel"]},
+        {"id": "d2", "state": "draft", "title": "Fix bell", "notify": ["none"]},
+    ]))}))
+    lines, error = cc.check(12139, SANDBOX, HOME, runner)
+    tells = [l for l in lines if l["area"] == "tell"]
+    ok("C18 channel draft waits, ordinary draft is judged", [("tell", "waits"), ("tell", "judge")],
+       [(l["area"], l["state"]) for l in tells])
+    ok("C18 ordinary draft drops the internal-change auto-send rule", True,
+       "internal change's goes" not in tells[1]["what"])
+
+if want("C19"):  # unsettled (sending/unknown) and retracted announcements are not treated as drafts to send/discard
+    runner, calls = fake(base(**{"planlab backstage loopy announce": (0, json.dumps([
+        {"id": "u1", "state": "unknown", "title": "Uncertain", "notify": ["none"], "message": {"postId": "p99"}},
+        {"id": "s1", "state": "sending", "title": "In flight", "notify": ["channel"], "message": {"postId": "p98"}},
+        {"id": "r1", "state": "retracted", "title": "Pulled back", "notify": ["none"]},
+    ]))}))
+    lines, error = cc.check(12139, SANDBOX, HOME, runner)
+    tells = [l for l in lines if l["area"] == "tell"]
+    ok("C19 states: unknown owes settle, sending owes settle, retracted done",
+       [("tell", "owes"), ("tell", "owes"), ("tell", "done")], [(l["area"], l["state"]) for l in tells])
+    ok("C19 unsettled posts name posts settle with postId", True,
+       "posts settle p99" in tells[0]["what"] and "posts settle p98" in tells[1]["what"])
+    ok("C19 retracted is not told to send or discard", True, "retracted" in tells[2]["what"])
 
 if want("C7"):  # the map: every domain the notes name exists, and a path takes the first domain it matches
     ok("C7 notes name real domains", True, set(cc.NOTES) <= {d for d, _, _ in cc.DOMAINS})

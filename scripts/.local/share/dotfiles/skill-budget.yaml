@@ -120,7 +120,7 @@ skills:
   # raised 2026-11-28 on the user's go: drive listen prints each reply whole with its
   # transcript's stages, so the skill says to read it unpiped and how far a missing run
   # goes (+68 body, +119 total)
-  drive-session: {body: 2973, total: 12634}
+  drive-session: {body: 2973, total: 12621}
   # raised 2026-11-05: MAINTAIN.md, the recurring maintenance pass over a tool, which
   # sessions had assembled by hand in five waves since 09-29 (tabtype/EVIDENCE.md), and
   # the body's one-line route to it
@@ -205,7 +205,7 @@ skills:
   # otherwise says what the replay is, for the copy planlab carries (codex on #10759)
   revise-prompt: {body: 824, total: 824}
   write-prompt: {body: 709, total: 709}
-  pl-closeout: {body: 479, total: 685}
+  pl-closeout: {body: 467, total: 673}
 # Every lesson file at its word count, under the same ratchet: the consult and
 # review voices read these each round. Dot-directories (the pinned upstream
 # copies) are skipped; skill-sync records a new file and drops a removed one.

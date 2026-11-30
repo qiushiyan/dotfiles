@@ -146,7 +146,14 @@ def reads(number, repo, runner):
     return lines
 
 
-def announcement(number, repo, runner):
+def _is_test_path(path):
+    parts = Path(path).parts
+    name = parts[-1] if parts else ""
+    return (any(p in ("__tests__", "tests", "test-support", "fixtures") for p in parts)
+            or ".test." in name or ".spec." in name)
+
+
+def announcement(number, repo, runner, has_runtime=True):
     code, out, err = runner(["planlab", "backstage", "loopy", "announce", "list", "--pr", str(number), "--json"], repo)
     try:
         drafts = json.loads(out) if code == 0 else None
@@ -155,19 +162,31 @@ def announcement(number, repo, runner):
     if not isinstance(drafts, list) or not all(isinstance(d, dict) for d in drafts):
         return [line("tell", "judge", f"announcement unread (`announce list --pr {number}` exited {code})", NOTES["loopy"])]
     if not drafts:
-        return [line("tell", "judge", "no announcement saved; post one unless only its reporters felt it", NOTES["loopy"])]
+        if not has_runtime:
+            return [line("tell", "done", "no announcement saved; Loopy paths are tests only")]
+        return [line("tell", "judge", "no announcement saved; send one if users will notice or must act, else skip", NOTES["loopy"])]
     lines = []
     for d in drafts:
         title = (d.get("title") or "")[:60]
-        if d.get("state") == "posted":
+        st = d.get("state")
+        if st == "posted":
             link = (d.get("message") or {}).get("permalink") or d.get("id")
             lines.append(line("tell", "done", f"announcement posted: {link}"))
+        elif st == "retracted":
+            lines.append(line("tell", "done", f"announcement {d.get('id')} retracted: \"{title}\""))
+        elif st in ("sending", "unknown"):
+            msg = d.get("message") or {}
+            posts = d.get("posts") or []
+            pid = msg.get("postId") or (posts[-1].get("id") if posts and isinstance(posts[-1], dict) else None)
+            cmd = f"planlab backstage loopy posts settle {pid}" if pid else "planlab backstage loopy posts list"
+            lines.append(line("tell", "owes", f"announcement {d.get('id')} ({st}) \"{title}\": settle before sending again (`{cmd}`)", NOTES["loopy"]))
         else:
-            tagged = [n for n in d.get("notify") or [] if n != "none"]
-            state = "waits" if tagged else "judge"
-            why = (f"tags {', '.join(tagged)}: preview it for the user's word" if tagged else
-                   "untagged: an internal change's goes once its preview reads right, any other waits for the user")
-            lines.append(line("tell", state, f"announcement {d.get('id')} ({d.get('state')}) \"{title}\": {why}", NOTES["loopy"]))
+            notify = d.get("notify") or []
+            if "channel" in notify:
+                state, why = "waits", "tags channel: hold for the user's word"
+            else:
+                state, why = "judge", "check § The announcement and § What people read: send if clear, discard if internal, hold on uncertainty"
+            lines.append(line("tell", state, f"announcement {d.get('id')} ({st}) \"{title}\": {why}", NOTES["loopy"]))
     return lines
 
 
@@ -234,7 +253,8 @@ def check(number, start, home, runner=run):
     lines += reads(number, repo, runner)
     if "loopy" in found:
         lines.append(line("record", "judge", f"the bug-report causes #{number} fixed, and its changelog marker: the check cannot read these", NOTES["loopy"]))
-        lines += announcement(number, repo, runner)
+        has_runtime = any(not _is_test_path(p) for p in found["loopy"])
+        lines += announcement(number, repo, runner, has_runtime=has_runtime)
     lines += briefs(pr["headRefName"], repo, runner)
     return lines, None
 

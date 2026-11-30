@@ -11,7 +11,7 @@ entries before 2026-11-24 are there.
 
 - The merging session closes out, without being asked, and the closeout owns merged → serving: it releases what the merge needs, by the release rule `merge-when-ready` used to carry (11-24). 10 of 46 PRs a session merged itself got no closeout: 6 after the user's own merge ask, 4 after a driver's hand-written step, none through `merge-when-ready`, six of them docs PRs; their last messages deferred on "once it's live" (1), cited the user-only rule (2), asked permission (1), or said nothing (6). (Corrected 11-24 by review r1; the first entry read all 10 as freeform asks.)
 - Personal by where it lives: the skill sits in dotfiles and the overlay links it into the operator's planlab sessions; the team skill keeps its name and stays manual-only (11-24). A rename would have stopped Steward's in-flight closing reads, which resolve the skill in each task's own worktree, as `skill-unusable`.
-- Only what reaches a person waits: a tagged `#loopy` post and a reply to a reporter. Brief verdicts, triage causes, verdict comments, deploys and cleanup are defaults with their undo (11-24). 6 of 6 held brief or worktree verdicts were answered yes in 62 closeout reports, with no later undo; announcements were skipped 5 and changed 5 times of 25; the one reversal was a customer reply.
+- Only what reaches a person waits: a reply to a reporter or a customer, a `#loopy` post recommending `@channel` or genuinely uncertain in value or audience, and a migration gate over customer data. Clear user-facing `#loopy` posts send automatically once live and measured; internal, refactor, shadow, sandbox-only and tooling changes get no `#loopy` post at all (11-24, updated 11-30). In `pl-closeout`'s first week (11-24 → 11-30), 8 of 17 `#loopy` posts were manually deleted—5 of 5 auto-sent internal posts and 3 of 5 driver-sent posts—vs 0 of 7 user-approved posts, alongside 16 explicit `"skip announcement"` turns in 10 days.
 - The trigger and the typed fallback name the skill's file, so a session the overlay did not launch can still run it (11-24).
 - The check holds the one path → domain map; the skill names domains, never paths (11-24). A path it cannot place leans toward serving, since a needless serving read costs one call and a missed release ships nothing (review r1).
 - drive needs no skill root: the `closeout` key opens on prose, so no step types `/pl-closeout` (11-24, review r1; `skill_roots`, drive `fa0fb23`, reverted).
@@ -235,3 +235,43 @@ recommend. `domains/app.md` overrode on its own authority, so it now names
 the user's standing instruction (`docs/session-pipeline.md` § Who decides)
 as that word and has the reason quote it; `domains/bench.md` takes the same
 rule.
+
+## 2026-11-30 — user-facing `#loopy` posts send automatically; internal changes skip
+
+**Ask**, the user's: inspect `pl-closeout`-triggered `#loopy` announcements
+against what survived manual deletion in `#loopy`, and fix the announcement
+strategy (`planlab` PR #12836; corpus, counts and eval receipts in planlab's
+`.agents/skills/pl-loopy-handoff/EVIDENCE.md`, 2026-11-30 entry). Session
+`6c3ba242`; red dotfiles `b4d1d6f7`.
+
+**Findings.**
+- 8 of 17 `#loopy` posts in 11-24 → 11-30 were manually deleted: 5 of 5
+  auto-sent internal posts (`#12315`, `#12384`, `#12660`, `#11831`, `#12730`)
+  and 3 of 5 driver-sent posts (`#12676`, `#12799`, `#12801`), vs 0 of 7
+  user-approved posts. Every deleted post across 10-14 → 11-30 (16 of 70
+  non-test) had `notify=none`.
+- `closeout_check.py` nudged posting on every Loopy PR (`"post one unless only
+  its reporters felt it"` and `"an internal change's goes once its preview
+  reads right"`), including test-only and dev-skill PRs.
+- `pl-closeout` § What waits mirrored the inverted exemption, and
+  `drive-session` sent a stale unmeasured bulleted pre-merge draft (`#12799`)
+  `"as it stands"`.
+
+**Changed.**
+- `scripts/closeout_check.py`: neutral no-draft prompt (`send one if users will
+  notice or must act, else skip`), dropped the internal auto-send rule on draft
+  lines (`@channel` drafts `waits`, others `judge`), and test-only Loopy diffs
+  with no saved draft emit `tell done`.
+- `SKILL.md` § What waits (513 → 501 words), `docs/planlab.md`,
+  `docs/session-pipeline.md`, and `drive-session/PLANLAB.md` (trimmed
+  duplicate `"Say so under Done without asking"` clauses to stay under budget):
+  clear user-facing `#loopy` posts send automatically, internal changes skip,
+  the driver resolves borderline/audience uncertainty and never orders `"send
+  as it stands"`, and only `@channel` waits on the user.
+
+**Verified.** Red-first unit tests added in `tests/test_closeout_check.py`
+(C1, C17, C18, plus C19 from the cold `revise-prompt` pass fixing `sending`/
+`unknown`/`retracted` announcement states): failed red before each edit, passed
+62/62 after. `skill-sync --check` passes with all owned skills at or under
+budget. Behaviour evals verified in planlab PR #12836 (6/6 green). **Untested:**
+live closeouts and driven batches after merge.

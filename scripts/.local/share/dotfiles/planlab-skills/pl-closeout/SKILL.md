@@ -48,18 +48,18 @@ checkout: read it there.
 
 ## What waits for the user
 
-Almost nothing: a brief verdict, a triage record, a verdict comment and a
-deploy each come undone, so each is done and reported with its undo. What
-reaches people waits, as a ready preview the user answers in one word: a
-`#loopy` post, except an internal change's untagged one, and a reply to a
-reporter or a customer. So does a gate that the domain note, or the deploy
-skill it names, keeps for a person's word: report what it protects and your
-recommendation. A read only a person can waive is theirs, with the reason.
+Almost nothing: brief verdicts, triage records, verdict comments, deploys and
+clear user-facing `#loopy` posts go ahead and are reported. Wait with a ready
+preview the user answers in one word for a reporter or customer reply, or a
+`#loopy` post recommending `@channel` or uncertain in value or audience. Also
+wait for any gate a domain or deploy note keeps for a person (state what it
+protects and your recommendation), and any read only a person can waive.
 
 ## Report
 
 - what merged and where it serves, in a line;
-- what this closeout did, area by area, each default with its undo;
+- what this closeout did, area by area—each reversible default with its undo,
+  and each posted announcement with its permalink;
 - what is still open, each with what releases it, and each held preview
   with its send command;
 - what to start next, as [handoffs.md](handoffs.md) says.
