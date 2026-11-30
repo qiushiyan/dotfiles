@@ -209,6 +209,27 @@ t 0 'git worktree add -b feat "\$W"'
 t 0 "git worktree list"
 t 0 "git worktree remove ~/dev/.worktrees/repo/feat"
 
+# --- pkill options after the pattern, which macOS reads as patterns -------------
+# Where pkill takes them in any order (Linux), nothing is refused.
+pk() { [[ $OSTYPE == darwin* ]] && t "$@" || t 0 "$2" }
+pk 2 "pkill node -f vite"
+pk 2 "pkill -f 'vite --port 3000' -9"
+pk 2 "pkill -f vite -u qiushi"
+pk 2 "/usr/bin/pkill -TERM node -f vite || true"
+pk 2 "sudo pkill node -f vite"
+pk 2 'echo "$(pkill node -f vite)"'
+t 0 "pkill -f vite"
+t 0 "pkill -9 -f 'vite --port 3000'"
+t 0 "pkill -SIGTERM -u qiushi -f vite"
+t 0 "pkill -fu qiushi vite"
+t 0 "pkill -P 4312"
+t 0 "pkill -f -- '--port 3000'"
+t 0 "pkill -f vite 2>/dev/null; ls -f"
+t 0 "pkill node vite"
+t 0 "ssh mini pkill node -f vite"
+t 0 "pgrep node -f vite"
+t 0 "git commit -m 'pkill node -f vite'"
+
 # --- the messages tell the model what to do ------------------------------------
 msg=$(payload "git push origin main --force" | "$HOOK" 2>&1 >/dev/null) || true
 if [[ "$msg" == *"git push origin main --force"* && "$msg" == *"NEVER bypassable"* && "$msg" == *"--force-with-lease"* ]]; then
@@ -228,6 +249,21 @@ if [[ "$msg" == *"gwt create -n <branch>"* && "$msg" == *"--detach"* ]]; then
   (( PASS++ )) || true; print -r -- "PASS worktree message gives gwt and the throwaway form"
 else
   (( FAIL++ )) || true; print -r -- "FAIL worktree message"; print -r -- "$msg" | sed 's/^/    /'
+fi
+
+if [[ $OSTYPE == darwin* ]]; then
+  msg=$(payload "pkill node -f vite" | "$HOOK" 2>&1 >/dev/null) || true
+  if [[ "$msg" == *"pkill -f '<one pattern>'"* && "$msg" != *"pkill -f node"* ]]; then
+    (( PASS++ )) || true; print -r -- "PASS pkill message never offers two patterns"
+  else
+    (( FAIL++ )) || true; print -r -- "FAIL pkill message with two patterns"; print -r -- "$msg" | sed 's/^/    /'
+  fi
+  msg=$(payload "pkill -f 'vite --port 3000' -9" | "$HOOK" 2>&1 >/dev/null) || true
+  if [[ "$msg" == *"pkill -9 -f 'vite --port 3000'"* && "$msg" == *"pattern"* ]]; then
+    (( PASS++ )) || true; print -r -- "PASS pkill message gives the command with its options first, the signal before them"
+  else
+    (( FAIL++ )) || true; print -r -- "FAIL pkill message"; print -r -- "$msg" | sed 's/^/    /'
+  fi
 fi
 
 print -- "----"

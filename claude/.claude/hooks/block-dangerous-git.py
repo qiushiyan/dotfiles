@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """PreToolUse(Bash) hook: refuse git commands that destroy work or overwrite
-remote history.
+remote history, and a macOS pkill with an option after its pattern.
 
 Policy: Claude may push any branch, force-with-lease and remote ref deletes
 included; unconditional overwrites (--force, -f, +refspec, --mirror) and
@@ -11,6 +11,10 @@ it where gwt's listing, removal and a session's move find it; a detached
 checkout, a temp or scratch path, and a relative or computed path pass. Work-destroying means reset --hard,
 clean -f, a forced checkout or switch, and a checkout or worktree restore of a
 whole-tree pathspec (`.`, `..`, `*`, `:/`, `:(top)` and their spellings).
+
+pkill: macOS takes no option after the pattern. It reads one there, and the
+words after it, as more patterns, and signals every process any of them
+matches. Only that order is refused; killing by name or command line passes.
 
 The command is split the way the shell splits it, into simple commands on
 ; && || | & ( ) ` and newlines, and each git argv is judged whatever its flag
@@ -32,6 +36,7 @@ passes.
 import json
 import os
 import re
+import shlex
 import sys
 
 SEPARATORS = {";", "&", "&&", "|", "||", "|&", ";;", "(", ")", "`", "\n"}
@@ -59,6 +64,9 @@ WRAPPERS = {
     "caffeinate": ("tw", (), 0),
 }
 ASSIGNMENT = re.compile(r"[A-Za-z_][A-Za-z0-9_]*=")
+# macOS pkill's options that take a value, and the signal it reads only first.
+PKILL_VALUES = "FGPUdgtu"
+PKILL_SIGNAL = re.compile(r"-(\d+|[A-Z][A-Z0-9]+)")
 # git's global options that take the next word as their value.
 GIT_GLOBAL_ARG = {"-C", "-c", "--git-dir", "--work-tree", "--namespace",
                   "--config-env", "--super-prefix", "--exec-path"}
@@ -384,10 +392,41 @@ def judge(sub, args):
     return None
 
 
+def misordered_pkill(args):
+    """The argument list for `pkill <args>` with its options first, when one
+    follows its pattern and so is read as one more pattern; else None. Several
+    patterns become a placeholder: each alone would match on its own."""
+    first, rest, late, i = [], [], [], 0
+    while i < len(args):
+        a = args[i]
+        if a == "--":
+            rest += args[i:]
+            break
+        if not a.startswith("-") or a == "-":
+            rest.append(a)
+            i += 1
+            continue
+        n = 1
+        if not PKILL_SIGNAL.fullmatch(a) and a[-1] in PKILL_VALUES and not any(c in PKILL_VALUES for c in a[1:-1]):
+            n = 2                                   # value is the next word
+        (late if rest else first).append(args[i:i + n])
+        i += n
+    if not late:
+        return None
+    options = sorted(first + late, key=lambda o: not PKILL_SIGNAL.fullmatch(o[0]))
+    patterns = [w for w in rest if w != "--"]
+    return [w for o in options for w in o] + (rest if len(patterns) == 1 else ["<one pattern>"])
+
+
 def verdict(command):
     for argv in commands(command):
         env, argv = strip_prefix(argv)
-        if not argv or os.path.basename(argv[0]) != "git":
+        name = os.path.basename(argv[0]) if argv else ""
+        if name == "pkill" and sys.platform == "darwin":
+            meant = misordered_pkill(argv[1:])
+            if meant:
+                return "pkill", " ".join(map(shlex.quote, ["pkill"] + meant))
+        if name != "git":
             continue
         args, i = argv[1:], 0
         while i < len(args) and args[i].startswith("-"):
@@ -450,6 +489,16 @@ A throwaway checkout to read other code passes: `git worktree add --detach
 """
 
 
+PKILL_MSG = """\
+BLOCKED: '{cmd}' has an option after pkill's pattern.
+
+macOS reads it, and each word after it, as one more pattern, and signals every
+process that any of them matches. Put the options first:
+
+  {label}
+"""
+
+
 def main():
     try:
         command = json.load(sys.stdin)["tool_input"]["command"]
@@ -459,7 +508,8 @@ def main():
     if not hit:
         return 0
     kind, label = hit
-    msg = {"force": FORCE_MSG, "destroy": DESTROY_MSG, "branch-delete": BRANCH_MSG, "worktree": WORKTREE_MSG}[kind]
+    msg = {"force": FORCE_MSG, "destroy": DESTROY_MSG, "branch-delete": BRANCH_MSG, "worktree": WORKTREE_MSG,
+           "pkill": PKILL_MSG}[kind]
     sys.stderr.write(msg.format(cmd=command, label=label))
     return 2
 
