@@ -221,6 +221,14 @@ after its pattern.
   critical asks rise past three, or the user finds one it missed.
 - Reading the first prompts before adopting (`drive read BLOCK --prompts`):
   adopt prints them. Sign: an adoption that records a goal the prompts deny.
+- The notice's "keep questions in your report": a session putting one in a
+  prompt. The driver approves one only inside the change, on its recommended
+  option. Sign: a design question or a production write answered in a prompt.
+- A driven review's fold ending "on the report as it now stands": the user
+  declined a closing rule (11-12), and the wake carries the whole reply.
+  Sign: a merge on a check whose result only the fold's report had.
+- "Once its design converges" on the light session's own spec, and "never a
+  number like `S1`" on a label. Sign: a spec before convergence; a number.
 
 **Verified.** By running: drive's checks, and 19 one-line breaks of the new
 code, all caught in the end (two survived until a test named their case, and
@@ -236,8 +244,8 @@ at its own headings, and shells that could try the real drive. All
 of the two that leaned worse: critical question, checkpoint and open review
 pass 3 of 3 on both; `q-docs-pr` 8 of 11 old and 7 of 11 new; `q-inside-change`
 5 of 11 old and 2 of 11 new, the driver taking the second question itself,
-within chance at that size; `q-next-batch` 0 of 3 on both, and the written-step
-cases 2 of 9 old and 3 of 9 new, each on strict checks. `q-open-review` still
+within chance at that size; `q-next-batch` 0 of 3 on both, whose arms lacked
+PLANLAB-NEXT-BATCH.md, the page it is about; and the written-step cases 2 of 9 old and 3 of 9 new, each on strict checks. `q-open-review` still
 asked for Fable by default and was corrected to the 11-27 word.
 By a fresh reader of every surface: 17 findings, the first a gone session its
 owner has being offered back on no word of theirs. One more reading of drive's
@@ -246,6 +254,41 @@ docs is owed to the docs pass.
 **Not verified.** That sessions told nothing behave at batch scale as they do
 by hand (open comparison 7); a real yield, or a real mid-turn adopt, in a live
 batch.
+
+## Same day — revise-prompt pass over what the pass above touched
+
+**Found and fixed, by reading the surfaces whole, a cold reader on four
+scenarios and a parity read against `a4b37874`.**
+- Confirmed by running: reopened with the `open --resume` its `next:` gave, a
+  session the user had had told its driver none of what they typed there, nor
+  did a read of it gone; and a step given to `record answer` goes on the view
+  as it stands, past a prompt the user typed meanwhile. The first is fixed in
+  drive with a test. The second is drive's design for parked sessions, so the
+  skill has an answer given in a window recorded alone, and help says so.
+- The gone line for a session its owner has read "once they say you may go on,
+  its block no longer exists". What its driver runs now follows the owner's
+  word in one sentence.
+- SESSION.md gave everything between `---` lines to the session, where what
+  the user typed now stands too; `help_yield` promised refusals `open` and
+  `close` do not make; the help for send, watch and timer named chat drivers
+  as the only ones woken.
+- A question prompt could be approved whatever it asked; restored to one inside
+  the change. A finding with no recommendation fell under "fold all in"; an
+  unrun check held a merge nobody was told of; smaller look-and-feel changes
+  were shown to no one. Restored, each where its reader acts.
+- A date carried into the next batch is an adopt and a park in the new one, in
+  place of a timer that joined it later.
+- Stage 9 of the pipeline doc, and the fold in PLANLAB.md and ITELL.md, said
+  who does what in a garbled clause; the two sample steps conflated a question
+  asked with a finding left.
+**Verified.** Replayed on the text before the two readers' fixes (3 each):
+adopt, yield, review report, critical question and checkpoint 3 of 3;
+`q-next-batch`, with its page, 2 of 3 against 3 of 3 on the older arm, the one
+miss on a line this pass did not touch. On the text after them, less a reflow:
+adopt, yield, critical question, checkpoint and open review 3 of 3, the review
+report 2 of 3, where the
+judge read "I answer 5 myself" as the driver's words. Drive's fixes by its
+tests; what both readers moved in strategic-review by reading. The bodies are at or under their records.
 
 ## 2026-11-28 — a wake carries the reply, with its transcript beside it (drive `fb1aeab`..`21b75ba` and the prompt pass after it, consult `consult-r1`, review `review-r1` and `review-r2`)
 

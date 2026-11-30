@@ -104,16 +104,16 @@ says, which for most is `main`. `~/dotfiles` commits on `main`, and its
    `handle-review` is one round of the review handling alone, for when the
    user runs the loop.
 9. **Strategic review** (planlab, by default). `strategic-review-brief` has
-   the build session write the reviewer's prompt, and a fresh session
-   runs `/strategic-review <PR>` and stops at its report. Told to, it folds
-   in all its findings, minors included, a design question as recommended
-   and asked; one it could recommend nothing on, or an unrun check its
-   verdict rests on, waits for the user. Its merge is a step of its own. A
-   change
-   skips it when it is contained and isolated, touches no production path,
-   and is a simple fix its own review round has settled; the build session
-   says so in its report. Elsewhere it runs on a PR the user names, or in an
-   itell batch on the driver's judgment.
+   the build session write the reviewer's prompt, and a fresh session runs
+   `/strategic-review <PR>` and stops at its report. Told to fold, it builds
+   every finding, minors included. A design question among them is built as
+   recommended and asked like any other (§ Who decides); one with no
+   recommendation stays unbuilt, and an unrun check the verdict rests on
+   holds the merge and is asked. The merge is a step of its own. A change
+   skips the review when it is contained and isolated, touches no production
+   path, and is a simple fix its own review round has settled; the build
+   session says so in its report. Elsewhere it runs on a PR the user names,
+   or in an itell batch on the driver's judgment.
 10. **Recap**, once a session has finished or stopped on something that is
    the user's: `recap` has it explain from its diff what it did, what was
    verified and what waits, for a user who did not watch; `/show-me`
@@ -206,8 +206,8 @@ the recap where no PR follows.
 
 The one home for who decides what, whether the user drives a session by
 hand or `drive-session` drives a batch; the snippets and the driver follow
-it. The user steps in at two kinds of moment. Everything else the session or the
-driver does on its own judgment and reports.
+it. The user steps in at two kinds of moment. Everything else the session or
+the driver does on its own judgment and reports.
 
 **Ask the user**, holding the work only at the step that would act on the
 answer: the session builds what does not depend on it and stops there, so
@@ -223,12 +223,12 @@ the user comes back to everything else done.
   comes back the same way: a review finding the session judges
   foundational, or a design objection it rebutted.
 
-  **A critical question** is asked at once, on its own, and said to be one:
+  **A critical question** is asked at once, on its own, and said to be one;
   in a driven batch the driver judges which are. The session still builds on
-  its recommendation, and the merge waits for the user's agreement. It is a question someone will have built on the
-  answer to by the time it could be changed: customers who form a habit or
-  a workflow around it, data stored in its shape, later work that assumes
-  it. The test: if the answer changed a month after it ships, who would
+  its recommendation, and the merge waits for the user's agreement. It is a
+  question someone will have built on the answer to by the time it could be
+  changed: customers who form a habit or a workflow around it, data stored in
+  its shape, later work that assumes it. The test: if the answer changed a month after it ships, who would
   have to adapt? When that is nobody, or only the team editing code, it is
   a default to take and tell.
 

@@ -31,8 +31,9 @@ drive listen    # ends once a session needs you, printing each one's reply, what
 Claude Code starts your next turn when it ends. Read every line of its output
 before you act: a bare `cat`, then, where that is cut, the parts its first
 line names. A question lost to `head`, `tail` or `grep` is one your step goes
-out without. What stands between `---` lines is the session's; do what
-the `next` lines say, and start the listener again before that turn ends.
+out without. What stands between `---` lines is the session's: said by it,
+to it, or on its screen; do what the `next` lines say, and start the listener
+again before that turn ends.
 Anything you wait for goes through it too: `drive timer 300 veto` for the
 plan's veto, `drive park … --until` for a session to look at later.
 

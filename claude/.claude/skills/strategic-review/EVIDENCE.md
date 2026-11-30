@@ -25,8 +25,8 @@ reads that entry first.
   limits (10-23).
 - **The fold is read before it ships.** A wholesale cut of the body to
   1,615 words regressed its cases and was reverted (10-28).
-- **A driven review folds on its own recommendations; by hand it stops at
-  the report** (11-10).
+- **A review stops at its report, driven or by hand** (11-30, the user's word,
+  replacing 11-10's fold on its own when driven); the driver sends the fold.
 - **No ownership sentence at the fold** (11-12: no effect), and no closing
   rule for the fold (the user, 11-12).
 - **The opening read is one script** (11-16).

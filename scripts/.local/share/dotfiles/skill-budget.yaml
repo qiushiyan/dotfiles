@@ -120,7 +120,7 @@ skills:
   # raised 2026-11-28 on the user's go: drive listen prints each reply whole with its
   # transcript's stages, so the skill says to read it unpiped and how far a missing run
   # goes (+68 body, +119 total)
-  drive-session: {body: 2970, total: 12052}
+  drive-session: {body: 2967, total: 12050}
   # raised 2026-11-05: MAINTAIN.md, the recurring maintenance pass over a tool, which
   # sessions had assembled by hand in five waves since 09-29 (tabtype/EVIDENCE.md), and
   # the body's one-line route to it
@@ -174,7 +174,7 @@ skills:
   # raised 2026-11-22 on the user's word: the brief names the build session, and step 1 reads
   # it with obelisk for the decisions behind the diff (+67, then tightened to +48)
   # 11-22, later, the user: the session's reasons are judged as critically as the code (+9)
-  strategic-review: {body: 1239, total: 2771}
+  strategic-review: {body: 1236, total: 2768}
   tailwind-best-practices: {body: 699, total: 699}
   test-audit: {body: 1129, total: 1974}
   thermo-nuclear-code-quality-review: {body: 1883, total: 1883}

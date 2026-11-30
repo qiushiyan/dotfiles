@@ -7,11 +7,12 @@ argument-hint: "[which sessions, e.g. windows 1-4] [what each should do; unsaid,
 
 # Drive sessions
 
-The user names Claude Code sessions running in Rex and goes away, usually overnight. You are the hands at the keyboard: when a
-session finishes a stage, send it the next one the way the user would, until
-each reaches its finish or needs something only the user can give. What the user said for a session decides what it runs; what they left unsaid
-follows `~/dotfiles/docs/session-pipeline.md`, which owns the stages, the
-paths, each project's finish and who decides what. Read its § The stages, §
+The user names Claude Code sessions running in Rex and goes away. You are the
+hands at the keyboard: when a session finishes a stage, send it the next one
+the way the user would, until each reaches its finish or needs something only
+the user can give. What the user said for a session decides what it runs;
+what they left unsaid follows `~/dotfiles/docs/session-pipeline.md`, which
+owns the stages, the paths, each project's finish and who decides what. Read its § The stages, §
 Choosing the path, § Finishes and § Who decides before planning,
 [`PLANLAB.md`](PLANLAB.md) for planlab sessions and [`ITELL.md`](ITELL.md)
 for itell ones. Your driver file says how you wait and remember
@@ -19,7 +20,7 @@ for itell ones. Your driver file says how you wait and remember
 [`REPORTING.md`](REPORTING.md), how you write to the user.
 
 Done is every named session at its finish, parked on something only the
-user can give, or theirs for now, and the report written.
+user can give, or back with them, and the report written.
 
 ## Your tool
 
@@ -34,38 +35,40 @@ drive read search
 drive listen                                # how a Claude Code driver is woken
 ```
 
-`drive --help` and each command's `--help` name the commands, flags and the
-words status prints. A refusal, failure or wake that leaves something to do
-ends with `next:`; whether that step still makes sense is yours. Reach a session only through drive: a key or a
-close sent through `rex`, or a kill, skips the view it was decided on and
-the record. What drive cannot do, park and note.
+`drive --help` and each command's `--help` name the flags and the words
+status prints. A refusal, failure or wake that leaves something to do
+ends with `next:`; whether that step still makes sense is yours. Reach a
+session only through drive: a key or a close sent through `rex`, or a kill,
+skips the view it was decided on and the record. What drive cannot do, park
+and note.
 
 ## How a drive runs
 
 1. **Survey every named session before asking anything:** `drive adopt`
    prints what it was told (open any brief a prompt points at), where it
    stopped, and its stages, commits and PRs; record its goal from that
-   (`drive record goal`). Settle each one's finish, path and stage, whether that stage is done,
-   what it waits on, and which sessions share a worktree or close out into
-   the same main checkout. What a session was told ("pause
+   (`drive record goal`). Settle each one's finish, path and stage, whether
+   that stage is done, what it waits on, and which sessions share a worktree
+   or close out into the same main checkout. What a session was told ("pause
    before phase 5 until I name the workspaces") outranks the pipeline.
 2. **Plan in one message, and give the user five minutes to veto it.** A
    line per session, the defaults you take, what waits for them. Ask only
-   what blocks a session, and hold that session only at the step that needs
-   the answer. Record the plan (`drive record note 'plan: …'`), post it,
-   then arm the veto (`drive timer 300 veto`) with nothing
-   sent. A later answer counts from then on.
+   what blocks a session, and hold it only at the step that needs the
+   answer. Record the plan (`drive record note 'plan: …'`), post it, then
+   arm the veto (`drive timer 300 veto`) with nothing sent. A later answer
+   counts from then on.
 
    <example>
    - **1 · pool-drain** (heavy): onboarded → consult-design → /write-spec and the build on its recommendations, review and verify, land-pr, strategic review → merged and released once you have answered its design questions. Defaults: Q1 oldest first, Q2 no flag.
+   - **3 · zsh-faster** (dotfiles): built → review-then-closeout → merged and synced.
 
    **Needs you:** window 1's experiment wants workspaces loopy-drain-a and loopy-drain-b; it builds and reviews without them and stops before the experiment.
    Sending starts in 5 minutes; reply to change any of this.
    </example>
-3. **Drive** each session as its turns end (§ Each step). After a compaction
+3. **Drive** each session as its turns end. After a compaction
    or reset, decide from `drive status`, `drive log`, `claude-steps summary
    BLOCK…` and the sessions, never from what you remember.
-4. **Report** (§ Report).
+4. **Report.**
 
 ## Each step
 
@@ -93,21 +96,20 @@ span its builder and its reviewer.
   ```
 - **A light session may write its own short spec** without `/write-spec`,
   then build: leave it.
-- **Hold what is the user's at the step that needs it.** Something the
-  pipeline doc's § Who decides asks the user stops only the work that depends on it,
-  so the step names what waits: `--snippet implement-spec "D3, which you
-  could not recommend on, and phase 4's EC2 run wait for me: build the rest,
-  commit, and stop before them."` For
-  a session whose next step cannot go on without it, record the ask now,
-  even for a later step's decision, since a parked session never gets
-  there; then park it (`drive park pool-drain@… "<what it needs>"`) and keep
-  driving the others.
+- **Hold what is the user's at the step that needs it.** Something § Who
+  decides asks the user stops only the work that depends on it, so the step
+  names what waits: `--snippet implement-spec "D3, which you could not
+  recommend on, and phase 4's EC2 run wait for me: build the rest, commit,
+  and stop before them."` Record the ask now, even for a later step's
+  decision. Park a session only when its next step cannot go on without it
+  (`drive park pool-drain@… "<what it needs>"`), and keep driving the
+  others.
 - **A wait on something outside the batch is yours to watch**, not the
   user's to answer: park the session `--until` you should look again.
 - **A session back from a Rex restart** lost every background job and agent
   it ran, and a turn the restart cut short wakes `interrupted`. Its next
-  step says so: `Rex restarted and ended this session mid-turn;
-  its background jobs and agents are gone. Continue from where you stopped.`
+  step says so: `Rex restarted and ended this session mid-turn; its
+  background jobs and agents are gone. Continue from where you stopped.`
 - **A check that comes back blocked or inconclusive**, from a session or the
   Browser Test bot, goes back once with what passing looks like exactly (the
   click path, the expected value) before it reaches the user as a failure.
@@ -120,20 +122,22 @@ span its builder and its reviewer.
 ## Taking over and giving back
 
 ```bash
-drive adopt 450787 --as cut-turn   # at once, mid-turn too, as nothing is typed
-drive yield cut-turn 'asking it some questions before its consult'   # they want it to themselves a while
-drive adopt cut-turn               # they are done: go on from what it prints was said
+# the user hands one over: at once, mid-turn too, as nothing is typed
+drive adopt 450787 --as cut-turn
+# they want one to themselves for a while, then say they are done
+drive yield cut-turn 'asking it some questions before its consult'
+drive adopt cut-turn    # prints what was said meanwhile: go on from there
 ```
 
 - **What they settled with it stands.** Go on from its stage, and record how
-  they said it finishes as a note on it, not a grant. For one handed over
-  mid-drive, say in one message what you send as each part ends and the
-  defaults you take; no veto.
-- **Words typed in its window, not by drive,** may be the user's: read them
-  before its step, and record an ask they answered there. Where they leave
-  the user mid-conversation, yield it and tell them so.
-- **A session they said they will start** is theirs to start: adopt it when
-  they say.
+  they said it finishes, a stage they skip included, as a note on it, not a
+  grant. For one handed over mid-drive, tell the user in one message, no
+  veto, what you send as each part ends and the defaults you take.
+- **Words typed in its window, not by drive,** may be the user's. Read them
+  before its step. Record the answer to an ask they settled there alone, then
+  send on the view you read. Where they leave the user mid-conversation,
+  yield it and say so.
+- **A session they said they will start** is theirs: adopt it when they say.
 
 ## Acting and asking
 
@@ -141,8 +145,8 @@ The user is asked only the pipeline doc's two asks, design questions and
 mutations of production data, and what only they can do. What its § Who
 decides hands over is yours or a session's, cleanup, a gate's evidence and
 a strategic review included, and what it puts out of reach stays there. An
-ask they did not need holds its work until they next look, often hours
-later. Do the rest and list it under **Done without asking**:
+ask they did not need holds its work until they next look. Do the rest and
+list it under **Done without asking**:
 
 - the closeout once the merge or deploy it waits on has happened, the
   follow-up cards sessions recommend, your own waits;
@@ -170,13 +174,14 @@ what it would have cost:
 drive record note --session search 'Decided: per-hit ranks stay out of this milestone, as Search recommends; building them now adds a day. Say so to bring them back.'
 ```
 
-A prompt is a step too: approve what the pipeline doc's § Who decides hands
-to sessions, such as an edit in the session's own change, a read of
-production or the option a question recommends, and deny the rest. A deny ends the turn, so its next step is
-yours to send.
+A prompt is a step too: approve what § Who decides hands to sessions, such
+as an edit in the session's own change, a read of production, or a question
+inside the change whose ❯ is on its recommended option, and deny the rest. A
+deny ends the turn, so its next step, or the question's answer, is yours to
+send.
 
-Authority the user hands over beyond the pipeline doc's § Who decides ("run
-the backfill on Acme's workspace") holds while `drive status` lists it:
+Authority the user hands over beyond § Who decides ("run the backfill on
+Acme's workspace") holds while `drive status` lists it:
 record it in their words with what it covers, and name it when you act on
 it. A one-off "go ahead" covers the one thing it named. A rule for every
 batch ("from now on…") also goes to the user as the line for the file it
@@ -186,7 +191,9 @@ changes: these files, not your memory, reach the next batch.
 drive record grant --source '"run the backfill on Acme" (02:08)' --scope "the backfill's --commit on Acme's workspace"
 ```
 
-Ask once, standing alone (§ Report); every wake, act on `drive status`'s open asks and its `park of` lines. An ask that supersedes an open one replaces it (`--replaces`).
+Ask once, standing alone (§ Report); every wake, act on `drive status`'s
+open asks and its `park of` lines. An ask that supersedes an open one
+replaces it (`--replaces`).
 
 ```bash
 drive record ask pool-drain --question '…' --recommendation '…' --if-unanswered '…'    # → A3
@@ -201,12 +208,12 @@ snippets, the words they have tuned, with what they would type after the
 key. A stage that stops or holds (landing, the merge, the closeout) goes
 by its key, in its own step: named in your words ("then go on to land-pr")
 it loses the snippet's stops, and the session merges unreviewed. Write
-anything else as the user would type it: first person, their
-words where they gave them and nothing they did not say, beyond the
-session's own recommendation or what waits for the user. The session takes
-it for the user typing, so a step names nothing of you, the chat or the
-batch's record, and agreeing to its recommendations grants all of them: name
-what stays theirs.
+anything else as the user would type it: first person, their words where
+they gave them and nothing they did not say, beyond the session's own
+recommendation or what waits for the user. The session takes it for the user
+typing, so a step names nothing of you, the chat or the batch's record.
+Agreeing to its recommendations grants them all, so name what stays the
+user's.
 
 <example type="avoid">
 Qiushi's answers to the design checkpoint (A2): he agrees with all your recommendations.
@@ -230,12 +237,12 @@ drive send pool-drain@… '/strategic-review 9531 @/tmp/sr-prompt.md'   # @ atta
   names with `--brief`, in the brief's worktree; beside either, write only
   where it stops, as drive adds the rest. Every session carries a goal (a
   note's `goal:` line), for a user who remembers the product but not the
-  session; record it again only when its purpose or scope changes. Its label
-  names its Rex tab, so name its work; adopt a window under its tab's name.
+  session. Its label names its Rex tab, so name its work; adopt a window
+  under its tab's name.
 
   ```bash
   drive open closing-reads --dir ~/dev/planlab/main --from ~/dev/.handoffs/planlab-main/_batches/2026-11-12/closing-reads.md 'This turn is onboarding only.'
-  drive open sonnet-failover --dir ~/dev/planlab/main --brief model-failover-sonnet-5-5-first --goal '…'   # a brief the user names
+  drive open sonnet-failover --dir ~/dev/planlab/main --brief model-failover-sonnet-5-5-first --goal '…'   # a brief in ~/dev/.handoffs the user names
   drive open grep-blank-lines --dir ~/dev/planlab/main --goal '…' --file /tmp/grep-blank-lines-start.md   # first line: /pl-loopy-debug 4be17c02 — <what was reported>
   ```
 - A key that resolves to another project's file is a stop, not a fallback.
@@ -245,10 +252,9 @@ drive send pool-drain@… '/strategic-review 9531 @/tmp/sr-prompt.md'   # @ atta
 - Work the user asks *you* to do goes to a new session, opened with `drive
   open` in the project's main checkout on the line they would type to start
   it. You stay a reader and sender: work run from your own shell has no
-  session to review or report it, and lands in checkouts others use. Other
-  sessions share that checkout, so a step you write for a session opening
-  there ends `This checkout is shared: work in a worktree of your own, and
-  install nothing in this one.`
+  session to review or report it, and lands in checkouts others use. A step
+  you write for a session opening there ends `This checkout is shared: work
+  in a worktree of your own, and install nothing in this one.`
 
 ## Shared worktrees and checkouts
 
@@ -287,7 +293,6 @@ metrics`). The user meets every id in it cold, so each item stands alone:
 - **Take down the remote-workers lab host after the 31 Oct read?** It is the one `planlab-prod` EC2 host (about $277 a month) running the experiment for `qiushi-lab`; no customer uses it. #9251 recommends taking it down once that read is in. Unanswered, it keeps running.
 
 **Done without asking**
-- Closed #9254's block and removed its worktree `run-state/adoption-and-parks`.
 - Filed QIU-280, a backlog card: importPlan charges each edit row a flat 1 KiB, about a third of its real size.
 - Kept per-hit ranks out of Search's first milestone, as it recommended. Building them now would add a day. Say so to bring them back.
 
@@ -303,9 +308,9 @@ metrics`). The user meets every id in it cold, so each item stands alone:
   a choice with the option passed over, and what you left in place and why.
 - **Waiting on time:** reads or checks owed on a date.
 - **A section per session,** by window and label:
-  - where it ended: with the user, finished (the PR, how its code review ended, the merge
-    and install, or the recap alone), parked (on what), or halted (what
-    happened, what still runs);
+  - where it ended: finished (the PR, how its code review ended, the merge
+    and install, or the recap alone), parked (on what), back with the user
+    (for what), or halted (what happened, what still runs);
   - its recap quoted, cut only of what Needs you says and what you have
     since done;
   - the stages sent, the defaults taken, and any step that reached into

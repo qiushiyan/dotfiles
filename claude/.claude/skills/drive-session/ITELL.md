@@ -26,9 +26,10 @@ its design questions as asks whose `--if-unanswered` says it builds as
 recommended and the merge waits, then send it on: `/write-spec Go with your
 recommendations.` or `--snippet implement-now`. A question it gives no
 recommendation for holds only the work that depends on it. One you judge
-critical by the pipeline doc's § Who decides goes to the user at once, in a message
-of its own that says it is critical, while the session builds on. The report gives, per session, the design
-in a few lines, what the spikes showed and your call on a spec; ask the
+critical by the pipeline doc's § Who decides goes to the user at once, in a
+message of its own that says it is critical, while the session builds on. The
+report gives, per session, the design in a few lines, what the spikes showed
+and your call on a spec; ask the
 design questions the pipeline doc's § Who decides names, each as one
 question with what it changes, and list the technical choices as the
 defaults taken. An answer that amends a design goes to its session at once,
@@ -148,17 +149,17 @@ iTELL PRs carry no review bots, so stage 8 is a person's review comments, a
 fix step like any other. Open a strategic review (stage 9) on your own
 judgment for a complicated or critical change, such as one that writes
 production data, adds a table or changes what every user meets. It stops at
-its report; its session folds the findings in, verifying in a lane of its
-own, and merges, each when you send that step, and the step names what waits
-for the user (stage 9):
+its report. Its session then folds the findings in, verifying in a lane of
+its own, and merges, each when you send that step; the fold step names what
+waits for the user (stage 9):
 
 ```bash
 drive send invite-links@… --snippet strategic-review-brief   # replies with the review's opening line
 drive open sr-invite-links --dir ~/dev/itell/apps/platform --goal 'Review #412 before it merges: where its design or evidence could be wrong.' '/strategic-review 412 @<the brief file>'
 drive open sr-invite-links --model fable …                   # only when the user asks for Fable
 drive send invite-links@… --snippet recap                    # then close invite-links
-drive send sr-invite-links@… 'Fold all in, minors included. I agree with your recommendations; I answer F2 before the merge.'   # on its report; F2 its design question, asked
-drive send sr-invite-links@… "F2: <the user's answer>. Fold it in."   # a finding that waited for the user
+drive send sr-invite-links@… 'Fold all in, minors included, and leave F3 for me. I agree with your recommendations; I answer F2 before the merge.'   # on its report: F3 has no recommendation, F2 is asked
+drive send sr-invite-links@… "F3: <the user's answer>. Fold it in."   # the finding left for the user
 ```
 
 Merging is yours once the stages have run with a passed verdict at the PR

@@ -110,9 +110,10 @@ In this order, on the user's yes:
    to the batch. Retire the briefs you listed, except any the batch now
    takes, and publish. Say what you retired.'`
 2. **What the last batch still holds** (`drive status`), since the new
-   batch stops its wakes and takes it off the user's page. A session parked
-   on a date gets a `drive timer` in the new batch, its note naming the
-   session's block and what to read, and is adopted when it rings. An open ask is recorded again.
+   batch stops its wakes and takes it off the user's page. Once the new one
+   starts, adopt each session parked on a date and park it there, `--until`
+   the same date with its reason; one whose tab is gone gets a `drive timer`
+   naming it and what to read. Record an open ask again.
 3. **The new batch and its sessions:**
 
    ```bash

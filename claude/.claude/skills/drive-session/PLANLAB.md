@@ -22,7 +22,8 @@ drive send summary-decisions@… --snippet consult-design   # astra and fable se
 drive send summary-decisions@… --snippet spike-check      # next, where the design rests on an assumption reading cannot settle
 ```
 
-A larger UI or UX change shows its design (the pipeline doc's stage 2):
+A larger UI or UX change shows its design (the pipeline doc's stage 2), a
+smaller one a before-and-after the user can open:
 
 ```bash
 # after the key: what is wrong, as the user or the session's analysis put it; it builds variants on the Prototype Studio bar and stops at them
@@ -63,10 +64,8 @@ A better check for the same outcome is a default taken; a goal that
 changes what the user gets is a design question like any other.
 
 **A critical question** is yours to judge, by the pipeline doc's § Who
-decides and its examples on both sides. It goes to the user at once, in a
-message of its own that says it is critical.
-The session builds on its recommendation like any other, and its merge
-waits for that answer.
+decides. It goes to the user at once, in a message of its own that says it is
+critical, while the session builds on and its merge waits.
 
 Once all have
 reached the checkpoint, report as SKILL.md § Report shapes it: per session,
@@ -156,10 +155,10 @@ Ask:
 
 Every PR gets a strategic review once its code review is handled (stage 9),
 unless the build session's report opts out on stage 9's terms and its diff
-bears them out. The review session has read the whole change, so it
-folds the findings in and merges, each when you send that step; the builder's
-part ends when it starts. It opens on the default model; Fable only when the user asks. Merging and
-releasing are yours unless the user says "hold merges":
+bears them out. The review session has read the whole change, so it folds
+the findings in and merges, each when you send that step; the builder's part
+ends when it starts. It opens on the default model. Merging and releasing are
+yours unless the user says "hold merges":
 
 ```bash
 drive send summary-decisions@… --snippet strategic-review-brief   # replies with the review's opening line
@@ -167,8 +166,8 @@ drive open sr-summary-decisions --dir ~/dev/planlab/main --goal 'Review #9531 be
 drive open sr-summary-decisions --model fable …    # only when the user asks for Fable; --effort xhigh only when asked too
 drive send summary-decisions@… --snippet recap
 drive close summary-decisions@… --asks-to sr-summary-decisions    # its open asks follow the change; its branch and worktree wait for the cleanup after the merge
-drive send sr-summary-decisions@… 'Fold all in, minors included. I agree with your recommendations; I answer F4 before the merge.'   # on its report; F4 its design question, asked
-drive send sr-summary-decisions@… "F3: <the user's answer>. Fold it in."   # a finding that waited for the user
+drive send sr-summary-decisions@… 'Fold all in, minors included, and leave F3 for me. I agree with your recommendations; I answer F4 before the merge.'   # on its report: F3 has no recommendation, F4 is asked
+drive send sr-summary-decisions@… "F3: <the user's answer>. Fold it in."   # the finding left for the user
 drive send sr-summary-decisions@… --snippet merge-when-ready --hold release "Its one red check is the advisory every branch fails. If #9531's merged record has no marker for its owed read, add one on develop in a docs PR and merge it."
 drive send sr-summary-decisions@… --snippet recap
 ```
@@ -197,12 +196,10 @@ drive send sr-summary-decisions@… --snippet recap
 - **A docs pass runs before every merge**, the emergency merge included.
 - **Owed reads and gated checks** run as soon as there is enough data, not
   at their deadline; when clean, go straight on to the merge.
-- **A strategic review stops at its report,** and you send the fold (stage
-  9), in a step that names what waits for the user. It holds the merge, and
-  the rest folds meanwhile.
-  Close the builder once its `sr-` session opens, as above. The fold counts toward
-  the code review's churn budget, so the merge step after it adds `If the
-  review stops on churn, that's my fold: continue with --churn-ok.`
+- **The fold step names what waits for the user** (stage 9): that holds the
+  merge, and the rest folds meanwhile. The fold counts toward the code
+  review's churn budget, so the merge step after it adds `If the review stops
+  on churn, that's my fold: continue with --churn-ok.`
 - **A builder that stops on churn before its strategic review** goes to the
   review, not to the user: open it, and have the builder's brief say where
   the fixes kept landing.

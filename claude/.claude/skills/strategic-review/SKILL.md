@@ -78,10 +78,11 @@ moderate is fixed before merge, minor is optional) and its class tag from the ba
 (file:line), the evidence, and how it was confirmed. Give the fix,
 including the reshape when one would make the problem disappear, and name the callers and invariants the
 fix changes, since a right finding with a wrong fix still ships a defect.
-Mark one that turns on what the product should do, or disputes the design's
-premise, as the user's to decide, with your recommendation or that you have
-none. Answer the questions the opening message asks; if one does not fit this
+Answer the questions the opening message asks; if one does not fit this
 PR, say so and answer the nearest question that does.
+
+**A finding for the user to decide**, on what the product should do or against
+the design's premise, says so, with your recommendation or none.
 
 Then two lists, each omitted when empty: **Investigate** and **Known
 limits, not built**, one line a case. A check the verdict rests on that
@@ -104,8 +105,8 @@ When the user folds the findings in, build them as one change rather than
 a patch per finding. Land the reshapes and the deletions first, since
 they make some findings disappear, then fix each
 remaining finding at the code that owns it, one commit per owner. "Fold
-these in" and "fold all in" cover every finding, minors included, since a
-problem fixed now is one no later session has to rediscover, and the
+these in" and "fold all in" cover every finding you have a recommendation on,
+minors included, since a later session rediscovers what is left, and the
 investigate list: run each item's observation first, build the ones it
 shows are reached, and move to the known limits those it shows are not. An
 item nothing in reach could run stays under investigate, with what stopped
