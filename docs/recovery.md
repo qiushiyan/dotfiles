@@ -316,8 +316,9 @@ since.
   apps in one second is a broad kill; the tool calls in agent transcripts
   at that second name the command. BSD `pkill` takes options only before
   its first pattern, so in `pkill -9 -f <pattern> -P 1` the `-P` and `1` are
-  more patterns, and `1` matches nearly every process. Check a kill's
-  arguments with `pgrep -lf` first.
+  more patterns, and `1` matches nearly every process
+  (`claude/.claude/hooks/block-dangerous-git.py` refuses that order in a
+  Claude session). Check a kill's arguments with `pgrep -lf` first.
 - **When, from everything else:** every transcript that was live at the time
   stops at the same second (file modification time); an `envoy` job's
   `meta.json` records its `terminationRequestedAt` to the millisecond; the
