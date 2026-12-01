@@ -299,7 +299,7 @@
   "fastModePerSessionOptIn": true,
   "tui": "fullscreen",
   "skipDangerousModePermissionPrompt": true,
-  "theme": "custom:themes:gruber-darker",
+  "theme": "custom:themes:vitesse-light-soft",
   "editorMode": "vim",
   "verbose": true,
   "autoCompactEnabled": true,
