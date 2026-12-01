@@ -17,7 +17,7 @@ Read each applicable standard in full:
   migration or a second way beside an old one, the fix for a fault that
   came back or sits in several places;
 - `~/.config/lessons/testing/test-quality.md`, for tests;
-- `~/dotfiles/claude/.claude/skills/revise-prompt/SKILL.md`, when the
+- `~/dotfiles/claude/.claude/skills/prompt-engineering/SKILL.md`, when the
   PR description or the touched files show a model-facing change: a
   prompt section, tool description, tool result, command help, refusal or
   error a model reads, a skill an agent loads, or what one of the agent's

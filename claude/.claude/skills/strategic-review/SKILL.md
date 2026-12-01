@@ -130,7 +130,8 @@ marked.
 Your fixes meet the bar you held the PR to: handling a fix adds is earned by
 what reaches it, and a probe you built is not a real caller. The fold is
 code you wrote, and unread folds have shipped faults, so have it read: a
-`/review` round over its substantive fixes, revise-prompt's pass where it
+`/review` round over its substantive fixes, the house rules' pass
+(`~/dotfiles/claude/.claude/skills/prompt-engineering/SKILL.md`) where it
 changed text a model reads, and the project's docs pass. Then push and
 settle the PR as the project does (Planlab: `pl-land`, with no merge),
 judging what its reviewers post by the bar's lenses. The merge is its own step.

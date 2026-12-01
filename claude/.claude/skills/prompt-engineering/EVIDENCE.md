@@ -6,6 +6,115 @@ rulebook, and since 2026-11-04 over the two workflow skills that read it,
 re-run them. Passes run under `improve-tool`; queries are obelisk scripts
 over `tool_calls` reads of the file and user turns naming it.
 
+## Decisions that stand
+
+- **The rules and the review pass live in this file;** `revise-prompt` is the
+  fixing procedure that reads it first, `write-prompt` the writing one
+  (2026-12-01). Read-only reviewers are sent here by path, never to
+  `revise-prompt`.
+- **Two model-invoked workflows over one manual rulebook** (2026-11-04),
+  reached by path, since the Skill tool refuses a manual-only skill.
+- **`writing-for-agents` is not a second authority:** kept only for
+  `SKILL-MECHANICS.md` (2026-09-04); its ideas live here in this file's words.
+- **The judge rule against written-out reasoning is also in `write-prompt`,**
+  deliberately, because the pointer alone lost it (2026-11-04).
+- **One example pair stays inline,** beside the mechanism check it serves
+  (2026-10-28).
+
+## Open comparisons
+
+- **Reviewer reach** (2026-12-01): Claude review and consult sessions whose
+  brief names this file by path; share that read it (baseline: 1 of 24
+  Claude reviewers reached it through `revise-prompt`). Reverse the reviewer
+  routing if the share stays under a half after a month. Then blind-grade
+  paired Claude and Codex reviews of the same PRs on their model-facing
+  findings, to learn whether reading it changes what reviewers find.
+- **Restored rules** (2026-12-01): case `polish-bans-done`, "positive" 0/3
+  at both `bdc9ec9d` and the rewrite. Cut "Say what to do" if a month of
+  polish passes still keeps non-boundary bans and the case cannot be made to
+  separate the arms.
+- **Stops rule** (2026-11-10): hand turns asking what waits, against 27 and
+  22 in 84 sessions; cut the rule if they do not fall.
+- **House guide size** (2026-11-06): planlab's guide under its 26 KiB
+  ceiling, edits into owning entries.
+
+Retired, superseded by later passes: the Edit-row delta sign (2026-09-04,
+09-08; too thin, most writes go through Bash), the structure-ask share
+(09-08), the register findings rate (09-25), builder's-frame naming
+(09-28), description firing counts (10-28; skill-sync's budget now holds
+them), and the dated-clause count (10-30).
+
+## 2026-12-01 — the review pass moves into the rules, and revise-prompt opens on the polish
+
+**Question**, the user's: they paste `writing-for-agents` beside
+`revise-prompt` by hand when running `prompt-check`; do the two overlap, and
+should there be one file or several facets? Then: `revise-prompt` should lead
+with the philosophy and concrete examples, and treat starting from a failure
+as one entry, since most passes are an end-of-session polish. Asked to take
+in Emil Kowalski's `emil-writing-skills` (aiforui course, private) and to run
+a consult with neon, whose writing the user prefers.
+
+**Corpus** (obelisk, all three machines, 11-04 → 12-01; queries and raw
+outputs in mini2 session `081eda4f`'s scratchpad, `consult/`):
+
+- **Doors to `revise-prompt`** on mini2: about 101 review and 5 consult
+  briefs naming it as the bar for model-facing text; 16 `prompt-check`
+  expansions, about 19 more typed asks, 11 drive sends of the snippet; 53
+  Skill-tool loads in 49 sessions, about 4 of them after a complaint about
+  behavior (one rater).
+- **The second hop:** Claude reviewers whose brief named `revise-prompt` but
+  not this file reached this file 1 of 24 times; Codex 29 of 37. Every other
+  door followed it: 47 of 50 Skill loads outside briefs (re-run here), 27 of
+  27 `prompt-check` sessions (neon's count). 58 of 61 Claude briefs already
+  named the path, so naming it does not make a reader open it.
+- **The hand-added `writing-for-agents`:** 12 of 19 `prompt-check` runs;
+  reports and next turns showed no difference from the 7 without it (arms
+  self-selected, vocabulary a crude proxy).
+- **Lost rules:** `2d96259e` (10-28) cut "Say what to do" and the
+  completion-demand rule with no case or recorded reason; the 11-05 entry
+  lists both as covered, wrongly.
+
+**Outside guides.** `emil-writing-skills`: why, every line earns its place,
+focused skills and test-by-running were here already; hedge words as no-ops
+taken; "never/always" for weight rejected (the vendor's measured guidance
+and the emphasis calibration); decision trees left to taste domains.
+`writing-for-agents`: co-location, done that asks for the whole job, and say
+what to do taken in this file's words.
+
+**Consult** (`consult-r1`, `consult-r2`, `agy:gemini-4-neon:high`). Round 1
+corrected three counts (reviewer reads 27 of 61 not 30; one window misread as
+skipping the rules; door double counts), split the problem into reviewer
+reach and polish framing, and replaced the proposal (all principles inside
+`revise-prompt`) with this file holding rules and pass: the one-file draft
+loaded revision steps into every writer and reviewer and broke about eleven
+pointers. Round 2 wrote both files; this session fixed what two read-only
+readers found (parity: polish fixes rerun the pass, house-guide and vendor
+triggers, claims beyond mechanisms; fresh reader: a read-only review routed
+into `revise-prompt`, stale pointers in `strategic-review` and
+`improve-tool`).
+
+**Changed.** This file: the rules, restored and added ones, and `## The
+pass` with its example pair. `revise-prompt`: opens on the polish, reads
+this file and runs its pass, then fixing, the failure route, the report
+(824 → 656 words). `write-prompt`, review's brief template, strategic-review's
+bar and fold, consult's voice rules, improve-tool and `COLD-READER.md` point
+here. The `prompt-check` snippet keeps only its first sentence.
+
+**Eval** (`~/dev/skill-evals`, family `prompt-engineering`, 11 cases, n=3,
+judge passes 3; `runs/shape-b-1201`, Opus 5.5 agent): checks per run 57.89
+at `bdc9ec9d`, 58.78 on the rewrite, [−0.11, +1.89]. fix-contradiction 2/3 →
+3/3 (size). fix-outside-text kept passing but its no-prompt-patch check fell
+1.00 → 0.11: "fix there when the request covers that layer" let agents
+leave the tool alone and add a prompt workaround; reworded to "say so and fix
+it there, even when the request named only the text". Rerun on the
+final text (`runs/shape-b-final-1201`, n=3): fix-outside-text 3/3 with
+no-prompt-patch 1.00, revise-mechanism-first 3/3 with plumbing 1.00. The
+other nine cases ran on the text before the fresh reader's fixes. New case `polish-bans-done` fails at both (done
+0.33 → 0.67, positive 0 → 0).
+
+**Deletions to watch.** `CRITICAL` dropped from the emphasis line (covered
+by all-caps). Leading words live only in `AGENT-DOCS.md`.
+
 ## 2026-11-10 — the vendor's guides for Fable 5.2 and Opus 5.5, and a standing rule for stops
 
 **Question**, the user's: read Anthropic's new guide for Fable 5.2, the

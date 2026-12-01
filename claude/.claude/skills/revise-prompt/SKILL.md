@@ -5,89 +5,37 @@ description: Revise model-facing text that exists. Use when a prompt, skill, CLA
 
 # Revise model-facing text
 
-Change text a model already reads (a prompt, a skill, a brief, a tool's
-description, result or error) so its reader does better, growing only by
-what the fix needs. You are done when every surface in scope has had the
-pass, each defect found is fixed in the layer that owns it and checked,
-nothing that worked before breaks, and your report says what changed or
-that nothing needed to. A review finding to fold in starts at step 2, with
-the finding as the instance. Text that does not exist yet goes to
-[`write-prompt`](../write-prompt/SKILL.md).
+Change text a model reads (prompts, skills, `CLAUDE.md`, briefs, snippets, tool text) so its reader does better, growing only by what the fix needs. Most passes polish what a session touched, new text included, with no failure in hand. Failures and review findings enter at `§ Starting from a failure or a finding`. A review asked not to edit runs the house rules' pass and reports in its format, without editing. Text not yet written goes to [`write-prompt`](../write-prompt/SKILL.md).
 
-Read [`../prompt-engineering/SKILL.md`](../prompt-engineering/SKILL.md) first.
-It holds the rules every fix and the pass are checked against, and the
-guides for skills and tools.
+You are done when every surface in scope has had the pass, each defect is fixed in its owning layer and checked, nothing working breaks, and your report says what changed or that nothing needed to.
 
-## From a failure
+Read [`../prompt-engineering/SKILL.md`](../prompt-engineering/SKILL.md) first, plus any companion your surface needs, and run its pass (`## The pass`).
 
-1. **Get it as it happened:** the input, what the model did, and what it
-   should have done, from a transcript or an output rather than a summary.
-   With only a description, find or produce one real instance. When what it
-   should have done is the user's choice and they have not said, ask.
-2. **Find the first point where it went wrong, and the layer that owns
-   it.** Look at what the model actually saw. Was the fact missing, buried,
-   or contradicted? Did a frame, an example, or a stated stake pull it
-   there? Do two instructions conflict, so it had to pick one? Or did the
-   text never get a chance: the assembled context, a tool result, the code
-   around it, the choice of model? Some failures are not text problems; say so
-   and fix them where they live.
-3. **Reproduce before you edit,** when one headless run can show the
-   failure: record the commit and write the case first, so the current text
-   fails it. A skill replays through
-   [improve-tool's `EVALS.md`](../improve-tool/EVALS.md) where that skill is
-   installed, and otherwise as one headless run of the skill on the recorded
-   request; text that code sends to a model replays by running that model on
-   the recorded input.
-4. **Fix it in that layer.** Code owns what code can do. In text, rewrite
-   the sentence that produced the behavior rather than adding a rule beside
-   it: two rules that conflict become one that says which wins. When
-   several findings share one cause in the structure, such as a file that
-   opens on its mechanism, rewrite the structure instead of patching each
-   sentence. A reason says what goes wrong, not when it went wrong; receipts
-   go in the target's evidence log (`EVIDENCE.md` beside a skill) or the
-   commit message. Growth beyond the fact the reader was missing is paid for
-   with a cut.
-5. **Run the pass** over every surface you touched, then rerun the failing
-   case and whatever passed before: cases, tests, and callers that match a
-   changed result or error.
+## Fixing
 
-## The pass
+- **Fix each defect in its owning layer.** Code owns what code can do. When the cause is in code, the assembled context, a tool result or the model choice, say so and fix it there, even when the request named only the text; a prompt rule that works around it is not the fix.
+- **Rewrite the sentence at fault** rather than adding a rule beside it. Merge conflicting rules into one that says which wins. Rewrite the structure when several findings share one cause.
+- **State what goes wrong, not when it went wrong.** Receipts live in `EVIDENCE.md` beside a skill or in the commit message.
+- **Pay with a cut for growth** beyond the fact the reader was missing.
+- **Choices only the user can make.** Ask before editing when the fix has no clear default, or when a failure's desired behavior is unstated. Otherwise take the likeliest choice, mark it assumed, and list it first in your report.
+- **Settle each doubt by its kind:**
+  - *False claim or no-op:* verify by reading or running the command.
+  - *Behavior defect one headless run can show:* reproduce before editing (`§ Starting from a failure or a finding`, step 3).
+  - *Unsure whether the model already does it:* run its eval case without the line, or run a [baseline interview](../prompt-engineering/BASELINE.md).
+  - *Other open questions:* brief a read-only [cold reader](../prompt-engineering/COLD-READER.md) with a concrete scenario; after rewriting most of a surface, run its parity read.
+- **Prove fixes by reading or behavior cases, never by adding a prose-wording test.** Narrow an existing wording-only test to the contract token a caller depends on, or delete it where the repository's test policy allows. Rerun cases, tests, and callers matching a changed result or error, then run the pass again over what you changed.
 
-For a review, and after every fix. Read each surface in scope whole and
-cold, with its callers and examples; where only part of a file is in scope,
-pass that part and read the rest for contradictions. First write its task
-in one plain sentence, as its reader meets it. Then ask:
+## Starting from a failure or a finding
 
-1. Does it open on the task and what done looks like?
-2. Is the task posed in the reader's world, without this session's names,
-   and, for a judge, is every question answerable from its input?
-3. Does every line name what it prevents? A line narrating how something
-   works names nothing; keep the fact it implies for the reader (below).
-4. Is every claim true today, and does every pointer still resolve (grep
-   for renamed names)?
-5. Would the reader, holding only its input, know what to do?
-6. Is each meaning stated once, where the reader acts on it?
+From a failure (a bug report or run that went wrong):
 
-<example type="avoid">
-The way this works: each worker runs in its own background session spawned over RPC, and results arrive as follow-up messages on the event bus, so don't block waiting on them. (A worker turn can take several minutes.)
-</example>
+1. **Get it as it happened:** input, model action, and expected action from a transcript or output, not a summary. With only a description, find or produce one real instance.
+2. **Find where it first went wrong and which layer owns it.** Check what the model saw: a missing, buried, or contradicted fact; a pulling frame, example, or stake; conflicting rules; or something outside text (assembled context, tool result, code, model choice).
+3. **Reproduce before editing,** when one headless run can show it: record the commit and write the case so current text fails. Skills replay through [improve-tool's `EVALS.md`](../improve-tool/EVALS.md) where that is installed, else one headless run on the recorded request; text that code sends to a model replays on that model with the recorded input.
+4. **Fix it** (`§ Fixing`), and rerun the failing case before the reruns `§ Fixing` lists.
 
-<example>
-A worker turn takes several minutes, so send one complete request rather than a stream of small ones, and keep working elsewhere while it runs.
-</example>
-
-Fix what the pass finds as in steps 3 to 5, settling each doubt by its kind:
-
-- **A false claim, or a line that prevents nothing:** no case needed. Verify
-  the fix by reading, or by running the command.
-- **Unsure whether the model already does it without the line:** run its
-  eval case against a copy without it; with no case, screen it with a
-  baseline interview ([how to run one](../prompt-engineering/BASELINE.md)).
-- **Any other open question:** ask a read-only cold reader with a concrete
-  scenario ([how to brief one](../prompt-engineering/COLD-READER.md)).
+A review finding is the instance: confirm it holds against the source, then start at step 2.
 
 ## Report
 
-Open with each surface's task sentence. Then each finding with its fix, each
-deliberate keep with its reason, or plainly that nothing needed changing. Say what was verified by running (a case, a
-replay) and what only by reading.
+Lead with any assumed user choice, then each surface's task sentence. List each finding with its fix, each deliberate keep with its reason, or state nothing needed changing. Say what was verified by running and what only by reading.

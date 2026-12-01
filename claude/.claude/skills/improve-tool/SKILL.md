@@ -105,8 +105,8 @@ edit,** by `EVALS.md`, and an engine defect also gets a failing test in the
 engine's own suite. Either one written after the fix is shaped by the fix.
 
 **Text changes go through
-[`../revise-prompt/SKILL.md`](../revise-prompt/SKILL.md),** which holds the
-bar for a line. Keeping a line meets the same bar as adding one: settle a
+[`../revise-prompt/SKILL.md`](../revise-prompt/SKILL.md),** and the bar for a
+line is the house rules' ([`../prompt-engineering/SKILL.md`](../prompt-engineering/SKILL.md)). Keeping a line meets the same bar as adding one: settle a
 doubtful line by running its case against a copy without it, or with no case
 by a baseline interview. In dotfiles `skill-sync --check` fails growth, so an
 addition pays with a cut. When accumulated rules hide the purpose, rewrite
@@ -131,7 +131,9 @@ trace may follow a symptom into the sessions it leads to; ask before a wider
 sweep of history.
 
 **A build is not done at the last edit.** After it a fresh reader runs
-revise-prompt's pass: hand a subagent that skill's path and every surface the
+the house rules' pass
+([`../prompt-engineering/SKILL.md`](../prompt-engineering/SKILL.md)): hand a
+subagent that file's path and every surface the
 build touched, callers, examples and error text included, without your
 reasoning. Fix what it finds and state it in the report. Then the check that
 fits each claim, and the evidence entry. When a design report comes first,

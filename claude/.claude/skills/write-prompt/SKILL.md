@@ -43,7 +43,7 @@ A check judges whether a reply leaves its reader something to decide. Today it g
   find, and judgment it gets wrong by default. When you cannot tell what it
   does by default, ask fresh subagents before writing the line
   ([baseline interview](../prompt-engineering/BASELINE.md)).
-- **A better default before a new mode,** as the house rule says. Before
+- **Code before prose, and a better default before a mode,** as the house rule says. Before
   writing a reply format code parses, or a branch as prose, decide whether
   code should hold it.
 - **Ask the user** for authority or a fact you do not hold, such as whether
@@ -70,7 +70,7 @@ example helps, try both in step 4.
   on the same inputs and keep the better one.
 - **A brief or a snippet:** read it as its reader would, holding only it,
   and ask it the questions of
-  [`revise-prompt`'s pass](../revise-prompt/SKILL.md#the-pass).
+  [`prompt-engineering`'s pass](../prompt-engineering/SKILL.md#the-pass).
 - **A skill or a CLAUDE.md:** have a read-only cold reader with a concrete
   scenario report the first point where it would guess
   ([how to brief one](../prompt-engineering/COLD-READER.md)). When its behavior can
