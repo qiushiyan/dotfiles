@@ -266,11 +266,12 @@ file:
 
 ```
 claude/.claude/skills/prompt-engineering/   original — the house rules every model-facing
-                                            text is held to (user-invoked only);
-                                            AGENT-DOCS.md for skills, TOOLS.md for tools
+                                            text is held to, and the pass a review runs
+                                            (user-invoked only); AGENT-DOCS.md for
+                                            skills, TOOLS.md for tools
 claude/.claude/skills/write-prompt/         original — the procedure for new text
-claude/.claude/skills/revise-prompt/        original — the procedure for changing text: a
-                                            failure's repair, and the pass a review runs
+claude/.claude/skills/revise-prompt/        original — the procedure for changing text: the
+                                            polish, a failure's repair, a finding's fold
 claude/.claude/skills/writing-for-agents/   managed — reached only for SKILL-MECHANICS.md
                                             (frontmatter, invocation, routers); its
                                             general rules are folded into the rulebook
@@ -279,6 +280,14 @@ lessons/.config/lessons/agent-tooling/      ours — what measured sessions adde
                                             cold readers, the doctrine gap
 claude/.claude/skills/<skill>/SKILL.md      the skill-specific gist + pointers up the stack
 ```
+
+A reader that judges and does not edit (a reviewer, a consult voice, a cold
+reader) is sent to `prompt-engineering/SKILL.md` by path, never to
+`revise-prompt`: it needs the bar, not a procedure that edits, and Claude
+reviewers sent to `revise-prompt` reached the rules behind it 1 time in 24.
+The rulebook is user-invoked only, so a pointer names its path; the Skill
+tool refuses it. Its evidence log's open comparisons say what would reverse
+this.
 
 A general rule about *how to write any agent-facing document* goes in the
 rulebook (original, editable) — including one a project's house guide
@@ -315,7 +324,7 @@ Triage every hunk into one bin and write the verdicts into
 1. **Graduate** — a general writing rule new or sharper than the rulebook's.
    Rewrite it into the section it belongs to (a house rule, a companion file,
    or a step of `write-prompt` or `revise-prompt`), never pasted, then run
-   `revise-prompt`'s pass on what changed: an upstream addition is a reason
+   the rulebook's pass on what changed: an upstream addition is a reason
    to be better, not longer.
 2. **Mechanics** — frontmatter, invocation, or routers. Nothing to do;
    `SKILL-MECHANICS.md` is read directly.
