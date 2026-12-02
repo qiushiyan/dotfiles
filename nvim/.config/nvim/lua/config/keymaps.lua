@@ -167,49 +167,8 @@ vim.keymap.set("n", "<leader>fO", open_in_file_manager, { desc = "Open with file
 
 -- folding
 
--- <leader>uw: a reading view. Wrap on and the gutter gone, so wrapped prose gets
--- every column of the window; pressed again, the window gets back what it had.
--- It tracks the view rather than 'wrap', since markdown already opens wrapped.
-local reading = {
-  wrap = true,
-  number = false,
-  relativenumber = false,
-  signcolumn = "no",
-  foldcolumn = "0",
-  statuscolumn = "",
-}
-Snacks.toggle
-  .new({
-    name = "Reading view",
-    get = function()
-      return vim.w.reading_saved ~= nil
-    end,
-    set = function(on)
-      if on then
-        local saved = {}
-        for name, value in pairs(reading) do
-          saved[name] = vim.wo[name]
-          vim.wo[name] = value
-        end
-        vim.w.reading_saved = saved
-      else
-        for name, value in pairs(vim.w.reading_saved or {}) do
-          vim.wo[name] = value
-        end
-        vim.w.reading_saved = nil
-      end
-    end,
-  })
-  :map("<leader>uw")
--- comfy-line-numbers sets every window's 'statuscolumn' again on these events,
--- which would bring the gutter back into a reading view; clear it after it runs.
-vim.api.nvim_create_autocmd({ "WinNew", "BufWinEnter", "BufEnter", "TermOpen", "InsertEnter", "InsertLeave", "FileType" }, {
-  group = vim.api.nvim_create_augroup("ReadingView", { clear = true }),
-  callback = vim.schedule_wrap(function()
-    for _, win in ipairs(vim.api.nvim_list_wins()) do
-      if vim.w[win].reading_saved and vim.wo[win].statuscolumn ~= "" then
-        vim.wo[win].statuscolumn = ""
-      end
-    end
-  end),
-})
+-- <leader>uR: read a markdown buffer with its line breaks taken out, so wrapped
+-- paragraphs fit the window (lua/reader-view.lua); q or <leader>uR goes back.
+vim.keymap.set("n", "<leader>uR", function()
+  require("reader-view").toggle()
+end, { desc = "Reader view" })
