@@ -54,7 +54,32 @@ reads that entry first.
 
 Each is a measurement a pass can run. The first is this log's newest.
 
-1. **Shared bar (`BAR.md`), after 11-26.** Area-reviewer prompts carrying
+0. **From the 12-02 census, the two that would change a decision.**
+   (a) *Later rounds by origin.* On a PR reviewed again, each later-round
+   finding is placed by `git blame` at that round's head: code the earlier
+   fold wrote, unchanged code the earlier round missed, a repeat of a
+   finding deferred, a reversal of an earlier ask. Baseline, 9 PRs and 12
+   later rounds: 213 of 484 rows in fold code, 154 missed, 61 repeats, 18
+   reversals. A fold that leaves later rounds under a quarter in fold code
+   would say the fold's own read is enough; a missed share that holds near a
+   third says one read's recall is the limit, and argues for two
+   independent first rounds over serial ones.
+   (b) *Findings against the design itself.* Reader-classified `premise`
+   findings (would remove or replace a mechanism the PR introduced) per
+   report. Baseline: 36 of 1,007 findings, in 21 of 37 reports, nearly all
+   against a sub-mechanism earlier rounds had patched; on 3 of the 9
+   re-reviewed PRs a later round replaced a design the first had accepted
+   (#12139, #9042, #11785). Those three first-round heads are the replay
+   cases for any step that asks the lead to judge the design.
+   Also open from that entry: `unpinned` findings per report after 11-26's
+   build-prompt change (2.31 over 16 reports against 2.12–2.62 before; too
+   few to read), and `other` as a share of tags (17% since 11-16, holding 21
+   of 65 criticals).
+1. **Shared bar (`BAR.md`), after 11-26.** Partly answered 12-02: leads read
+   `BAR.md` in 16 of 17 reviews, and 54 of 70 review-window subagents read
+   it (32 prompts carry its path; probe and use-check agents are not
+   separated from area reviewers, so the rate is a floor). Open with that
+   split. Area-reviewer prompts carrying
    `BAR.md`'s path, plus lead and area-reviewer read rates of `BAR.md` and at
    least one named standard. Baselines (10-29 → 11-26, 225 review subagents
    across 73 reviews): 24 of 225 prompts pointed at `SKILL.md`, 155 of 225
@@ -81,15 +106,18 @@ Each is a measurement a pass can run. The first is this log's newest.
    carrying next-change findings, answered 11-19: 7 of 9.)
 6. **Live folds since 10-28:** faults CI or the bots find after the fold's
    own round, and known limits that later turned into incidents.
-7. **Driven reviews since 11-10:** how many stopped before the fold (target:
-   only on a finding with no recommendation), and what the read of the fold
-   found, against the unread folds of 10-28.
+7. **What the read of the fold finds**, against the unread folds of 10-28.
+   12-02's floor: at least 28 of 37 sampled folds had a fault in their own
+   code found afterwards, by the fold's review, a bot, CI or a live run, not
+   separated by which.
 8. **Fable at `xhigh` against `high`** on `pr-8858` and `pr-8959`: what the
    extra third of cost finds (11-10).
 9. **Review-driven lines classified unearned** on PRs merged after 10-23,
    by that entry's definition, against 15%.
 
-Retired: 10-07's yield against the manual prompt and 10-09's measures
+Retired: driven reviews that stopped before the fold (17 of 129 reports
+were written after fold commits, 14 of them 11-10 → 11-30; the 11-30
+decision ends the case); 10-07's yield against the manual prompt and 10-09's measures
 (answered on 10-09 and 10-14); 10-14's briefed-against-bare comparison on
 live uses (the replay's builder arm answered it, and the brief is now sent
 by default, so live bare reviews are no longer a fair control); 10-17's
@@ -1413,3 +1441,126 @@ rollouts on `pr-9567-earned` first.
 
 **Not tested:** swapping the upstream `codebase-design` skill (851 words)
 for `deep-modules.md` (1,058), which is no trim.
+
+## 2026-12-02 — a census of every review: what it finds, what the fold costs, why a second round finds more
+
+Session `mini2:4b356931`, an `/improve-tool` pass at the user's ask for a
+general reflection: which issues the review reports, whether it challenges
+design and finds real bugs, what is wasted, where it can be better. An
+assessment; no instruction changed.
+
+**Corpus and predicates.**
+- *Invocations:* non-sidechain user rows whose text holds
+  `<command-name>/strategic-review</command-name>`, all three machines:
+  153 sessions (mini 53, mac 11, mini2 89), 10-07 → 12-02; 148 past 100k
+  output tokens; 129 distinct PRs, 111 of them Planlab's; 9 PRs reviewed by
+  two or three sessions.
+- *Reports:* the first assistant message of 2,500+ characters after the
+  invocation that carries a verdict or two `severity ·` tags, read whole
+  through `raw()`, plus three reports written to a file: 130. Tagged
+  findings are regex matches of `(critical|moderate|minor) · <class>`:
+  2,226. A tagged count undercounts: readers counted 1,007 findings in 37
+  reports where the regex found 614, the difference being one-line minors
+  with no tag.
+- *Reader sample:* every third report by date outside the re-reviewed PRs,
+  37 sessions, each finding classified from the report's text by one of
+  five fresh subagents under one written rubric (kind, evidence, reach,
+  depth, origin; fold outcome per session). One reader per session, an
+  Anthropic model reading Anthropic reports; I checked the strongest claims
+  against the text.
+- *Re-reviewed PRs:* three subagents placed every later-round finding by
+  origin, with read-only `git blame` where the commits were local (#9626's
+  were not; 19 rows unknown). Rows split bundled bullets, so they exceed
+  the reports' own counts.
+- *Fold size:* GitHub GraphQL, non-merge commits of the 111 Planlab PRs,
+  split at the first invocation by author date. Everything authored after
+  the review began counts: the fold, its review fixes, the docs pass, bot
+  rounds.
+
+**What a report holds.**
+- Verdict "not ready" in 112 of 130. Median 15 tagged findings (quartiles
+  10 and 23, most 47); 65 critical, 1,114 moderate, 1,047 minor; 39 reports
+  carry a critical. In the reader sample 2% critical, 33% moderate, 61%
+  minor.
+- By class, share of tags and reports carrying it: `unpinned` 12.9% (119 of
+  130), `other` 12.8% (99), `model-facing` 11.1% (79), `structure` 10.6%
+  (103), `unsupported-claim` 9.4% (96), `collapsed-outcome` 7.7% (78),
+  `unearned-handling` 5.8% (63), `ordering` 5.4% (62), `second-mechanism`
+  5.1% (70), `scope` 3.8%, `wrong-granularity` 3.6%, `low-value-test` 3.3%,
+  `wrong-reason-test` 2.7%, `unenforced-bound` 2.7%, `production-read` 2.2%.
+  `other` holds 21 of the 65 criticals; its named shapes are an unforced
+  step (18+), security and trust boundaries, UI and accessibility, cost,
+  red CI, wrong semantics.
+- By kind (readers): behaviour 35%, tests 17%, structure 16%, model-facing
+  text 13%, claims 9%, deletions 7%, UI 3%.
+- Evidence (readers): probe 31%, traced by reading 51%, asserted 18%.
+  Moderate and critical findings were probed about half the time, minors
+  one time in six.
+
+**Bugs, structure, design.**
+- *Bugs: yes.* 31 of 37 sampled reports hold a behaviour defect rated
+  moderate or worse and backed by a probe or production data, 2.7 a report.
+  Of 348 behaviour findings 243 trace a real caller, 17 cite production, 35
+  are latent by the report's own word.
+- *Structure: yes.* A reshape in 33 of 37 reports (93 findings).
+- *Design: rarely.* 36 findings of 1,007 question a mechanism the PR
+  introduced, in 21 reports, and nearly all replace a sub-mechanism that
+  earlier rounds kept patching. The lead's read asks which reshape deletes
+  a concept; nothing asks whether the design is the one to build. On 3 of
+  the 9 re-reviewed PRs a later round replaced a design the first accepted.
+
+**The fold is the larger half.**
+- Median 38 minutes from invocation to report (quartiles 28 and 51), then
+  12 fold commits (8 and 18); the report window holds 36% of a session's
+  output tokens.
+- Per PR, median 17 non-merge commits before the review began and 16
+  after; a median 33% of gross line changes come after. Those commits add
+  about twice what they delete (median +2,142/−1,126), and delete more
+  than they add in 9 of 111 PRs. 11-10's "near net-zero" was two PRs.
+- The team's review-churn limit stopped the PR after the fold in 23 of 130
+  sessions (1.1× to 4.2× its budget where stated).
+- At least 28 of 37 sampled folds had a fault in the fold's own code found
+  afterwards (none in 3, unknown in 6). Receipts: #12375's round-3 critical
+  (a gate that skips every PR) came from the round-2 fold; #10969's fix
+  broke adoption until a lane rerun; #11602's 150-project cap; #8959's A9
+  fix introduced a critical. A prescribed fix was wrong once built in at
+  least 8 of the 37.
+- No finding was rejected by the user in the 37 sessions or the 9
+  re-reviewed PRs. After 129 reports the next turn was a driver's send 29
+  times and otherwise a typed "fold all in" with "agree with rec".
+
+**Why a second round finds more** (12 later rounds, 484 rows): 213 in code
+the earlier fold wrote (44%; 3 critical, 38 moderate), 154 in unchanged
+code the earlier round missed (32%; 2 critical, 36 moderate), 61 repeats of
+findings deferred or half-fixed (13%), 18 reversals of an earlier round's
+ask (4%), 19 in others' new code, 19 unknown. Counts did not reliably
+shrink: by the readers' counts the second round held more than the first on
+#11858, #9042, #12532 and #11563 and fewer on #9626 and #12545, and a
+critical appeared in a later round of #12375, #11563 and #11785. Every
+series ended on the owner's word, none on a clean report. A reversal, checked: #11858 round 2 called two viewer tests
+low-value, its fold deleted them, round 3 asked for the pin back.
+
+**Outcomes not known.** No sampled session ties a production result to a
+finding; four show a fix confirmed in production. Escapes exist: #12848's
+ranking fault after release, #12532's recorded limit turning develop red.
+There is no control without the review.
+
+**Poor value for cost**, by the readers' picks: comment placement, test
+wording, naming and file splits among the minors; minors whose fix made a
+bug (#8806's arming check, #9069's optional reshape); latent cases built
+anyway.
+
+**Proposed, not built** (the user's to choose):
+1. A later round is told what the earlier one decided: the brief names the
+   earlier review session and the fold's range, and a finding that repeats
+   or reverses an earlier one says so.
+2. A fold past a size the user sets gets a strategic read of the fold's
+   own diff, where today only re-reviewed PRs get one.
+3. A step in the lead's read that names the design's central choice and
+   its strongest alternative, replayed first on the three first-round heads
+   above.
+4. Classes for `unforced-step`, `security` and `ui` in `finding-classes.md`.
+
+**Disclosure.** Session excerpts went to Anthropic only, through this
+session and eight subagents; GitHub was read for commit sizes. Raw results
+and scripts were in this session's scratchpad.
