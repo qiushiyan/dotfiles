@@ -171,6 +171,8 @@ vim.keymap.set("n", "<leader>fO", open_in_file_manager, { desc = "Open with file
 
 -- <leader>uR: read a markdown buffer with its line breaks taken out, so wrapped
 -- paragraphs fit the window (lua/reader-view.lua); q or <leader>uR goes back.
+-- It is its own key because <leader>uw stays LazyVim's plain wrap toggle, by
+-- the user's choice.
 vim.keymap.set("n", "<leader>uR", function()
   require("reader-view").toggle()
 end, { desc = "Reader view" })

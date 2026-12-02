@@ -35,7 +35,9 @@ return {
     },
   },
 
-  -- left hand line numbers
+  -- left hand line numbers. It sets every window's 'statuscolumn' again on
+  -- BufEnter, InsertEnter/Leave and more, so a window that hides its gutter
+  -- has to win after it or set buftype=nofile, which it leaves alone.
   {
     "mluders/comfy-line-numbers.nvim",
     opts = {},

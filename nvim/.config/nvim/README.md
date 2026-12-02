@@ -24,6 +24,8 @@
 
 - close current buffer `<leader>bd`
 
+- read hard-wrapped markdown as flowing paragraphs `<leader>uR`, back with `q`
+
 - further scroll `ctrl + f` and `ctrl + b`
 
 - by a single line without cursor moving `ctrl + e` and `ctrl + y`

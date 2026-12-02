@@ -8,6 +8,9 @@
 -- every other line (tables, code, headings, front matter, HTML) is copied
 -- verbatim. The join records where each piece of text came from, so cursor
 -- positions map exactly between the copy and the file in both directions.
+-- A formatter (prettier, oxfmt with prose wrap off) was the first engine and
+-- lost on both counts: it rewrote tables, emphasis and code blocks, and left
+-- the cursor to a word-count guess that drifted on tables and CJK.
 local M = {}
 
 -- Set with :setlocal while the copy is in the window, so they belong to the
