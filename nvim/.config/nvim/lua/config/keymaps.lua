@@ -201,3 +201,15 @@ Snacks.toggle
     end,
   })
   :map("<leader>uw")
+-- comfy-line-numbers sets every window's 'statuscolumn' again on these events,
+-- which would bring the gutter back into a reading view; clear it after it runs.
+vim.api.nvim_create_autocmd({ "WinNew", "BufWinEnter", "BufEnter", "TermOpen", "InsertEnter", "InsertLeave", "FileType" }, {
+  group = vim.api.nvim_create_augroup("ReadingView", { clear = true }),
+  callback = vim.schedule_wrap(function()
+    for _, win in ipairs(vim.api.nvim_list_wins()) do
+      if vim.w[win].reading_saved and vim.wo[win].statuscolumn ~= "" then
+        vim.wo[win].statuscolumn = ""
+      end
+    end
+  end),
+})
