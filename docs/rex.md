@@ -22,8 +22,7 @@ This doc carries what working in Rex has taught, so the next agent builds on
 it instead of re-deriving it: how Rex is shaped, where its truth lives, which of
 its protocols carry agent work, how the machines meet in it, and the
 traps. Each tool under `rex/` explains itself in its header. What is here was
-last checked against server preview.22 and app builds 2061 (preview) and 2083
-(snapshot).
+last checked against server preview.27 and app preview.39.
 
 **Rex's own features win.** When Rex does a job the lab does, the lab drops
 its piece and composes with Rex's, even where ours did a little more: the gap
@@ -36,10 +35,14 @@ release notes for what Rex now does itself.
 
 **The release notes are behind Discord sign-in,** in the community MCP
 (`https://www.superlogical.com/rex/community-mcp`), registered as
-`superlogical` on the `yqs@planlab.ai` account. A headless session reads them:
-`claude -p "<list_changelog, read_changelog, search_feedback …>"
---allowedTools 'mcp__superlogical__*'`. Signing in (`claude mcp login
-superlogical`) needs an interactive terminal.
+`superlogical` on the `yqs@planlab.ai` account, on the laptop and mini2. Both
+steps run on the laptop, in a Rex tab there (`rex -S mac run -- …` from
+another machine): `claude mcp login superlogical` waits for the browser's
+redirect on its own machine's localhost, so it runs where the browser is, and
+a headless read over ssh cannot reach the keychain that holds the account's
+login. The read is `claude -p "<list_changelog, read_changelog,
+search_feedback …>" --allowedTools 'mcp__superlogical__*'` with that
+account's `CLAUDE_CONFIG_DIR`.
 
 ## Where Rex's truth lives
 
@@ -98,7 +101,8 @@ any notes kept here:
   focus, processes and every terminal's contents, and it outlives the app:
   quitting the app leaves every session running. Stopping the server ends
   every program on it, agents included; the server saves its sessions, tabs
-  and block ids, and `rex-resume` brings the programs back (§ Restarting).
+  and block ids, and starts again each program a trust rule names
+  (§ Restarting).
 - **The app owns the experience:** what is painted, the colours, key handling
   and modes, the sidebar's order, and its own settings, which `twin` does not
   carry (§ Several machines). The server only checks a key map; the client
@@ -193,10 +197,30 @@ agents; a new integration should reach for them first.
   client, the one to watch when re-probing. `cout` records blocks this way
   (`~/dev/cout` README § Recording a Rex block; its `internal/rex` keeps the
   rest of what probing found).
-- **A block's Claude session** needs no plumbing: the status record names the
-  Claude process that reported, and Claude writes
+- **Program Resume, OSC 7577.** A program reports the command that starts it
+  again; Rex keeps the record on its block, runs the command after a server
+  restart when a trust rule in init.lua names it, and shows the records
+  (`program_resume_records`) and what each rule keeps (`rex config check`).
+  The grammar is Superlogical's spec
+  (`https://www.superlogical.com/rex/docs/build/program-resume.md`). Claude
+  Code reports through the SessionStart hook `rex skill setup` installs, and
+  the steps sidecar reports itself (`rexkit.resume`). What the probes found:
+  a report must name the process that will be running, so a wrapper reports
+  its target and then `exec`s it; a resumed program runs without its
+  wrapper, so it reports again itself or does not come back after the next
+  restart; and a rule's path is checked after symbolic links are followed,
+  so rule and report both name the real path. A resumed program runs as a
+  job of the pane's shell, which is left behind when the program ends.
+  Guard: `test-rex-restore.sh` S1.
+- **A block's Claude session:** for code that can ask Rex, the status record
+  names the Claude process that reported, and Claude writes
   `<config dir>/sessions/<pid>.json` with its session id and directory, which
-  `claude-steps` takes.
+  the steps sidecar takes (`rexkit.agents`). claude-steps reads files and
+  starts no process, so `rex-agent` copies the session Rex's resume record
+  names into `~/.local/state/rex-lab/panes/<block>.json` for it
+  (`~/dev/claude-steps/docs/design.md` § Contracts other repositories depend
+  on): only the Claude Code Rex counts as the pane's program names it, never
+  a `claude -p` in its tool shell. Guard: `test-rex-agent.sh` R15–R17.
 
 ## Several machines
 
@@ -270,15 +294,16 @@ the other machines' sessions beside its own in one sidebar.
 
 The server saves its sessions. A restart, an update or a reboot brings back
 every session, window and block id, with their labels and layout, each block
-running a plain shell in its directory; no program comes back, and program
-status starts empty.
+running a shell in its directory and, in it, the program the block last
+reported, when a trust rule names its command (Program Resume, § Protocols
+that carry agent work). Program status starts empty.
 
 - **An update has two steps:** the app's updater replaces the app, and the
   server keeps the old build until `Restart Server…`
-  (`client.server.restart`) or a reboot. Each app follows its channel
-  (`client.update.set_channel`): snapshot on mini2, preview, a few days
-  behind, on the laptop and the mini. `rex-doctor` names a server too old for
-  a call the lab makes.
+  (`client.server.restart`) or a reboot. Every app follows the preview
+  channel (`client.update.set_channel`; Settings › Server › Server Version
+  chooses the server's apart from the app's). `rex-doctor` names a server too
+  old for a call the lab makes.
 - **From another machine,** `rex -C <app> do client.server.restart` works
   with Remote Control on, unless the app did not start the running server
   ("isn't available here right now"); AppleScript over ssh waits on a
@@ -300,38 +325,40 @@ status starts empty.
   installed app's `TeamIdentifier`, and `spctl --assess` saying Notarized
   Developer ID: stop the server, quit the app, swap the bundle under its
   installed name, `open` it.
-- **Conversations come back through `rex-resume`.** `rex-agent` records each
-  pane's conversation, directory, account and flags under its block id; a
-  restored shell's first prompt asks `rex-resume`, and Rex types the line
-  into the pane (`rex send`), so it runs as if typed and starts no turn.
-  `rex-steps` records its own line the same way, and `rex-resume seed`
-  records every Claude Code running now. The hook is a precmd: `rex.zsh`
-  loads from `.zshenv`, and Oh My Zsh's `lib/key-bindings.zsh` later
-  replaces `zle-line-init` outright, dropping any hook hung there
-  (`test-rex-resume.sh` R5). An old Claude Code can still be exiting when
-  the restored shell asks, so `rex-resume` waits up to ten seconds before
-  taking it for a copy running elsewhere.
-- **Only a person's exit is not restored.** `prompt_input_exit` or `logout`
-  keeps the record aside as the pane's last conversation; a stopping server
-  and a killed Claude Code report `other`. A record holds the server instance
-  that wrote it, so Claude Code that crashed back to a shell under the same
-  server stays down. `xr` brings back the pane's last conversation, however
-  it ended, in the directory it had moved to.
-- **A pane killed under a running server is not restored.** Its block closes
-  with its shell, but its record stays: `rex-resume list` maps the block
-  id to the conversation and its directory, and
-  `x --resume <id>`, typed in a new tab in that directory, brings the
-  conversation back on its account. The server log records no block's close;
-  its connection losses at that second date it, and `docs/recovery.md`
-  § Finding when and why finds what killed it.
+- **Rex brings Claude Code back, on its account.** Its built-in claude rule
+  resumes the conversation the SessionStart hook reported, with the flags it
+  keeps and `CLAUDE_CONFIG_DIR`, so on the conversation's account: every
+  account shares `~/.claude/projects`, and without the variable the
+  conversation would resume on whatever account `~/.claude` is logged in to.
+  Only preview.27 and later keep it, and a record saved by an older server
+  carries none, so `lab/agents.lua` names the variable: a server that cannot
+  keep it leaves the whole claude rule out, and its Claude panes come back as
+  shells. This replaced the lab's own resume, by the rule this doc opens with; `rex
+  block call -b <block> program_resume_records` shows what a restart would
+  run, and `rex server logs` what it did.
+- **What does not come back:** a program its person quit (Rex drops its
+  record once it exits), a `claude -p`, a program Rex already tried once, one
+  under a wrapper that is not a shell. A conversation quit by mistake comes
+  back with Claude Code's own picker (`x --resume`, Ctrl+A for every
+  project); a pane or tab closed by mistake, with the app's Undo Close within
+  about a minute.
+- **The steps sidecar comes back too,** by the command it reported, and finds
+  its agent by its own label; with its agent gone it closes its pane, since a
+  resumed program leaves the pane's shell behind (`steps.lua`).
+- **A pane killed under a running server is not restored,** and its record
+  goes with its block: `x --resume` in its directory brings the conversation
+  back. The server log records no block's close; its connection losses at
+  that second date it, and `docs/recovery.md` § Finding when and why finds
+  what killed it.
 - **A restart interrupts what is mid-turn,** and nothing waits for a quiet
   moment. Pick it while batches run; `drive status` shows what is working. A
   driven session wakes `interrupted` (`~/dev/drive/docs/batches.md` § When Rex
   restarts); any other shows its interrupted turn on resuming.
 - **A restored pane's first shell can be the account's real one** (preview.21
   starts it through login(1), which resets `HOME`), so a scratch server's
-  restored panes may read the real `~/.zshrc`; `test-rex-resume.sh` replaces
-  that shell with a sandboxed one.
+  restored panes read the real `~/.zshrc` and resume their programs under the
+  real `HOME`. `steps.lua` loads the lab's Lua from beside its script for
+  that reason, which keeps `test-rex-restore.sh` on the working tree's.
 
 ## Memory
 
@@ -439,11 +466,11 @@ one exists.
   action to log its failure, so an action asks in its unprotected `ask` step
   and also takes the answer as an arg, for `rex do` and the tests
   (`rex/.config/rex/lua/lab/action.lua`).
-- **Some actions the docs list are not in the app yet:** `session.recent` and
-  the recent-pane actions answer "isn't available here right now". The
-  server's focus history (`focus_history.reverse`, preview.22) is what
-  `prefix S-Tab` calls instead (`session_back`), so on an older server it does
-  nothing.
+- **The app's history is Navigate Back and Forward** (⌥⌘[ and ⌥⌘]), across
+  panes, tabs, sessions and hosts; `session.recent` and the recent-pane
+  actions the docs list answer "isn't available here right now". `prefix
+  S-Tab` (`session_back`) calls the server's focus history
+  (`focus_history.reverse`), this host's alone.
 - **A client step runs after the action returns, and the app learns of a new
   window later still.** A tab step queued right after `session.new_window`
   lands one tab too far, in the next session. On this host the action selects
@@ -463,13 +490,17 @@ one exists.
 - **Events reach a `rex do` script only once its top level has returned.** A
   loop that also polls is `rex.wait(event, timeout)`, which hands over the
   events that arrive meanwhile.
+- **A `rex do` script's `rex.block_id` is its pane's block only without
+  `-s`;** with `-s` it is nil. A script that closes its own pane, as
+  `steps.lua` does, closes nothing when started with `-s`, and its pane
+  closes with it only because nothing else runs there.
 - **Rex's Lua forks only through `rex.exec`:**
   `os.execute` and `io.popen` raise. A module that raises while init.lua
   loads leaves the server with no key bound, so `ctrl+a` reaches the shell as
   `^A`; `rex config check ~/.config/rex/init.lua` names the line. A command
   is stopped when the action or script that started it returns, unless
   `rex.exec.start` started it detached. Guard: `rexkit.shell` is the one
-  place that forks. The Lua
+  place that forks. A server before preview.27
   also crashes the whole script on `for … in (s:gsub(…) .. x):gmatch(…)`; the
   same through a local works.
 - **A control reply carries at most 1 MiB.** A `format` call past it is a
@@ -596,9 +627,11 @@ failures. `init.lua` only loads them, and its header maps them.
 - **claude-steps beside the agent:** a split that runs `claude-steps show` for
   the agent next to it, redraws on each of its status events, and closes with
   it.
-- **rex-resume and `xr`:** bring a restored or lost pane's conversation back
-  (§ Restarting). An agent that runs a command for the human to watch uses
-  `rex run --wait` and `rex capture`, which Rex's own skill teaches.
+- **Restores through Rex:** Claude Code and the steps sidecar come back after
+  a restart by Rex's Program Resume (§ Restarting), and `rex-agent` keeps the
+  block's session file for claude-steps from Rex's record. An agent that runs
+  a command for the human to watch uses `rex run --wait` and `rex capture`,
+  which Rex's own skill teaches.
 - **The status chip** is a Claude pane's label (`rex-chip`). A restored pane
   keeps its label, so it can come back wearing the last session's chip, which
   `rex-chip` and `rexd` take for no name (`test-rex-chip.sh` K12).
@@ -669,6 +702,11 @@ every binding. The shape:
 - **The stray `^b` after a paste in Neovim:** seen sometimes before Ctrl+V
   went to Neovim's own paste there; whether the app's paste or something else
   typed it was never probed.
+- **`rex open` for `prefix u`:** Rex's `rex open` (preview.26) opens a link or
+  file on the Mac running the app, downloading a remote file and forwarding a
+  localhost link, which is `rex-open`'s job without its ssh copy, so the
+  rule this doc opens with would retire `rex-open`. Unknown: which app it picks when both Macs'
+  apps attach to one server, and whether it needs Remote Control.
 - **Copying a command from Rex:** no key copies the latest command as tmux's
   `prefix o` does (`prefix o` is free). An action would run `cout --print
   --pane <block>` and hand the text to `rexkit.host.copy`; on another host's
