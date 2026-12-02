@@ -1582,6 +1582,47 @@ the other instances or says the search found none, and the fold fixes the
 kind where it is owned. Classes for `unforced-step`, `security` and `ui` in
 `finding-classes.md`.
 
+**Cross-compared, 12-02, with a second pass run beside this one** (an
+Antigravity session on Gemini, its own corpus and predicates; its ledger was
+in that session's scratch). Its class shares match these within a point.
+What it had that this pass lacked, each checked here:
+- *This cohort missed about 25 reviews whose command never dispatched*, so
+  the counts above cover 130 of some 150 reports and 9 of 12 re-reviewed
+  PRs. Three causes: a pasted brief wrapped in `<pasted_content>` (11, last
+  on 11-24, `mini2:3037c43d`; `mini2:1ef39812` read no skill file and no
+  standard); leading whitespace from the old driver (9, 10-16 → 10-23); and
+  a stray `i` from `drive` (5: two on 10-29, three of the last four driven
+  reviews on 12-01 and 12-02). The `i`: `insert()` in
+  `~/dev/drive/internal/drive/action.go` compares the box after typing with
+  `before+"i"`, where `before` is the dimmed suggestion a fresh session
+  shows and the typed `i` replaces it (read, not run).
+- *The opening script keeps who commented, not what they said*
+  (`pr-context.sh`, the `pulls/$n/comments` call), so leads fetched threads
+  and failing logs by hand after it.
+- *`deep-modules.md` is never read*: 0 of 17 leads since 11-26. Its section
+  on illegal states is in no file the bar names. Four of those leads read
+  `BAR.md` and no design standard (#12798, #12856, #12890, #12863); their
+  reports hold 1, 0, 1 and 5 structure-family findings against 0 to 3 for
+  the rest, so the read rate fell and no outcome did.
+- *Questions put to the user*: 44 of 71 in the 37 sampled reports are
+  technical (a dozen of them "fold these in?"), against § Who decides.
+
+Withdrawn there under these questions: "unrepresentable in 3 of 231
+structure findings" (a keyword count; fixes by type or constructor appear in
+54 of 130 reports here, mostly under the steering lens); compacting before a
+large fold (3 of 5 folds faulted without a compaction, 6 of 8 with); a
+canned digest in place of the obelisk read (at least 3 of the rebuttals it
+found needed tool output); the pointer swap on its own.
+
+**The joint proposal**, the user's to judge: fix `drive`'s stray `i`; have
+`pr-context.sh` keep thread bodies and failing-log tails; one move in the
+bar, that a finding which is one instance of a kind lists its siblings and
+is fixed where the kind is owned, by a type or single owner when every
+producer is in the repository, replayed first on #12375 and #12532 at their
+first-round heads; the report takes technical choices as defaults and asks
+only what § Who decides gives the user; classes for `unforced-step`,
+`security` and `ui`.
+
 **Disclosure.** Session excerpts went to Anthropic only, through this
 session and eight subagents; GitHub was read for commit sizes. Raw results
 and scripts were in this session's scratchpad.
