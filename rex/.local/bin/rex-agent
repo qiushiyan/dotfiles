@@ -81,26 +81,44 @@ report() {
   send "$state" "$kind" "$id" "$app" "$progress" "$title" "$msg"
 }
 
-# The record that brings this conversation back into a restored pane
-# (rex-resume). In the background, since the registry it reads is written after
-# SessionStart reports. A prompt notes one a session started before this hook
-# never recorded, or a conversation it no longer names. Only a person's exit
-# forgets: a server stopping reports `other`, and that is the case to resume.
+# The block's Claude Code session, kept for claude-steps, which reads files
+# and starts no process (its docs/design.md § Contracts): it reads `kind` and
+# `sid`. Written from Rex's own resume record for the block, so only the
+# Claude Code Rex counts as the pane's program names it: a `claude -p` an
+# agent runs in its tool shell inherits REX_BLOCK but has no record. Rex
+# takes SessionStart's report a moment after this hook runs, so the writer
+# looks for a few seconds, in the background; a prompt looks again when the
+# file names another session. It names the block's latest session, which need
+# not still run. Rex itself brings the session back after a restart.
 remember() {
-  local event=$1 sid=$2 reason=$3 tool="$HOME/.local/bin/rex-resume" f rec=""
-  [ "$sid" != - ] && [ -x "$tool" ] || return 0
+  local event=$1 sid=$2 f rec=""
+  [ "$sid" != - ] || return 0
   f="${XDG_STATE_HOME:-$HOME/.local/state}/rex-lab/panes/${REX_BLOCK//:/_}.json"
   case "$event" in
     SessionStart) ;;
     UserPromptSubmit)
       [ -r "$f" ] && IFS= read -r -d '' rec < "$f"
-      case "$rec" in *"$sid"*) return 0 ;; esac ;;
-    SessionEnd)
-      case "$reason" in prompt_input_exit|logout) "$tool" forget "$sid" ;; esac
-      return 0 ;;
+      case "$rec" in *"\"$sid\""*) return 0 ;; esac ;;
     *) return 0 ;;
   esac
-  ( "$tool" note "$sid" </dev/null >/dev/null 2>&1 & )
+  ( trap '' HUP; pane_record "$f" "$sid" </dev/null >/dev/null 2>&1 & )
+}
+
+# pane_record FILE SID: write FILE once Rex's record for this block resumes
+# SID; records of a block unused for 90 days go.
+pane_record() {
+  local f=$1 sid=$2 i
+  for i in 1 2 3 4 5 6 7 8 9 10; do
+    if "$HOME/.local/bin/rex" --autostart=false block call -b "$REX_BLOCK" program_resume_records 2>/dev/null |
+      jq -r '.records[]? | select(.program == "claude") | .command | (index("--resume") // empty) as $i | .[$i + 1]' |
+      grep -qxF -- "$sid"; then
+      mkdir -p "${f%/*}"
+      printf '{"kind":"claude","sid":"%s"}\n' "$sid" > "$f.tmp" && mv -f "$f.tmp" "$f"
+      find "${f%/*}" -name '*.json' -mtime +90 -delete 2>/dev/null
+      return 0
+    fi
+    sleep 0.5
+  done
 }
 
 # The session's status chip (rex-chip) goes with it: the pane header gets the
@@ -148,8 +166,8 @@ pwd_report() {
 # A subagent's events (agent_id set) report no directory: one may work in a
 # checkout of its own, and the pane is the main session's.
 claude_hook() {
-  local event title message prompt ran kind ntype error sid reason cwd sub
-  IFS=$'\t' read -r event title message prompt ran kind ntype error sid reason cwd sub < <(
+  local event title message prompt ran kind ntype error sid cwd sub
+  IFS=$'\t' read -r event title message prompt ran kind ntype error sid cwd sub < <(
     jq -r '
       def line($n): gsub("[[:cntrl:]]"; " ") | .[0:$n];
       def b64: if . == "" then "-" else @base64 end;
@@ -166,7 +184,6 @@ claude_hook() {
         .notification_type // "-",
         .error // "-",
         .session_id // "-",
-        .reason // "-",
         (.cwd // "" | if . == "" then "-" else . end),
         (if (.agent_id // "") == "" then "-" else "sub" end)
       ] | @tsv' 2>/dev/null
@@ -174,7 +191,7 @@ claude_hook() {
   [ "$title" = - ] && title=""; [ "$message" = - ] && message=""
   [ "$prompt" = - ] && prompt=""
   [ "$sub" = - ] && [ "$event" != SessionEnd ] && pwd_report "$cwd"
-  remember "$event" "$sid" "$reason"
+  remember "$event" "$sid"
   case "$event" in
     SessionStart) send idle "" claude claude "" "$title" "" ;;
     UserPromptSubmit) send working "" claude claude "" "$title" "$prompt" ;;

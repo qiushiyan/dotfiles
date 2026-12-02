@@ -27,15 +27,23 @@
 # itself (R13); and nothing for a subagent's event, which may work in another
 # checkout, while its status still goes (R14).
 #
+# claude-steps reads a Rex block's session from a file rex-agent keeps, written
+# from Rex's own resume record for the block: the session Rex would resume
+# there is recorded (R15); a `claude -p` an agent runs in its tool shell, which
+# Rex keeps no record of, takes nothing (R16); a prompt in a session the file
+# does not name records it (R17).
+#
 # ISOLATION. Each hook in R1-R4 and R8-R11 runs under script(1), whose pty
 # stands in for the block's terminal and keeps the OSC 7501 sequence
 # rex-agent writes to it. R5-R7 start every process tree detached (a new
 # session, reparented to launchd), so the only terminal a hook can reach is a
 # sandbox pty, never the one running this suite; CLAUDE_PID is unset for the
-# rest.
+# rest. HOME is the sandbox's, where `rex` is a stub that answers a block's
+# resume records from records.json, so no hook reaches a real server or the
+# real records.
 
 set -uo pipefail
-unset CLAUDE_PID
+unset CLAUDE_PID XDG_STATE_HOME
 
 AGENT="$(cd "$(dirname "$0")/../../../../../rex/.local/bin" && pwd)/rex-agent"
 PASS=0; FAIL=0; FAILED=""
@@ -45,6 +53,14 @@ cleanup() {
     [ -n "${KEEP:-}" ] && { echo "kept $SANDBOX"; return; }; rm -rf "${SANDBOX:-}"
 }
 trap cleanup EXIT
+export HOME="$SANDBOX/home"
+mkdir -p "$HOME/.local/bin"
+cat > "$HOME/.local/bin/rex" <<STUB
+#!/bin/sh
+case "\$*" in *program_resume_records*) cat "$SANDBOX/records.json" 2>/dev/null ;; esac
+STUB
+chmod +x "$HOME/.local/bin/rex"
+PANES="$HOME/.local/state/rex-lab/panes"
 
 ok() {  # ok <name> <expected> <actual>
     if [ "$2" = "$3" ]; then PASS=$((PASS+1))
@@ -214,6 +230,44 @@ CASE=R14; if want; then
     in="{\"hook_event_name\":\"PostToolUse\",\"cwd\":\"$SANDBOX\",\"tool_name\":\"Bash\",\"agent_id\":\"a1\",\"agent_type\":\"Explore\"}"
     ok "R14 a subagent's event reports no directory, and its status still goes" "none|working msg=ran Bash" \
         "$(hook "$in" block:test pwd)|$(hook "$in")"
+fi
+
+# resumes SID: Rex's record for the block resumes SID.
+resumes() { printf '{"records":[{"program":"claude","chosen":true,"command":["claude","--resume","%s","--effort","high"]}]}' "$1" > "$SANDBOX/records.json"; }
+# names BLOCK [SID]: the session the block's file names, after waiting up to
+# 6 s for its writer, or for it to name SID.
+names() {
+    local f="$PANES/${1//:/_}.json" i
+    for i in $(seq 30); do
+        [ -s "$f" ] && { [ -z "${2:-}" ] || [ "$(jq -r .sid "$f")" = "$2" ]; } && break
+        sleep 0.2
+    done
+    jq -r .sid "$f" 2>/dev/null
+}
+
+CASE=R15; if want; then
+    resumes sid-a
+    hook '{"hook_event_name":"SessionStart","session_id":"sid-a","cwd":"/w/main"}' block:r15 >/dev/null
+    names block:r15 >/dev/null
+    ok "R15 the session Rex resumes in the block is recorded" '{"kind":"claude","sid":"sid-a"}' \
+        "$(cat "$PANES/block_r15.json" 2>/dev/null)"
+fi
+
+CASE=R16; if want; then
+    resumes sid-a
+    hook '{"hook_event_name":"SessionStart","session_id":"sid-a","cwd":"/w/main"}' block:r16 >/dev/null
+    names block:r16 >/dev/null
+    hook '{"hook_event_name":"SessionStart","session_id":"sid-child","cwd":"/w/main"}' block:r16 >/dev/null
+    ok "R16 a claude -p in the pane's tool shell takes nothing" "sid-a" "$(names block:r16 sid-child)"
+fi
+
+CASE=R17; if want; then
+    resumes sid-a
+    hook '{"hook_event_name":"SessionStart","session_id":"sid-a","cwd":"/w/main"}' block:r17 >/dev/null
+    names block:r17 >/dev/null
+    resumes sid-b
+    hook '{"hook_event_name":"UserPromptSubmit","session_id":"sid-b","cwd":"/w/main","prompt":"hi"}' block:r17 >/dev/null
+    ok "R17 a prompt in a session the file does not name records it" "sid-b" "$(names block:r17 sid-b)"
 fi
 
 echo "rex-agent: $PASS passed, $FAIL failed${FAILED:+ —$FAILED}"

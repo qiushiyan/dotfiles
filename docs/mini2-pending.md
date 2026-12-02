@@ -10,10 +10,11 @@ it; delete the file when it is empty.
 
 ## Rex
 
-- **The first real restart, here.** Run the app's `Restart Server…`, check
-  `rex server status` shows the app's build, and check each Claude Code resumes.
-  Then the mini and the laptop, `rex-resume seed` on each first, since a session
-  that has not had a prompt since has no record.
+- **The first restart under Rex's own resume, on each machine.** Rex resumes
+  Claude Code itself from preview.27 on, on the conversation's account. After
+  the app's `Restart Server…`, check `rex server status` shows preview.27 and
+  each Claude Code came back on its account (`rex server logs` names each
+  program it resumed).
 
 ## The mini
 

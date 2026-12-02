@@ -1,4 +1,4 @@
--- rex do ~/.config/rex/scripts/steps.lua -s SESSION session=SESSION block=BLOCK [sid=CLAUDE_SESSION] [bin=claude-steps]
+-- rex do ~/.config/rex/scripts/steps.lua [-s SESSION session=SESSION block=BLOCK] [sid=CLAUDE_SESSION] [bin=claude-steps]
 --
 -- A steps sidecar: `claude-steps show` for the Claude session in one agent
 -- block, redrawn each time that block reports a status (rex-agent publishes
@@ -6,15 +6,42 @@
 -- without polling. The block's Claude session is found again on each redraw,
 -- so /clear and /resume carry it to the new session. It stops, closing its
 -- pane, when the agent block is gone. `rex-steps` and the steps_sidecar action (⌘⇧S) open it.
+--
+-- Rex brings it back after a server restart (rexkit.resume, and the
+-- steps-sidecar rule in lab/agents.lua). The command Rex runs again names no
+-- block, so without block= the sidecar's agent is the block its own label
+-- names, steps·<last 6 of the agent's id>, and the session is the one it runs in.
 
-package.path = os.getenv("HOME") .. "/.config/rex/lua/?.lua;" .. package.path
+-- The library beside this script: a pane Rex restores can start its shell
+-- with another HOME than the server's (docs/rex.md § Restarting).
+local SELF = debug.getinfo(1, "S").source:gsub("^@", "")
+package.path = SELF:match("^(.*)/[^/]*$") .. "/../lua/?.lua;" .. package.path
 local agents = require("rexkit.agents")
 local api = require("rexkit.api")
+local resume = require("rexkit.resume")
 local shell = require("rexkit.shell")
 
-local SESSION, BLOCK = rex.args.session, rex.args.block
-local BIN = rex.args.bin or "claude-steps"
-if not (SESSION and BLOCK) then error("steps.lua needs session= and block=") end
+local SESSION = rex.args.session or rex.session_id
+
+-- The agent block this sidecar's label names.
+local function labelled_agent()
+  local blocks = api.terminals(SESSION)
+  local of
+  for _, b in ipairs(blocks) do
+    if b.block_id == rex.block_id then of = (b.label or ""):match("^steps·(%w+)$") end
+  end
+  if not of then return nil end
+  for _, b in ipairs(blocks) do
+    if b.block_id ~= rex.block_id and b.block_id:sub(-#of) == of then return b.block_id end
+  end
+end
+
+local BLOCK = rex.args.block or (SESSION and labelled_agent())
+local BIN = rex.args.bin or (os.getenv("HOME") .. "/.local/bin/claude-steps")
+if not (SESSION and BLOCK) then error("steps.lua needs block=, or a pane labelled steps·<its agent's id>") end
+
+local real = resume.real(SELF)
+if real then resume.report({ "rex", "do", real }) end
 
 local ESC = string.char(27)
 local function dim(s) return ESC .. "[90m" .. s .. ESC .. "[0m" end
@@ -33,9 +60,16 @@ end
 
 local state = ""
 
+-- The agent is gone: close this sidecar's pane. A sidecar Rex resumed runs as
+-- a job of the pane's shell, so stopping alone would leave that shell behind.
+local function gone()
+  if rex.block_id then api.close(SESSION, rex.block_id) end
+  rex.stop(0)
+end
+
 local function render()
   local label = agent_label()
-  if not label then rex.stop(0) return end
+  if not label then gone() return end
   local sid = rex.args.sid
   -- Claude reports at SessionStart before it writes its sessions file, so a
   -- first look can come up empty: give it a few seconds.
@@ -83,7 +117,7 @@ end)
 -- A closed agent block reports nothing more, so the layout changes are
 -- where its sidecar learns it is gone.
 rex.on("session_view_changed", function()
-  if not agent_label() then rex.stop(0) end
+  if not agent_label() then gone() end
 end)
 
 render()
