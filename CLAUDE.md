@@ -89,7 +89,8 @@ Read the owning docs before changing a feature that spans packages:
 - **Rex** (`rex/`, `claude/`, `zsh/`, `nvim/`, `scripts/`): `docs/rex.md`.
   Superlogical's docs (`superlogical.com/rex/docs.md`) and the server's own
   `/llms.txt` are the reference; each hook into another package does nothing
-  outside Rex.
+  outside Rex. Rex's own features win: when Rex does a job the lab does, the
+  lab's piece goes and the lab composes with Rex's API instead.
 - **Claude context chip** (`claude/`, `tmux/`, `zsh/`):
   `tmux/.config/tmux/scripts/context-chip.md`, whose statusline also feeds
   `rex-chip`. `tmux-agent-status.sh` alone turns pane borders off.

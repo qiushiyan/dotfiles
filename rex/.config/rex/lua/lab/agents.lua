@@ -10,16 +10,24 @@ local state = require("rexkit.state")
 
 local define = action.group("Agents")
 
--- After a server restart rex-resume brings each pane's Claude Code back
--- through the x launchers, so the conversation returns on its account with
--- what headroom adds (effort, the planlab overlay, workspace trust). Rex's
--- own claude rule (preview.25) would start it a second time in the same
--- pane, and before preview.27 on whatever account ~/.claude is logged in to,
--- since every account shares ~/.claude/projects; preview.27 keeps
--- CLAUDE_CONFIG_DIR but none of the rest. Its records are still kept, so
--- `program_resume_records` shows what Rex would run. A server older than
--- preview.25 has no rex.set, and calling it there leaves init.lua unloaded.
-if rex.set then rex.set("resume.trust.claude", false) end
+-- After a server restart Rex brings each pane's program back itself
+-- (Program Resume, docs/rex.md § Restarting). Claude Code comes back through
+-- Rex's built-in claude rule, with its flags and CLAUDE_CONFIG_DIR, so on its
+-- own account: every account shares ~/.claude/projects, and without that
+-- variable the conversation would resume on whatever account ~/.claude is
+-- logged in to. The built-in rule keeps it from preview.27 on; naming it here
+-- makes a server that cannot (preview.25, 26) leave the whole claude rule
+-- out, so it resumes no Claude Code rather than the wrong account. A server
+-- older than preview.25 has no rex.set, and calling it there leaves init.lua
+-- unloaded with no key bound.
+--
+-- The steps sidecar reports `rex do <steps.lua>` when it starts
+-- (rexkit.resume), and this rule trusts that one command, word for word.
+if rex.set then
+  rex.set("resume.trust.claude.env.CLAUDE_CONFIG_DIR", "keep")
+  local steps = require("rexkit.resume").script("steps.lua")
+  if steps then rex.set("resume.trust.steps-sidecar", { command = { "rex", "do", steps } }) end
+end
 
 -- claude-steps as a live sidecar beside the focused agent (rex-steps): opens
 -- it, or closes it when it is already open. From inside a sidecar, closes

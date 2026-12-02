@@ -5,48 +5,6 @@ if [[ -o interactive && -n $REX_BLOCK ]] && (( $+commands[rexd] )); then
   rexd &>/dev/null &!
 fi
 
-# A pane Rex restored is a plain shell in its directory. If the pane has a
-# record, its program comes back as a line entered at the first prompt, as if
-# typed: the launchers exist by then, and the line shows what ran. rex-resume
-# decides, and says nothing unless the server that wrote the record is gone.
-# The first precmd asks, and Rex types the line into this pane (rex send), so
-# zle reads it as input. Not a zle-line-init hook: this file loads from
-# .zshenv, and Oh My Zsh's key-bindings.zsh later replaces that widget
-# outright, which dropped the hook and left every restored pane down.
-_rex_pane_record="${XDG_STATE_HOME:-$HOME/.local/state}/rex-lab/panes/${REX_BLOCK//:/_}.json"
-if [[ -o interactive && -n $REX_BLOCK && -e $_rex_pane_record ]]; then
-  _rex_resume_precmd() {
-    add-zsh-hook -d precmd _rex_resume_precmd
-    local -a out
-    out=("${(@f)$($HOME/.local/bin/rex-resume line 2>/dev/null)}")
-    (( $#out == 3 )) || return 0
-    builtin cd -q -- $out[1] 2>/dev/null
-    [[ -n $out[2] ]] && export $out[2]
-    # rex probes a terminal on stderr, and the answer would arrive as input.
-    $HOME/.local/bin/rex --autostart=false send -b $REX_BLOCK "$out[3]"$'\r' </dev/null &>/dev/null
-    return 0
-  }
-  autoload -Uz add-zsh-hook
-  add-zsh-hook precmd _rex_resume_precmd
-fi
-unset _rex_pane_record
-
-# xr: bring this pane's last Claude conversation back, in the directory it had
-# moved to, on its account and with its flags (rex-resume last): after a quit
-# by mistake, a crash, or a restart that did not resume it. `x --resume` lists
-# only this checkout's conversations until Ctrl+A shows every project.
-if [[ -n $REX_BLOCK ]]; then
-  xr() {
-    local -a out
-    out=("${(@f)$($HOME/.local/bin/rex-resume last)}") || return
-    (( $#out == 3 )) || return 1
-    builtin cd -q -- $out[1] || return
-    [[ -n $out[2] ]] && export $out[2]
-    print -s -- $out[3]
-    eval $out[3]
-  }
-fi
-
 # Claude Code does not know TERM_PROGRAM=rex, so it prints URLs as plain text
 # unless told the terminal takes OSC 8 links. .zshenv takes it back out of the
 # shells Claude Code runs its tools in.

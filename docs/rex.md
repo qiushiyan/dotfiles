@@ -23,9 +23,16 @@ it instead of re-deriving it: how Rex is shaped, where its truth lives, which of
 its protocols carry agent work, how the machines meet in it, and the
 traps. Each tool under `rex/` explains itself in its header. What is here was
 last checked against server preview.22 and app builds 2061 (preview) and 2083
-(snapshot). Rex moves fast: after an update, restart the server, run
-`rex-doctor`, and read the release notes for what Rex now does itself; the
-lab drops a piece the moment Rex does its job.
+(snapshot).
+
+**Rex's own features win.** When Rex does a job the lab does, the lab drops
+its piece and composes with Rex's, even where ours did a little more: the gap
+is closed with Rex's own means (a trust rule, a setting, a report through one
+of its protocols) or reported to Superlogical, never by keeping a second
+implementation beside Rex's. What the lab keeps is what Rex has no feature
+for, built on Rex's protocols and API rather than around them. Rex moves
+fast: after an update, restart the server, run `rex-doctor`, and read the
+release notes for what Rex now does itself.
 
 **The release notes are behind Discord sign-in,** in the community MCP
 (`https://www.superlogical.com/rex/community-mcp`), registered as

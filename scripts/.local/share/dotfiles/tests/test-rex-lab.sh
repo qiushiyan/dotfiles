@@ -6,7 +6,8 @@
 # Usage: bash test-rex-lab.sh [L1 L2 L3 L4 L5]  # requires rex and jq; L5 lua or nvim
 #
 # What this pins: `rex config check` passes and the keymap has no diagnostics
-# and Rex's own claude resume rule is off, since rex-resume owns that (L1);
+# and Rex's resume rules bring Claude Code back on its account and the steps
+# sidecar by its script (L1);
 # rex-doctor's contract check finds every call's method, payload keys and the
 # result fields the code reads in the server's own help.all (L2),
 # which is what catches a key Rex renamed, since Rex drops an unknown key
@@ -83,13 +84,13 @@ CASE=L1; if want; then
   ok "L1 the config loads" "0" "$rc"
   [ "$rc" = 0 ] || printf '%s\n' "$out" | tail -5 | sed 's/^/    /'
   ok "L1 the keymap has no diagnostics" "[]" "$(R keymap --json 2>/dev/null | jq -c .diagnostics)"
-  # rex-resume brings Claude Code back on its account; Rex's own claude rule
-  # would resume the same pane a second time (lab/agents.lua).
-  ok "L1 Rex's own claude resume rule is off" "removed" \
-    "$(R config check --json "$RH/.config/rex/init.lua" 2>/dev/null | jq -r '.resume_rules_omitted[]? | select(.name == "claude") | .reason')"
-  printf '\n' > "$RH/empty.lua"
-  ok "L1 the check sees the rule in force without the lab's config" "1" \
-    "$(R config check --json "$RH/empty.lua" 2>/dev/null | jq '[.resume_rules[]? | select(.name == "claude")] | length')"
+  # Rex brings Claude Code back on its account, and the steps sidecar by the
+  # one command it reports (lab/agents.lua).
+  rules=$(R config check --json "$RH/.config/rex/init.lua" 2>/dev/null)
+  ok "L1 Rex's claude resume rule is in force and keeps the account" "CLAUDE_CONFIG_DIR" \
+    "$(jq -r '.resume_rules[]? | select(.name == "claude") | .kept_env | join(" ")' <<<"$rules")"
+  ok "L1 the steps sidecar's rule trusts its script by its real path" "rex do $(cd "$RH/.config/rex/scripts" && pwd -P)/steps.lua" \
+    "$(jq -r '.resume_rules[]? | select(.name == "steps-sidecar") | .rule.command | join(" ")' <<<"$rules")"
 fi
 
 CASE=L2; if want; then
