@@ -81,8 +81,14 @@ fix changes, since a right finding with a wrong fix still ships a defect.
 Answer the questions the opening message asks; if one does not fit this
 PR, say so and answer the nearest question that does.
 
-**A finding for the user to decide**, on what the product should do or against
-the design's premise, says so, with your recommendation or none.
+**A finding that is the user's to decide says so, and only these are:**
+the product's scope or what it does for the person using it, what a
+customer is told, a fix that writes or migrates production or customer
+data, and a finding against the design's premise or a decision the user
+made. Each says what its options change for the person using the product,
+with your recommendation or none. A choice between ways of building a fix
+is yours: take it and list it as a default you took, so "fold these in" is
+the whole answer.
 
 Then two lists, each omitted when empty: **Investigate** and **Known
 limits, not built**, one line a case. A check the verdict rests on that
@@ -104,7 +110,8 @@ verdict covers.
 When the user folds the findings in, build them as one change rather than
 a patch per finding. Land the reshapes and the deletions first, since
 they make some findings disappear, then fix each
-remaining finding at the code that owns it, one commit per owner. "Fold
+remaining finding at the code that owns it, covering every instance the
+finding lists, one commit per owner. "Fold
 these in" and "fold all in" cover every finding you have a recommendation on,
 minors included, since a later session rediscovers what is left, and the
 investigate list: run each item's observation first, build the ones it

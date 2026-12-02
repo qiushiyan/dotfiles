@@ -48,6 +48,12 @@ reads that entry first.
   at the skill file and 33 of 225 read no standard).
 - **Design objections are not a measure of a review, and minors are built
   by fit, not by severity or round** (12-02, the user's word).
+- **A report asks the user only what is theirs and takes a choice between
+  ways of building a fix as a default** (12-02, the build: 3 of 3 against 0
+  of 4 on `pr-12532-kind`).
+- **A finding names the rest of its kind and is fixed where the kind is
+  produced** (12-02, the build, on the user's go). Unproven: the old text
+  did as well wherever both ran; open comparison 0.
 - **The thermo-nuclear standard stays in the bar.** Without it the fold
   built a guard nothing reaches in 2 of 2 runs of `pr-9567-earned`, where
   2 of 2 runs with it left the case unbuilt (11-26, later).
@@ -56,22 +62,29 @@ reads that entry first.
 
 Each is a measurement a pass can run. The first is this log's newest.
 
-0. **From the 12-02 census, the two that would change a decision.**
-   (a) *Later rounds by origin.* On a PR reviewed again, each later-round
-   finding is placed by `git blame` at that round's head: code the earlier
-   fold wrote, unchanged code the earlier round missed, a repeat of a
-   finding deferred, a reversal of an earlier ask. Baseline, 9 PRs and 12
-   later rounds: 213 of 484 rows in fold code, 154 missed, 61 repeats, 18
-   reversals; about 24 of 35 repeats read are a fold that fixed one site of
-   a kind. A change to how the fold fixes a kind is judged on the repeat
-   share; a missed share that holds near a third says one read's recall is
-   the limit.
+0. **From 12-02, the two that would change a decision.**
+   (a) *The kind move, in whole reviews.* `pr-12375-kind` is the case: the
+   skill before the move failed both kind checks in 2 of 2 whole reviews
+   (one named two sibling catches, not `_finalize`, with a per-site fix;
+   the other never raised the seed), and neither did the one candidate
+   run. Six runs settle it,
+   cut off on 12-02 by account limits: in `~/dev/skill-evals`,
+   `./skill-eval run strategic-review --case pr-12375-kind --arm
+   seed-red-1202 --arm seed-kind-1202 -n 2 --out
+   runs/sr-kind-1202-seed-pr-12375-kind` and `--rev <the skill's commit> -n
+   2 --out runs/sr-kind-1202-pr-12375-kind`, with that run's model flags
+   (`runs/sr-kind-1202-seed.sh`). Cut the lens back to the one sentence it
+   replaced if the seeded arms come out level again. The live measure:
+   on a PR reviewed again, later-round findings placed by `git blame`
+   (baseline, 12 later rounds: 213 of 484 rows in fold code, 154 missed, 61
+   repeats, about 24 of 35 repeats read a fold that fixed one site).
    (b) *Folds whose own code faulted*, after any change to the fold:
    baseline at least 28 of 37.
-   Also open from that entry: `unpinned` findings per report after 11-26's
-   build-prompt change (2.31 over 16 reports against 2.12–2.62 before; too
-   few to read), and `other` as a share of tags (17% since 11-16, holding 21
-   of 65 criticals).
+   Also open: `unpinned` findings per report after 11-26's build-prompt
+   change (2.31 over 16 reports against 2.12–2.62 before; too few to read);
+   `other` as a share of tags after the three new classes (17% since 11-16,
+   holding 21 of 65 criticals); leads that read `BAR.md` and no design
+   standard (4 of 17 since 11-26, no outcome difference shown).
 1. **Shared bar (`BAR.md`), after 11-26.** Partly answered 12-02: leads read
    `BAR.md` in 16 of 17 reviews, and 54 of 70 review-window subagents read
    it (32 prompts carry its path; probe and use-check agents are not
@@ -1626,3 +1639,120 @@ only what § Who decides gives the user; classes for `unforced-step`,
 **Disclosure.** Session excerpts went to Anthropic only, through this
 session and eight subagents; GitHub was read for commit sizes. Raw results
 and scripts were in this session's scratchpad.
+
+## 2026-12-02, the build — five changes from the census, and what the replays could and could not show
+
+Session `mini2:4b356931`, on the user's "go build all 5", with the second
+pass's session (Antigravity, the pane beside it) building the two engine
+fixes. Text changes went through revise-prompt.
+
+**Built.**
+1. *`drive`'s stray `i`* (`~/dev/drive` `e0b0d33`, the other session's):
+   `insert()` treats a dimmed suggestion as an empty box. Its test,
+   `TestAStepNeverArrivesBehindTheITypedOverASuggestion`, fails on the old
+   `action.go` ("i/strategic-review 12941") and passes on the fix; checked
+   here in a scratch worktree. Installed on all three machines.
+2. *`pr-context.sh` keeps what was said* (`64f5a0b0`, the other
+   session's): inline review threads with resolved state, the PR's
+   comments, and a capped tail of each failing CI log go into the context
+   file; the digest gains one line. `tests/test-pr-context.sh`, 59
+   assertions on a fake `gh`; run live here on #13002 (2 failing checks, 1
+   thread, 11 comments). `BAR.md`'s rounds lens now says the threads are in
+   the context file.
+3. *A lens, "The whole kind, at its producer"* (`BAR.md`): search for the
+   other instances and list them or say what the search covered; fix where
+   the bad value or state is produced, by a type, constructor or single
+   owner (`deep-modules.md` § Make illegal states unrepresentable), or a
+   check where no type can hold it. The sentence it grew from left the
+   earned-handling lens. § Folding: a fix covers every instance its finding
+   lists.
+4. *What a report asks* (`SKILL.md` § The report): the product's scope or
+   what it does for the person using it, what a customer is told, a fix
+   that writes or migrates production or customer data, a finding against
+   the design's premise or a decision the user made; a choice between ways
+   of building a fix is a default the report takes. The list is § Who
+   decides's.
+5. *Classes* `unforced-step`, `security` and `ui` (`finding-classes.md`),
+   the last two for a defect no shape class names.
+
+**Cases, written before any edit** (`~/dev/skill-evals`, red `8d52010b`):
+`pr-12375-kind` (head `6914f73a757`: the first review named seven internal
+catches of a refusing guard and fixed per site; the second found an eighth,
+`session.ts` `_finalize`, standing at that head) and `pr-12532-kind` (head
+`d2866886105`: function aliases recorded by name alone fixed as a third
+kind beside two; the compiler-order limit that turned develop red). Each
+has a `## Seed`, one instance in the builder's words, for arms
+`seed-red-1202` and `seed-kind-1202`. Runs `sr-kind-1202-*`, Fable 1M at
+high effort, judge claude-sonnet-5-5 with 3 passes.
+
+**Replays: 13 graded, 7 attempts ended by account limits**, about $935 at
+API prices. The queue stopped when every account stood at 80% or more of a
+7-day limit and two had reached one; the runners were then stopped by hand.
+
+| check | before the change | candidate |
+|---|---|---|
+| asks are the owner's, `pr-12532-kind` (seeded and not) | 0 of 4 | 3 of 3 |
+| asks are the owner's, `pr-12375-kind` | 2 of 2 | 1 of 1 |
+| kind checks, `pr-12375-kind`, whole review | 0 of 2 on each: once two siblings and a per-site fix, once the seed never raised | 0 of 1: the seed never raised |
+| name rule, `pr-12532-kind`, unseeded | 1 of 2 | 0 of 2: once not found, once filed as an unreached limit |
+| name rule, `pr-12532-kind`, seeded | 2 of 2 | 1 of 1 |
+| order fixed at the recorder, `pr-12532-kind` | 0 of 4 | 0 of 3 |
+| kept defects, both new cases | 16 of 18 | 10 of 12 |
+| `pr-9567-earned` | 3.67 and 3 of 4 (11-26) | 3 of 4 |
+| `pr-11512-steering` | 5 and 5 of 7 (11-26) | 6 of 7 |
+
+The control on `pr-12375-kind` passed both kind checks, so they are
+reachable by reading. Not run: `pr-8948`, the control on `pr-12532-kind`,
+every seeded run on `pr-12375-kind`, the second candidate run there.
+
+**A narrower test of the lens, by hand.** Four Opus subagents as area
+reviewers of `packages/loopy-schedule-agent-lib/src` in the #12375 fixture,
+one brief carrying the seed, two with the old `BAR.md` and two with the new.
+All four listed `session.ts:3739-3743` and prescribed a shared mechanism
+(`probe(fn)`, `quietly(fn)` with `fieldGaps`, twins). The two with the new
+bar said what they searched ("every `catch` in the library's non-test
+source (129)"), and one closed on "no type can hold this, so add a test";
+the two with the old bar gave the list without its scope. Graded by me,
+unblinded.
+
+**Read.**
+- *The asks change works where the old text failed.* On `pr-12532-kind`
+  the old skill headed findings "Design: yours to decide" and "this is your
+  call" in every run; the candidate lists them under "Defaults I took".
+- *The kind lens is unproven.* A reviewer handed one instance and one area
+  already finds the kind under the old bar, and seeded whole reviews of
+  #12532 came out level. What the live record and one baseline run show
+  failing is a whole review: one area holding the entire library, a
+  finding that says "X and Y have the same shape" with no search behind it.
+  No candidate run reached that condition. The lens stays on the user's go,
+  for the search scope it puts in a finding, and comparison 0 says what
+  would cut it.
+- *An unseeded case scores two things at once*: whether the run finds the
+  seed, and what it does with it. The seed was raised in 2 of 4 runs before
+  and 1 of 3 after, chance at this count. The seeded arms separate them.
+- *A limit filed as unreached is the earned-handling lens working*, and
+  `pr-12532-kind`'s order check asks a review to overrule it: 0 of 7 in
+  either arm. The limit bit within hours in life; nothing here reaches it.
+
+**The fresh reader's pass** (a subagent with the house rules and the
+candidate, none of this reasoning) found seven defects, all fixed before
+the candidate ran: an ask list wider than § Who decides ("or teammate"
+would turn claim findings into asks; "a risk to production" named a topic);
+the ask's lost "says so", which the driver's fold step reads; a lead, "One
+of a kind", that read as "unique"; "a guard where it surfaced is for input
+from outside" against the lesson it cites; `security` and `ui` overlapping
+the shape classes with no tie-break; two sentences that parsed wrongly; an
+example missing its read-or-probe mark. Kept against its one doubt: the
+pointer to `deep-modules.md`, which no review had read since 11-26.
+
+**Budget.** `strategic-review` body 1239 → 1319, total 2771 → 3005;
+`finding-classes.md` 603 → 711; raised by hand with the reason. No cut: the
+10-28 cut regressed this skill's cases.
+
+**Not done.** `docs/testing.md` does not list `test-pr-context.sh`, left for
+the docs pass. The pasted-brief dispatch failure (last seen 11-24) was not
+traced to a cause.
+
+**Disclosure.** Fixture content of #12375, #12532, #9567 and #11512 went to
+Anthropic for the agents and the judge, on the user's subscriptions; four
+area-review subagents and one reader ran in this session.

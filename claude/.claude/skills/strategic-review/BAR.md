@@ -66,8 +66,7 @@ Read each applicable standard in full:
     on a trusted path, a fallback that hides an invariant nobody stated,
     compatibility for a version that never shipped, a primitive guarding
     its own contract when no caller needs it. Where you cannot name the
-    cover, say so and leave the code. If the state should never exist,
-    the fix is where it is produced, not a guard where it surfaced.
+    cover, say so and leave the code.
 
   <example>
   ```ts
@@ -79,15 +78,33 @@ Read each applicable standard in full:
   non-positive limit, and nothing else calls the helper. Fix: delete the
   clamp; the boundary owns it.
   </example>
-- **Rounds that patched the same place.** Commit messages, in the context
-  file, name the round that asked for them ("review-r2 F10", "Codex P1 on
-  #8860"), and the bot threads are on the PR. They show where review fixed
-  one area more than once: a later fix repairs an earlier one, or each round
+- **Rounds that patched the same place.** Commit messages name the round
+  that asked for them ("review-r2 F10", "Codex P1 on #8860"), and the review
+  threads say which were resolved; both are in the context file. They show
+  where review fixed one area more than once: a later fix repairs an earlier one, or each round
   adds machinery for one more case. Read that area's accumulated diff and
   ask what premise the fixes shared. When you can name it and test it, the pile is
   one finding whose fix is the reshape that removes the condition, and the
   machinery with it; fixes that guard different obligations stay separate
   findings.
+- **The whole kind, at its producer.** For a defect any lens finds: it is
+  often one instance of several, such as the same slip at a sibling call, a
+  second copy of a rule, or one consumer guarding a value every consumer
+  reads. Search for the others before you write the finding, and list them
+  in it or say what the search covered. Then trace where the bad value or
+  state is produced. When every producer is in this repository the fix goes
+  there: the type, constructor or single owner that makes it impossible
+  (`~/.config/lessons/codebase-design/deep-modules.md` § Make illegal states
+  unrepresentable), or the check that fails the next instance where no type
+  can hold it. Input from outside is checked once, where it enters.
+
+  <example>
+  **moderate · collapsed-outcome** — `export/csv.ts:88` writes a row whose
+  read failed as an empty row. Also `export/xlsx.ts:140` and
+  `export/pdf.ts:61` (searched `readRow(` under `export/`: these three).
+  Read from source. reaches: traced, `ExportJob.run`. Fix: `readRow` returns
+  `Row | ReadFailure`, so a writer that drops the failure does not compile.
+  </example>
 - **Tests**, by `test-quality.md`. Start from the risk, not the test
   files: name the few behaviours in this PR most likely to break and
   costliest when they do, such as an ordering rule, a bound, an outcome
@@ -129,7 +146,7 @@ Read each applicable standard in full:
   the code direct.
 
   <example>
-  **moderate · other (unforced step)** — `routes/index.ts:12`. A route file
+  **moderate · unforced-step** — `routes/index.ts:12`. A route file
   missing from `ROUTES` compiles and every suite stays green (probe).
   reaches: evidence — six routes added by four authors since October.
   Fix: a check that lists the directory, since no type sees a file nothing

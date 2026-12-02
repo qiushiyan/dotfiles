@@ -49,6 +49,14 @@ real cases.
   answer its question from the fields that exist.
 - `structure`: a reshape. A module doing several jobs, a leaking interface,
   a file grown past what one reader holds, a hop that adds nothing.
+- `unforced-step`: a step the next change of this kind must take that
+  nothing forces. Skip it and the code compiles and every suite stays green.
+- `security`, when no class above names the shape: a permission, grant,
+  secret or trust boundary handled wrongly. A caller reaches what it should
+  not, or text from outside is trusted.
+- `ui`, when no class above names the shape: what a person sees or operates
+  is wrong, such as layout, focus, contrast, or an action offered that
+  cannot work.
 - `other`: with a few words naming the shape.
 
 ---
@@ -59,4 +67,6 @@ real cases.
 > The classes are that corpus's own, with `structure` and `other` added;
 > `low-value-test` came 2026-10-09 from grading the tests three of those PRs
 > added (same evidence log); `unearned-handling` 2026-10-23 from classifying
-> the review-driven changes of 37 Planlab PRs (same evidence log)._
+> the review-driven changes of 37 Planlab PRs (same evidence log);
+> `unforced-step`, `security` and `ui` 2026-12-02 from 130 review reports
+> where `other` held a third of the criticals (same evidence log)._
