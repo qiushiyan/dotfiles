@@ -98,6 +98,10 @@ end
 
 -- wrapping
 vim.opt.textwidth = 100
+-- When wrap is on, wrapped rows keep the line's indent, and a list item's rows
+-- line up under its text (the marker's width comes from 'formatlistpat').
+vim.opt.breakindent = true
+vim.opt.breakindentopt = "list:-1"
 
 -- Markdown: no auto-wrap, but continue bullets on Enter
 vim.api.nvim_create_autocmd("FileType", {
