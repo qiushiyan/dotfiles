@@ -163,6 +163,7 @@ class SkillSyncTest(unittest.TestCase):
         skill.write_text(skill.read_text().replace("word ", "", 10))
         (skill.parent / "MORE.md").write_text("word " * 11)
         (skill.parent / "EVIDENCE.md").write_text("word " * 500)
+        (skill.parent / "DESIGN.md").write_text("word " * 500)
         result = self.run_sync("--budget", str(budget), expected=1)
         self.assertIn("body and companions 21 words, over its recorded 20", result.stdout)
 

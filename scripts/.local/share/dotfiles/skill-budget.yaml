@@ -136,7 +136,9 @@ skills:
   # raised 2026-11-20: 2251cc14 (11-16) named mini2 as where evals run in EVALS.md (+3 words)
   # without raising the record, which left skill-sync --check failing
   # raised 2026-12-01: its fresh reader runs the house rules' pass by path, now that the pass lives there and names it as the bar for a line (+7)
-  improve-tool: {body: 1465, total: 4835}
+  # raised 2026-12-02 on the user's ask: a pass reads the tool's DESIGN.md first and writes what the
+  # tool is for and why it is shaped so back to it, in the user's words (+33)
+  improve-tool: {body: 1498, total: 4868}
   obelisk: {body: 2632, total: 2632}
   # raised 2026-11-05: two house rules from the agent-prose triage, a better default before
   # a new mode (three owner corrections) and structure what matters (the owner's direction)

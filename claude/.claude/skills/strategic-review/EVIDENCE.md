@@ -1749,6 +1749,29 @@ pointer to `deep-modules.md`, which no review had read since 11-26.
 `finding-classes.md` 603 → 711; raised by hand with the reason. No cut: the
 10-28 cut regressed this skill's cases.
 
+**`DESIGN.md`, the same day, at the user's ask** for the skill's purpose
+and the layers of thinking behind it to be kept where the next pass reads
+them. `skill-sync` leaves a design note out of a skill's size total, with a
+test red first; improve-tool reads one before the log and writes the user's
+stated purpose back to it. Receipts for what the note says and no entry
+above holds:
+- *The user's words, 12-02:* the review is "probably more important than
+  the implementation session itself"; "rather than challenging just because
+  we asked it to challenge, I want really practical, useful insights"; "my
+  hope with these sessions is simply that they find problems, ask me, 'Do
+  you want this?', I say yes, and then all these things get done"; on
+  minors, "I care about building the right thing with the right approach".
+- *One read finds about half:* 10-14 and 11-10's replays against answer
+  keys.
+- *A listed standard is read and not applied:* the terms deep module,
+  shallow module, deletion test, leverage, locality, illegal states and
+  lava layer appear in 0 of 130 reports; the steering lens's phrases in 32
+  of 42 since 11-16.
+A fresh reader's pass found twelve points; ten were fixed. Left: a guard
+against a `SKILL.md` that links its design note (nothing does), and
+`docs/agent-skills.md`, which still lists two exempt files, for the docs
+pass.
+
 **Not done.** `docs/testing.md` does not list `test-pr-context.sh`, left for
 the docs pass. The pasted-brief dispatch failure (last seen 11-24) was not
 traced to a cause.

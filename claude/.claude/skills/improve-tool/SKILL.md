@@ -70,8 +70,8 @@ unknown.
 
 ## The toolkit
 
-Read the target, its dependencies, and its `EVIDENCE.md` or `LESSONS.md`
-first. Run the log's open comparisons that this pass's evidence reaches
+Read the target, its dependencies, a `DESIGN.md` it has or shares, and
+its `EVIDENCE.md` or `LESSONS.md` first. Run the log's open comparisons that this pass's evidence reaches
 (each sets uses after a change against comparable earlier ones), and say
 which stay open.
 
@@ -158,6 +158,9 @@ as written. The dated entry goes below, in the file's date order, and holds:
 corpus and predicates, comparisons answered, findings with receipts, what
 changed, each cut with what it guarded and the sign that would bring it back,
 how it was verified.
+
+What the tool is for and why it is shaped so goes in its `DESIGN.md`, in
+the user's words: current state, linked from nothing a run loads.
 
 Report for a reader who did not watch:
 

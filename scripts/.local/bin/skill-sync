@@ -310,12 +310,12 @@ def plan_documents(manifest, repo, reserved):
     return changes, len(sources), skipped
 
 
-LOGS = {"EVIDENCE.md", "LESSONS.md"}  # a skill's records, not text a session reads to act
+LOGS = {"DESIGN.md", "EVIDENCE.md", "LESSONS.md"}  # a skill's records, not text a session reads to act
 
 
 def skill_total(folder, body):
     """Words a session reads from a skill: its SKILL.md body plus every other
-    top-level Markdown file beside it, the evidence logs excepted. Text moved
+    top-level Markdown file beside it, its design note and evidence logs excepted. Text moved
     into a companion is still counted, so a move is not a cut."""
     companions = (p for p in sorted(folder.glob("*.md")) if p.name != "SKILL.md" and p.name not in LOGS)
     return len(body.split()) + sum(len(p.read_text().split()) for p in companions)
