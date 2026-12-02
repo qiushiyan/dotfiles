@@ -46,6 +46,8 @@ reads that entry first.
   handed to every area reviewer** (11-26: plain lessons stay plain files, no
   discipline-split custom subagents; previously only 24 of 225 prompts pointed
   at the skill file and 33 of 225 read no standard).
+- **Design objections are not a measure of a review, and minors are built
+  by fit, not by severity or round** (12-02, the user's word).
 - **The thermo-nuclear standard stays in the bar.** Without it the fold
   built a guard nothing reaches in 2 of 2 runs of `pr-9567-earned`, where
   2 of 2 runs with it left the case unbuilt (11-26, later).
@@ -60,17 +62,12 @@ Each is a measurement a pass can run. The first is this log's newest.
    fold wrote, unchanged code the earlier round missed, a repeat of a
    finding deferred, a reversal of an earlier ask. Baseline, 9 PRs and 12
    later rounds: 213 of 484 rows in fold code, 154 missed, 61 repeats, 18
-   reversals. A fold that leaves later rounds under a quarter in fold code
-   would say the fold's own read is enough; a missed share that holds near a
-   third says one read's recall is the limit, and argues for two
-   independent first rounds over serial ones.
-   (b) *Findings against the design itself.* Reader-classified `premise`
-   findings (would remove or replace a mechanism the PR introduced) per
-   report. Baseline: 36 of 1,007 findings, in 21 of 37 reports, nearly all
-   against a sub-mechanism earlier rounds had patched; on 3 of the 9
-   re-reviewed PRs a later round replaced a design the first had accepted
-   (#12139, #9042, #11785). Those three first-round heads are the replay
-   cases for any step that asks the lead to judge the design.
+   reversals; about 24 of 35 repeats read are a fold that fixed one site of
+   a kind. A change to how the fold fixes a kind is judged on the repeat
+   share; a missed share that holds near a third says one read's recall is
+   the limit.
+   (b) *Folds whose own code faulted*, after any change to the fold:
+   baseline at least 28 of 37.
    Also open from that entry: `unpinned` findings per report after 11-26's
    build-prompt change (2.31 over 16 reports against 2.12–2.62 before; too
    few to read), and `other` as a share of tags (17% since 11-16, holding 21
@@ -1550,16 +1547,40 @@ wording, naming and file splits among the minors; minors whose fix made a
 bug (#8806's arming check, #9069's optional reshape); latent cases built
 anyway.
 
-**Proposed, not built** (the user's to choose):
-1. A later round is told what the earlier one decided: the brief names the
-   earlier review session and the fold's range, and a finding that repeats
-   or reverses an earlier one says so.
-2. A fold past a size the user sets gets a strategic read of the fold's
-   own diff, where today only re-reviewed PRs get one.
-3. A step in the lead's read that names the design's central choice and
-   its strongest alternative, replayed first on the three first-round heads
-   above.
-4. Classes for `unforced-step`, `security` and `ui` in `finding-classes.md`.
+**Proposed, then mostly withdrawn** (the user's answers, 12-02):
+1. *A later round told what the earlier one decided*: already in place, as
+   the user said. Since 11-22, 34 of 35 reviews on mini2 ran obelisk on the
+   session their brief named, and each of the 5 later rounds read the
+   review session before it (`91fe10a3` read `55a411c9`, `668b1127` read
+   `91fe10a3`, `c101a1f7` read `88aa7be6`, `3b5f3297` read `b02d5c96`,
+   `c33a197c` read `9a6d0a0a`); their reports cite the earlier findings by
+   number. So the repeats are not blindness. Read row by row, about 24 of
+   the 35 repeats in those five rounds are an earlier fold that fixed the
+   site a finding cited and left the kind: "fixed twice, one kind at a
+   time" (#12532), "four commits fixed this class one site at a time"
+   (#12375), a rewrite that kept the sentence pins (#12545), a function
+   renamed where a split was asked (#12139). The other 11 were left on
+   purpose or not built.
+2. *A strategic read of a large fold's own diff*: not pursued. Another read
+   finds another batch and its fold feeds the next; the lever the repeats
+   point at is inside the fold.
+3. *A step that judges the design*: withdrawn. The user's bar: a
+   foundational objection is expected in perhaps one review in five or ten
+   and is no measure of a review; what they want is the fix that makes a
+   failure state unrepresentable where a patch was the alternative, and the
+   codebase's standing shape belongs to Planlab's changeability track. By
+   that bar the record is near where it should be: 21 of 37 reports replace
+   a mechanism at least once.
+4. *Later rounds build only moderate and above*: rejected. The user's
+   rule: a minor is built in any round when it fits the architecture, is
+   easy, rounds the code out and has real value, and is left when its fix
+   makes the code harder to read or adds something a later session will
+   miss. Severity and round number are not the test.
+
+**Open, proposed 12-02:** a finding that is one instance of a kind names
+the other instances or says the search found none, and the fold fixes the
+kind where it is owned. Classes for `unforced-step`, `security` and `ui` in
+`finding-classes.md`.
 
 **Disclosure.** Session excerpts went to Anthropic only, through this
 session and eight subagents; GitHub was read for commit sizes. Raw results
