@@ -111,10 +111,12 @@ do
     end
 
     local function copyable_path()
-      if vim.bo.buftype ~= "" then
+      -- the reader view (lua/reader-view.lua) yanks the file it shows
+      local buf = vim.b.reader_source or 0
+      if vim.bo[buf].buftype ~= "" then
         return nil
       end
-      local name = vim.api.nvim_buf_get_name(0)
+      local name = vim.api.nvim_buf_get_name(buf)
       if name == "" or not vim.uv.fs_stat(name) then
         return nil
       end

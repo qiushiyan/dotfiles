@@ -100,14 +100,15 @@ end, { desc = "Yank line diagnostics" })
 -- By default, CTRL-U and CTRL-D scroll by half a screen (50% of the window height)
 -- Scroll by 35% of the window height and keep the cursor centered
 local scroll_percentage = 0.4
--- Scroll by a percentage of the window height and keep the cursor centered
+-- Scroll by a percentage of the window height and keep the cursor centered.
+-- gj/gk count screen rows, so a wrapped paragraph does not skip past unread.
 vim.keymap.set("n", "<C-d>", function()
   local lines = math.floor(vim.api.nvim_win_get_height(0) * scroll_percentage)
-  vim.cmd("normal! " .. lines .. "jzz")
+  vim.cmd("normal! " .. lines .. "gjzz")
 end, { noremap = true, silent = true })
 vim.keymap.set("n", "<C-u>", function()
   local lines = math.floor(vim.api.nvim_win_get_height(0) * scroll_percentage)
-  vim.cmd("normal! " .. lines .. "kzz")
+  vim.cmd("normal! " .. lines .. "gkzz")
 end, { noremap = true, silent = true })
 
 -- run current buffer, supported
@@ -149,7 +150,8 @@ end, { desc = "Execute current buffer in a right tmux pane" })
 
 -- Function to open current file in Finder or ForkLift
 local function open_in_file_manager()
-  local file_path = vim.fn.expand("%:p")
+  -- in the reader view (lua/reader-view.lua), the file it shows
+  local file_path = vim.b.reader_source and vim.api.nvim_buf_get_name(vim.b.reader_source) or vim.fn.expand("%:p")
   if file_path ~= "" then
     -- -- Open in Finder or in ForkLift
     local command = "open -R " .. vim.fn.shellescape(file_path)

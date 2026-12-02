@@ -50,6 +50,7 @@ return {
         "shellcheck",
         "shfmt",
         "harper-ls",
+        "oxfmt", -- conform's markdown formatter (lua/plugins/formatter.lua)
       },
     },
   },
