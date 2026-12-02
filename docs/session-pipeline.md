@@ -167,7 +167,7 @@ heavy path, `consult-then-build` after its consult round on the light one,
 their own and ends at their verdicts: by hand the build waits for the user
 to read them, and in a driven batch the next step sends it on. In planlab they run on the real stack,
 on the rig `pl-verify`'s patterns give for the question (the lane, a
-container, the personal AWS account's kits), cleaned up afterwards;
+container, the `planlab-personal` AWS account's kits), cleaned up afterwards;
 planlab's `consult-then-build` says so. In itell they run in the
 worktree's verification lane (`pnpm verify`) where it holds the question, as
 itell's `consult-then-build` says.
