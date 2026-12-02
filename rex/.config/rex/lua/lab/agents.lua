@@ -10,6 +10,17 @@ local state = require("rexkit.state")
 
 local define = action.group("Agents")
 
+-- After a server restart rex-resume brings each pane's Claude Code back
+-- through the x launchers, so the conversation returns on its account with
+-- what headroom adds (effort, the planlab overlay, workspace trust). Rex's
+-- own claude rule (preview.25) would start it a second time in the same
+-- pane, and before preview.27 on whatever account ~/.claude is logged in to,
+-- since every account shares ~/.claude/projects; preview.27 keeps
+-- CLAUDE_CONFIG_DIR but none of the rest. Its records are still kept, so
+-- `program_resume_records` shows what Rex would run. A server older than
+-- preview.25 has no rex.set, and calling it there leaves init.lua unloaded.
+if rex.set then rex.set("resume.trust.claude", false) end
+
 -- claude-steps as a live sidecar beside the focused agent (rex-steps): opens
 -- it, or closes it when it is already open. From inside a sidecar, closes
 -- that sidecar; with a sidecar open whose agent is gone, closes that.

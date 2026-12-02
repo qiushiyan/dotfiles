@@ -6,8 +6,9 @@
 # Usage: bash test-rex-lab.sh [L1 L2 L3 L4 L5]  # requires rex and jq; L5 lua or nvim
 #
 # What this pins: `rex config check` passes and the keymap has no diagnostics
-# (L1); rex-doctor's contract check finds every call's method, payload keys
-# and the result fields the code reads in the server's own help.all (L2),
+# and Rex's own claude resume rule is off, since rex-resume owns that (L1);
+# rex-doctor's contract check finds every call's method, payload keys and the
+# result fields the code reads in the server's own help.all (L2),
 # which is what catches a key Rex renamed, since Rex drops an unknown key
 # without an error; and the actions, pressed as keys while another tab is the
 # server's active one, move, split, swap, hold and jump where they should
@@ -82,6 +83,13 @@ CASE=L1; if want; then
   ok "L1 the config loads" "0" "$rc"
   [ "$rc" = 0 ] || printf '%s\n' "$out" | tail -5 | sed 's/^/    /'
   ok "L1 the keymap has no diagnostics" "[]" "$(R keymap --json 2>/dev/null | jq -c .diagnostics)"
+  # rex-resume brings Claude Code back on its account; Rex's own claude rule
+  # would resume the same pane a second time (lab/agents.lua).
+  ok "L1 Rex's own claude resume rule is off" "removed" \
+    "$(R config check --json "$RH/.config/rex/init.lua" 2>/dev/null | jq -r '.resume_rules_omitted[]? | select(.name == "claude") | .reason')"
+  printf '\n' > "$RH/empty.lua"
+  ok "L1 the check sees the rule in force without the lab's config" "1" \
+    "$(R config check --json "$RH/empty.lua" 2>/dev/null | jq '[.resume_rules[]? | select(.name == "claude")] | length')"
 fi
 
 CASE=L2; if want; then
