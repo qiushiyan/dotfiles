@@ -166,3 +166,38 @@ vim.keymap.set({ "n", "v", "i" }, "<M-f>", open_in_file_manager, { desc = "Open 
 vim.keymap.set("n", "<leader>fO", open_in_file_manager, { desc = "Open with file explorer" })
 
 -- folding
+
+-- <leader>uw: a reading view. Wrap on and the gutter gone, so wrapped prose gets
+-- every column of the window; pressed again, the window gets back what it had.
+-- It tracks the view rather than 'wrap', since markdown already opens wrapped.
+local reading = {
+  wrap = true,
+  number = false,
+  relativenumber = false,
+  signcolumn = "no",
+  foldcolumn = "0",
+  statuscolumn = "",
+}
+Snacks.toggle
+  .new({
+    name = "Reading view",
+    get = function()
+      return vim.w.reading_saved ~= nil
+    end,
+    set = function(on)
+      if on then
+        local saved = {}
+        for name, value in pairs(reading) do
+          saved[name] = vim.wo[name]
+          vim.wo[name] = value
+        end
+        vim.w.reading_saved = saved
+      else
+        for name, value in pairs(vim.w.reading_saved or {}) do
+          vim.wo[name] = value
+        end
+        vim.w.reading_saved = nil
+      end
+    end,
+  })
+  :map("<leader>uw")
