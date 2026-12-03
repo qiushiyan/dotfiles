@@ -103,6 +103,7 @@ brew "gnupg"
 brew "graphviz"
 brew "httpie"
 brew "imagemagick"
+brew "pi-coding-agent"
 brew "poppler"    # pdftotext, for planlab document reads
 brew "yt-dlp"
 
