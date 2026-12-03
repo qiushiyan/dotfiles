@@ -1,7 +1,7 @@
 # Terminal theming
 
 How one theme choice reaches every terminal-side tool on every machine —
-shell colors, prompt, Claude statusline, tmux, Neovim, the Rex app, Ghostty —
+shell colors, prompt, Claude statusline, tmux, Neovim, the Rex app, Ghostty, Pi —
 and how switching works.
 
 > Scope: the "scene" you see inside a terminal. GUI apps (Zed, etc.) manage
@@ -19,7 +19,7 @@ and how switching works.
   it; **`prefix t`** in tmux is the picker that calls it. Another machine
   follows once **`twin files sync home`** (or twin's hourly run) carries the
   file there.
-- **`theme-set --status`** says whether tmux and the Rex app show the file's
+- **`theme-set --status`** says whether tmux, the Rex app and Pi show the file's
   theme; **`theme-set --apply`** brings them to it.
 - The default when no selection exists is `gruber_darker`.
 - The valid names are the `THEMES` array in `theme-set` (`theme-set` with no
@@ -42,6 +42,7 @@ table.
 | Neovim | reads file/env at startup, then watches the file | `nvim/.config/nvim/lua/config/theme.lua`, `colors/`, `lua/plugins/theme.lua` |
 | Rex app | `rex-theme`, given the theme's Ghostty name | the app's own themes, imported from `ghostty/.config/ghostty/themes/` |
 | Ghostty | a generated include file | `ghostty/.config/ghostty/auto/theme.ghostty` (+ `themes/`, `config`) |
+| Pi | `pi-theme`, given the theme's Ghostty name | generated `~/.pi/agent/themes/terminal.json` derived from `ghostty/.config/ghostty/themes/` via Pi's `generateSystemThemeColors()` |
 
 Per-tool palettes preserve hand-tuned contrast; a shared colour generator would
 remove that control. Theme additions follow `/add-theme`.
@@ -121,6 +122,7 @@ is the load-bearing mental model:
 | Claude statusline | re-renders constantly, reads the file each draw | ✅ |
 | Rex app | `rex-theme` switches the running app by the theme's id, importing the theme file first if the app lacks it; a closed app gets the theme in the setting it opens with | ✅ with Remote Control on (Rex Settings > Rex Server); a closed app that lacks the theme waits until it is opened and `--apply` runs |
 | Ghostty | include is rewritten, but **macOS has no external config reload** (the `SIGUSR2` reload is Linux-only) | ⚠️ press **⌘⇧,** |
+| Pi | `pi-theme` atomically replaces `~/.pi/agent/themes/terminal.json` and sets `"theme": "terminal"` in `~/.pi/agent/settings.json`; Pi's built-in theme watcher hot-reloads the active file | ✅ |
 | zsh prompt / `ls` colors | `_theme_sync` precmd re-reads the file before each prompt and re-applies on change | ✅ (next prompt; a shell held by a foreground command catches up when it returns) |
 | another machine | twin carries the file, its agent runs `--apply` | ✅ at the next sync |
 
@@ -221,6 +223,22 @@ in the shared `claude/.claude/settings.json`. So one pick applies to every
 account and, once committed and pulled, to every machine, where the
 terminal theme travels as a file twin carries. The terminal still paints the
 background.
+
+## Pi
+
+`scripts/.local/bin/pi-theme` takes the same Ghostty theme file name as
+`rex-theme`, parses `background`, `foreground` and the 16 ANSI palette slots
+from `~/.config/ghostty/themes/<name>`, and runs Pi's own
+`generateSystemThemeColors()` to write a WCAG-contrast-checked 56-token theme
+to `~/.pi/agent/themes/terminal.json` while ensuring `~/.pi/agent/settings.json`
+sets `"theme": "terminal"`. Because Pi watches `~/.pi/agent/themes/` for
+changes to the active custom theme, replacing `terminal.json` by atomic rename
+updates every running Pi session live — inside tmux, Rex, or Ghostty, across
+both dark/light and dark/dark switches — with no per-theme Pi JSON files to
+maintain when adding a new theme via `/add-theme`. Changing Pi's theme manually
+via `/settings` leaves drift that `theme-set --status` reports and
+`theme-set --apply` repairs. On a machine without Pi or `~/.pi/agent`,
+`pi-theme` is a no-op.
 
 ## Neovim specifics
 

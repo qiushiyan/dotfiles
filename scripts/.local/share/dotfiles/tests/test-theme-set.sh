@@ -34,14 +34,17 @@ set -uo pipefail
 REPO="$(cd "$(dirname "$0")/../../../../.." && pwd)"
 TOOL="$REPO/scripts/.local/bin/theme-set"
 REX_THEME="$REPO/rex/.local/bin/rex-theme"
+PI_THEME="$REPO/scripts/.local/bin/pi-theme"
 PASS=0; FAIL=0; FAILED=""
 
 SANDBOX=$(mktemp -d "${TMPDIR:-/tmp}/theme-set-test.XXXXXX")
 [ -n "$SANDBOX" ] && [ -d "$SANDBOX" ] || { echo "no sandbox"; exit 1; }
 cd "$SANDBOX" || exit 1
 real_before() { cat "$HOME/.config/terminal-theme" 2>/dev/null | shasum; }
+real_pi_before() { cat "$HOME/.pi/agent/settings.json" "$HOME/.pi/agent/themes/terminal.json" 2>/dev/null | shasum; }
 REAL_HOME=$HOME
 REAL_BEFORE=$(real_before)
+REAL_PI_BEFORE=$(real_pi_before)
 cleanup() { [ -n "${KEEP:-}" ] && { echo "kept $SANDBOX"; return; }; rm -rf "${SANDBOX:?}"; }
 trap cleanup EXIT
 
@@ -84,6 +87,18 @@ fi
 [ -z "${STUB_REX_FAIL:-}" ] || { echo "not switched (the app refused)"; exit 1; }
 echo "$1" > "$HOME/rex-painted"; echo "$1"
 EOF
+# Stub pi-theme: logs the call; fails with STUB_PI_FAIL; --status reports
+# the theme in pi-painted.
+cat > "$BIN/pi-theme" <<'EOF'
+#!/bin/bash
+printf 'pi-theme %s\n' "$*" >> "$STUB_LOG"
+if [ "$1" = --status ]; then
+  p=$(cat "$HOME/pi-painted" 2>/dev/null || echo '(none)')
+  [ "$p" = "$2" ] && { echo "$p"; exit 0; }; echo "$p (not $2)"; exit 1
+fi
+[ -z "${STUB_PI_FAIL:-}" ] || { echo "not switched (invalid settings.json)"; exit 1; }
+echo "$1" > "$HOME/pi-painted"; echo "$1"
+EOF
 # Stub twin: only so a call would show in the log.
 printf '#!/bin/bash\nprintf "twin %%s\\n" "$*" >> "$STUB_LOG"\n' > "$BIN/twin"
 chmod +x "$BIN/"*
@@ -92,7 +107,7 @@ export PATH="$BIN:/usr/bin:/bin"
 fresh() {
     rm -rf "$SANDBOX/home" "$SANDBOX/log"; mkdir -p "$SANDBOX/home/.config"; : > "$SANDBOX/log"
     export HOME="$SANDBOX/home" STUB_LOG="$SANDBOX/log"
-    unset STUB_TMUX_DOWN STUB_TMUX_FAIL STUB_REX_FAIL
+    unset STUB_TMUX_DOWN STUB_TMUX_FAIL STUB_REX_FAIL STUB_PI_FAIL
 }
 file() { cat "$HOME/.config/terminal-theme" 2>/dev/null || echo '(none)'; }
 include() { head -n 1 "$HOME/.config/ghostty/auto/theme.ghostty" 2>/dev/null || echo '(none)'; }
@@ -112,8 +127,9 @@ CASE=T1; if want; then
     ok "T1 tmux's env, then its config" "1 1" "$(count 'tmux set-environment -g TERMINAL_THEME night_owl') $(count 'tmux source-file')"
     ok "T1 tmux holds it" night_owl "$(loaded)"
     ok "T1 rex-theme asked for the Ghostty name" yes "$(has 'rex-theme Night Owl' "$(log)")"
+    ok "T1 pi-theme asked for the Ghostty name" yes "$(has 'pi-theme Night Owl' "$(log)")"
     ok "T1 no sync tool is called" 0 "$(count '^twin ')"
-    ok "T1 says what each app did" yes "$(has $'  tmux:    reloaded (+env)\n  rex app: Night Owl' "$out")"
+    ok "T1 says what each app did" yes "$(has $'  tmux:    reloaded (+env)\n  rex app: Night Owl\n  pi:      Night Owl' "$out")"
     ok "T1 theme-set names no sync tool" 0 "$(grep -ci 'twin' "$TOOL")"
 fi
 
@@ -142,6 +158,12 @@ CASE=T3; if want; then
     unset STUB_TMUX_FAIL
     ts --apply >/dev/null 2>&1
     ok "T3 and --apply reloads it" forest_night "$(loaded)"
+    fresh; export STUB_PI_FAIL=1
+    out=$(ts vellum 2>&1); rc=$?
+    ok "T3 a Pi that could not be switched: exit 1" "1 yes" "$rc $(has 'pi:      not switched (invalid settings.json)' "$out")"
+    unset STUB_PI_FAIL; : > "$STUB_LOG"
+    out=$(ts --apply 2>&1); rc=$?
+    ok "T3 --apply repairs Pi" "0 yes" "$rc $(has 'pi-theme vellum' "$(log)")"
 fi
 
 CASE=T4; if want; then
@@ -176,8 +198,13 @@ CASE=T6; if want; then
     fresh
     ts gruber_darker >/dev/null 2>&1
     echo gruber-darker > "$HOME/rex-painted"
+    echo gruber-darker > "$HOME/pi-painted"
     out=$(ts --status 2>&1); rc=$?
-    ok "T6 matching: exit 0" "0 yes" "$rc $(has $'theme:   gruber_darker\ntmux:    gruber_darker\nrex app: gruber-darker' "$out")"
+    ok "T6 matching: exit 0" "0 yes" "$rc $(has $'theme:   gruber_darker\ntmux:    gruber_darker\nrex app: gruber-darker\npi:      gruber-darker' "$out")"
+    echo 'TokyoNight Moon' > "$HOME/pi-painted"
+    out=$(ts --status 2>&1); rc=$?
+    ok "T6 Pi on another theme: exit 1, with the fix" "1 yes yes" "$rc $(has 'pi:      TokyoNight Moon (not gruber-darker)' "$out") $(has 'theme-set --apply brings them to it' "$out")"
+    echo gruber-darker > "$HOME/pi-painted"
     echo 'TokyoNight Moon' > "$HOME/rex-painted"
     out=$(ts --status 2>&1); rc=$?
     ok "T6 a Rex app on another theme: exit 1, with the fix" "1 yes yes" "$rc $(has 'rex app: TokyoNight Moon (not gruber-darker)' "$out") $(has 'theme-set --apply brings them to it' "$out")"
@@ -362,8 +389,129 @@ CASE=R6; if want; then
     ok "R6 says what to do" yes "$(has 'the app is closed and lacks nowhere; open it, then theme-set --apply' "$out")"
 fi
 
+# ---- pi-theme, the working tree's, over a sandbox HOME and fixture generator ----
+
+NODE_BIN="$(PATH="/opt/homebrew/bin:/usr/local/bin:$PATH" command -v node 2>/dev/null || true)"
+PBIN="$SANDBOX/pbin"
+mkdir -p "$PBIN"
+[ -n "$NODE_BIN" ] && ln -s "$NODE_BIN" "$PBIN/node"
+FAKE_PI_PKG="$SANDBOX/fake-pi-pkg"
+mkdir -p "$FAKE_PI_PKG/dist/modes/interactive/theme"
+cat > "$FAKE_PI_PKG/package.json" <<'EOF'
+{"name":"@earendil-works/pi-coding-agent","version":"1.7.0","type":"module"}
+EOF
+cat > "$FAKE_PI_PKG/dist/modes/interactive/theme/system-theme.js" <<'EOF'
+const toHex = ({ r, g, b }) => "#" + [r, g, b].map((v) => v.toString(16).padStart(2, "0")).join("");
+export function generateSystemThemeColors({ background, palette }) {
+  const lum = (0.299 * background.r + 0.587 * background.g + 0.114 * background.b) / 255;
+  return {
+    appearance: lum > 0.5 ? "light" : "dark",
+    colors: { accent: toHex(palette[5]), text: "", error: toHex(palette[1]) },
+    dim: [],
+  };
+}
+EOF
+
+write_ghostty_fixture() {
+    local dst="$1" bg="$2" fg="$3" accent="$4"
+    {
+        printf 'background = %s\nforeground = %s\n' "$bg" "$fg"
+        for i in $(seq 0 15); do
+            if [ "$i" -eq 5 ]; then printf 'palette = 5=%s\n' "$accent"
+            else printf 'palette = %d=#112233\n' "$i"; fi
+        done
+    } > "$dst"
+}
+
+pfresh() {
+    rm -rf "$SANDBOX/phome"
+    mkdir -p "$SANDBOX/phome/.pi/agent" "$SANDBOX/phome/.config/ghostty/themes"
+    export HOME="$SANDBOX/phome"
+    printf '{"theme":"dark","defaultProvider":"openrouter","packages":["npm:pi-credits"]}\n' > "$HOME/.pi/agent/settings.json"
+    write_ghostty_fixture "$HOME/.config/ghostty/themes/light-fixture" "f1f0e9" "393a34" "#a13865"
+    write_ghostty_fixture "$HOME/.config/ghostty/themes/dark-fixture" "#181818" "#e4e4ef" "#9e95c7"
+}
+pt() { PATH="$PBIN:/usr/bin:/bin" PI_PKG_ROOT="$FAKE_PI_PKG" PI_BIN="" bash "$PI_THEME" "$@"; }
+
+if [ -n "$NODE_BIN" ]; then
+CASE=P1; if want; then
+    pfresh
+    out=$(pt light-fixture 2>&1); rc=$?
+    ok "P1 switch exit 0 and names theme" "0 light-fixture" "$rc $out"
+    ok "P1 terminal.json written with light appearance and accent" "terminal light #a13865 #f1f0e9" \
+        "$(jq -r '[.name, .appearance, .colors.accent, .export.pageBg] | join(" ")' "$HOME/.pi/agent/themes/terminal.json")"
+    ok "P1 settings.json selects terminal and preserves other keys" "terminal openrouter npm:pi-credits" \
+        "$(jq -r '[.theme, .defaultProvider, .packages[0]] | join(" ")' "$HOME/.pi/agent/settings.json")"
+    t_ino=$(stat -f %i "$HOME/.pi/agent/themes/terminal.json")
+    s_ino=$(stat -f %i "$HOME/.pi/agent/settings.json")
+    out=$(pt light-fixture 2>&1); rc=$?
+    ok "P1 repeat is idempotent (already)" "0 light-fixture (already)" "$rc $out"
+    ok "P1 repeat touches neither file" "$t_ino $s_ino" \
+        "$(stat -f %i "$HOME/.pi/agent/themes/terminal.json") $(stat -f %i "$HOME/.pi/agent/settings.json")"
+fi
+
+CASE=P2; if want; then
+    pfresh
+    pt light-fixture >/dev/null 2>&1
+    t_ino=$(stat -f %i "$HOME/.pi/agent/themes/terminal.json")
+    s_ino=$(stat -f %i "$HOME/.pi/agent/settings.json")
+    out=$(pt dark-fixture 2>&1); rc=$?
+    ok "P2 switch to another theme: exit 0" "0 dark-fixture" "$rc $out"
+    ok "P2 terminal.json replaced atomically (new inode)" yes "$([ "$(stat -f %i "$HOME/.pi/agent/themes/terminal.json")" != "$t_ino" ] && echo yes || echo no)"
+    ok "P2 settings.json already terminal, left untouched" "$s_ino" "$(stat -f %i "$HOME/.pi/agent/settings.json")"
+    ok "P2 new palette written" "dark #9e95c7 #181818" \
+        "$(jq -r '[.appearance, .colors.accent, .export.pageBg] | join(" ")' "$HOME/.pi/agent/themes/terminal.json")"
+fi
+
+CASE=P3; if want; then
+    pfresh
+    pt light-fixture >/dev/null 2>&1
+    out=$(pt --status light-fixture 2>&1); rc=$?
+    ok "P3 matching status: exit 0" "0 light-fixture" "$rc $out"
+    out=$(pt --status dark-fixture 2>&1); rc=$?
+    ok "P3 stale terminal.json: exit 1" "1 stale (not dark-fixture)" "$rc $out"
+    printf '{"theme":"dark"}\n' > "$HOME/.pi/agent/settings.json"
+    out=$(pt --status light-fixture 2>&1); rc=$?
+    ok "P3 manual theme drift in settings.json: exit 1" "1 dark (not terminal)" "$rc $out"
+    out=$(pt light-fixture 2>&1); rc=$?
+    ok "P3 switch repairs settings.json" "0 light-fixture terminal" "$rc $out $(jq -r .theme "$HOME/.pi/agent/settings.json")"
+fi
+
+CASE=P4; if want; then
+    pfresh
+    out=$(pt missing-theme 2>&1); rc=$?
+    ok "P4 missing theme file: exit 1" "1 yes" "$rc $(has 'not switched (no theme file' "$out")"
+    printf 'background = #111111\n' > "$HOME/.config/ghostty/themes/broken"
+    out=$(pt broken 2>&1); rc=$?
+    ok "P4 incomplete palette: exit 1" "1 yes" "$rc $(has 'not switched (incomplete palette' "$out")"
+    printf '{not-json\n' > "$HOME/.pi/agent/settings.json"
+    out=$(pt light-fixture 2>&1); rc=$?
+    ok "P4 invalid settings.json refused without clobbering" "1 not switched (invalid settings.json) {not-json" "$rc $out $(cat "$HOME/.pi/agent/settings.json")"
+    rm -rf "$HOME/.pi/agent"
+    out=$(pt light-fixture 2>&1); rc=$?
+    ok "P4 no ~/.pi/agent: not installed, exit 0" "0 not installed" "$rc $out"
+    pfresh
+    out=$(PATH="$PBIN:/usr/bin:/bin" PI_PKG_ROOT="" PI_BIN="" bash "$PI_THEME" light-fixture 2>&1); rc=$?
+    ok "P4 no pi binary: not installed, exit 0" "0 not installed" "$rc $out"
+fi
+
+REAL_PI_BIN="$(PATH="/opt/homebrew/bin:/usr/local/bin:$PATH" command -v pi 2>/dev/null || true)"
+CASE=P5; if want && [ -n "$REAL_PI_BIN" ]; then
+    pfresh
+    cp "$REPO/ghostty/.config/ghostty/themes/vitesse-light-soft" "$HOME/.config/ghostty/themes/"
+    cp "$REPO/ghostty/.config/ghostty/themes/tailwind-light-contrast" "$HOME/.config/ghostty/themes/"
+    out=$(PATH="$PBIN:/usr/bin:/bin" PI_PKG_ROOT="" PI_BIN="$REAL_PI_BIN" bash "$PI_THEME" vitesse-light-soft 2>&1); rc=$?
+    ok "P5 real Pi generator on vitesse-light-soft" "0 vitesse-light-soft light" \
+        "$rc $out $(jq -r .appearance "$HOME/.pi/agent/themes/terminal.json")"
+    out=$(PATH="$PBIN:/usr/bin:/bin" PI_PKG_ROOT="" PI_BIN="$REAL_PI_BIN" bash "$PI_THEME" tailwind-light-contrast 2>&1); rc=$?
+    ok "P5 real Pi generator on bare-hex tailwind-light-contrast" "0 tailwind-light-contrast light" \
+        "$rc $out $(jq -r .appearance "$HOME/.pi/agent/themes/terminal.json")"
+fi
+fi
+
 CASE=Z1; if want; then
     ok "Z1 the real theme file is untouched" "$REAL_BEFORE" "$(HOME=$REAL_HOME real_before)"
+    ok "Z1 the real Pi settings and theme are untouched" "$REAL_PI_BEFORE" "$(HOME=$REAL_HOME real_pi_before)"
 fi
 
 echo "----"

@@ -3,7 +3,7 @@
 #
 # Single source of truth: ~/.config/terminal-theme holds one canonical name;
 # each app maps that name to its own hand-tuned palette (zsh ls-colors,
-# oh-my-posh, the Claude statusline, tmux, neovim, ghostty, the Rex app).
+# oh-my-posh, the Claude statusline, tmux, neovim, ghostty, the Rex app, Pi).
 # This command writes the name, then brings the apps on this machine that
 # cannot read the file themselves to it. It is UI-agnostic on purpose — the
 # tmux `prefix t` popup, the CLI, and anything later all call this same script.
@@ -13,7 +13,7 @@
 #   theme-set --apply    bring this machine's apps to whatever the file names;
 #                        what the launchd watcher runs, and the repair after
 #                        a push that failed
-#   theme-set --status   the file's theme beside what tmux and the Rex app
+#   theme-set --status   the file's theme beside what tmux, the Rex app and Pi
 #                        show; exit 1 when one differs
 #
 # This script knows one machine, and the file is its whole interface: any way
@@ -159,6 +159,16 @@ reconcile() {
     msg=$(printf '%s' "$msg" | tr '\n' ' '); msg=${msg% }
   fi
   printf '  rex app: %s\n' "$msg"
+
+  # Pi (docs/theming.md): pi-theme updates ~/.pi/agent/themes/terminal.json
+  # from the Ghostty palette file (Pi hot-reloads it live) and ensures
+  # settings.json selects "terminal".
+  msg="skipped (no pi-theme)"
+  if command -v pi-theme >/dev/null 2>&1; then
+    msg=$(pi-theme "$(rex_name "$name")" 2>&1) || rc=1
+    msg=$(printf '%s' "$msg" | tr '\n' ' '); msg=${msg% }
+  fi
+  printf '  pi:      %s\n' "$msg"
   return $rc
 }
 
@@ -202,6 +212,12 @@ status_here() {
     line="(no rex-theme)"
   fi
   printf 'rex app: %s\n' "$line"
+  if command -v pi-theme >/dev/null 2>&1; then
+    line=$(pi-theme --status "$(rex_name "$name")" 2>&1) || rc=1
+  else
+    line="(no pi-theme)"
+  fi
+  printf 'pi:      %s\n' "$line"
   [ $rc = 0 ] || printf 'theme-set --apply brings them to it\n'
   return $rc
 }
