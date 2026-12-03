@@ -78,7 +78,8 @@ Each is a measurement a pass can run. The first is this log's newest.
    if repeats of that shape do not fall.
    First live reading, #13007 (12-03): of six kinds its first fold left,
    the second fold closed the one whose finding listed six sites, and left
-   the two given as a count or as one cited site. After 12-03's change,
+   the two given as a count or as one cited site, which closed once a
+   message named their sites. After 12-03's change,
    count a later round's repeats by whether the earlier finding named its
    sites; reverse the "a count is not a list" wording if named kinds come
    back as often as counted ones.
@@ -1913,3 +1914,17 @@ fields do not name the search, which only the lens and its example carry.
 
 **Not replayed.** The receipt is one live PR. Size: body 1319 → 1372,
 total 3005 → 3090.
+
+**Afterwards, the same day** (reported by the user, checked here at
+`60d24cda0b1` by `git grep`). The driving session sent the fold a message
+naming the sites: the four workspace-not-found sites, the seven `--since`
+flags and the day-count reader. The fold fixed them, re-ran each search and
+reported them empty. At that head no non-test file prints a bare "workspace
+not found" (`b33149e5a90`), none of the 13 `--since` flags is plain text
+and no hand day-count reader is left (`bf44119168b`), and the kit's "needs
+a value" and "too many arguments" are pinned only in the kit's own tests.
+`--within` now bounds the setup before a send (`99f9ad830fc`). So all six
+kinds are closed on #13007, the two open ones by a list of sites that came
+from outside the review: a list gets built, and this one was not the
+skill's. The 12-03 wording asks the review for that list; no run has
+tested it yet.
