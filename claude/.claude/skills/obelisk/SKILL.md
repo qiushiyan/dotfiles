@@ -1,6 +1,6 @@
 ---
 name: obelisk
-description: Search past Claude Code and Codex sessions and save conclusions. Use when the user asks how something was done before (上次怎么修的), mentions past work you lack, or says remember this.
+description: Search past Claude, Codex and agy sessions and save conclusions. Use when the user asks how something was done before (上次怎么修的), mentions past work you lack, or says remember this.
 ---
 
 # obelisk — personal edition
@@ -10,7 +10,8 @@ transcripts to read. Each machine (`mac`, `mini`, `mini2`) indexes its own
 sessions at `~/.obelisk/obelisk.sqlite`, and `scripts/obq` asks every one in
 one call. Every answer comes from a
 **projection**: a small budgeted JS query whose JSON you read and synthesize.
-Claude Code is the primary corpus; Codex shares the index.
+Claude Code is the primary corpus; Codex and Antigravity (`agy`) share the
+index.
 
 Every rule here was bought by a logged failure.
 
@@ -132,12 +133,12 @@ call still resolves, through its text, about 7 s slower.
 
 ## Hot schema
 
-Verified against CLI 0.3.2's installed schema in an isolated database via
-`pragma_table_info` on 2026-11-28. Guessed column names are the top
+Verified against CLI 0.4.0's installed schema in an isolated database via
+`pragma_table_info` on 2026-12-03. Guessed column names are the top
 historical failure class — trust this list over instinct:
 
-- `sessions(id, title, project, project_path, started_at, ended_at, git_branch, version, message_count, jsonl_path, source)`
-- `messages(uuid, session_id, type, parent_uuid, timestamp, role, text, content_type, is_meta, model, is_sidechain, agent_id, input_tokens, output_tokens, cwd, skill, turn_duration_ms, source, visibility)`
+- `sessions(id, title, project, project_path, started_at, ended_at, git_branch, version, message_count, jsonl_path, source, started_by)`
+- `messages(uuid, session_id, type, parent_uuid, timestamp, role, text, content_type, is_meta, model, is_sidechain, agent_id, input_tokens, output_tokens, cwd, skill, turn_duration_ms, source, visibility, harness_kind)`
 - `tool_calls(id, message_uuid, session_id, name, input_json, file_path, presentation)` — no timestamp: join `messages m ON m.uuid = tc.message_uuid`
 - `tool_results(tool_use_id, message_uuid, session_id, content, file_path, is_error)` — no timestamp and no `id`; the key is `tool_use_id` (`tr.tool_use_id = tc.id`)
 - `summaries(id, session_id, timestamp, source, content, visibility, input_tokens, output_tokens)` — `source` is the summary kind, not the provider
@@ -167,7 +168,8 @@ start time. `sql()` is the escalation for exact joins and aggregations.
 
 - For "while working on X, did we discuss Y?", find X's session ids first,
   then search Y within each using `search(Y, { sessionId, limit: 10 })` in
-  one budgeted script. `search` ignores `sessions: [...]`.
+  one budgeted script. Helpers throw on an option they do not take,
+  `search`'s `sessions: [...]` included.
   An empty candidate set ends the search. Ground the conclusion in visible
   user/assistant text; independent global hits do not establish a connection.
 - `sql()` accepts one read-only SELECT/WITH statement per call. Scalar
@@ -179,9 +181,7 @@ start time. `sql()` is the escalation for exact joins and aggregations.
 - `project` filters are `LIKE` patterns over dash-mangled paths that begin
   with the machine's home (`-Users-qiushi-…` on mac, `-Users-qiushiyan-…` on
   both minis). Scope with the path below home after a `%`: `'%-dotfiles'` is
-  that checkout on every machine, where a full name matches the laptop alone
-  or both minis, and
-  `'%dotfiles%'` also takes in the scratchpad sessions started from it. A
+  that checkout on every machine, and `'%dotfiles%'` also takes in the scratchpad sessions started from it. A
   repo's worktrees are projects of their own, spelled `-dev--worktrees-` or
   `-dev-.worktrees-` by CLI version, so reach them with
   `'%worktrees-<repo>-%'` in a second call when the work happens there
@@ -213,12 +213,16 @@ start time. `sql()` is the escalation for exact joins and aggregations.
   an empty is the answer: a `sessionId`-scoped correlation, an exact phrase,
   an existence check.
 - Real user input is `role='user' AND content_type='text'`; `thinking` rows are
-  trace material, never user-visible conclusions. Two more rows wear the user
-  role: context-continuation summaries (`text LIKE 'This session is being
-  continued%'`) and the briefs a dispatching session hands a Codex voice
-  (`source='codex'`) — a "what did the user say" facet excludes both.
+  trace material, never user-visible conclusions. Three more rows wear the
+  user role: context-continuation summaries (`text LIKE 'This session is
+  being continued%'`), interruption markers (`'[Request interrupted%'`) and
+  a voice's brief (§ Codex and agy sessions) — a "what did the user say"
+  facet excludes all three. Match the first two by text: `harness_kind`
+  misses rows from transcripts deleted before 0.4.0.
 - Tool usage is a count over `tool_calls`: `name='Bash' AND input_json LIKE
-  '%<cli> %'`, the command read with `JSON.parse(input_json).command`, tallied
+  '%<cli> %'`, the command read with `JSON.parse(input_json).command` (agy:
+  `run_command` and `.CommandLine`; its `read_file`, `edit_file` and
+  `write_file` fill `file_path` as Claude's tools do), tallied
   in JS as `calls / distinct sessions` per subcommand or flag. The assistant
   text just before a call (a correlated `SELECT … ORDER BY timestamp DESC
   LIMIT 1` on the call's message timestamp) is the question the call was
@@ -236,17 +240,29 @@ start time. `sql()` is the escalation for exact joins and aggregations.
   database" against `~/.obelisk` means the shell was sandboxed: rerun the same command
   unsandboxed. If write access stays unavailable, stop and report the blocker.
 
-## Codex sessions
+## Codex and agy sessions
 
-Codex transcripts land in the same tables — `source='codex'`, session ids
-prefixed `codex:` — so queries need no structural change.
+Both share Claude's tables: Codex as `source='codex'`, ids `codex:<thread
+id>`; agy as `source='antigravity-cli'`, ids `antigravity-cli:<conversation
+id>`, on the laptop and mini2. Searches stay unscoped; when other rows crowd
+out the answer or provenance matters, add `source: 'claude'` (helpers) or
+`AND s.source='claude'` (SQL). Summaries, subagents and workflows may be
+absent for both.
 
-- Default searches stay unscoped. When Codex rows crowd out the Claude answer
-  or provenance matters, add `source: 'claude'` (helpers) or
-  `AND s.source='claude'` (SQL).
-- Reach for Codex when the user names it ("codex session", "在 codex 里").
-  Scope with `source: 'codex'` and expect thinner metadata: summaries,
-  subagents, and workflows may be absent.
+- **Codex is voices.** Since November Codex runs only as envoy's
+  `/consult` and `/review` voices, so its user rows are briefs.
+  A machine whose queries warn `Codex store no longer matches its historical
+  source` (mini2 and the mini since 2026-12-03) indexes no new Codex session;
+  the warning is expected. A later voice is in envoy's job folder,
+  `~/.local/state/envoy/jobs/<job>/<round>/codex-<model>/`: `prompt.md`,
+  `result.md`, and `raw.log` for the whole stream.
+- **agy holds both the user's own sessions and voices.** A voice's project
+  is its envoy job folder, `'%-state-envoy-%'`, named after the repository
+  or branch (`'%-envoy-jobs-dotfiles-%'`), so a repository-scoped search
+  misses voices: reach them with a second call.
+- **agy leaves `model` and `skill` empty.** The model each step ran on
+  (`gemini-4-…`) is in its `raw(uuid)` text; a skill invocation is user text
+  beginning `/<name>`. `started_by='agent'` marks a sub-agent's session.
 
 ## Memory layer
 
@@ -294,11 +310,8 @@ return remember({
 
 ## Escalation references
 
-Upstream references can run ahead of the installed CLI, which indexes
-Claude, Codex, CodexHost Antigravity, Copilot, DeepSeek, Hermes, Kimi, Kiro,
-OMP, OpenCode, Pi and ZCode, and has no `started_by` or `harness_kind` column.
-Use their provider, column and visibility guidance only when the runtime and
-corpus support it.
+The references also cover hosts with no sessions here; this corpus holds
+Claude, Codex, agy and a few Pi sessions on the laptop.
 
 | Read | when |
 |---|---|

@@ -677,3 +677,41 @@ holds the session UUID the skill told sessions to read; `$CLAUDE_CODE_SESSION_ID
 does (`CODEX_THREAD_ID` in Codex). The skill and improve-tool's `MINE.md`
 now name the variables. A typed path built from that id resolved
 `overview().current` on both 0.4.0 and 0.3.2.
+
+## 2026-12-03 (later) — 0.4.0 adopted on every machine, skill 4eb18f4
+
+The user weighed the Codex block against agy coverage: since November Codex
+runs only as envoy's consult and review voices (every Codex rollout on the
+three machines since then is `codex_exec` but one terminal and one desktop
+session), envoy's job folders keep each voice's brief, answer and stream,
+and agy is the agent the user now starts by hand. Of 80 `/improve-tool`
+sessions that queried history, about 11 searched Codex on purpose (voice
+reads and briefs, and the laptop's hand-run Codex of September) and about
+51 filtered it out. Installed with the pin and `twin sync` on all three
+machines; the Codex defect is tommy0103/obelisk#353 (no duplicate found).
+
+After the upgrade: mini2 and the mini warn `Codex store no longer matches
+its historical source` and index no new Codex session; the laptop does not
+warn yet. agy: 115 sessions on mini2 (83 voices), 32 on the laptop (1
+voice). Each machine has both new columns.
+
+Verdicts:
+
+- **agy — adopted** as a corpus beside Codex in one section: source and id,
+  voices' projects under `%-state-envoy-%` and a second call for them, the
+  model in `raw()` text, invocations by `/<name>`, `started_by`.
+- **`harness_kind` for "a turn the user typed" — not adopted.** On the
+  laptop, 217 continuation and 321 interruption rows from June–August carry
+  no label: their transcripts were deleted before 0.4.0 replayed the index.
+  Every labelled Claude user text row is `is_meta=1` or matches the two text
+  patterns, so the label adds nothing the old predicate lacks. The rule
+  keeps the text match and now names interruptions.
+- **Helpers throwing on unknown options — adopted** in place of "`search`
+  ignores `sessions`".
+- **MINE.md** counts agy's `run_command` (`CommandLine`) and `read_file`
+  beside `Bash` and `Read`; its friction facet takes agy and drops voices.
+  The script ran on all three machines; 47 of 50 agy `git` calls parsed
+  (the other three named git outside the command).
+
+The 4 s wait and the `--on` advice stand. Not verified: whether a laptop
+reboot brings the Codex block there too.

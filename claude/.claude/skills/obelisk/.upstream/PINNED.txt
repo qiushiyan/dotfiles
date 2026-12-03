@@ -1,22 +1,22 @@
 Before upgrading, read docs/skill-customizations.md in the dotfiles repo
 (the obelisk entry). It owns the customization intent and preservation constraints.
 
-Pinned from tommy0103/obelisk-skill skills/obelisk/ @ 84b5825 (2026-11-28,
-built from tommy0103/obelisk@ae94d18). Reviewed and verified byte-identical on
-2026-11-28, excluding this PINNED.txt; ../references/ is a verbatim copy of
+Pinned from tommy0103/obelisk-skill skills/obelisk/ @ 4eb18f4 (2026-12-02,
+built from tommy0103/obelisk@aa894c6). Reviewed and verified byte-identical on
+2026-12-03, excluding this PINNED.txt; ../references/ is a verbatim copy of
 references/ here.
-Installed CLI: @obelisk-apps/cli 0.3.2, npm's latest tag on 2026-11-28 (rc
-still 0.2.6-rc.0); a stable release, upgraded from 0.3.1 that day on all three
+Installed CLI: @obelisk-apps/cli 0.4.0, npm's latest tag on 2026-12-03 (rc
+still 0.2.6-rc.0); a stable release, upgraded from 0.3.2 that day on all three
 machines. The skill pin and engine version are independent.
 
-The skill delta from e7c0e35 (six publishes, c643c75 to 84b5825) documents a
-compact search pass (snippetTokens, contextLimit, projectPath), `--` ending
-option parsing after --search, the CodexHost Antigravity, Devin and MiniMax
-providers, sessions.started_by and messages.harness_kind, and parent
-traversal stopping at a repeated uuid. ../SKILL.md adopts the compact pass and
-the fragment resolution deferred last time, both shipped in 0.3.2; the new
-columns, Devin and MiniMax postdate 0.3.2 and wait for an engine that ships
-them. LESSONS.md records the review.
+The skill delta from 84b5825 (three publishes, 2642f0d to 4eb18f4) documents
+the antigravity-cli provider and helpers throwing on unsupported options.
+0.4.0 ships both, with sessions.started_by and messages.harness_kind.
+../SKILL.md adopts agy as a corpus beside Codex; it keeps the text match for
+continuation and interruption rows, since harness_kind is empty on rows whose
+transcript was deleted before 0.4.0. Known defect: 0.4.0 stops indexing
+Codex once macOS renumbers the disk device (tommy0103/obelisk#353); upgrade
+to the release that closes it. LESSONS.md records the review.
 
 Installed via pnpm global only (/Users/qiushi/Library/pnpm/bin), deliberately:
 pnpm's bin directory survives node upgrades where an nvm-scoped npm global does
@@ -33,11 +33,7 @@ Pin the exact version when upgrading: pnpm's packument cache serves a stale
 `latest` for a day or so after a release, and `pnpm add -g
 @obelisk-apps/cli@latest` installed 0.2.4 while printing "0.2.5 is available".
 
-Reviewed and deferred on 2026-12-03: skill 4eb18f4 with engine 0.4.0, which
-stops indexing Codex once macOS renumbers the disk device (../LESSONS.md,
-2026-12-03). Retry with the first release that fixes it.
-
-History: previous pins e7c0e35 (2026-11-01), e883398 (2026-10-21), 5b8c789 (2026-10-08), 3e045af (2026-09-23), b164d90 (2026-09-14), 109b8b1 (2026-08-26), 3226391 (2026-08-24). Before that the skill lived in
+History: previous pins 84b5825 (2026-11-28), e7c0e35 (2026-11-01), e883398 (2026-10-21), 5b8c789 (2026-10-08), 3e045af (2026-09-23), b164d90 (2026-09-14), 109b8b1 (2026-08-26), 3226391 (2026-08-24). Before that the skill lived in
 tommy0103/obelisk skill-doc/ (pin 7c1b478, 2026-08-04). It now ships from its own docs-only repo.
 
 Upgrade the engine during every skill-upgrade pass, even if the skill hash is

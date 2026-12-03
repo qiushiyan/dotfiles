@@ -40,7 +40,8 @@ query rules apply in full.
 
 - **A turn the user typed:** `role='user' AND content_type='text' AND
   COALESCE(is_meta,0)=0`, minus `This session is being continued%` and
-  `[Request interrupted%`.
+  `[Request interrupted%`, outside voices' sessions: Codex, and agy under
+  project `%-state-envoy-%`.
 - **Corrections are scoped by session, never by whether the text names the
   tool.** The ones that decide a pass ("please revert", "go ahead") rarely do.
 - **A reply's length and delay are not verdicts.** Read the report before it
@@ -101,13 +102,14 @@ const skill = 'review';                 // messages.skill value and /name
 const path  = 'skills/review/SKILL.md'; // how the user invokes it by path
 const outdir = '.local/state/envoy/';   // the engine's state dir or output files, as a path fragment
 const since = '2026-08-01';             // verified fix date for the comparison window
+const shell = `tc.name IN ('Bash','run_command')`;   // Claude's shell tool and agy's
 const out   = {};
 
 // A. population — who used it, how often, through which door
 out.sessions = sql(`
   SELECT s.id, substr(s.title,1,50) title, substr(s.project,-30) project, substr(s.started_at,1,10) day, COUNT(*) calls
   FROM tool_calls tc JOIN sessions s ON s.id = tc.session_id
-  WHERE tc.name='Bash' AND tc.input_json LIKE '%${cli}%' AND s.id <> '${self}'
+  WHERE ${shell} AND tc.input_json LIKE '%${cli}%' AND s.id <> '${self}'
   GROUP BY s.id ORDER BY s.started_at DESC LIMIT 10`);
 out.invocations = sql(`
   SELECT COALESCE(m.skill, CASE WHEN m.text LIKE '%${path}%' THEN 'by-path' ELSE '/${skill}' END) door, COUNT(*) n, COUNT(DISTINCT m.session_id) sessions
@@ -120,8 +122,8 @@ const calls = sql(`
   SELECT tc.id, tc.session_id sid, tc.input_json, tr.content, tr.is_error, m.timestamp ts
   FROM tool_calls tc JOIN messages m ON m.uuid = tc.message_uuid
   LEFT JOIN tool_results tr ON tr.tool_use_id = tc.id
-  WHERE tc.name='Bash' AND tc.input_json LIKE '%${cli}%' AND tc.session_id <> '${self}' AND m.timestamp > '${since}'`);
-const cmdOf = r => { try { return JSON.parse(r.input_json).command || ''; } catch { return ''; } };
+  WHERE ${shell} AND tc.input_json LIKE '%${cli}%' AND tc.session_id <> '${self}' AND m.timestamp > '${since}'`);
+const cmdOf = r => { try { const i = JSON.parse(r.input_json); return i.command || i.CommandLine || ''; } catch { return ''; } };
 const tally = (rows, keyOf) => {
   const t = {};
   for (const r of rows) { const k = keyOf(r); if (!k) continue; (t[k] ??= { calls: 0, s: new Set() }); t[k].calls++; t[k].s.add(r.sid); }
@@ -140,7 +142,7 @@ out.rerolls = [...seen].filter(([, n]) => n > 1).sort((a, b) => b[1] - a[1]).sli
 out.index_capped_reads = sql(`
   SELECT COUNT(*) n, COUNT(DISTINCT tc.session_id) sessions FROM tool_calls tc JOIN tool_results tr ON tr.tool_use_id = tc.id
   JOIN messages m ON m.uuid = tc.message_uuid
-  WHERE tc.name='Read' AND tc.file_path LIKE '%${outdir}%' AND length(tr.content) >= 10000
+  WHERE tc.name IN ('Read','read_file') AND tc.file_path LIKE '%${outdir}%' AND length(tr.content) >= 10000
     AND tc.session_id <> '${self}' AND m.timestamp > '${since}'`);
 
 // D. workarounds — ad-hoc processing of engine output, and the question behind it
@@ -149,7 +151,7 @@ out.workarounds = sql(`
     (SELECT substr(p.text,1,160) FROM messages p WHERE p.session_id=tc.session_id AND p.role='assistant' AND p.content_type='text'
        AND p.timestamp < m.timestamp ORDER BY p.timestamp DESC LIMIT 1) asked
   FROM tool_calls tc JOIN messages m ON m.uuid = tc.message_uuid
-  WHERE tc.name='Bash' AND tc.session_id <> '${self}' AND m.timestamp > '${since}'
+  WHERE ${shell} AND tc.session_id <> '${self}' AND m.timestamp > '${since}'
     AND (tc.input_json LIKE '%${outdir}%')
     AND (tc.input_json LIKE '%python%' OR tc.input_json LIKE '%jq %' OR tc.input_json LIKE '%sleep %' OR tc.input_json LIKE '%until %')
   ORDER BY m.timestamp DESC LIMIT 10`);
@@ -158,7 +160,8 @@ out.workarounds = sql(`
 const used = [...new Set(calls.map(r => r.sid))].map(s => `'${s}'`).join(',') || "''";
 out.friction_markers = sql(`
   SELECT m.session_id sid, m.uuid, substr(m.text,1,300) text FROM messages m
-  WHERE m.role='user' AND m.content_type='text' AND COALESCE(m.is_meta,0)=0 AND m.source='claude'
+  WHERE m.role='user' AND m.content_type='text' AND COALESCE(m.is_meta,0)=0 AND m.source IN ('claude','antigravity-cli')
+    AND m.session_id NOT IN (SELECT id FROM sessions WHERE project LIKE '%-state-envoy-%')
     AND m.text LIKE '%friction:%' AND m.session_id IN (${used})
   ORDER BY m.timestamp DESC LIMIT 15`);
 

@@ -138,8 +138,12 @@ skills:
   # raised 2026-12-01: its fresh reader runs the house rules' pass by path, now that the pass lives there and names it as the bar for a line (+7)
   # raised 2026-12-02 on the user's ask: a pass reads the tool's DESIGN.md first and writes what the
   # tool is for and why it is shaped so back to it, in the user's words (+33)
-  improve-tool: {body: 1498, total: 4864}
-  obelisk: {body: 2628, total: 2628}
+  # raised 2026-12-03 on the user's ask: MINE.md's script counts agy's shell and read tools and
+  # keeps voices' briefs out of the user's turns (+43)
+  improve-tool: {body: 1498, total: 4907}
+  # raised 2026-12-03 on the user's ask: agy (Antigravity CLI) sessions join the index, with the
+  # rules a query over them needs (voices' projects, empty model and skill, the frozen Codex) (+130)
+  obelisk: {body: 2755, total: 2755}
   # raised 2026-11-05: two house rules from the agent-prose triage, a better default before
   # a new mode (three owner corrections) and structure what matters (the owner's direction)
   # Raised 2026-11-06, the planlab house-layer pass: BASELINE.md and COLD-READER.md moved in
