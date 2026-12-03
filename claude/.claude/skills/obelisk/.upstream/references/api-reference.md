@@ -67,10 +67,11 @@ overview, sessions, search, messages, memories, summaries, sql
 ```
 
 Specialized globals remain available: `fileHistory`, `failures`, `subagents`,
-and `raw`. Compatibility globals remain available with their previous behavior:
-`context`, `thread`, `recent`, `trace`, `workflows`, and `workflowTree`.
-They are not part of the default teaching surface. `recent` is deprecated;
-use `sessions({ limit: n })` instead.
+and `raw`. Compatibility globals remain available (`context`, `thread`,
+`recent`, `trace`, `workflows`, and `workflowTree`; the structural and workflow
+helpers keep their previous behavior). They are not part of the default
+teaching surface. `recent` is a deprecated alias for `sessions()`; use
+`sessions()` directly instead.
 
 Use each list helper's documented `limit` option. Compatibility thread/trace
 return complete sequences; their signatures do not accept a limit. Many helpers also accept
@@ -103,6 +104,7 @@ index writes. It requires an already-initialized index (run any query or
 #### `search(text, opts?)`
 
 Full-text search across all indexed message text using FTS5.
+`search()` throws a `TypeError` for unsupported options.
 
 | Param | Type | Description |
 | --- | --- | --- |
@@ -116,7 +118,7 @@ Full-text search across all indexed message text using FTS5.
 | `opts.after` | `string` | ISO lower bound on message timestamp |
 | `opts.before` | `string` | ISO upper bound on message timestamp |
 | `opts.cwd` | `string` | SQL `LIKE` filter over `messages.cwd` |
-| `opts.source` | `string` | Provider ID such as `"claude"`, `"codex"`, `"codexhost-antigravity"`, `"copilot"`, `"deepseek"`, `"devin"`, `"hermes"`, `"kimi"`, `"kiro"`, `"minimax"`, `"omp"`, `"opencode"`, `"pi"`, or `"zcode"` |
+| `opts.source` | `string` | Provider ID such as `"antigravity-cli"`, `"claude"`, `"codex"`, `"codexhost-antigravity"`, `"copilot"`, `"deepseek"`, `"devin"`, `"hermes"`, `"kimi"`, `"kiro"`, `"minimax"`, `"omp"`, `"opencode"`, `"pi"`, or `"zcode"` |
 | `opts.includeMeta` | `boolean` | Include `is_meta=1` rows, default false |
 | `opts.includeInactive` | `boolean` | Include provider-attested superseded rows, default false |
 | `opts.fallback` | `'or'` | On zero hits only, retry safe tokens joined by OR |
@@ -353,12 +355,12 @@ Session rows ordered by `ended_at` descending. Passing a number is treated as
 | `opts.before` | `string` | ISO upper bound on `started_at` |
 | `opts.limit` | `number` | Max rows, default 50 |
 | `opts.branch` | `string` | Exact git branch |
-| `opts.source` | `string` | Provider ID such as `"claude"`, `"codex"`, `"codexhost-antigravity"`, `"copilot"`, `"deepseek"`, `"devin"`, `"hermes"`, `"kimi"`, `"kiro"`, `"minimax"`, `"omp"`, `"opencode"`, `"pi"`, or `"zcode"`; omit for all |
+| `opts.source` | `string` | Provider ID such as `"antigravity-cli"`, `"claude"`, `"codex"`, `"codexhost-antigravity"`, `"copilot"`, `"deepseek"`, `"devin"`, `"hermes"`, `"kimi"`, `"kiro"`, `"minimax"`, `"omp"`, `"opencode"`, `"pi"`, or `"zcode"`; omit for all |
 | `opts.sessionId` | `string` | Canonical session ID; a non-exact ref resolves as a literal fragment, capped at the 10 newest matches |
 | `opts.sessions` | `string[]` | Same resolution per entry; union of matches |
 
 Returns `Array<session_row>`.
-Only `sessions()` resolves fragments; every other helper matches `sessionId`
+Only `sessions()` (and its deprecated `recent()` alias) resolves fragments; every other helper matches `sessionId`
 exactly. Fragments match literally, so `%` and `_` in them are not SQL
 wildcards, and expand to at most the 10 newest containing sessions within the
 requested project/source/time/branch filters; entries
@@ -372,10 +374,11 @@ Antigravity `nativeSessionRef.nativeSessionId` is a separate source identifier.
 records do not increase it. The invoking session row carries
 `is_invoking: true` (see Invocation Identity); other rows omit the field.
 
-#### `recent(n?)` — deprecated compatibility alias
+#### `recent(optsOrN?)` — deprecated compatibility alias
 
-Shorthand for `sessions({ limit: n })`. Default `n` is 10.
-Use sessions directly in new scripts.
+Compatibility alias for `sessions(optsOrN?)`, accepting the same options object,
+string `sessionId`, or numeric `limit`, with `limit` defaulting to 10.
+Use `sessions()` directly in new scripts.
 
 Returns `Array<session_row>`.
 
@@ -460,9 +463,10 @@ Messages in a session ordered by timestamp.
 | `opts.includeMeta` | `boolean` | Include injected/control-plane rows, default false |
 | `opts.includeInactive` | `boolean` | Include superseded messages, default false |
 
-Returns `Array<message>` for the complete session. This compatibility helper
-does not apply limit, after, or before. Use messages({ sessionId, limit, after,
-before }) for bounded new queries, and nextCursor for paging.
+Returns `Array<message>` for the complete session. `thread()` throws a `TypeError`
+for unsupported options, including `limit`, `after`, and `before`. Use
+`messages({ sessionId, limit, after, before })` for bounded queries and
+`nextCursor` for paging.
 
 #### `raw(uuid, opts?)`
 
@@ -548,7 +552,8 @@ Returns:
 #### `fileHistory(filePath, opts?)`
 
 Tool calls that touched one file, ordered oldest first. Includes `Read` rows as
-well as `Edit`/`Write`.
+well as `Edit`/`Write`. `fileHistory()` throws a `TypeError` for unsupported
+options.
 
 | Param | Type | Description |
 | --- | --- | --- |

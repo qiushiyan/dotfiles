@@ -234,7 +234,7 @@ repo = "twin"
 [tools.obelisk]
 method = "pnpm-global"
 package = "@obelisk-apps/cli"
-version = "0.3.2"
+version = "0.4.0"
 
 [tools.tabtype]
 method = "release-installer"
