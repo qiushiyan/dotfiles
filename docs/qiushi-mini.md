@@ -1,10 +1,11 @@
 # Office Mac mini (`ssh qiushi-mini`)
 
 My own Mac mini, kept in the office and reached over the company tailnet, in
-or out of the office. It is mine to configure. It runs headless as compute:
-Claude sessions, planlab lanes and § Personal jobs, and it is `twin`'s hub
-(`docs/twin.md`). The office workstation with the monitor and the desk is
-mini2 (`docs/qiushi-mini-2.md`). Facts below were collected 2026-09-22.
+or out of the office. It is mine to configure. It runs headless and mostly
+idle, since I work at mini2 and the laptop: it stays up as `twin`'s hub
+(`docs/twin.md`) and for § Personal jobs, and runs nothing else. The office
+workstation with the monitor and the desk is mini2 (`docs/qiushi-mini-2.md`).
+Facts below were collected 2026-09-22.
 
 ## Connection
 
@@ -69,7 +70,7 @@ and the laptop's. What Homebrew alone does not set up:
 |---|---|---|---|
 | tmux | 3.7c | `qiushiyan/local/tmux-popupfix`, as on the laptop: a `brew tap-new --no-git` tap holding `docs/tmux-popupfix.rb`; stock `tmux` stays installed, unlinked | `docs/tmux-popup-patch.md` § Upgrading and activating |
 | nvm | 0.40.8 | upstream `install.sh` (nvm rejects Homebrew installs) → `~/.nvm` | re-run installer with the new tag |
-| node | v24.21.0 (`default` → `24`) | `nvm install 24` | planlab production's major (`infra/common/ansible/roles/nodejs/files/node-runtime.env` there), not `lts/*`: `nvm install <major> && nvm alias default <major>`, then reinstall Portless's service and move slack-digest's agent's node path (§ Personal jobs) |
+| node | v24.21.0 (`default` → `24`) | `nvm install 24` | planlab production's major (`infra/common/ansible/roles/nodejs/files/node-runtime.env` there), not `lts/*`: `nvm install <major> && nvm alias default <major>`, then reinstall Portless's service |
 | pnpm | 11.29.0 | `get.pnpm.io/install.sh` → `~/Library/pnpm` | planlab's `packageManager` pin: `(cd ~ && pnpm self-update <pin>)`. Any pnpm 11 runs the pinned one for planlab; at the pin it skips that second process (planlab's `local-dev.md`) |
 | Claude Code | 2.1.280 | native `claude.ai/install.sh` → `~/.local/bin/claude` | auto-updates |
 | Codex CLI | 0.155.1 | `chatgpt.com/codex/install.sh` → `~/.local/bin/codex` | `codex update` |
@@ -81,18 +82,21 @@ and the laptop's. What Homebrew alone does not set up:
 | portless | 0.15.6 | `pnpm add -g portless@0.15.6`, the version planlab's `local-dev.md` pins; `sudo portless service install --tld localhost` + `sudo portless trust` from the mini's screen (§ planlab checkout) | follow that pin |
 
 Personal CLIs are built here, from the clones in `~/dev`, by
-`twin tools install` (`docs/twin.md`); Ghostty and its fonts are in § Ghostty
-on the mini. TabType is the release `twin tools install tabtype` installs;
-its first launch needs the screen for the Accessibility prompt, which macOS
+`twin tools install` (`docs/twin.md`); Ghostty's config, which Rex reads, is
+in § Ghostty on the mini. TabType is the release `twin tools install tabtype`
+installs; its first launch needs the screen for the Accessibility prompt, which macOS
 ties to the release's signature. Not installed: rust.
 
-**Apps are the headless set.** Grok Bot (§ Personal jobs), Rex, OrbStack,
-1Password (`op` unlocks through it) and TabType do the mini's work. Arc,
-Chrome, Slack, Raycast and Ghostty stay for working at its screen while the
-desk moves to mini2. The other desk apps, Karabiner included, were removed
-with their data; Karabiner's keyboard driver stays listed by
-`systemextensionsctl` until a restart, since SIP keeps a shell from removing
-a system extension.
+**Apps are the headless set.** Rex, OrbStack, 1Password (`op` unlocks
+through it) and TabType do the mini's work. The desk apps (Arc, Chrome,
+Slack, Raycast, Ghostty, Karabiner and the rest) were removed with their
+data once the desk moved to mini2; Karabiner's keyboard driver stays listed
+by `systemextensionsctl`, since SIP keeps a shell from removing a system
+extension. Grok Bot stays installed and quit: its Session Driver runs on
+mini2 (`claude/.claude/skills/drive-session/BOT.md`). The wallpaper is the
+solid Black from `/System/Library/Desktop Pictures/Solid Colors/`, because
+an Aerial one keeps its extension drawing at a few percent CPU with nobody
+watching.
 
 ## Shell
 
@@ -294,9 +298,9 @@ carries `from="100.68.130.84"`, the mini's tailnet address, so the key is
 useless anywhere else.
 
 ⚠️ **The key has no passphrase, by choice, for convenience.** The mini is
-not a trust boundary (§ Steward host), so every process running as this
-user there can log into the laptop unattended. That includes agent sessions
-with permissions bypassed and the steward's driven sessions. To close that,
+not a trust boundary, so every process running as this user there can log
+into the laptop unattended, agent sessions with permissions bypassed
+included. To close that,
 add a passphrase with `ssh-keygen -p -f ~/.ssh/id_ed25519_mac`; the laptop
 side is unchanged. To revoke the key, delete its line from the laptop's
 `authorized_keys`. Setup, run once by hand:
@@ -307,19 +311,12 @@ side is unchanged. To revoke the key, delete its line from the laptop's
 
 ## Ghostty on the mini
 
-The app is installed by hand. The `ghostty` package is stowed, so
+The app is not installed, but the `ghostty` package stays stowed:
+`theme-set` imports a theme Rex lacks from `~/.config/ghostty/themes`, so
 `~/.config/ghostty` is a folder link into this repository's clone, as on the
-laptop. `theme-set`, run from `prefix t`, writes the theme include
-(`auto/theme.ghostty`) and `~/.config/terminal-theme`. Ghostty reloads config
-only with ⌘⇧, or a restart.
-
-**Fonts** are the laptop's casks, `font-jetbrains-mono-nerd-font` and
-`font-sarasa-gothic`, installed into `~/Library/Fonts`. A cask's files can
-land without being registered: CoreText then lists neither family and Ghostty
-falls back to PingFang SC for CJK, until the files are registered once with
-`CTFontManagerRegisterFontURLs(…, .user, …)` (what Font Book's Install does).
-After a font cask, verify with `ghostty +show-face --cp=0x4E2D`; it must name
-`Sarasa Term SC`.
+laptop. Uninstalling the cask with `--zap` deletes that link; restow with
+`stow -d ~/dotfiles -t ~ ghostty`. The fonts it used,
+`font-jetbrains-mono-nerd-font` and `font-sarasa-gothic`, stay installed.
 
 ## Agent config
 
@@ -410,92 +407,45 @@ an older binary files a brief where the new one reads another slug.
 
 ## Personal jobs
 
-- **slack-digest** — the daily Slack briefing (`cmd/slack-digest` in
-  `~/dev/slackkit`, built from the clone here by
-  `twin tools install slackkit`). `twin` carries `~/.config/slack-digest`
-  (config and workspace notes) and slackkit's token store `~/.config/slack`
-  (read by `slack-digest` and the `slack` CLI) between the machines. The
-  LaunchAgent `com.qiushi.slack-digest` runs it at 08:30, and
-  `com.qiushi.slack-digest-listen` makes a pass every minute over what he
-  did in the digest DMs (an emoji on an item, a command, a reply the
-  briefing's judge answers). Both are installed and reloaded here with
-  `make -C ~/dev/slackkit agents`, which is also how a newly installed
-  binary is picked up. Its ledger and digests live only here, in
-  `~/.local/share/slack-digest/`; logs `~/Library/Logs/slack-digest.log` and
-  `slack-digest-listen.log`. Both agents' PATH names nvm's node by version,
-  for planlab's CLI; after a node upgrade, edit both plists in
-  `cmd/slack-digest/launchd/` and re-run `make agents`, or planlab's
-  briefing loses its deploy state. From the laptop, every `slack-digest`
-  subcommand (items, replies, replay, tracing) reaches the ledger and the
-  run records over ssh.
-  `~/dev/slackkit/docs/digest/operations.md` § Where it runs has the rest.
-- **gazette** — the morning edition at gazette.qiushiyan.dev (`~/dev/gazette`,
-  run from its clone here). `launchd-mini/` holds its agents:
-  `com.qiushi.gazette-mirrors` refreshes the read-only codebase mirrors at
-  01:30, `com.qiushi.gazette-night` makes the nightly run at 02:00, and
-  `com.qiushi.gazette-listen` applies what he did on the site every minute.
-  On the laptop, `com.qiushi.gazette-notify` (`scripts/.local/bin/gazette-notify`)
-  raises a notification for each new edition, with the reader key `twin`
-  carries in `~/.secrets.shared`. `~/dev/gazette/docs/operations.md` has the
-  rest.
-- **Session Driver** — the Grok Bot that drives this machine's Rex
-  sessions by the `drive-session` skill
-  (`claude/.claude/skills/drive-session/BOT.md`), through the Grok Bot app's
-  local-exec daemon here (`~/.grokbot`). Its hands are `drive`
-  (`~/dev/drive`, built here by `twin`): each wake is a detached `drive`
-  watch that posts to the webhook its batch names, each bot's URL and key in
-  its own `~/.config/drive/webhooks/<bot>` (0600, this machine's own; `twin`
-  does not carry it), and each batch's record — its event log, the files sent and what each
-  watch printed — lives in `~/.local/state/drive/batches/<name>/`. A
-  wake's after-wake command, hourly at most, archives the bot's chat past the app's window
-  (`~/.local/state/grokbot/`), where `zsh/.config/zsh/grokbot.zsh` also logs
-  each command the bot runs here; `grokbot-transcript "Session Driver"`
-  reads both, with the bot's batches. `launchd-mini/`'s
-  `com.qiushi.drive-watchdog` runs `drive watch --due-all` every five minutes,
-  which keeps wakes armed with no model run. The owner reads the current batch on its page,
-  `https://qiushi-mini.tailf7adf1.ts.net:8444`, which `drive page` serves
-  on `127.0.0.1:8792` under `launchd-mini/`'s `com.qiushi.drive-page` and
-  `tailscale serve --bg --https=8444 http://127.0.0.1:8792` publishes, a
-  setting `tailscaled` keeps; `~/dev/drive/docs/batches.md` § The owner's
-  page has the rest.
+What runs here is this repository's `launchd-mini/` package; every other job
+of mine runs on mini2 or the laptop, slack-digest and the Session Driver
+among them (`~/dev/slackkit/docs/digest/operations.md` § Where it runs,
+`claude/.claude/skills/drive-session/BOT.md`).
+
 - **The hourly `twin tick`, which syncs every carried file as the hub, the
-  daily snapshot, the tmux exit watcher and planlab's git upkeep** — this
-  repository's `launchd-mini/` package (`docs/twin.md` § The hourly tick;
-  `docs/recovery.md` § Local snapshots and § A dead tmux server;
-  `docs/git-performance.md`). The daily snapshot is the mini's only backup.
+  daily snapshot and planlab's git upkeep** (`docs/twin.md` § The hourly
+  tick; `docs/recovery.md` § Local snapshots; `docs/git-performance.md`). The
+  daily snapshot is the mini's only backup. No tmux server runs here, so the
+  tmux exit watcher the other machines run does not.
+- **gazette** (`~/dev/gazette`, run from its clone here;
+  `~/dev/gazette/docs/operations.md` has the rest). PlanLab's site,
+  `com.qiushi.gazette-planlab-site`, keeps serving the editions already
+  published, which research PRs link. **The editions are paused:** the four
+  agents that make them (`gazette-mirrors`, `gazette-x-digest`,
+  `gazette-night`, `gazette-settle`) are disabled with `launchctl disable`,
+  which `twin dotfiles apply --load-agents` leaves alone. To resume:
 
-## Steward host
+  ```bash
+  for j in mirrors x-digest night settle; do
+    launchctl enable gui/$(id -u)/com.qiushi.gazette-$j
+  done
+  twin dotfiles apply --load-agents
+  ```
 
-This mini runs the steward's production host (planlab
-`docs/steward/architecture.md` § Wiring is the design; `/pl-deploy-steward`
-redeploys it). It runs in this same account, so it keeps its own **session
-home** apart from mine:
+## Steward host, retired
 
-| path | whose | what |
-|---|---|---|
-| `~/.config/steward/` | steward | config, token file (`env`, 600), prelude and wrapper; `paused` is the operator's pause |
-| `~/.local/state/steward/` | steward | the store, journal, evidence, launchd logs, deploy records |
-| `~/planlab` | steward | its checkout (not `~/dev/planlab/main`, which is mine) |
-| `~/steward-worktrees/` | steward | one worktree per task |
-| `~/.steward-home/` | steward | the `HOME` every steward process runs under: its own `.claude` (settings, skills link), `.codex` (config, login), pinned `dotfiles` clone, `.gitconfig`, `Library/pnpm` (obelisk), `.local/bin/{claude,envoy,steward,planlab}` |
-| `/Library/LaunchDaemons/ai.planlab.steward.{tick,digest,sweep}.plist` | root | the three daemons, `UserName` qiushiyan |
+This mini ran the steward's production host, whose design lives in
+planlab's repository, until it stopped in November 2026, and it is
+retired. Its checkout `~/planlab`, `~/steward-worktrees/` and its session
+home `~/.steward-home/` are deleted; its store, journal and config stay in
+`~/.local/state/steward/` and `~/.config/steward/` (where `paused` is set)
+as the record. Its root daemons are removed with:
 
-- **`twin` doesn't touch any of it.** What `twin` manages is mine: the
-  clones under `~/dev` and `~/dotfiles`, `~/.codex/config.toml`, the CLIs in
-  `~/.local/bin`, the carried files. The steward's dotfiles are a separate
-  clone at the pin in `services/steward/host/versions.json`. A skill edit
-  reaches the steward only by a pin bump and a deploy.
-- **Claude runs on my headless tokens**, so the session home holds no Claude
-  login: the steward's launcher places each turn with my headroom
-  (`HEADROOM_HOME` names my home) and runs it on that account's token.
-  Tokens last a year; `headroom headless` lists their ends, and
-  `headroom headless mint <account>`, at this screen, makes one.
-- **Its Codex login lives in a file** in the session home, because the
-  Keychain is locked outside the GUI: log in again with `codex login` under
-  `HOME=~/.steward-home`, over `ssh -t qiushi-mini`.
-- **Not a trust boundary.** Driven sessions run with permissions bypassed as
-  my UID; the session home keeps configuration apart, nothing more.
-- **Status:** `ssh qiushi-mini '~/.steward-home/.local/bin/steward status'`;
-  pause with `steward pause`, resume with `steward unpause`.
-- **FileVault:** after an unplanned restart the daemons wait, like
-  Tailscale, until someone unlocks the mini.
+```bash
+sudo sh -c 'for j in tick digest sweep; do
+  launchctl bootout system/ai.planlab.steward.$j
+  rm /Library/LaunchDaemons/ai.planlab.steward.$j.plist
+done'
+```
+
+Bringing it back is a fresh `/pl-deploy-steward`.

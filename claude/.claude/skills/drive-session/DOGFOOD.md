@@ -18,7 +18,7 @@ with `--driver claude-dogfood` while a real Claude Code driver drives one.
 
 ## Before the run
 
-On the mini:
+On Mini 2:
 
 1. **The bot's own batch has nothing in flight.** A dogfood batch replaces
    its bot's last batch and stops that one's wakes, so the Session Driver's
@@ -100,7 +100,7 @@ Each fixed part of the brief guards a way a run went wrong:
 ## Reading the result
 
 The batch's record is the primary evidence: the bot's diagnosis of a
-friction can be wrong, and its chat reaches the mini only as the Grok Bot
+friction can be wrong, and its chat reaches Mini 2 only as the Grok Bot
 app syncs it, so its messages from an unattended run, the final report
 among them, can be missing from `grokbot-transcript` and from the archive
 alike. A session driver's chat is its own transcript, whole: its session

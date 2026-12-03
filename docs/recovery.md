@@ -291,7 +291,7 @@ since.
 ### Finding when and why
 
 - **The watcher's record comes first.** The `com.qiushi.tmux-exit-watch`
-  agent, on both machines, holds every tmux server's pid with the kernel and
+  agent, on the laptop and mini2, holds every tmux server's pid with the kernel and
   appends one line per exit to `~/.local/state/tmux-exit/exits.jsonl`: the
   time to the millisecond, the socket, and `kind` — `clean` (exit 0: the last
   session closed, `kill-server`, SIGTERM), `error-exit` (a non-zero code;

@@ -26,8 +26,8 @@ once the account is gone.
   `sysadminctl -secureTokenStatus nicholas` reports `DISABLED`.
 - **He can still reach what listens on localhost.** Homebrew's Postgres trusts
   every local connection (`pg_hba.conf`), so he could open the planlab lane
-  databases as `qiushiyan`. The gazette site (8790, 8791) and `drive page`
-  (8792) are open to him in the same way. Closing this means putting
+  databases as `qiushiyan`. The gazette site (8790, 8791) is open to him in
+  the same way. Closing this means putting
   passwords on Postgres and breaking the lanes' connection strings, which
   isn't worth it for a short guest account.
 
