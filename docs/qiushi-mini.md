@@ -439,13 +439,7 @@ planlab's repository, until it stopped in November 2026, and it is
 retired. Its checkout `~/planlab`, `~/steward-worktrees/` and its session
 home `~/.steward-home/` are deleted; its store, journal and config stay in
 `~/.local/state/steward/` and `~/.config/steward/` (where `paused` is set)
-as the record. Its root daemons are removed with:
-
-```bash
-sudo sh -c 'for j in tick digest sweep; do
-  launchctl bootout system/ai.planlab.steward.$j
-  rm /Library/LaunchDaemons/ai.planlab.steward.$j.plist
-done'
-```
-
-Bringing it back is a fresh `/pl-deploy-steward`.
+as the record. Its root daemons' plists are deleted from
+`/Library/LaunchDaemons`; launchd still lists the three
+`ai.planlab.steward.*` labels as disabled, which runs nothing. Bringing it
+back is a fresh `/pl-deploy-steward`.
