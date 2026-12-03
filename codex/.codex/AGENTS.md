@@ -21,7 +21,7 @@ not stay because it already exists, and machinery does not arrive because it
 looks thorough. In the code a change touches, what the change makes dead goes
 with it, so a retired switch leaves code that reads as if it was never there;
 compatibility stays only for what users hold (stored data, a public API, a
-release in flight), and the report names it.
+release in flight), and the report names what was kept.
 
 Update documentation when the user asks for it. After implementing a change,
 leave the docs that describe it as they are: the user starts a separate pass
