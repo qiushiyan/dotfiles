@@ -105,3 +105,6 @@ into it, which is why it is not one of the Makefile's `REAL_DIRS`. A package
 that starts linking a file there (a global `~/.gemini/AGENTS.md`, say) must
 add `~/.gemini` to `REAL_DIRS` first (`docs/stow-layout.md`). `twin` never
 carries `~/.gemini` between machines, the same as `~/.claude` and `~/.codex`.
+Each machine's obelisk index reads the transcripts under
+`~/.gemini/antigravity-cli/brain/`, so the obelisk skill searches `agy`
+sessions beside Claude's and Codex's.

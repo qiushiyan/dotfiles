@@ -45,8 +45,13 @@ every upstream sentence was adopted. An empty upstream delta needs no body edit.
 ## Obelisk
 
 **Purpose:** make session-history retrieval reliable and economical for our
-Claude Code workflow. Codex history remains available, but the skill is shaped
-around Claude's actual friction rather than equal coverage of every host.
+Claude Code workflow. Codex and Antigravity (`agy`) history share the index,
+but the skill is shaped around Claude's actual friction rather than equal
+coverage of every host. The user starts `agy` by hand and expects to use it
+more; Codex runs only as envoy's consult and review voices, whose job folders
+keep each voice's brief and output. So an engine that indexes `agy` is worth
+one that stops indexing Codex on some machines; Codex started
+by hand again reopens that trade.
 
 The customization earns its place through concrete query examples, a small
 working schema, bounded output, batched investigation, and safeguards against
