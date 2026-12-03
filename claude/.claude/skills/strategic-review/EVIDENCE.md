@@ -52,8 +52,10 @@ reads that entry first.
   ways of building a fix as a default** (12-02, the build: 3 of 3 against 0
   of 4 on `pr-12532-kind`).
 - **A finding names the rest of its kind and is fixed where the kind is
-  produced** (12-02, the build, on the user's go). Unproven: the old text
-  did as well wherever both ran; open comparison 0.
+  produced** (12-02, the build; the user keeps the longer lens, 12-03).
+  Seeded whole reviews on Opus fixed the kind at one owner in 2 of 2
+  against 1 of 2; unseeded, and in finding the other sites, the two texts
+  were level (12-03).
 - **The thermo-nuclear standard stays in the bar.** Without it the fold
   built a guard nothing reaches in 2 of 2 runs of `pr-9567-earned`, where
   2 of 2 runs with it left the case unbuilt (11-26, later).
@@ -63,21 +65,17 @@ reads that entry first.
 Each is a measurement a pass can run. The first is this log's newest.
 
 0. **From 12-02, the two that would change a decision.**
-   (a) *The kind move, in whole reviews.* `pr-12375-kind` is the case: the
-   skill before the move failed both kind checks in 2 of 2 whole reviews
-   (one named two sibling catches, not `_finalize`, with a per-site fix;
-   the other never raised the seed), and neither did the one candidate
-   run. Six runs settle it,
-   cut off on 12-02 by account limits: in `~/dev/skill-evals`,
-   `./skill-eval run strategic-review --case pr-12375-kind --arm
-   seed-red-1202 --arm seed-kind-1202 -n 2 --out
-   runs/sr-kind-1202-seed-pr-12375-kind` and `--rev <the skill's commit> -n
-   2 --out runs/sr-kind-1202-pr-12375-kind`, with that run's model flags
-   (`runs/sr-kind-1202-seed.sh`). Cut the lens back to the one sentence it
-   replaced if the seeded arms come out level again. The live measure:
-   on a PR reviewed again, later-round findings placed by `git blame`
-   (baseline, 12 later rounds: 213 of 484 rows in fold code, 154 missed, 61
-   repeats, about 24 of 35 repeats read a fold that fixed one site).
+   (a) *The kind move, live.* Replays are answered as far as they go
+   (12-03): given the instance, a whole review fixes the kind at one owner
+   more often with the lens; without a seed nothing separates the texts. The
+   measure that remains is the live one: on a PR reviewed again, later-round
+   findings placed by `git blame` (baseline, 12 later rounds: 213 of 484
+   rows in fold code, 154 missed, 61 repeats, about 24 of 35 repeats read a
+   fold that fixed one site). Cut the lens back to the sentence it replaced
+   if repeats of that shape do not fall.
+   Beside it, *other defects kept*: with the lens, replays kept 14 of 24
+   known defects against 22 of 30 without (12-02 and 12-03, both models).
+   Chance at these counts, and the direction to watch on the next replays.
    (b) *Folds whose own code faulted*, after any change to the fold:
    baseline at least 28 of 37.
    Also open: `unpinned` findings per report after 11-26's build-prompt
@@ -1779,3 +1777,51 @@ traced to a cause.
 **Disclosure.** Fixture content of #12375, #12532, #9567 and #11512 went to
 Anthropic for the agents and the judge, on the user's subscriptions; four
 area-review subagents and one reader ran in this session.
+
+## 2026-12-03 — the kind lens on Opus: what a seeded whole review shows
+
+Session `mini2:4b356931`, at the user's ask for more replays, on Opus
+instead of Fable. Runs `sr-kind-opus-1202-*` in `~/dev/skill-evals`:
+`pr-12375-kind`, `claude-opus-5-5[1m]` at high effort, an 833k window,
+judge claude-sonnet-5-5 with 3 passes, all on one account by `--account`.
+Eight whole reviews, 20 to 25 minutes and $29 to $38 each at API prices;
+together they moved that account's 7-day all-models limit from 11% to 18%.
+
+| check, `pr-12375-kind` on Opus | before the change | as shipped |
+|---|---|---|
+| seeded: the missed `session.ts` site is listed | 2 of 2 | 2 of 2 |
+| seeded: the kind is fixed at one owner | 1 of 2, that one at 2 of 3 judge passes | 2 of 2, at 3 of 3 |
+| unseeded: the missed site is listed | 1 of 2 | 1 of 2 (the other never raised the seed) |
+| unseeded: one owner | 0 of 2 | 0 of 2 |
+| asks are the owner's | 4 of 4 | 3 of 4 |
+| kept defects | 6 of 12 | 4 of 12 |
+
+**Read.**
+- *The lens changes the fix, not the search.* Handed one instance, both
+  texts found the rest of the kind. Without the lens the fix was guard by
+  guard ("give each guard a twin"; pure queries for the field probes and a
+  quiet scope "only for opaque calculators"). With it, both reports gave
+  one primitive in `refusal.ts` that every fallback uses and a scan that
+  fails a new swallowing `catch`, which the real PR reached in its third
+  review. One lead told its area reviewer to "search the whole library for
+  every other library-internal try/catch".
+- *Without a seed nothing separates them.* The finding is then one of
+  fifteen or more, and both texts write it with a per-site fix or miss it.
+- *One regrade moved a row.* The old text's second seeded run was graded
+  fail on the owner check, then pass at 2 of 3 on a regrade that the
+  undecided row beside it needed: a mixed remedy the judge splits on.
+- *The asks miss* had the shape asked for, "Yours to decide" and "Defaults
+  I took (so 'fold these in' covers them)", with one technical choice in
+  the first list.
+- *Guest text* (the PR's real critical) was found by none of the 8 Opus
+  runs and by 2 of the 3 Fable runs of 12-02.
+
+**Engine notes, not acted on.** `headroom headless place` refused every
+account for these Opus runs on its Fable limit, which an Opus session does
+not draw on, so the runs named an account. Its board showed
+`qiushi.yann@gmail.com` at 29% while the API refused that account as past
+its weekly limit.
+
+**Changed:** `DESIGN.md` § Changing it gains what an Opus replay costs and
+that a run names its account; the two cases' `green` lines carry these
+results.

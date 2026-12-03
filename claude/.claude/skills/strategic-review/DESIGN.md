@@ -80,12 +80,16 @@ illegal states) appear in no report.
 ## Changing it
 
 - **A case before an edit** (`~/dev/skill-evals/cases/strategic-review`). A
-  whole-review replay on Fable with the 1M window took 35 to 40 minutes and
-  $40 to $115 at API prices, on the user's subscriptions.
+  whole-review replay runs on the user's subscriptions: on Opus about 22
+  minutes and $35 at API prices, on Fable 35 to 40 minutes and $40 to $115,
+  enough that thirteen of them left four accounts near a weekly limit. Run
+  on Opus unless the question is Fable's, and name the account
+  (`--account`), since the placer refuses an Opus run on a Fable limit.
 - **One area reviewer is the cheap screen:** one subagent, one area, the
   bar. It can show a change does nothing. It cannot prove a lens whose
-  failure shows only in whole reviews: handed one instance and one area, a
-  reviewer found the rest of the kind under the old bar too.
+  effect shows only in whole reviews: handed one instance and one area, a
+  reviewer found and fixed the kind under the old bar too, where a seeded
+  whole review did not.
 - **Seed the instance** when the question is what a reviewer does with a
   finding. Whether a run finds it at all is chance at any count worth
   paying for.
