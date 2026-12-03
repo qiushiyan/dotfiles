@@ -167,7 +167,7 @@ if want("O2"):  # inside one: settings and the memory directory lead, the launch
         "Merge a PR only when", "## Dependencies", "Intro line.", "- `packages/loopy/AGENTS.md` — purity.\n",
         "Scope and judge work", "## Shared workflows")])
     ok("O2 it names the checkout its paths are relative to", True, f"relative to {root}." in memory.splitlines()[0])
-    ok("O2 the operator note ends it", True, memory.rstrip().endswith("With no such card, skip those steps."))
+    ok("O2 the operator note ends it", True, memory.rstrip().endswith("Scoping work still decides what\nbelongs in the PR."))
     ok("O2 one line says what it did", True, said.startswith("planlab overlay: ") and "3 of 10 repository skills hidden" in said)
 
 if want("O3"):  # a given --settings is merged in, its keys winning, and leaves the args

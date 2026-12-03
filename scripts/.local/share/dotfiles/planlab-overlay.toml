@@ -15,9 +15,11 @@
 keep = [
   # Loopy work, by name: pl-loopy-debug-daily, pl-loopy-debug-workspace and
   # pl-loopy-skill-review stay / commands, since no session loaded one on its
-  # own (one read in all, Oct 1 - Nov 17 2026); a new pl-loopy-* skill starts hidden
-  "pl-loopy-debug", "pl-loopy-handoff", "pl-loopy-handoff-distill", "pl-loopy-instrumentation",
-  "pl-loopy-onboarding", "pl-loopy-skill", "pl-loopy-verify",
+  # own (one read in all, Oct 1 - Nov 17 2026); so do pl-loopy-instrumentation
+  # and pl-loopy-skill (none and one typed command, Nov 1 - Dec 3 2026); a new
+  # pl-loopy-* skill starts hidden
+  "pl-loopy-debug", "pl-loopy-handoff", "pl-loopy-handoff-distill",
+  "pl-loopy-onboarding", "pl-loopy-verify",
   # verifying a branch on the rig that reaches each claim; the stage snippets name it
   "pl-verify",
   "pl-deploy-*",
@@ -91,4 +93,27 @@ when Bench cannot be reached, say so and carry on.
 When I started or named a card for this work, keep it current: run the PR and
 merge steps of `.agents/skills/pl-bench-tasks/SKILL.md` as the PR skills reach
 them. With no such card, skip those steps.
+
+## Scoped instructions the list above leaves out, for this user
+
+These areas also have a scoped `AGENTS.md`, read before editing there like the
+ones under Before working in an area. A scoped file reaches you by itself only
+when a Read, Edit or Write tool call touches its folder; reading with `sed` or
+`grep` and writing through a script often does not, so open the file itself:
+
+- `packages/loopy-worker/AGENTS.md` — the pool worker: which module owns a decision, what the compiler does not hold, the tests a change runs.
+- `application/src/inngest/AGENTS.md` — served functions: what belongs in `functions/`, thin Loopy functions, the legacy host.
+- `packages/db-schema/prisma/schema/AGENTS.md` — which `.prisma` file a table goes in; `LoopyThread` and `LoopyRun` keep a file each.
+
+## What I'm after, for this user
+
+I like ambitious ideas and simple systems. Asked for a proposal or a next
+milestone, lead with the version that settles the whole problem, then fight for
+the smallest model that makes the right behaviour unsurprising: complexity does
+not stay because it already exists, and machinery does not arrive because it
+looks thorough. In the code a change touches, what the change makes dead goes
+with it, so a retired switch leaves code that reads as if it was never there;
+compatibility stays only for what customers hold (stored data, a public API, a
+release in flight), and the report names it. Scoping work still decides what
+belongs in the PR.
 """
