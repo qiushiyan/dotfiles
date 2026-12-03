@@ -104,16 +104,4 @@ when a Read, Edit or Write tool call touches its folder; reading with `sed` or
 - `packages/loopy-worker/AGENTS.md` — the pool worker: which module owns a decision, what the compiler does not hold, the tests a change runs.
 - `application/src/inngest/AGENTS.md` — served functions: what belongs in `functions/`, thin Loopy functions, the legacy host.
 - `packages/db-schema/prisma/schema/AGENTS.md` — which `.prisma` file a table goes in; `LoopyThread` and `LoopyRun` keep a file each.
-
-## What I'm after, for this user
-
-I like ambitious ideas and simple systems. Asked for a proposal or a next
-milestone, lead with the version that settles the whole problem, then fight for
-the smallest model that makes the right behaviour unsurprising: complexity does
-not stay because it already exists, and machinery does not arrive because it
-looks thorough. In the code a change touches, what the change makes dead goes
-with it, so a retired switch leaves code that reads as if it was never there;
-compatibility stays only for what customers hold (stored data, a public API, a
-release in flight), and the report names it. Scoping work still decides what
-belongs in the PR.
 """
