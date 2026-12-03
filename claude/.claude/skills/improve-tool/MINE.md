@@ -95,7 +95,7 @@ jq -r 'to_entries[] | .key as $m | .value.subcommands[]? | [$m,.k,.calls,.sessio
 ```
 
 ```js
-const self  = '<your session id — the UUID directory in your scratchpad path>';
+const self  = '<your session id, the value of $CLAUDE_CODE_SESSION_ID>';
 const cli   = 'envoy ';                 // the engine's Bash signature, trailing space included
 const skill = 'review';                 // messages.skill value and /name
 const path  = 'skills/review/SKILL.md'; // how the user invokes it by path

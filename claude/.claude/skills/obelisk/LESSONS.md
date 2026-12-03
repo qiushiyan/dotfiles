@@ -612,3 +612,68 @@ upgraded can read as unreachable once, so rerun before reporting it.
 
 Not verified: whether the 32-token excerpt is enough to judge a hit in real
 use.
+
+## 2026-12-03 — engine 0.4.0 tried and rolled back; skill delta 84b5825 → 4eb18f4 deferred
+
+Asked for: Antigravity CLI (`agy`) sessions searchable beside Claude and
+Codex. 0.3.2's only Antigravity provider, `codexhost-antigravity`, reads a
+CodexHost sidecar under `~/.codexhost`, not agy's own store. 0.4.0
+(2026-12-02) adds `antigravity-cli` (obelisk@ddc5a43), which reads `~/.gemini/antigravity-cli/brain/<id>/.system_generated/logs/
+transcript_full.jsonl` and titles and workspaces from
+`conversation_summaries.db`. Upstream's skill delta (2642f0d to 4eb18f4)
+documents that source id and that helpers now throw a `TypeError` on an
+unsupported option.
+
+**Rolled back: 0.4.0 stops indexing Codex on this machine.** After the
+upgrade on mini2 every query warned `incomplete codex source inventory at
+…/2026/11/05/rollout-…-01a1ad2a-….jsonl: Codex store no longer matches its
+historical source`, and a `codex exec` run afterwards never reached the
+index. Cause: 0.4.0's new Codex root identity (obelisk@d155d64, CODEX_HOME
+roots) compares the device number stored in each file's checkpoint. 287 of
+the 315 Codex checkpoints recorded device 16777230; the volume now reports
+16777232, as macOS renumbers APFS devices between boots, so the check marks
+the store displaced and drops the whole `~/.codex` root from discovery.
+0.4.0-written checkpoints embed the root directory's device too, so the
+block would come back after the next renumbering. On a copy of the
+migrated index (`OBELISK_HOME`, live HOME), 0.3.2 indexed the new Codex
+session and kept the 115 agy sessions 0.4.0 had added; the live rollback
+did the same. Pin unchanged at 0.3.2; the laptop and the mini never ran
+0.4.0. Not yet reported upstream.
+
+Verified on 0.4.0 for the pass that adopts it (isolated HOME with copies of
+agy, Claude and Codex transcripts, then the live mini2 index):
+
+- Hot schema: `sessions` adds `started_by`, `messages` adds `harness_kind`;
+  every other column as listed. The live upgrade relabelled existing rows.
+- `harness_kind` on Claude user text rows: `notification`, `other`,
+  `reminder`, `command`, `compaction` (all 258 `This session is being
+  continued%` rows, now also `is_meta=1`), `interruption`. "A turn the user
+  typed" becomes `harness_kind IS NULL` in place of the two text patterns.
+- Guards: `search(…, { sessions })` now throws; positional params, multiple
+  statements, writes, `snippetTokens` 99 and a CJK memory query throw as
+  before; `raw()` and `messages({ around })` return `null` for an unknown id.
+  `recent({ limit })` throws `Unknown named parameter 'limit'` (fixed upstream
+  in 16b36c7, after 0.4.0); the skill does not call it.
+- agy corpus: 115 sessions on mini2, 33 on the laptop, none on the mini.
+  Ids `antigravity-cli:<conversation id>`. `model` is NULL on every row
+  although each transcript step names one (`gemini-4-neon-high`,
+  `gemini-4-carbon-high`, …); `raw(uuid)` text shows it. `skill` is NULL; an
+  invocation is user text beginning `/<name>`. Shell calls are `run_command`
+  with the command in `CommandLine`; `read_file`, `edit_file` and
+  `write_file` fill `file_path`. 14 sessions carry `started_by='agent'`.
+- 83 of 115 agy sessions are envoy voices. Their project is the job's
+  `agy-rules` folder (`%-state-envoy-jobs-<repo or branch>-<hash>-<round>-…`,
+  or `-envoy-replay-`), not the repository, because obelisk takes the first
+  of agy's `workspace_uris` and agy sorts them by path: launched in a repo
+  with the rules folder added, in either flag order, the folder sorting first
+  came first. So envoy cannot reorder them; the repository survives only in
+  the summary's raw protobuf, which obelisk does not read.
+- The 4 s wait for an unresolved script stands (4.4 s); `tests/test-obq.sh`
+  51 passed.
+
+Fixed in this pass, independent of the engine: Claude Code 2.1.335's
+scratchpad path (`/private/tmp/claude-501/s/<number>/scratchpad`) no longer
+holds the session UUID the skill told sessions to read; `$CLAUDE_CODE_SESSION_ID`
+does (`CODEX_THREAD_ID` in Codex). The skill and improve-tool's `MINE.md`
+now name the variables. A typed path built from that id resolved
+`overview().current` on both 0.4.0 and 0.3.2.

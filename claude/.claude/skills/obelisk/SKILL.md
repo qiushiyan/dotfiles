@@ -17,19 +17,21 @@ Every rule here was bought by a logged failure.
 ## Run a query
 
 ```bash
-Q=/tmp/obq-<session-id>.mjs   # <session-id> = the UUID directory in your scratchpad path
+Q=/tmp/obq-<session-id>.mjs   # <session-id> = the value of $CLAUDE_CODE_SESSION_ID, typed
 cat > $Q <<'EOF'
 ...query...
 EOF
 ~/.agents/skills/obelisk/scripts/obq $Q
 ```
 
-Keep one unique path per session and reuse it every round. Include its
-literal assignment in the tool call, as above, so the transcript contains
-the path Obelisk will look for. Quote the heredoc delimiter
-(`<<'EOF'`) so the shell leaves the `$` and backticks in the JS alone. The
-script body runs inside `(async () => { ... })()`; `return` emits the JSON
-everything comes back through. It runs with the CLI's privileges, unsandboxed.
+Print your session id once (`echo $CLAUDE_CODE_SESSION_ID`; in Codex,
+`$CODEX_THREAD_ID`), then keep one path per session and reuse it every
+round. Include its literal assignment in the tool call, as above, so the
+transcript contains the path Obelisk will look for. The transcript keeps a
+command unexpanded, so type the id, not the variable. Quote the heredoc
+delimiter (`<<'EOF'`) so the shell leaves the `$` and backticks in the JS
+alone. The script body runs inside `(async () => { ... })()`; `return` emits
+the JSON everything comes back through. It runs with the CLI's privileges, unsandboxed.
 
 `obq` runs the script on this machine and on every other one at the same
 time and prints one object keyed by machine, this machine first:
@@ -72,7 +74,7 @@ uuid, or file path.
 
 ```js
 const topic = 'English topic terms translated from the request';
-const self = '<your session id — the UUID directory in your scratchpad path>';
+const self = '<your session id, the value of $CLAUDE_CODE_SESSION_ID>';
 const scoped = { project: '%-dotfiles' };   // this project's path below home after a % (Query rules); {} sweeps every project
 return {
   orientation: sessions({ ...scoped, limit: 5 }).filter(s => s.id !== self)
@@ -114,20 +116,19 @@ failure mode.
 ## Your own session
 
 Obelisk rebuilds the index before every query, so this conversation competes
-with real history as evidence. Its id is the UUID directory in your scratchpad
-path — known before the first query, and the same id is the session's
-`jsonl_path` basename. Filter it out of evidence (`self` above, or
-`AND s.id <> '<id>'` in SQL); what remains is history. The filter applies on
-the other machines too: a session moved there keeps its id.
+with real history as evidence. Its id is the `$CLAUDE_CODE_SESSION_ID` you
+printed before the first query, the same id as the session's `jsonl_path`
+basename; a Codex session's is `codex:` and its thread id. Filter it out of
+evidence (`self` above, or `AND s.id <> '<id>'` in SQL); what remains is
+history. The filter applies on the other machines too: a session moved
+there keeps its id.
 
 The query path doubles as an invocation nonce, so on the machine the session
 runs on obelisk marks the session itself: `is_invoking: true` on `search()`
-hits and `sessions()` rows, and `overview().current.session_id`. Resolution
-needs a recent indexed record containing the literal path; it can return
-`null` while the record is missing or matches collide. Treat the marker as a
-bonus and rely on the scratchpad id. A script whose path appears nowhere in
-the tool call still resolves, through the script's text, but took 7 s against
-0.1 s when measured, so keep the literal assignment.
+hits and `sessions()` rows, and `overview().current.session_id`. The marker
+is `null` while no indexed record holds the literal path or matches collide,
+so rely on the printed id. A script whose path appears nowhere in the tool
+call still resolves, through its text, about 7 s slower.
 
 ## Hot schema
 
