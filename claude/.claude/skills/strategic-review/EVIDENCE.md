@@ -56,6 +56,9 @@ reads that entry first.
   Seeded whole reviews on Opus fixed the kind at one owner in 2 of 2
   against 1 of 2; unseeded, and in finding the other sites, the two texts
   were level (12-03).
+- **The lead reads the standards the bar names, itself; a finding names
+  its kind's sites, never a count; a fold ends by re-running the finding's
+  search** (12-03, the live run, on the user's word).
 - **The thermo-nuclear standard stays in the bar.** Without it the fold
   built a guard nothing reaches in 2 of 2 runs of `pr-9567-earned`, where
   2 of 2 runs with it left the case unbuilt (11-26, later).
@@ -73,6 +76,17 @@ Each is a measurement a pass can run. The first is this log's newest.
    rows in fold code, 154 missed, 61 repeats, about 24 of 35 repeats read a
    fold that fixed one site). Cut the lens back to the sentence it replaced
    if repeats of that shape do not fall.
+   First live reading, #13007 (12-03): of six kinds its first fold left,
+   the second fold closed the one whose finding listed six sites, and left
+   the two given as a count or as one cited site. After 12-03's change,
+   count a later round's repeats by whether the earlier finding named its
+   sites; reverse the "a count is not a list" wording if named kinds come
+   back as often as counted ones.
+   *The lead's own read of the standards:* 4 of 17 leads since 11-26 read
+   the bar and no standard beside the classes, and #13007's second lead
+   read two and skipped four, with no difference in findings shown. Count
+   leads that read every standard the bar names as applying; cut step 2's
+   clause if ten reviews after 12-03 show the skips unchanged.
    Beside it, *other defects kept*: with the lens, replays kept 14 of 24
    known defects against 22 of 30 without (12-02 and 12-03, both models).
    Chance at these counts, and the direction to watch on the next replays.
@@ -1825,3 +1839,77 @@ its weekly limit.
 **Changed:** `DESIGN.md` § Changing it gains what an Opus replay costs and
 that a run names its account; the two cases' `green` lines carry these
 results.
+
+## 2026-12-03, the live run — #13007's second review and its fold on the 12-02 text
+
+Session `mini2:4b356931`, asked through the driving session to observe the
+first live use, read-only, then to make two changes on the user's word.
+
+**The run.** Planlab #13007 (the `planlab` CLI on a command table), second
+review, `mini2:b9a9b04d` on Opus 5.5 with the skill at `325ef62d`: 22
+minutes to the report, three area reviewers, 4 moderate and 13 minor. The
+first review, `mini2:f452fce6`, ran the day before on the text before 12-02.
+
+**As intended.**
+- The command dispatched, with no stray `i`.
+- No `gh` call by hand before the report, against 6 in the first review's
+  window, and the report read the round history ("the fifth patch to it").
+- The lead's brief to all three reviewers carried the lens: "Search for the
+  whole kind before writing a finding and list the other instances or what
+  the search covered."
+- The moderates were fixed at an owner: `--within` "at the command, not per
+  path … so nobody has to remember the gate".
+- One ask, whether to fold, with five technical choices under "Defaults I
+  took"; the first review put three to the user as "your call".
+- No `other` tag in 17 findings (3 of 20 in the first review);
+  `unforced-step` once.
+
+**Not as intended.**
+- `deep-modules.md` was read by none of the four sessions.
+- The lead read `BAR.md` and skipped thermo-nuclear, codebase-design,
+  composition and prompt-engineering, on a PR whose findings include text
+  agents read. The first review's lead read all four.
+- Nine of 17 findings named the rest of their kind or a count; one fix read
+  "starting with gsu-jobs" for about 65 lines in 20 files.
+- Two confounds: the brief itself asked "Fixed at one site: is the rest of
+  each kind closed?", and the lead scoped the round to the first fold.
+
+**The fold, against six kinds the first fold had left** (commits
+`27f343b8633..b98f6b570bd`, 16 of them, read by `git show` and `git grep`
+at each end):
+
+| kind | as the finding gave it | after the fold |
+|---|---|---|
+| test I/O reaching operations two ways | six files listed | closed: all six through `ctx.deps` |
+| `--within` bounding a turn | every path named, a reshape proposed | closed for the turn; the setup before a send has no bound, asked of the user |
+| tests pinning the kit's refusal sentence | "about 65 lines in about 20 files" | the named sentence 22 files → 2, the kit's own; two other sentences still in 5 and 2 area files |
+| a command typed out of place | four command lines | the case fixed in the one reader, as a fifth rule on the check |
+| one owner for `--since` | "13 declarations" | open: 6 use the new kind, 7 stay plain text, one hand reader left (`backstage/loopy/loopy.ts:112`) |
+| its own "workspace not found" sentence | one site, no search | open: that site fixed, four others at the base untouched |
+
+The fold's closing message says "one shared rule for `--since`", which the
+commits do not hold (11-12: every fold under-reports). Its own cold review
+returned 12 findings, all fixed.
+
+**Changed, on the user's word** (through revise-prompt):
+- `SKILL.md` step 2: the lead reads the bar and each standard it names that
+  applies, itself, since handing the bar to area reviewers had stood in
+  for it.
+- `BAR.md`, the kind lens: give the search and name each site by file and
+  line; a count is not a list; where they are too many to name, the search
+  is the list.
+- `SKILL.md` § Folding: a fix for a kind ends by re-running its finding's
+  search, fixing each hit the kind covers and reporting the rest with why
+  each stays.
+- `DESIGN.md`: the lesson, under its principles.
+
+**The fresh reader's pass** found three wording faults, all fixed: "the
+fold" in a file area reviewers read without the skill; a closing step that
+asked only for a report, so a missed site could come back explained
+instead of fixed; a name for step 3's read that step 3 does not use. Its
+two doubts stand as comparison 0's cut conditions: step 2's clause repeats
+the bar's own line with no outcome shown, and the report's per-finding
+fields do not name the search, which only the lens and its example carry.
+
+**Not replayed.** The receipt is one live PR. Size: body 1319 → 1372,
+total 3005 → 3090.

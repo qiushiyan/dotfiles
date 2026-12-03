@@ -45,8 +45,10 @@ then. [Folding the findings in](#folding-the-findings-in) says how to build it.
    alternatives, what was measured. Judge each as critically as the code,
    since the session argued for what it built; a finding against one
    rebuts it and says whose call it was.
-2. **Read the bar** in full: `~/.agents/skills/strategic-review/BAR.md` holds
-   the standards and lenses.
+2. **Read the bar, and each standard it names that applies, in full:**
+   `~/.agents/skills/strategic-review/BAR.md`. Handing the bar to area
+   reviewers does not stand in for your own read, since step 3 keeps for
+   you the read no single area shows.
 3. **Review.** A PR too large to read whole in one pass splits into two to
    four broad areas, each read completely by a subagent. Hand each one the
    intent, the context file's path, the area's files and diff base,
@@ -111,7 +113,9 @@ When the user folds the findings in, build them as one change rather than
 a patch per finding. Land the reshapes and the deletions first, since
 they make some findings disappear, then fix each
 remaining finding at the code that owns it, covering every instance the
-finding lists, one commit per owner. "Fold
+finding lists, one commit per owner. A fix for a kind ends by re-running
+its finding's search: fix each hit the kind covers, and report the rest
+with why each stays. "Fold
 these in" and "fold all in" cover every finding you have a recommendation on,
 minors included, since a later session rediscovers what is left, and the
 investigate list: run each item's observation first, build the ones it

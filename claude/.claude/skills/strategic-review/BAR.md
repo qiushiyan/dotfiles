@@ -90,9 +90,11 @@ Read each applicable standard in full:
 - **The whole kind, at its producer.** For a defect any lens finds: it is
   often one instance of several, such as the same slip at a sibling call, a
   second copy of a rule, or one consumer guarding a value every consumer
-  reads. Search for the others before you write the finding, and list them
-  in it or say what the search covered. Then trace where the bad value or
-  state is produced. When every producer is in this repository the fix goes
+  reads. Search for the others before you write the finding. Give the
+  search, and name each site it found by file and line: a count is not a
+  list, and whoever builds the fix builds only the sites the finding names.
+  Where they are too many to name, the search is the list. Then trace
+  where the bad value or state is produced. When every producer is in this repository the fix goes
   there: the type, constructor or single owner that makes it impossible
   (`~/.config/lessons/codebase-design/deep-modules.md` § Make illegal states
   unrepresentable), or the check that fails the next instance where no type

@@ -190,7 +190,12 @@ skills:
   # technical choices as defaults (44 of 71 asks were technical). Replays: the asks change held 3 of 3
   # against 0 of 4; the kind move showed no gain over the old text where both ran (EVIDENCE.md
   # 2026-12-02, the build) (+80 body, +234 total)
-  strategic-review: {body: 1319, total: 3005}
+  # raised 2026-12-03 on the user's word, after the first live run of the 12-02 text (#13007's second
+  # review and its fold): the lead reads the standards the bar names itself (it read the bar and
+  # skipped four); a finding names its kind's sites, not a count, and the fold ends by re-running
+  # the finding's search (the fold closed the kind whose six sites were listed and left the two given
+  # as a count or as one site) (EVIDENCE.md 2026-12-03, the live run) (+53 body, +85 total)
+  strategic-review: {body: 1372, total: 3090}
   tailwind-best-practices: {body: 699, total: 699}
   test-audit: {body: 1129, total: 1974}
   thermo-nuclear-code-quality-review: {body: 1883, total: 1883}

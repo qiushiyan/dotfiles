@@ -39,7 +39,9 @@ lists the decisions that stand and the comparisons still open.
 - **Handling is earned by what reaches it,** in what a review asks for and
   in what the PR already holds.
 - **A failure state made impossible beats a guard.** A defect is fixed
-  where its state is produced, and a kind at its owner, not site by site.
+  where its state is produced, and a kind at its owner, not site by site. A
+  fold builds the sites a finding names: a kind given as a count, or as one
+  site with no search behind it, comes back in the next round.
 - **The fold is a build.** About half of a reviewed PR's commits come after
   the review starts, and faults in the fold's own code are the largest
   source of a later round's findings. So it is read before it ships.
