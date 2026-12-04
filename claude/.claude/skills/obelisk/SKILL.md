@@ -1,6 +1,6 @@
 ---
 name: obelisk
-description: Search past Claude, Codex and agy sessions and save conclusions. Use when the user asks how something was done before (上次怎么修的), mentions past work you lack, or says remember this.
+description: Search past Claude, Codex and agy sessions and save conclusions. Use when the user asks to conduct session analysis, search across histories, mentions past work you need more context.
 ---
 
 # obelisk — personal edition
