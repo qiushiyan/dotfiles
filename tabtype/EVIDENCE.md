@@ -872,20 +872,20 @@ stage, by drivers the build and landing stages.
 | finding | evidence and limits | disposition |
 |---|---|---|
 | The landing stages are typed by hand | "sync the docs" in 169 sessions (mini2 113 of 421 since 11-01), 106 of them with a landing step in the same sentence ("and open the pr", "and merge", "then twin"); `land-pr` by hand in 4 | no key: the phrase is six words. The cost is the qualifier below |
-| A docs pass is told how to shape the docs | 21 of the 169 add "its own doc", "untangle", "clean deletions", "create new one if it is a new system"; 8 of the 13 on 12-03 and 12-04; `65fcbc18` (10-27): "too reluctant to create new docs when it's really a self-contained subsystem" | proposed: one line in update-docs; not built |
+| A docs pass is told how to shape the docs | 21 of the 169 add "its own doc", "untangle", "clean deletions", "create new one if it is a new system" (a regex count that also catches "rewrite the handoffs"; read by hand, 6 of the 14 on 12-03 and 12-04 carry it); `65fcbc18` (10-27): "too reluctant to create new docs when it's really a self-contained subsystem" | proposed: one line in update-docs; not built |
 | "What is the next ambitious milestone" has no stage and no key | by hand in 40 sessions (mini2 29, mini 6, mac 5), in driven sessions 7; drivers wrote it freeform twice in the 11-28 batch at about 1,450 characters each; the user's follow-up is "write the handoff for it" | proposed: a `next-milestone` key and a pipeline line; not built |
-| improve-tool is named for its mindset in other work | its `SKILL.md` path beside "mindset" or "session analysis" in 17 sessions that never ran it (mini2 13, 11-09 → 12-04); "session analysis" or "data-driven" asked for in 38 such sessions | proposed: a `data-backed` key; not built |
+| improve-tool is named for its mindset in other work | its `SKILL.md` path beside "mindset" or "session analysis" in 17 sessions that never ran it (mini2 13, 11-09 → 12-04); "session analysis" or "data-driven" asked for in about 40 such sessions | proposed: a `data-backed` key; not built |
 | "What do you mean" did not fall after `rules/stops.md` (11-10) | mini2 by hand: 8 of 98 sessions before, 33 of 325 after; the turn before is a report of 3k to 10k characters, and 18 sessions ask for a scenario or a before/after | watch |
 | Complexity is pushed back by hand | "simpler", "overfit", "too much" in 98 sessions; the scoping rule's paragraph on it is from 12-03 | open comparison below |
 | Three keys nobody sends | `think-holistic`, `elaborate-questions`, `spike-check`: 0 by hand and 0 in drive's events since 11-01 | the user's call |
-| What a driver writes itself | of 872 sends: 61% a key or a slash command, 13% the user's answers relayed, 5% the away notice, 2% "fold these in", 19% other (go-aheads, state news, recovery after a dropped turn or a hung background job in about 25) | none; the hung jobs are drive's |
+| What a driver writes itself | of 872 sends: 56% a key or a slash command, 13% the user's answers relayed, 5% the away notice, 3% an announcement step, 2% "fold these in", 20% other (go-aheads, state news, and recovery after a dropped turn or a hung background job in at least 17) | none; the hung jobs are drive's |
 | Questions a driver brings back | 361 asks: the recommendation taken in 252, amended in 70, moot in 34, delegated in 5 | none; the pipeline already builds on a recommendation |
 
 **Open comparisons.**
 1. Complexity pushback after 12-03. Predicate: by-hand turns matching
    `overfit|over-?engineer|too (much|many|complex|complicated|heavy)|simpl(er|ify)|overkill`.
-   Baseline: mini2 November, 42 of about 300 sessions. Reverse: no fall over
+   Baseline: mini2, 50 of 421 sessions, 10-05 → 12-04. Reverse: no fall over
    the next 300 sessions means the paragraph is not what a design turn reads.
-2. "Ambitious" retyped beside "next milestone" after 12-03. Baseline: 13 of
-   the 40 sessions say it. Still typed means the always-loaded line does not
+2. "Ambitious" retyped beside "next milestone" after 12-03. Baseline: 8 of
+   the 40 sessions say it in the same turn. Still typed means the always-loaded line does not
    reach that turn, and the key should say it.
