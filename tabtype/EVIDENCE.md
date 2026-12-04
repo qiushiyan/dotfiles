@@ -834,3 +834,58 @@ that carried the sentences, against a median of six, and
 `wrong-reason-test` or flaky-test findings per round. Drop the sentences if
 the median does not fall by half, or if flaky or pins-nothing tests
 outnumber the pins they replaced.
+
+## 2026-12-04 — an outside reading list set against two months of asks; nothing built
+
+**Ask.** The user gathered practitioner write-ups on briefing coding agents
+(`~/downloads/senior-engineer-agent-practices-condensed.md`; Felix
+Rieseberg's "How to be more ambitious" among them) and asked what they
+change here, expecting no new global and perhaps a snippet. Session
+`e5007bb3` (mini2), an improve-tool pass; its query heredocs are in that
+transcript.
+
+**Corpus.** User turns 10-05 → 12-04 on all three machines
+(`role='user'`, text, not meta, not sidechain, Claude only, continuation
+and interrupt rows out, projects matching scratchpad, envoy jobs,
+skill-evals and the eval fixtures out, turns over 3,000 characters out
+unless they carry a snippet, text cut at the first snippet opening). By
+hand: 5,815 turns in 1,072 sessions (mini2 2,666 / 421, mini 1,971 / 424,
+mac 1,178 / 227; a moved session counts on each holder). Driver-sent: the
+170 session ids in `~/.local/state/drive/batches/*/events.jsonl` (mini2 140,
+mac 30; the mini's October batches predate that store and are told apart
+only by a `Qiushi:` or `Read …/drive…` opening), and drive's own
+`send-intent` events on mini2: 872 sends in eight batches, 11-02 → 11-28.
+Hand-typed families are regex matches read in samples, not classified turn
+by turn; treat each count as an upper bound on its ask.
+
+**The 10-04 comparison, answered** (sessions since 11-01 holding each key's
+opening; by hand / sent by a driver per drive's events):
+`consult-then-build` 70 / 4, `strategic-review-brief` 51 / 40,
+`prompt-check` and its planlab twin 31 / 18, `consult-design` 21 / 29,
+`review-verify` 10 / 19, `land-pr` 4 / 39, `review-then-closeout` 3 / 0,
+`implement-spec` 2 / 13, `closeout` 1 / 5, `go-cli-maintain` 1 / 0,
+`implement-now` 0 / 26, `recap` 0 / 83, `merge-when-ready` 0 / 57 (the
+earlier wording included), and `think-holistic`, `elaborate-questions`,
+`spike-check` 0 / 0. The keys split by who uses them: by hand the design
+stage, by drivers the build and landing stages.
+
+| finding | evidence and limits | disposition |
+|---|---|---|
+| The landing stages are typed by hand | "sync the docs" in 169 sessions (mini2 113 of 421 since 11-01), 106 of them with a landing step in the same sentence ("and open the pr", "and merge", "then twin"); `land-pr` by hand in 4 | no key: the phrase is six words. The cost is the qualifier below |
+| A docs pass is told how to shape the docs | 21 of the 169 add "its own doc", "untangle", "clean deletions", "create new one if it is a new system"; 8 of the 13 on 12-03 and 12-04; `65fcbc18` (10-27): "too reluctant to create new docs when it's really a self-contained subsystem" | proposed: one line in update-docs; not built |
+| "What is the next ambitious milestone" has no stage and no key | by hand in 40 sessions (mini2 29, mini 6, mac 5), in driven sessions 7; drivers wrote it freeform twice in the 11-28 batch at about 1,450 characters each; the user's follow-up is "write the handoff for it" | proposed: a `next-milestone` key and a pipeline line; not built |
+| improve-tool is named for its mindset in other work | its `SKILL.md` path beside "mindset" or "session analysis" in 17 sessions that never ran it (mini2 13, 11-09 → 12-04); "session analysis" or "data-driven" asked for in 38 such sessions | proposed: a `data-backed` key; not built |
+| "What do you mean" did not fall after `rules/stops.md` (11-10) | mini2 by hand: 8 of 98 sessions before, 33 of 325 after; the turn before is a report of 3k to 10k characters, and 18 sessions ask for a scenario or a before/after | watch |
+| Complexity is pushed back by hand | "simpler", "overfit", "too much" in 98 sessions; the scoping rule's paragraph on it is from 12-03 | open comparison below |
+| Three keys nobody sends | `think-holistic`, `elaborate-questions`, `spike-check`: 0 by hand and 0 in drive's events since 11-01 | the user's call |
+| What a driver writes itself | of 872 sends: 61% a key or a slash command, 13% the user's answers relayed, 5% the away notice, 2% "fold these in", 19% other (go-aheads, state news, recovery after a dropped turn or a hung background job in about 25) | none; the hung jobs are drive's |
+| Questions a driver brings back | 361 asks: the recommendation taken in 252, amended in 70, moot in 34, delegated in 5 | none; the pipeline already builds on a recommendation |
+
+**Open comparisons.**
+1. Complexity pushback after 12-03. Predicate: by-hand turns matching
+   `overfit|over-?engineer|too (much|many|complex|complicated|heavy)|simpl(er|ify)|overkill`.
+   Baseline: mini2 November, 42 of about 300 sessions. Reverse: no fall over
+   the next 300 sessions means the paragraph is not what a design turn reads.
+2. "Ambitious" retyped beside "next milestone" after 12-03. Baseline: 13 of
+   the 40 sessions say it. Still typed means the always-loaded line does not
+   reach that turn, and the key should say it.
