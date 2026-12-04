@@ -31,6 +31,9 @@ shadows `/opt/homebrew/bin/pi`.
   run without spending API credits.
 - **Radius (`radius.earendil.com`):** Earendil's own gateway can be added
   anytime with `pi auth login radius` if evaluated later.
+- **Exa (web search/fetch):** authenticates from `EXA_API_KEY` exported by
+  untracked `~/.secrets.shared`, read by `pi-web-access` without storing the
+  key in `~/.pi/agent/web-search.json`.
 
 ## Skills and extensions
 
@@ -53,6 +56,10 @@ small so Pi's lean core loop remains visible:
   `pi-rewind`, which targets pre-1.0 `@mariozechner/pi-coding-agent`).
 - `npm:mitsupi` (filtered) — only `extensions/btw.ts` (`/btw`) and
   `extensions/review.ts` (`/review`).
+- `npm:pi-web-access` — web search and content extraction, pinned to Exa in
+  `~/.pi/agent/web-search.json` (`"provider": "exa"`, `fetchRouting`
+  `["exa", "http"]` with `allowRemoteHostedProviders: true`) so `openai-codex`
+  and OpenRouter sessions both route through Exa via `EXA_API_KEY`.
 
 **Package-filter trap:** to narrow a bundle in `settings.json`, list plain
 relative paths under `"extensions"` and set `"skills": []`, `"prompts": []`,
@@ -68,8 +75,9 @@ Pi follows `~/.config/terminal-theme` through `scripts/.local/bin/pi-theme`
 
 ## What stays out of the repository
 
-`~/.pi` holds live credentials (`auth.json`), `settings.json`, sessions, caches,
-installed packages, and the generated `themes/terminal.json`. Nothing is stowed
+`~/.pi` holds live credentials (`auth.json`), `settings.json`,
+`web-search.json`, sessions, caches, installed packages, and the generated
+`themes/terminal.json`. Nothing is stowed
 into it, which is why it is not in the Makefile's `REAL_DIRS`, and `twin` does
 not carry it between machines — the same boundary as `~/.gemini`
 (`docs/antigravity-cli.md` § What stays out of the repository). Any future
