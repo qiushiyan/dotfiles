@@ -137,9 +137,8 @@ ready to be, and before the next milestone's session starts. The session
 reconsiders what comes next from the work and from how the thing is used,
 with the planned order and the docs pass's own review as one opinion. This
 question waits for the user's pick: no brief is rewritten and no next
-session opens on the recommendation alone. A pick of the planned milestone
-changes nothing; any other has the session update the track's sequence and
-the brief. The next milestone's session starts from that brief.
+session opens on the recommendation alone. A pick other than the plan has
+the session update the sequence and the brief the next session starts from.
 
 A brief one session writes to start another lists, by the names above, every
 stage from its entry to its finish, so the new session runs them all: a
