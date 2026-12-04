@@ -53,7 +53,7 @@ Be ambitious about this before we settle anything. I want the deeper version of 
 
 Question it from the ground up. What is this in service of, and if we owned that result rather than this task, what would we do instead? Which belief are we all building on without having checked it, and what does the raw record say about it: production data, past sessions, the code as it runs? What would the best people in this field do that I am not asking for: what raw material would they start from, what tools would they use, what bar would they hold? Building it today knowing all this, what would we build, and what that exists now would we delete? Follow the questions that open something up and drop the rest.
 
-Come back with the two or three directions that would most change what we end up building. For each: what it makes possible, the first experiment that could kill it, and what besides your judgment or mine would show it worked. Where that experiment is throwaway, run it from your scratchpad and say what it showed. End with the questions only I can answer, each with your recommendation. $0'''
+Come back with the two or three directions that would most change what we end up building, or say that the idea is already as deep as it should go. For each: what it makes possible, the first experiment that could kill it, and what would show it worked, measured end to end on real use rather than on one part, by something other than your judgment or mine. Where a quick throwaway probe settles a choice between them, run it from your scratchpad and say what it showed. End with the questions only I can answer, each with your recommendation. $0'''
 
 # The entry for a routine pass over a personal Go CLI with no request behind
 # it; go-cli's MAINTAIN.md owns the method.

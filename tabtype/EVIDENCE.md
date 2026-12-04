@@ -994,6 +994,20 @@ per-initiative conventions. Checked by that parity read and two cold-read
 scenarios, `doc-check` and the layout check; not replayed, since a sync
 starts from what its session learned.
 
+**Shown to the second analysis once more**, as built. Taken: `be-ambitious`
+runs a quick throwaway probe where one settles a choice between directions,
+where it had run each direction's kill experiment. Tried and not kept: "whoever
+uses it" for "the person using the product" in the stops rule, to cover
+agent-facing work; on `design-stop` the before-and-after check read 0.83 at
+six runs against 1.00, and the case has no agent-facing stop to show the
+gain. Left: the owed-read marker in the shared standard, which only planlab
+uses. Also from a comment the user brought (ambition without a system-level
+target invites many small local wins presented as one): `be-ambitious` asks
+for proof "measured end to end on real use rather than on one part" and
+lets a session say the idea is already as deep as it should go. The same
+constraint in the consult's "what done means" waits for a session in which
+the gaming got past review and verification.
+
 **Waits.** `tabtype/DESIGN.md` still names `elaborate-questions`, and
 `docs/doc-loop.md` still says the standard lists anti-patterns: the docs
 pass's.
@@ -1012,3 +1026,9 @@ pass's.
    replay's design task does not stand for the reports that draw the ask.
 4. Docs commits that leave the live docs shorter. Baseline: planlab 10 of
    271 since 11-01, dotfiles 29 of 234 since 10-05.
+5. The two keys in use. `next-milestone`: by-hand asks for the next
+   milestone that still go untyped-key (baseline 40 sessions in two months,
+   mini2 29) and driver sends of the key against freeform ones (2 freeform in
+   the 11-28 batch). `be-ambitious`: sessions that paste it, and what follows
+   its reply. A key at zero after a month while its phrase is still typed has
+   the wrong wording or the wrong home.
