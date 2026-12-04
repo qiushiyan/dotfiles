@@ -27,7 +27,8 @@
       "ListAgents",
       "CronCreate",
       "CronDelete",
-      "CronList"
+      "CronList",
+      "Agent(Plan)"
     ],
     "defaultMode": "auto",
     "additionalDirectories": [
@@ -86,14 +87,12 @@
     "workflow-authoring": "off",
     "workshop": "user-invocable-only",
     "vitest": "user-invocable-only",
-    "vercel-react-best-practices": "user-invocable-only",
     "typesafe-ai": "user-invocable-only",
     "test-audit": "user-invocable-only",
-    "archify": "user-invocable-only",
-    "keep-codex-fast": "user-invocable-only",
-    "skill-creator": "user-invocable-only",
     "socratic-tutor": "user-invocable-only",
-    "writing-for-agents": "user-invocable-only"
+    "writing-for-agents": "user-invocable-only",
+    "free-disk-space": "user-invocable-only",
+    "terminal-browser": "off"
   },
   "disableBundledSkills": false,
   "hooks": {
@@ -279,12 +278,6 @@
   "alwaysThinkingEnabled": true,
   "effortLevel": "high",
   "modelSettings": {
-    "claude-fable-5": {
-      "effortLevel": "medium"
-    },
-    "claude-fable-5-1": {
-      "effortLevel": "high"
-    },
     "claude-opus-5": {
       "effortLevel": "high"
     },

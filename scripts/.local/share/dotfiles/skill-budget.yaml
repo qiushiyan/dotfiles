@@ -26,7 +26,6 @@ skills:
   # raised 2026-12-01: VOICE.md judges model text by the house rules' pass (+3 total)
   consult: {body: 1006, total: 3476}
   # raised 2026-11-17 on the user's word: GPT-6.2 Astra runs on high, a spelled-out Astra ID too (+6 body, +6 total)
-  delegate: {body: 748, total: 1438}
   distill-docs: {body: 2232, total: 2232}
   distill-handoffs: {body: 2737, total: 2737}
   # raised 2026-10-29: after a Rex restart the bots parked asking whether to reopen
