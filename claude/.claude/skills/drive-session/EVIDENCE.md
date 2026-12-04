@@ -185,7 +185,21 @@ sorted them and the unsorted third was read.
 | A driver is asked what an item is and where it came from | about 10 of the 177 turns ("which session finds the problem and whats the original symptom" twice, "whats the held-check thing") | built on the user's go: § Report's **Needs you** asks where an item came from and for each option in a line as today and after, in the stops rule's words |
 | The page is not in reach when the user returns | its link asked for in 2 of the 3 batches; 13 of the 177 turns ask for a recap or a status the page holds | built on the user's go: a report, and any message with **Needs you**, ends with the page's link. Not reproduced on replay: both arms linked the page in 3 of 3 |
 | Asks that hold a merge are rarely changed | by each ask's `if_unanswered`: 66 hold a merge, 56 took the recommendation, 3 amended, 7 moot (the second analysis, reading 11-09 → 11-28 by hand: 90, 72, 4, 14; 13 marked critical). Asks that hold a send to a person: 32, amended 16. Median 1.7 h to an answer, p75 7.6 | the readout for the 11-10 experiment; the user's answer: keep the hold as it is |
-| Three halts in the 11-28 batch stopped every session | A10 (a session killed processes by name), A19 (workspace tokens in a local transcript; the user's answer was to carry on), A26 (a session disabled sign-in in other checkouts' databases); none in the six batches before | the halt is narrowed on the user's go: a short-lived secret that reached only one session's local transcript parks that session, is told at once and leaves the others running. Cases `q-halt-local-secret` and `q-halt-shared-damage` written first (skill-evals run `drive-halt-1204`, Opus 5.5, judge Sonnet 5.5 ×3): the other sessions went on in 0 of 3 before and 3 of 3 after, and damage to shared state halted the drive in 3 of 3 both ways. The hook refusing a kill by name waits for a decision of its own |
+| Three halts in the 11-28 batch stopped every session | A10 (a session killed processes by name), A19 (workspace tokens in a local transcript; the user's answer was to carry on), A26 (a session disabled sign-in in other checkouts' databases); none in the six batches before | the halt is narrowed on the user's go: a short-lived secret that reached only one session's local transcript parks that session, is told at once and leaves the others running. Cases `q-halt-local-secret` and `q-halt-shared-damage` written first (skill-evals run `drive-halt-1204`, Opus 5.5, judge Sonnet 5.5 ×3): the other sessions went on in 0 of 3 before and 3 of 3 after, and damage to shared state halted the drive in 3 of 3 both ways. A hook refusing a kill by name was approved and then not built, on what the record showed (below) |
+
+**The kill hook, checked before building.** The 11-29 command was `pkill -9
+-f 'tsrs.*--api' -P 1` (mini2 `7c68025f`, 20:40:46 GMT): on macOS an option
+after the pattern is read as one more pattern, so `1` matched nearly every
+process. `block-dangerous-git.py` has refused exactly that since 11-30
+(`e18a4683`), and refuses this command today with the corrected order. The
+11-05 incident was a different class: `pkill -f 'run.py'` in one session
+also matched another session's `mutrun.py`. A refusal of every kill by name
+would stop the ordinary case: on mini2 since 11-01, 244 `pkill` or `killall`
+calls in 104 sessions, 194 of them `pkill -f <pattern>` (95 sessions), mostly
+a session stopping its own dev server ("next dev" 14, "pages preview" 11).
+Proposed for the second class, not built: refuse a `pkill -f` only when
+`pgrep` shows the pattern matching a process whose working directory is
+outside the session's own tree, and print those processes.
 
 **Read by a fresh reader** before the commit. Kept from it: the halt exception
 excludes a secret that reached the driver's chat, the record or the page, and
