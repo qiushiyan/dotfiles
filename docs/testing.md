@@ -56,6 +56,7 @@ bash scripts/.local/share/dotfiles/tests/test-git-warm.sh     [W1 W4 …]
 bash scripts/.local/share/dotfiles/tests/test-fseventsd-watchdog.sh [W1 W4 …]
 bash scripts/.local/share/dotfiles/tests/test-repos-map.sh    [M1 M2]
 bash claude/.claude/skills/obelisk/tests/test-obq.sh          [O1 O6 …]
+python3 claude/.claude/skills/exa/tests/test_exa.py
 bash claude/.claude/skills/update-docs/tests/test-doc-check.sh  # runs whole
 bash .claude/hooks/test-machine-context.sh                     # runs whole
 bash nvim/.config/nvim/tests/test-claude-prompt-reference.sh    # runs whole
