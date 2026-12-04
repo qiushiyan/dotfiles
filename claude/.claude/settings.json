@@ -92,6 +92,8 @@
     "socratic-tutor": "user-invocable-only",
     "writing-for-agents": "user-invocable-only",
     "free-disk-space": "user-invocable-only",
+    "grilling": "user-invocable-only",
+    "domain-modeling": "user-invocable-only",
     "terminal-browser": "off",
     "claude-approvals": "off"
   },

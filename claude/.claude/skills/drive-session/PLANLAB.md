@@ -95,6 +95,10 @@ done once this report is sent.
   sentence.
 - **Decisions** reach the user on one combined board, each with your
   recommendation.
+- **A changeability or internal-CLI session** is told, in its start note or
+  after its opening prompt, to read how coding agents have fared in that
+  area in recent sessions before it designs (the steering lesson § Checking
+  it has the read).
 - **Work the user hands you** starts a new session in its own worktree.
   Planlab sessions open in a Rex session of their own, apart from other
   projects.
@@ -208,3 +212,10 @@ drive send sr-summary-decisions@… --snippet recap
   step's message asks: a PR comment alone reminds nobody.
 - **A session left waiting** on people or a release posts a PR comment: what
   is left, what it waits on, and how to finish.
+- **A merged milestone on a live initiative with more to come:** send the
+  session that merged it `next-milestone`, then its `recap`, and leave it
+  parked on that ask instead of closing it. The ask goes on the board and
+  waits for the user's pick, with no brief rewritten on the recommendation
+  alone. Send the pick back, let the session update the sequence and the
+  brief, then close it and open the next milestone's session from that
+  brief.

@@ -26,7 +26,7 @@ snippets = [
 [[label]]
 name = "onboard"
 skills = ["onboarding", "pl-loopy-onboarding", "pl-loopy-debug"]
-snippets = ["think-holistic", "go-cli-maintain", "loopy-slack-triage"]
+snippets = ["think-holistic", "be-ambitious", "go-cli-maintain", "loopy-slack-triage"]
 color = "yellow"
 
 [[label]]
@@ -76,7 +76,7 @@ color = "cyan"
 [[label]]
 name = "docs"
 skills = ["update-docs", "pl-loopy-update-docs", "handoff", "pl-loopy-handoff", "pl-loopy-infra-handoff", "pl-loopy-handoff-distill", "pl-closeout"]
-snippets = ["land-pr"]
+snippets = ["land-pr", "next-milestone"]
 count_commits = true
 color = "green"
 

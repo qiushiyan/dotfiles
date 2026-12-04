@@ -12,23 +12,16 @@ docs true and no longer than they need to be, any edits committed on the
 change's branch (a new commit when the change is already committed), and a
 report.
 
-1. **Record what the work learned.** Ask what this change taught that the code
-   does not show: a moved boundary or owner, an invariant created or found
-   unguarded, a decision (what it beat, what reopens it), a changed route into
-   the code. Look in the review findings fixed, the guards added, what the
-   user decided, and what the first attempt got wrong. Each answer is one
-   entry, folded into the section that owns it; a part the work did not
-   establish, such as a decision's reason, is asked of the user, never
-   inferred. With no answers, the result
-   is "no doc change, because …"; records the bindings name are still
-   written.
+1. **Record what the work learned,** as the standard's § When a change
+   touches the docs finds it, each edit shaped by its kind of change. A part
+   the work did not establish, such as a decision's reason, is asked of the
+   user, never inferred. With nothing learned, the result is "no doc change,
+   because …"; records the bindings name are still written.
 2. **Cut what the change made false.**
    `~/.agents/skills/update-docs/scripts/doc-check --stale --base <the commit
    before the change>` lists doc lines that name what the change removed,
    committed or not; grep the docs too for any gap the change closed or term
-   it replaced. Cut each such line to the rule it carried, or delete it.
-   Where a doc states an obligation the code now breaks, ask whether the code
-   or the design is wrong.
+   it replaced. Each is edited by its kind of change, as the standard gives it.
 3. **Check.** Stage the docs and run
    `~/.agents/skills/update-docs/scripts/doc-check --since <default branch>`
    from the repository, with the bindings' live-doc pathspecs as separate

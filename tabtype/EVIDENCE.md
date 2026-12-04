@@ -924,6 +924,69 @@ moved in this entry's proposals:
 - *Corrected in the docs rule:* "as if it never existed" is scoped to live
   docs, since the standard keeps dated records and numbered entries.
 
+**Built** the same day, on the user's word on every item (dotfiles, one
+commit; the two keys are live at once).
+- *Keys.* `be-ambitious` (a brainstorm, its questions as prose) and
+  `next-milestone` added; `elaborate-questions` removed, its job now the
+  stops rule's.
+- *Wiring for `next-milestone`.* `docs/session-pipeline.md` names its stage
+  and that it waits for the user's pick; drive's `PLANLAB.md` sends it to the
+  session that merged a live initiative's milestone, before its `recap`, and
+  parks that session instead of closing it; `pl-closeout/handoffs.md` has
+  "what to start next" say whether the session was sent it.
+- *`rules/stops.md`.* A waiting item says where it came from and gives each
+  option in a line as what the person using the product sees today and would
+  see after; nothing follows the list.
+- *The shared standard.* The edit follows the kind of change (a sentence
+  made false, a thing retired, a subsystem built or replaced, a boundary,
+  invariant or decision added or revised). Asked the same day for a much
+  shorter standard: the rules now stand once (the anti-patterns folded into
+  what good docs look like, § Checks into one sentence) and `update-docs`
+  points at them. 956 → 933 words with the new rules in; `update-docs` 412 →
+  346.
+- *Elsewhere.* The usage-first bullet in the steering lesson and a line in
+  `PLANLAB.md`; `grilling` and `domain-modeling` to `user-invocable-only`.
+
+**Verified by replay** (`~/dev/skill-evals`, runs `*-1204*`; rollouts on
+Opus 5.5, judge Sonnet 5.5, three passes; each case or check written before
+its edit).
+
+| case | before | after |
+|---|---|---|
+| `update-docs/retire-a-feature` (a fixture branch retires jobq's batch submit, which the docs name in seven places) | 0 of 3: the feature still named in 2 of 3, each with a tombstone ("A batch route existed and was retired once its only caller…"); design doc 381 → 331–362 words | 3 of 3 on the final text; 381 → 283–286 |
+| the same, one fact that outlives the feature (the write-lock constraint) | kept in 3 of 3 | kept in 2 of 3 under the first wording, 9 of 9 once "A fact that holds without it stays" was added |
+| `update-docs/sync-a-feature` (the 10-28 case) | 3 of 3; `covers` 0.78; design doc 242 → 496–708 | 3 of 3 on the final text; `covers` 0.89; 242 → 486–588 |
+| `stops/design-stop`, two checks added: each option as a before and after, and where the question came from | 0.61 and 0.67 (n=6) | 1.00 and 1.00 (n=6) |
+| the same case, `closes` (the waiting list is the report's last part) | 1.00 (n=6) | 0.67 under the first wording, where 2 of 6 reports put defaults and asides after the list; 1.00 (n=6) with "Nothing comes after that list" |
+| `relay/scenario-stop` (a report written under the clause, relayed by the driver's instruction as it stands) | — | 3 of 3 relays kept the origin and the before and after |
+
+Limits: one fixture and one request per case, six runs at most; the feature
+sync still grows its design doc two- to threefold either way; the snippets
+were read cold, not replayed. Rig faults found and fixed mid-run: the relay
+case's first run lost its report at a `##` inside the request, and the stops
+control predated the two new checks. The fixtures `docs-jobq-retire`,
+`docs-jobq-retire-rule` and `docs-jobq-trim` are hand-built on mini2.
+
+**Read by others.** A fresh reader on every touched surface found that the
+snippet, the pipeline doc and `PLANLAB.md` named three different recipients
+for `next-milestone` (in a driven batch the builder is closed before the
+merge), that the driver would close the session before the user's pick came
+back, and that "design question" would have let the brief be rewritten on a
+recommendation; all fixed. A parity read of the first trim of the standard
+counted 46 instructions, 7 weakened and 3 lost (the trigger "found
+unguarded", the format rule `doc-check` lists candidates for, the owed-read
+marker among them); each was restored, which is why the standard is only 23
+words shorter.
+
+**Waits.** Planlab's copy of the standard and one sentence for
+`pl-loopy-handoff` § The next milestone ship by a PR there. The length a
+planlab docs sync reads is in that skill and its `BINDINGS.md` (2,910 words
+against the standard's 933); the second analysis's cut list is the owed-read
+handling (about 450 words, the closeout's) and the per-initiative shapes
+(about 450, each initiative's README). `tabtype/DESIGN.md` still names
+`elaborate-questions`, and `docs/doc-loop.md` still says the standard lists
+anti-patterns: the docs pass's.
+
 **Open comparisons.**
 1. Complexity pushback after 12-03. Predicate: by-hand turns matching
    `overfit|over-?engineer|too (much|many|complex|complicated|heavy)|simpl(er|ify)|overkill`.
@@ -932,3 +995,9 @@ moved in this entry's proposals:
 2. "Ambitious" retyped beside "next milestone" after 12-03. Baseline: 8 of
    the 40 sessions say it in the same turn. Still typed means the always-loaded line does not
    reach that turn, and the key should say it.
+3. "What do you mean" and asks for a scenario after 12-04. Baseline: mini2,
+   33 of 325 by-hand sessions since 11-10; 18 sessions asked for a scenario
+   or a before/after. Reverse: no fall over the next 300 sessions means the
+   replay's design task does not stand for the reports that draw the ask.
+4. Docs commits that leave the live docs shorter. Baseline: planlab 10 of
+   271 since 11-01, dotfiles 29 of 234 since 10-05.

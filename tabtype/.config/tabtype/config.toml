@@ -42,12 +42,18 @@ Write each fork as if briefing a CEO: I decide from your words alone, not from t
 **Q2 — When a schedule import partially fails, do we save the good rows or reject the file?** This decides what a user sees after uploading a 500-task file with 3 bad rows. Save-partial gets them working immediately but they may not notice the 3 missing tasks; reject-whole is safe but turns one typo into a blocked afternoon. Recommendation: save-partial with a banner naming the failed rows — the blocked afternoon is the worse failure.
 </example>'''
 
+# A brainstorm before a direction is settled. It carries its questions as
+# prose: a list of them was filled in one for one. Felix Rieseberg's "How to
+# be more ambitious" first, Lauren Tan's pstack second (tabtype/EVIDENCE.md,
+# 2026-12-04).
 [[snippets]]
-key = "elaborate-questions"
+key = "be-ambitious"
 expand = '''
-Re-present the questions you just asked so I can decide them from your words alone — I haven't read the code or the session behind them.
+Be ambitious about this before we settle anything. I want the deeper version of the idea, not a bigger one. This is a brainstorm, so the repository stays as it is.
 
-For each, as if briefing a CEO: why it matters now, what it actually means in plain product terms, the options with what each implies for the real user, and your recommended answer. Where a question is a technical unknown that doesn't change the direction rather than a decision that's mine, move it under "Open technical questions — parked for the consult round" with your working answer instead of asking it.'''
+Question it from the ground up. What is this in service of, and if we owned that result rather than this task, what would we do instead? Which belief are we all building on without having checked it, and what does the raw record say about it: production data, past sessions, the code as it runs? What would the best people in this field do that I am not asking for: what raw material would they start from, what tools would they use, what bar would they hold? Building it today knowing all this, what would we build, and what that exists now would we delete? Follow the questions that open something up and drop the rest.
+
+Come back with the two or three directions that would most change what we end up building. For each: what it makes possible, the first experiment that could kill it, and what besides your judgment or mine would show it worked. Where that experiment is throwaway, run it from your scratchpad and say what it showed. End with the questions only I can answer, each with your recommendation. $0'''
 
 # The entry for a routine pass over a personal Go CLI with no request behind
 # it; go-cli's MAINTAIN.md owns the method.
@@ -148,6 +154,16 @@ Recap this session for me as if I had not watched it. Read the diff, the commits
 - **What waits for me**, each with your recommendation, or that nothing does.
 
 Views over prose; keep each to what answers these. $0'''
+
+# ── After the merge ────────────────────────────────────
+# Sent to the session that holds a milestone's work (its builder, or the
+# review session that merges it), on a track with more to come.
+[[snippets]]
+key = "next-milestone"
+expand = '''
+Treat this session's work as landed. Before the next milestone's session starts, reconsider what that milestone should be, from what this work taught you and from how the thing is actually used: production data where the project has it, recent sessions through obelisk, what the last review rounds cost. The planned order and every earlier recommendation, your own included, are one opinion; weigh candidates nobody has named, and if the planned one still wins, say so in a line.
+
+Reply with the milestone you recommend, what would show it worked and what you would test first that could kill it, and what it drops or overtakes from the plan. Change nothing in the repository yet. Once I agree, update the track's sequence and write or rewrite the brief with the project's handoff skill. $0'''
 
 # ── Closeout ───────────────────────────────────────────
 # Both carry the same numbered closeout: an edit to one is an edit to the other.

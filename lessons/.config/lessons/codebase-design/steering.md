@@ -141,6 +141,7 @@ Two things weigh more than they did when people wrote the code. One odd file is 
 ## Checking it
 
 - **Walk the next change** (composition prices it; this follows its author). Name it (the next tool, the next key, the next caller) and follow a session through every step that change owes: what its search returns, what it copies, what fails when it skips one. A step nothing forces is the finding.
+- **Read how sessions fared there.** Before reshaping an area agents edit or a CLI they call, read recent sessions in it (obelisk): where one searched twice, copied a legacy shape or tripped a check is the change to make.
 - **Take the wrong path.** Relabel it, cast it, skip the registration, import the internal. A guard that still passes was checking its own declaration.
 
 ---

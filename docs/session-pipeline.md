@@ -37,9 +37,11 @@ says, which for most is `main`. `~/dotfiles` commits on `main`, and its
 1. **Onboard.** `/onboarding <goal>` (itell, duet), `/pl-loopy-onboarding
    <goal>` (planlab's Loopy), or a handoff brief's pointer. It ends in an
    analysis that asks the user its product questions. `think-holistic` asks
-   for the same analysis where no onboarding skill exists;
-   `elaborate-questions` re-asks questions the user could not decide from
-   the words alone. A routine pass over a personal Go tool, with no request
+   for the same analysis where no onboarding skill exists; `be-ambitious`,
+   sent by hand on the user's word, opens a brainstorm before a direction is
+   settled: it questions the goal itself and comes back with directions,
+   changing nothing. A routine
+   pass over a personal Go tool, with no request
    behind it, enters at `go-cli-maintain`
    (`claude/.claude/skills/go-cli/MAINTAIN.md`). Its report holds fixes it
    already verified, so the branch goes straight to `review-then-closeout`
@@ -127,6 +129,17 @@ it, and a hook reminds a session that merged any other way
 (`claude/.claude/hooks/closeout-owed.py`). The `closeout` key is for a PR
 merged outside a session. Elsewhere, itell's `closeout` key included,
 `/distill-handoffs` retires the spent brief.
+
+On a track with milestones still to come, `next-milestone` goes to the
+session that holds the last one's work: its builder, or in a planlab batch
+the review session that merges it. It is sent once the work is merged or
+ready to be, and before the next milestone's session starts. The session
+reconsiders what comes next from the work and from how the thing is used,
+with the planned order and the docs pass's own review as one opinion. This
+question waits for the user's pick: no brief is rewritten and no next
+session opens on the recommendation alone. On the pick, the session updates
+the track's sequence and the brief, and the next milestone's session starts
+from that.
 
 A brief one session writes to start another lists, by the names above, every
 stage from its entry to its finish, so the new session runs them all: a

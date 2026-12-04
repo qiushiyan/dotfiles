@@ -120,7 +120,11 @@ skills:
   # raised 2026-11-28 on the user's go: drive listen prints each reply whole with its
   # transcript's stages, so the skill says to read it unpiped and how far a missing run
   # goes (+68 body, +119 total)
-  drive-session: {body: 2967, total: 12050}
+  # raised 2026-12-04 on the user's go: PLANLAB.md sends next-milestone to the session
+  # that merged a live initiative's milestone and holds it for the user's pick, and
+  # opens changeability and internal-CLI sessions on how agents fared there; the user
+  # had typed both to drivers by hand (tabtype/EVIDENCE.md, 2026-12-04) (+120 total)
+  drive-session: {body: 2967, total: 12170}
   # raised 2026-11-05: MAINTAIN.md, the recurring maintenance pass over a tool, which
   # sessions had assembled by hand in five waves since 09-29 (tabtype/EVIDENCE.md), and
   # the body's one-line route to it
@@ -202,7 +206,7 @@ skills:
   tailwind-best-practices: {body: 699, total: 699}
   test-audit: {body: 1129, total: 1974}
   thermo-nuclear-code-quality-review: {body: 1883, total: 1883}
-  update-docs: {body: 391, total: 391}
+  update-docs: {body: 325, total: 325}
   wiki: {body: 324, total: 324}
   # raised 2026-11-16: the spec bar reads the steering lesson and gains the view of the
   # next change with its lines in the Design example, which the user had typed by hand at design in 5 sessions (strategic-review
@@ -230,7 +234,9 @@ skills:
   revise-prompt: {body: 656, total: 656}
   # raised 2026-12-01: the mode rule is cited by its new name in the house rules (+3)
   write-prompt: {body: 712, total: 712}
-  pl-closeout: {body: 467, total: 673}
+  # raised 2026-12-04 on the user's go: "what to start next" says whether the next
+  # milestone was reconsidered (tabtype/EVIDENCE.md, 2026-12-04) (+41 total)
+  pl-closeout: {body: 467, total: 714}
   exa: {body: 192, total: 192}
 # Every lesson file at its word count, under the same ratchet: the consult and
 # review voices read these each round. Dot-directories (the pinned upstream
@@ -265,4 +271,6 @@ lessons:
     testing/vitest.md: 2867
     # raised 2026-11-16, the day it was written: its first outside reader found two
     # prefer sides that did not hold and a gate with no example; the fixes added a pair
-    codebase-design/steering.md: 1383
+    # raised 2026-12-04 on the user's go: read how sessions fared in an area before
+    # reshaping it, which the user had asked of sessions and drivers by hand (+40)
+    codebase-design/steering.md: 1423
