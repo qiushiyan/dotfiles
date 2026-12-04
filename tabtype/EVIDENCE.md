@@ -978,14 +978,23 @@ unguarded", the format rule `doc-check` lists candidates for, the owed-read
 marker among them); each was restored, which is why the standard is only 23
 words shorter.
 
-**Waits.** Planlab's copy of the standard and one sentence for
-`pl-loopy-handoff` § The next milestone ship by a PR there. The length a
-planlab docs sync reads is in that skill and its `BINDINGS.md` (2,910 words
-against the standard's 933); the second analysis's cut list is the owed-read
-handling (about 450 words, the closeout's) and the per-initiative shapes
-(about 450, each initiative's README). `tabtype/DESIGN.md` still names
-`elaborate-questions`, and `docs/doc-loop.md` still says the standard lists
-anti-patterns: the docs pass's.
+**Planlab** (planlab-ai/main#13179, open, not merged). The standard's copy;
+`pl-loopy-handoff` reads the standard for its rules where it restated them,
+edits each answer by its kind of change, and has its next-milestone review
+question the sequence first; taking an owed read moves verbatim to the
+closeout's `OWED-READS.md`; the home doc of a subsystem that stands on its
+own no longer waits for an ask, while a new route and any other new live doc
+still do. A sync reads 3,599 words across the three files against 3,865. The
+second analysis's estimate of 1,800 words to cut did not hold on reading: the
+skill says every pass runs its brief sweep and its owed-read decision, and a
+parity read sent back the ledger rule, the ask for a new route and the
+per-initiative conventions. Checked by that parity read and two cold-read
+scenarios, `doc-check` and the layout check; not replayed, since a sync
+starts from what its session learned.
+
+**Waits.** `tabtype/DESIGN.md` still names `elaborate-questions`, and
+`docs/doc-loop.md` still says the standard lists anti-patterns: the docs
+pass's.
 
 **Open comparisons.**
 1. Complexity pushback after 12-03. Predicate: by-hand turns matching
