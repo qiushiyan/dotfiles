@@ -7,7 +7,8 @@
     "CLAUDE_AFK_TIMEOUT_MS": "2147483647",
     "CLAUDE_CODE_PLUGIN_DIRS": "~/.claude/mods/quota:~/.claude/mods/worktree:~/.claude/mods/themes",
     "PLANLAB_BENCH_REMINDERS": "off",
-    "PLANLAB_CORPUS_REMINDERS": "off"
+    "PLANLAB_CORPUS_REMINDERS": "off",
+    "CLAUDE_CODE_DISABLE_SHIP": "1"
   },
   "permissions": {
     "allow": [
@@ -87,12 +88,12 @@
     "workflow-authoring": "off",
     "workshop": "user-invocable-only",
     "vitest": "user-invocable-only",
-    "typesafe-ai": "user-invocable-only",
     "test-audit": "user-invocable-only",
     "socratic-tutor": "user-invocable-only",
     "writing-for-agents": "user-invocable-only",
     "free-disk-space": "user-invocable-only",
-    "terminal-browser": "off"
+    "terminal-browser": "off",
+    "claude-approvals": "off"
   },
   "disableBundledSkills": false,
   "hooks": {
@@ -275,12 +276,8 @@
     }
   },
   "feedbackDrafts": "off",
-  "alwaysThinkingEnabled": true,
   "effortLevel": "high",
   "modelSettings": {
-    "claude-opus-5": {
-      "effortLevel": "high"
-    },
     "claude-opus-5-5": {
       "effortLevel": "xhigh"
     },
@@ -296,6 +293,5 @@
   "editorMode": "vim",
   "verbose": true,
   "autoCompactEnabled": true,
-  "idleCompaction": false,
-  "agentPushNotifEnabled": true
+  "idleCompaction": false
 }
