@@ -881,6 +881,24 @@ stage, by drivers the build and landing stages.
 | What a driver writes itself | of 872 sends: 56% a key or a slash command, 13% the user's answers relayed, 5% the away notice, 3% an announcement step, 2% "fold these in", 20% other (go-aheads, state news, and recovery after a dropped turn or a hung background job in at least 17) | none; the hung jobs are drive's |
 | Questions a driver brings back | 361 asks: the recommendation taken in 252, amended in 70, moot in 34, delegated in 5 | none; the pipeline already builds on a recommendation |
 
+**Docs passes grow the docs** (asked the same day: does "untangle" or
+"simplify" in the request help?). From git, live design docs only (dated
+files, specs, evidence, records and issues out, by path): planlab
+`docs/loopy` on `origin/develop` since 11-01, 271 commits touched them, 10
+left them shorter, median +10 lines, +48,305 −24,183 in all; dotfiles
+`docs/` since 10-05, 234 commits, 29 shorter, median +4, +6,156 −3,101, and
+the 9 whose subject says simplify, distill, trim or cut were none of them
+shorter (+442 −112). Whether the word changes a pass is not shown: through
+the edit tools only 5 qualified passes are visible (stored inputs clip at
+10k characters and shell edits are unseen), each a net addition with a new
+file. The standard's unit is the sentence ("cut it to the rule it carried")
+and the skills' is "one entry, folded into the section that owns it"; neither
+gives a pass the shape of the doc it touched. Proposed, not built: the edit
+follows the kind of change (retired, a subsystem built or replaced, revised)
+in the standard's § When a change touches the docs, and a thin `sync-docs`
+key; a replay of a retiring branch with and without the wording would settle
+what the record cannot.
+
 **Open comparisons.**
 1. Complexity pushback after 12-03. Predicate: by-hand turns matching
    `overfit|over-?engineer|too (much|many|complex|complicated|heavy)|simpl(er|ify)|overkill`.
