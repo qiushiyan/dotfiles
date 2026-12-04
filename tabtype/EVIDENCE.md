@@ -978,7 +978,9 @@ unguarded", the format rule `doc-check` lists candidates for, the owed-read
 marker among them); each was restored, which is why the standard is only 23
 words shorter.
 
-**Planlab** (planlab-ai/main#13179, open, not merged). The standard's copy;
+**Planlab** (planlab-ai/main#13179, merged 2026-12-04 as `61ba824` under the
+`emergency-merge` label on the user's word; pl-bugbot and Codex reviewed the
+head with no findings, cursor-bugbot did not review it). The standard's copy;
 `pl-loopy-handoff` reads the standard for its rules where it restated them,
 edits each answer by its kind of change, and has its next-milestone review
 question the sequence first; taking an owed read moves verbatim to the
