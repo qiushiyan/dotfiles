@@ -212,10 +212,12 @@ drive send sr-summary-decisions@… --snippet recap
   step's message asks: a PR comment alone reminds nobody.
 - **A session left waiting** on people or a release posts a PR comment: what
   is left, what it waits on, and how to finish.
-- **A merged milestone on a live initiative with more to come:** send the
-  session that merged it `next-milestone`, then its `recap`, and leave it
-  parked on that ask instead of closing it. The ask goes on the board and
-  waits for the user's pick, with no brief rewritten on the recommendation
-  alone. Send the pick back, let the session update the sequence and the
-  brief, then close it and open the next milestone's session from that
-  brief.
+- **A merged milestone on a live initiative with more to come:** after the
+  session that merged it has given its `recap`, send it `next-milestone`,
+  record its recommendation as an ask and park it on that ask. The ask waits
+  for the user's pick, with no brief rewritten on the recommendation alone.
+  When the pick is the planned milestone, close the session and open the
+  next one from the brief as it stands. Otherwise send the pick back with
+  where its edits go: the brief in the handoffs repository, and the sequence
+  doc in a worktree of its own, as a docs PR it merges once green. Then
+  close it and open the next milestone's session from that brief.

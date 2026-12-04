@@ -124,7 +124,10 @@ skills:
   # that merged a live initiative's milestone and holds it for the user's pick, and
   # opens changeability and internal-CLI sessions on how agents fared there; the user
   # had typed both to drivers by hand (tabtype/EVIDENCE.md, 2026-12-04) (+120 total)
-  drive-session: {body: 2967, total: 12170}
+  # 12-04, later: the next-milestone bullet puts the recap first, keeps the sequence doc
+  # out of the shared main checkout and skips the rewrite when the planned milestone is
+  # picked, after a second analysis found the first wording wrong on both (+41 total)
+  drive-session: {body: 2967, total: 12211}
   # raised 2026-11-05: MAINTAIN.md, the recurring maintenance pass over a tool, which
   # sessions had assembled by hand in five waves since 09-29 (tabtype/EVIDENCE.md), and
   # the body's one-line route to it

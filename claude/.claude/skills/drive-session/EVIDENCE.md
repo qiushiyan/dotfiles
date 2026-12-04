@@ -166,6 +166,26 @@ per PR (7 of 8 sampled, one skipped on a grant); "holds typed text" refusals
 10-30 (no iTELL batch on mini2 since); a Rex restart's reopen; the 11-07
 worktree counts, which need a pass of their own.
 
+## 2026-12-04 — what the user types to a driver, and which asks hold a merge
+
+An improve-tool pass on how agents are briefed (`tabtype/EVIDENCE.md`, same
+date) asked whether its changes reach the driver, with a second analysis (an
+agy session on Gemini Neon) run on the same records.
+
+**Corpus.** Drive's events on mini2, batches 11-02 → 11-28: 872 sends, 361
+asks with their answers. Through obelisk, the 177 turns the user typed to the
+three Claude driver sessions (`4bde697a`, `31f683df`, `709b7bd2`); a regex
+sorted them and the unsorted third was read.
+
+| finding | evidence and limits | disposition |
+|---|---|---|
+| The `next-milestone` bullet added the same day had two faults | it sent the key before the `recap`, against § Report ("the recap goes first"); and a review session sits in the shared main checkout, where "update the sequence" would leave it dirty | fixed: recap first, the ask recorded and parked, the sequence doc from a worktree as a docs PR, and no rewrite when the planned milestone is picked |
+| `be-ambitious` stays out of a drive | its reply ends on questions only the user answers; 21 of the 177 turns hand a session back and forth, the design conversation by hand and the rest to the driver | none: the pipeline doc says it is sent on the user's word |
+| A driver is asked what an item is and where it came from | about 10 of the 177 turns ("which session finds the problem and whats the original symptom" twice, "whats the held-check thing") | proposed: the origin and a one-line today and after in § Report's **Needs you**, in the stops rule's words; not built |
+| The page is not in reach when the user returns | its link asked for in 2 of the 3 batches; 13 of the 177 turns ask for a recap or a status the page holds | proposed: a report, and any message with **Needs you**, ends with the page's link; not built |
+| Asks that hold a merge are rarely changed | by each ask's `if_unanswered`: 66 hold a merge, 56 took the recommendation, 3 amended, 7 moot (the second analysis, reading 11-09 → 11-28 by hand: 90, 72, 4, 14; 13 marked critical). Asks that hold a send to a person: 32, amended 16. Median 1.7 h to an answer, p75 7.6 | the readout for the 11-10 experiment under Decisions that stand; the user's to judge |
+| Three halts in the 11-28 batch stopped every session | A10 (a session killed processes by name), A19 (workspace tokens in a local transcript; the user's answer was to carry on), A26 (a session disabled sign-in in other checkouts' databases); none in the six batches before | the second analysis's proposals, a hook refusing a kill by name and a halt that parks one session for a short-lived secret, are the user's; not built |
+
 ## 2026-11-30 — sessions change hands by adopt and yield, and the notice goes (drive `8b6634c`..`8e54fa6`, consult `consult-r1`, improve-tool pass on mini2)
 
 **Ask.** The user: taking over a session they started by hand, at whatever
