@@ -1,6 +1,6 @@
 ---
 name: obelisk
-description: Search past Claude, Codex and agy sessions and save conclusions. Use when the user asks to conduct session analysis, search across histories, mentions past work you need more context.
+description: Search past Claude, Codex and agy sessions and save conclusions. Use when the user wants session analysis, search across histories, mentions past work you need more context.
 ---
 
 # obelisk — personal edition
