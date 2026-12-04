@@ -59,7 +59,7 @@ which repo owns which half: `docs/handoff.md`.
 ## The doc shape that keeps onboarding cheap
 
 `docs/documentation-standards.md` is the shared standard: what to document,
-what good docs look like, the anti-patterns, and the checks `doc-check` runs. It is
+what good docs look like, and how a change edits them. It is
 maintained here and copied verbatim into each project by `skill-sync`
 (`docs/agent-skills.md` § Synchronizing Codex invocation), so a rule changes
 here and nowhere else. This loop supplies the cadence: `/update-docs`

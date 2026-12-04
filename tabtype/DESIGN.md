@@ -31,9 +31,9 @@ arguments.
 `go-cli-maintain` is a pointer and a stop alone: `go-cli/MAINTAIN.md` owns
 the pass, so the method changes there without touching the key.
 
-`think-holistic` has no skill behind it, so it carries its whole method.
-So does `strategic-review-brief`, whose reader is the build session rather
-than a skill. It asks for the builder's doubts and forbids its reassurances:
+`think-holistic`, `be-ambitious` and `next-milestone` have no skill behind
+them, so each carries its whole method. So does `strategic-review-brief`,
+whose reader is the build session rather than a skill. It asks for the builder's doubts and forbids its reassurances:
 the review judges the work on its own, and a brief that says what is done
 grades it.
 
@@ -75,8 +75,15 @@ implementation choice                  → decide and record
 technical unknown that preserves shape → park for consultation, with working answer
 ```
 
-`elaborate-questions` rewrites a weak question so the user can decide without
-reading the code. The parked list is what `consult-then-build` puts on trial.
+The parked list is what `consult-then-build` puts on trial.
+
+`be-ambitious` opens a brainstorm before a direction is settled. Its
+questions are prose, followed where they open something up, because a list
+of them is answered one for one. It asks for proof measured end to end on
+real use and accepts "already deep enough", because an ambitious ask with
+only a local measure is met by small wins presented as one. It beat its
+sources' numbered rewrite-my-task form (Felix Rieseberg's prompt, pstack's
+`/sharpen`); sessions answering every question in order would reopen that.
 
 ## Stop conditions
 
@@ -88,6 +95,8 @@ consult-design       → at the synthesis; the user decides what follows
 consult-then-build   → at the finished build, unless the round leaves what a default cannot settle
 implement-spec       → at the finished build
 implement-now        → at the finished build, or at a settled decision the code proves wrong
+be-ambitious         → at its directions and its questions, the repository unchanged
+next-milestone       → at its recommendation; the sequence and the brief change on the user's pick
 closeout             → once the branch is removed, or at a failing check with the merge unpushed
 review-then-closeout → at the review's report when it holds anything for the user; else as closeout
 ```
@@ -96,6 +105,10 @@ review-then-closeout → at the review's report when it holds anything for the u
 problem the voice replaced or found unsupported, or a new fork that is
 expensive to undo. A question the user left unanswered takes the agent's
 default: stopping on those is the failure the snippet exists to prevent.
+
+`next-milestone` holds its last step for the user's pick, where another
+design question is built on its recommendation: a brief rewritten on a
+recommendation is what the next milestone's session starts from.
 
 `review-then-closeout` continues only when the review skill's report would
 open on nothing needing the user. A finding judged foundational stops it, and
