@@ -899,6 +899,31 @@ in the standard's § When a change touches the docs, and a thin `sync-docs`
 key; a replay of a retiring branch with and without the wording would settle
 what the record cannot.
 
+**Set against a second analysis** (an agy session on Gemini Neon given the
+same question; two rounds, each side's claims checked at their source). What
+moved in this entry's proposals:
+- *Dropped: the `sync-docs` key.* The 11-10 entry above already holds the
+  user's word on hand-typed landing asks ("the sentence stays theirs"); this
+  pass re-measured it. The kind-of-change rule in the standard stands alone.
+- *Dropped: the `data-backed` key.* The codebase-design share of those asks
+  goes to `steering.md`, which the consult keys already send (98 by-hand
+  sessions since 11-01), with a line in drive's `PLANLAB.md` for the tracks
+  the user told a driver to open that way (`709b7bd2` twice, `31f683df`).
+- *Trimmed: `next-milestone`'s reply,* six named items to three, on the 11-19
+  entry (builders filled the brief's bullets one for one). The same evidence
+  turned the brainstorm key's five bolded questions into prose.
+- *Missed, then read:* the 10-17 pass on the same article (`mini:e0ebda78`).
+  Its other-fields lens replayed flat in strategic-review and was not
+  adopted, so the brainstorm key carries no other-fields question.
+- *Raised from watch to a proposal:* the before/after shape and the origin
+  of a question, in `rules/stops.md` alone, replayed before it is trusted
+  and once through a driver's relay. `elaborate-questions` is proposed for
+  retirement: no use in two passes, and the stops rule now does its job.
+- *Taken from the other analysis:* `grilling` and `domain-modeling` to
+  `user-invocable-only` (0 and 2 sessions since 10-05, both model-visible).
+- *Corrected in the docs rule:* "as if it never existed" is scoped to live
+  docs, since the standard keeps dated records and numbered entries.
+
 **Open comparisons.**
 1. Complexity pushback after 12-03. Predicate: by-hand turns matching
    `overfit|over-?engineer|too (much|many|complex|complicated|heavy)|simpl(er|ify)|overkill`.
