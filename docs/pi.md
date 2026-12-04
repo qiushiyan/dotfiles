@@ -32,8 +32,8 @@ shadows `/opt/homebrew/bin/pi`.
 - **Radius (`radius.earendil.com`):** Earendil's own gateway can be added
   anytime with `pi auth login radius` if evaluated later.
 - **Exa (web search/fetch):** authenticates from `EXA_API_KEY` exported by
-  untracked `~/.secrets.shared`, read by `pi-web-access` without storing the
-  key in `~/.pi/agent/web-search.json`.
+  untracked `~/.secrets.shared`; keep the key out of
+  `~/.pi/agent/web-search.json` so `twin` carries it across machines.
 
 ## Skills and extensions
 
@@ -55,11 +55,14 @@ small so Pi's lean core loop remains visible:
   for A/B testing models on identical working-tree state (chosen over
   `pi-rewind`, which targets pre-1.0 `@mariozechner/pi-coding-agent`).
 - `npm:mitsupi` (filtered) — only `extensions/btw.ts` (`/btw`) and
-  `extensions/review.ts` (`/review`).
-- `npm:pi-web-access` — web search and content extraction, pinned to Exa in
-  `~/.pi/agent/web-search.json` (`"provider": "exa"`, `fetchRouting`
-  `["exa", "http"]` with `allowRemoteHostedProviders: true`) so `openai-codex`
-  and OpenRouter sessions both route through Exa via `EXA_API_KEY`.
+  `extensions/review.ts` (`/review`). Its `skills/native-web-search` stays
+  excluded: `search.mjs` targets pre-1.0 `@mariozechner/pi-ai` and supports
+  only `openai-codex` and `anthropic`.
+- `npm:pi-web-access` — Exa-backed web search and content extraction (chosen
+  over `pi-exa-search-api` for its broader fetch, GitHub-cloning, and PDF
+  toolkit). Its `auto` mode routes `openai-codex` sessions to Codex search and
+  omits Exa from content fetching, so `~/.pi/agent/web-search.json` pins Exa
+  as the search provider and opts Exa into remote fetch routing ahead of HTTP.
 
 **Package-filter trap:** to narrow a bundle in `settings.json`, list plain
 relative paths under `"extensions"` and set `"skills": []`, `"prompts": []`,
