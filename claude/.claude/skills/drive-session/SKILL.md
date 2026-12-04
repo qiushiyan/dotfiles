@@ -117,7 +117,12 @@ span its builder and its reviewer.
   what follows it checked (a dry run) or named unprovable until then; else
   it goes back once: a route read from one layer fails at the next.
 - **Halt the drive** when a secret was exposed or shared state damaged:
-  send nothing more, note what still runs, and lead the report with it.
+  send nothing more, note what still runs, and lead the report with it. A
+  short-lived secret that reached only one session's transcript on this
+  machine, and not your chat, the record or the page, is not a halt: park
+  that session on an ask (revoke it now, or let it lapse; unanswered, the
+  session goes on once it has lapsed), tell the user at once what it opens
+  and when it lapses, without repeating it, and go on with the others.
 
 ## Taking over and giving back
 
@@ -291,6 +296,11 @@ metrics`). The user meets every id in it cold, so each item stands alone:
 <example>
 **Needs you**
 - **Take down the remote-workers lab host after the 31 Oct read?** It is the one `planlab-prod` EC2 host (about $277 a month) running the experiment for `qiushi-lab`; no customer uses it. #9251 recommends taking it down once that read is in. Unanswered, it keeps running.
+- **Should an approval carry forward for the rest of the thread?** Planners complained that Loopy asks them to approve the same kind of edit again and again; approve-once was started on that.
+  - Yes (recommended): today a planner approves every edit; after, later edits of that kind reach the schedule in the same thread without a card.
+  - No: a planner keeps approving each edit, as today.
+
+  Unanswered, it builds as recommended and the merge waits.
 
 **Done without asking**
 - Filed QIU-280, a backlog card: importPlan charges each edit row a flat 1 KiB, about a third of its real size.
@@ -301,9 +311,10 @@ metrics`). The user meets every id in it cold, so each item stands alone:
 </example>
 
 - **Needs you:** what waits for the user across every session, a decision
-  or a merge the user held: what it is, why now, who using the product
-  would notice each option, or that nobody would, the recommendation, and
-  what happens unanswered. If nothing, say so.
+  or a merge the user held: what it is and where it came from (what broke,
+  or who asked), why now, each option in a line as what the person using the
+  product sees today and would see after, or that nobody would notice, the
+  recommendation, and what happens unanswered. If nothing, say so.
 - **Done without asking:** what you did or decided on your own authority,
   a choice with the option passed over, and what you left in place and why.
 - **Waiting on time:** reads or checks owed on a date.
@@ -317,7 +328,9 @@ metrics`). The user meets every id in it cold, so each item stands alone:
     what is the user's.
 
 A message before the end takes the same shape, with only the sections that
-have something in them.
+have something in them. A report, and any message with a **Needs you**
+section, ends with the page's link, the session's card when it is about one
+session (REPORTING.md § The page).
 
 When the user asks where a session stands, what it found, or whether a
 question still waits on them, read first (`drive read`, its recap,

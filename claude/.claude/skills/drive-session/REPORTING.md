@@ -39,9 +39,9 @@ recommend.
 - **A stop that needs the user** is written for the user as they read it: on
   their phone or at the terminal, hours later, remembering the product, the customers and the
   people but not the session, its vocabulary, its tickets, its finding
-  numbers or what it tried. It opens on the session's goal and says what each
-  option changes for the people using the product, or that nobody would
-  notice. Here is a stop written in the session's terms, and the same stop
+  numbers or what it tried. It opens on the session's goal and what raised
+  it, and gives each option as SKILL.md § Report's **Needs you** has it. Here
+  is a stop written in the session's terms, and the same stop
   written for the user:
 
   <example type="avoid">

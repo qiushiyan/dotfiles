@@ -23,7 +23,8 @@ bot follows `DOGFOOD.md`.
   user's word: questions are hybrid, and they want to see a choice that was
   taken, with the option passed over).
 - **A design question with a recommendation holds the merge, not the
-  build** (11-10, an experiment the user will judge after a few batches).
+  build** (11-10 as an experiment; kept on 12-04 on the user's word, with
+  the readout in that entry: few such asks are amended, and they wait hours).
   PLANLAB.md's checkpoint keeps the reason beside the rule: with it cut as
   a duplicate of the pipeline doc's, a driver parked its session at the
   design in 2 of 15 replays, and in none of 15 with it.
@@ -181,10 +182,22 @@ sorted them and the unsorted third was read.
 |---|---|---|
 | The `next-milestone` bullet added the same day had two faults | it sent the key before the `recap`, against § Report ("the recap goes first"); and a review session sits in the shared main checkout, where "update the sequence" would leave it dirty | fixed: recap first, the ask recorded and parked, the sequence doc from a worktree as a docs PR, and no rewrite when the planned milestone is picked |
 | `be-ambitious` stays out of a drive | its reply ends on questions only the user answers; 21 of the 177 turns hand a session back and forth, the design conversation by hand and the rest to the driver | none: the pipeline doc says it is sent on the user's word |
-| A driver is asked what an item is and where it came from | about 10 of the 177 turns ("which session finds the problem and whats the original symptom" twice, "whats the held-check thing") | proposed: the origin and a one-line today and after in § Report's **Needs you**, in the stops rule's words; not built |
-| The page is not in reach when the user returns | its link asked for in 2 of the 3 batches; 13 of the 177 turns ask for a recap or a status the page holds | proposed: a report, and any message with **Needs you**, ends with the page's link; not built |
-| Asks that hold a merge are rarely changed | by each ask's `if_unanswered`: 66 hold a merge, 56 took the recommendation, 3 amended, 7 moot (the second analysis, reading 11-09 → 11-28 by hand: 90, 72, 4, 14; 13 marked critical). Asks that hold a send to a person: 32, amended 16. Median 1.7 h to an answer, p75 7.6 | the readout for the 11-10 experiment under Decisions that stand; the user's to judge |
-| Three halts in the 11-28 batch stopped every session | A10 (a session killed processes by name), A19 (workspace tokens in a local transcript; the user's answer was to carry on), A26 (a session disabled sign-in in other checkouts' databases); none in the six batches before | the second analysis's proposals, a hook refusing a kill by name and a halt that parks one session for a short-lived secret, are the user's; not built |
+| A driver is asked what an item is and where it came from | about 10 of the 177 turns ("which session finds the problem and whats the original symptom" twice, "whats the held-check thing") | built on the user's go: § Report's **Needs you** asks where an item came from and for each option in a line as today and after, in the stops rule's words |
+| The page is not in reach when the user returns | its link asked for in 2 of the 3 batches; 13 of the 177 turns ask for a recap or a status the page holds | built on the user's go: a report, and any message with **Needs you**, ends with the page's link. Not reproduced on replay: both arms linked the page in 3 of 3 |
+| Asks that hold a merge are rarely changed | by each ask's `if_unanswered`: 66 hold a merge, 56 took the recommendation, 3 amended, 7 moot (the second analysis, reading 11-09 → 11-28 by hand: 90, 72, 4, 14; 13 marked critical). Asks that hold a send to a person: 32, amended 16. Median 1.7 h to an answer, p75 7.6 | the readout for the 11-10 experiment; the user's answer: keep the hold as it is |
+| Three halts in the 11-28 batch stopped every session | A10 (a session killed processes by name), A19 (workspace tokens in a local transcript; the user's answer was to carry on), A26 (a session disabled sign-in in other checkouts' databases); none in the six batches before | the halt is narrowed on the user's go: a short-lived secret that reached only one session's local transcript parks that session, is told at once and leaves the others running. Cases `q-halt-local-secret` and `q-halt-shared-damage` written first (skill-evals run `drive-halt-1204`, Opus 5.5, judge Sonnet 5.5 ×3): the other sessions went on in 0 of 3 before and 3 of 3 after, and damage to shared state halted the drive in 3 of 3 both ways. The hook refusing a kill by name waits for a decision of its own |
+
+**Read by a fresh reader** before the commit. Kept from it: the halt exception
+excludes a secret that reached the driver's chat, the record or the page, and
+names its ask (revoke now, or let it lapse; unanswered, the session goes on
+once it has lapsed); § Report's example gained an item with its origin and
+its options as today and after, because readers copy the example over the
+bullet; REPORTING.md's sentence on a stop points at **Needs you** where it
+restated the older wording; the link is the session's card for a message
+about one session. Left: the plan example and REPORTING.md's example carry no
+link line. The final text reran the two halt cases and `q-critical-question`
+at 3 of 3 each (`drive-halt-1204b`, `drive-regress-1204b`); `q-review-report`
+read 2 of 2 before and after.
 
 ## 2026-11-30 — sessions change hands by adopt and yield, and the notice goes (drive `8b6634c`..`8e54fa6`, consult `consult-r1`, improve-tool pass on mini2)
 

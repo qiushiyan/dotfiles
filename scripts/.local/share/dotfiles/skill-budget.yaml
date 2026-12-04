@@ -127,7 +127,15 @@ skills:
   # 12-04, later: the next-milestone bullet puts the recap first, keeps the sequence doc
   # out of the shared main checkout and skips the rewrite when the planned milestone is
   # picked, after a second analysis found the first wording wrong on both (+41 total)
-  drive-session: {body: 2967, total: 12211}
+  # 12-04, on the user's go: a short-lived secret in one session's local transcript parks
+  # that session where it halted the drive (replay drive-halt-1204: the others went on in
+  # 3 of 3 against 0 of 3, and shared damage still halted in 3 of 3); Needs you says where
+  # an item came from; a message with Needs you ends with the page's link (+83 body and total)
+  # 12-04, a fresh reader's findings on those edits: the report's example shows an item
+  # with its origin and options as today and after, since readers copy the example; the
+  # halt exception names its ask and excludes a secret that reached the chat or the page
+  # (+111 body, +110 total)
+  drive-session: {body: 3161, total: 12404}
   # raised 2026-11-05: MAINTAIN.md, the recurring maintenance pass over a tool, which
   # sessions had assembled by hand in five waves since 09-29 (tabtype/EVIDENCE.md), and
   # the body's one-line route to it
