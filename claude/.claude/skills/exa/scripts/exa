@@ -1,0 +1,157 @@
+#!/usr/bin/env python3
+"""Web search, short answers, comparison tables and page text from Exa.
+
+The key is EXA_API_KEY, from the environment or ~/.secrets.shared.
+"""
+import argparse
+import json
+import os
+import subprocess
+import sys
+import urllib.error
+import urllib.request
+
+API = "https://api.exa.ai"
+FIRST_PARTY = ("Prefer each product's own documentation, changelog or announcement "
+               "over third-party guides.")
+MAX_COLUMNS = 9  # Exa allows 10 schema properties, and the row list is one
+
+
+class ExaError(Exception):
+    pass
+
+
+def api_key():
+    key = os.environ.get("EXA_API_KEY")
+    if not key:  # a session started before the key was added does not have it
+        key = subprocess.run(
+            ["zsh", "-fc", '[[ -r ~/.secrets.shared ]] && source ~/.secrets.shared >/dev/null 2>&1; '
+                           'print -r -- "${EXA_API_KEY-}"'],
+            capture_output=True, text=True).stdout.strip()
+    if not key:
+        raise ExaError("no EXA_API_KEY in the environment or ~/.secrets.shared. "
+                       "The user has to add it; use WebSearch meanwhile.")
+    return key
+
+
+def post(path, body):
+    req = urllib.request.Request(
+        API + path, data=json.dumps(body).encode(),
+        headers={"x-api-key": api_key(), "content-type": "application/json",
+                 "user-agent": "exa-skill"})
+    try:
+        with urllib.request.urlopen(req, timeout=120) as r:
+            return json.load(r)
+    except urllib.error.HTTPError as e:
+        text = e.read().decode(errors="replace")
+        try:
+            text = json.loads(text)["error"]
+        except (ValueError, KeyError, TypeError):
+            text = text[:300]
+        raise ExaError(f"Exa refused the request (HTTP {e.code}): {text}")
+    except (urllib.error.URLError, TimeoutError) as e:
+        raise ExaError(f"could not reach Exa: {getattr(e, 'reason', e)}")
+
+
+def answer(a):
+    r = post("/answer", {"query": a.question})
+    out = [r["answer"], "", "Sources:"]
+    out += [f"[{i}] {c['url']}" for i, c in enumerate(r.get("citations", []), 1)]
+    return "\n".join(out)
+
+
+def search(a):
+    body = {"query": a.query, "numResults": a.num, "contents": {"highlights": True}}
+    if a.domain:
+        body["includeDomains"] = a.domain
+    if a.since:
+        body["startPublishedDate"] = a.since
+    results = post("/search", body)["results"]
+    if not results:
+        return "No results. Describe the page you want in a sentence, or drop a filter."
+    out = []
+    for i, r in enumerate(results, 1):
+        date = (r.get("publishedDate") or "")[:10]
+        out.append(f"{i}. {r.get('title') or 'untitled'}{f' ({date})' if date else ''}\n{r['url']}\n"
+                   + "\n".join(r.get("highlights") or []))
+    return "\n\n".join(out)
+
+
+def table(a):
+    if len(a.columns) > MAX_COLUMNS:
+        raise ExaError(f"{len(a.columns)} columns, and Exa takes at most {MAX_COLUMNS}. Split the question.")
+    props = {c: {"type": "string", "description": "at most 25 words; 'unknown' if no source says"}
+             for c in a.columns}
+    props[a.columns[0]]["description"] = "the name alone"
+    r = post("/search", {
+        "query": a.question, "type": "deep", "systemPrompt": FIRST_PARTY,
+        "outputSchema": {"type": "object", "required": ["rows"], "properties": {"rows": {
+            "type": "array",
+            "items": {"type": "object", "required": a.columns, "properties": props}}}}})
+    output = r.get("output") or {}
+    rows = (output.get("content") or {}).get("rows")
+    if not rows:
+        return "No rows came back. Name the things to compare in the question."
+    sources = {}
+    for g in output.get("grounding", []):
+        urls = sources.setdefault(g["field"].split(".")[0], [])
+        urls += [c["url"] for c in g["citations"] if c["url"] not in urls]
+    out = []
+    for i, row in enumerate(rows):
+        lines = [f"## {row.get(a.columns[0], '')}"]
+        lines += [f"- {c}: {row.get(c, 'unknown')}" for c in a.columns[1:]]
+        lines.append("- sources: " + (" ".join(sources.get(f"rows[{i}]", [])[:4]) or "none given"))
+        out.append("\n".join(lines))
+    return "\n\n".join(out)
+
+
+def read(a):
+    r = post("/contents", {"urls": a.urls, "text": {"maxCharacters": a.max_chars}})
+    out = []
+    for p in r.get("results", []):
+        text = p.get("text") or ""
+        cut = f"[only the first {a.max_chars} characters; --max-chars gets more]\n" if len(text) >= a.max_chars else ""
+        out.append(f"# {p.get('title') or 'untitled'}\n{p['url']}\n{cut}\n{text}")
+    failed = [s for s in r.get("statuses", []) if s.get("status") == "error"]
+    out += [f"{s['id']}: Exa cannot read this page ({(s.get('error') or {}).get('tag', 'unknown')})" for s in failed]
+    if failed and not r.get("results"):
+        raise ExaError("\n".join(out))
+    return "\n\n".join(out)
+
+
+def parser():
+    p = argparse.ArgumentParser(prog="exa", description=__doc__,
+                                formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = p.add_subparsers(dest="command", required=True)
+    s = sub.add_parser("answer", help="a short written answer with its sources")
+    s.add_argument("question")
+    s.set_defaults(run=answer)
+    s = sub.add_parser("search", help="ranked pages with the passages that match")
+    s.add_argument("query", help="a sentence describing the page you want")
+    s.add_argument("-n", "--num", type=int, default=5, help="results (default 5)")
+    s.add_argument("--domain", action="append", help="only this domain; repeatable")
+    s.add_argument("--since", metavar="YYYY-MM-DD", help="published on or after")
+    s.set_defaults(run=search)
+    s = sub.add_parser("table", help="research a comparison and return it row by row, with sources")
+    s.add_argument("question", help="what to compare, naming each thing")
+    s.add_argument("columns", nargs="+", metavar="column", help="the first column is the row's name")
+    s.set_defaults(run=table)
+    s = sub.add_parser("read", help="the text of pages you have the URL of")
+    s.add_argument("urls", nargs="+", metavar="url")
+    s.add_argument("--max-chars", type=int, default=20000, help="per page (default 20000)")
+    s.set_defaults(run=read)
+    return p
+
+
+def main(argv=None):
+    a = parser().parse_args(argv)
+    try:
+        print(a.run(a))
+    except ExaError as e:
+        print(f"exa: {e}", file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
