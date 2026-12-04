@@ -4,7 +4,9 @@ Claude maintains the bundled artifact skills and their supporting files.
 `claude/.claude/settings.json` owns the selection: artifact design and
 diagramming are model-invocable; dataviz and deep-research are
 user-invocable only. The other bundled skills have explicit `off` overrides.
-Built-in prompt commands and doctor remain manual-only, matching their
+`/ship` and `/steward` are off through `CLAUDE_CODE_DISABLE_SHIP=1` in the
+settings' `env`, which turns off both: planlab's `pl-pr` and `pl-land` do
+that work. Built-in prompt commands and doctor remain manual-only, matching their
 availability under the global kill switch.
 
 `slides`, `whiteboard` and `design` stay off although the Artifact types they
@@ -53,15 +55,19 @@ global settings also cut what this setup never uses:
   `disableWorkflows` removes `Workflow` (about 23K characters) with every
   workflow command, and `feedbackDrafts: "off"` removes `SendFeedback`.
   `ListAgents` is denied beside `SendMessage`, since it only finds sessions
-  to message.
+  to message. `Agent(<type>)` in the deny list drops that agent type from the
+  listing (`Agent(Plan)`, with plan mode's tools denied too).
 - **Kept on purpose:** `ScheduleWakeup` is the fallback heartbeat while
   background agents run; denying it left sessions inventing their own waits
   (`lessons/.config/lessons/agent-tooling/usage-lessons.md`). The Artifact
   tool and Remote Control stay on, though the Artifact tool is the largest
-  definition a request carries (about 39K characters) and only a bare deny
-  removes it.
+  definition a request carries (about 39K characters); a bare deny or
+  `enableArtifact: false` removes it. The `statusline-setup` agent stays
+  because `/statusline` works by starting it: an agent type has no
+  user-only mode, and denying it breaks the command. The built-in easel
+  mod's chart tool stays too; `/config` turns automatic charts off.
 - **claude.ai skills:** `syncClaudeAiSkills: false` keeps the account's
-  claude.ai skills (office formats, desktop browser and computer use, a second
+  claude.ai skills (office formats, desktop browser and computer use,
   `skill-creator`) out of every session, and `syncClaudeAiPlugins: false` does
   the same for plugins. At launch Claude Code moves copies already synced into
   `claude/.claude/skills/.trash/`, which Git ignores and Codex skips as a
@@ -87,7 +93,9 @@ Each file's `"subtype":"init"` line lists `tools`, `skills` and
 and include slash-only ones, so what the model sees comes from the session's
 transcript (`<session_id>.jsonl` under the account's `projects/`): its
 `skill_listing` attachment, and its `api-request-shape` record, which holds
-every tool definition and so its size.
+every tool definition and so its size. Skills that need an interactive
+workspace, such as `/ship` and `/steward`, are absent from a `-p` session's
+lists; check those in an interactive one.
 `~/.claude/cache/changelog.md` names new tools and the setting that turns
 each off. Overrides for names an upgrade stopped shipping stay: they cost
 nothing and hold if the name returns. Unlisted names default to `on`; there

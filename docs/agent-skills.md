@@ -74,13 +74,12 @@ engine update and why.
   procedure; `docs/skill-customizations.md` owns what to preserve.
 - **Externally linked skills** (a symlinked folder in `ls -l
   claude/.claude/skills`): the link's owner updates skill and engine together
-  — `terminal-browser upgrade` for the app's skill, the owning `~/dev`
-  project's release or install for the rest. Preserve the link. A tracked
+  — the owning `~/dev` project's release or install. Preserve the link. A tracked
   link into a `~/dev` project is relative to the skills directory, so it
   resolves under either machine's home; the owning project's `make skills`
-  writes it that way. terminal-browser's link is untracked and gitignored
-  instead: its own setup rewrites it as an absolute path at every upgrade,
-  so each machine that has the app keeps its own.
+  writes it that way. terminal-browser's skill is unwanted, but its own
+  `setup` and `upgrade` write the link back as an absolute path, so the path
+  stays gitignored and its `off` override keeps a rewritten link hidden.
 - **gh:** Homebrew owns the CLI on each machine (`brew upgrade gh`, run on
   every machine). The skill teaches `gh event listen` for waiting on a pull
   request's reviews, merge or CI without polling. It needs GitHub's Event
@@ -91,10 +90,8 @@ engine update and why.
   itself alone. **To watch:** each upgrade pass reruns that command. Once it lists
   subscriptions, try a one-shot listener on a real pull request, and if it
   holds up, find where our own tools still poll for pull request state.
-- **Engines inside the skill:** Archify (probe: `node bin/archify.mjs doctor`
-  from its directory), `skill-creator` and `keep-codex-fast` ship their
-  helpers in the skill directory, and `find-docs` runs `npx ctx7@latest`, so
-  the skill update is the whole upgrade.
+- **Engines inside the skill:** `find-docs` runs `npx ctx7@latest`, so the
+  skill update is the whole upgrade.
 - **agent-browser:** one global installation, owned by pnpm. The managed
   `SKILL.md` is a discovery stub; the installed CLI serves the working guides
   (`agent-browser skills get core`), so upgrading the stub alone updates

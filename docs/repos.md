@@ -22,8 +22,8 @@ installed into this repository's packages, so a change to one often brings
 along a skill or doc here.
 
 - **brief:** carries work between sessions; it indexes the briefs under
-  `~/dev/.handoffs/<project>/`. The handoff, consult, review and archify
-  skills here call it, and `zsh/` completes its arguments.
+  `~/dev/.handoffs/<project>/`. The handoff, consult and review skills
+  here call it, and `zsh/` completes its arguments.
 - **drive:** the commands a driver (a chat bot or a Claude Code session)
   uses to run Claude Code sessions in Rex. The `drive-session` skill here
   relies on drive's messages (`CLAUDE.md` § Cross-package features).
