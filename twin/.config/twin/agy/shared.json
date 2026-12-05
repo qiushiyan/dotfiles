@@ -7,5 +7,10 @@
   "showTips": false,
   "showFeedbackSurvey": false,
   "editorMode": "vim",
-  "vimInsertFirst": true
+  "vimInsertFirst": true,
+  "statusLine": {
+    "type": "command",
+    "command": "~/.local/bin/agy-statusline",
+    "stack_with_default": true
+  }
 }

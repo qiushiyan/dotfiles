@@ -1,0 +1,146 @@
+#!/bin/bash
+#
+# agy-statusline — Antigravity CLI (agy) custom status line, stacked under the
+# built-in bar (stack_with_default: true). Matches the first row of Claude
+# Code's statusline (claude/.claude/commands/statusline-command.sh): compact
+# workspace path (with worktree indicator), git branch, severity-colored
+# context percentage, and git status counts, using the active terminal theme.
+
+set -u
+
+IFS= read -r -d '' input
+
+# Single jq call. The directory comes LAST so a path with spaces survives
+# read's whitespace splitting intact. Prefer agy's used_percentage; fall back
+# to current_usage / context_window_size when absent, and 0 before the first
+# model response.
+read -r PERCENT_USED TERM_WIDTH CURRENT_DIR <<< "$(printf '%s' "$input" | jq -r '
+  (.context_window // {}) as $ctx |
+  (if ($ctx.used_percentage | type) == "number" then
+    ($ctx.used_percentage | round | if . < 0 then 0 else . end)
+  elif (($ctx.context_window_size // 0) > 0) and ($ctx.current_usage != null) then
+    ($ctx.current_usage as $u |
+      ((($u.input_tokens // 0) + ($u.output_tokens // 0) +
+        ($u.cache_read_input_tokens // 0) + ($u.cache_creation_input_tokens // 0)) * 100 /
+       $ctx.context_window_size) | floor)
+  else
+    0
+  end) as $pct |
+  ((.terminal_width // 0) | if type == "number" then floor else 0 end) as $cols |
+  (.workspace.current_dir // .cwd // "") as $dir |
+  "\($pct) \($cols) \($dir)"
+' 2>/dev/null)"
+
+if [ -z "$CURRENT_DIR" ]; then
+    echo "agy-statusline: invalid input" >&2
+    exit 1
+fi
+case "$PERCENT_USED" in
+    ''|*[!0-9]*) PERCENT_USED=0 ;;
+esac
+case "$TERM_WIDTH" in
+    ''|*[!0-9]*) TERM_WIDTH=0 ;;
+esac
+
+# Run the three git readers in parallel, matching Claude Code's statusline.
+exec 3< <(git -C "$CURRENT_DIR" rev-parse --path-format=absolute --git-dir --git-common-dir --show-toplevel 2>/dev/null)
+exec 4< <(git -C "$CURRENT_DIR" --no-optional-locks status -b --porcelain 2>/dev/null)
+exec 5< <(git -C "$CURRENT_DIR" --no-optional-locks diff HEAD --numstat 2>/dev/null)
+
+# Resolve the active theme file-first so running agy sessions track theme-set
+# switches on the next render, sharing Claude Code's palette.
+THEME=""
+[ -r "$HOME/.config/terminal-theme" ] && read -r THEME < "$HOME/.config/terminal-theme"
+THEME="${THEME:-${TERMINAL_THEME:-gruber_darker}}"
+
+PALETTE="${AGY_STATUSLINE_PALETTE:-$HOME/.claude/commands/statusline-palette.sh}"
+CYAN=""; GREEN=""; YELLOW=""; RED=""; PINK=""; LAVENDER=""; RESET=""
+if [ -r "$PALETTE" ]; then
+    # shellcheck source=/dev/null
+    if ! . "$PALETTE"; then
+        echo "agy-statusline: unknown theme '$THEME'" >&2
+        THEME=gruber_darker
+        # shellcheck source=/dev/null
+        . "$PALETTE"
+    fi
+    RESET=$'\033[0m'
+fi
+
+# Compact display path: linked worktrees resolve to their main checkout and
+# wear nf-fa-clone (U+F24D), ~/dev is implicit, and the rest of $HOME is ~.
+GIT_DIR=""; GIT_COMMON=""; TOPLEVEL=""
+{ read -r GIT_DIR; read -r GIT_COMMON; read -r TOPLEVEL; } <&3; exec 3<&-
+DISPLAY_PATH="$CURRENT_DIR"; DISPLAY_PATH_LINKED=""
+DISPLAY_PATH_LIB="${AGY_STATUSLINE_DISPLAY_PATH:-$HOME/.config/tmux/scripts/lib/display-path.sh}"
+# shellcheck source=/dev/null
+[ -r "$DISPLAY_PATH_LIB" ] && . "$DISPLAY_PATH_LIB" &&
+    display_path "$CURRENT_DIR" "$HOME" "$GIT_DIR" "$GIT_COMMON" "$TOPLEVEL"
+DISPLAY_DIR="$DISPLAY_PATH"
+[ -n "$DISPLAY_PATH_LINKED" ] && DISPLAY_DIR=$'\xef\x89\x8d '"$DISPLAY_PATH"
+
+# Semantic context display — numeric percentage, colored by severity.
+if [ "$PERCENT_USED" -lt 50 ]; then
+    CTX_DISPLAY="${GREEN}${PERCENT_USED}%${RESET}"; CTX_PLAIN="${PERCENT_USED}%"
+elif [ "$PERCENT_USED" -lt 75 ]; then
+    CTX_DISPLAY="${YELLOW}${PERCENT_USED}%${RESET}"; CTX_PLAIN="${PERCENT_USED}%"
+elif [ "$PERCENT_USED" -lt 90 ]; then
+    CTX_DISPLAY="${YELLOW}ctx:high ${PERCENT_USED}%${RESET}"; CTX_PLAIN="ctx:high ${PERCENT_USED}%"
+else
+    CTX_DISPLAY="${RED}⚠ ctx:${PERCENT_USED}%${RESET}"; CTX_PLAIN="⚠ ctx:${PERCENT_USED}%"
+fi
+
+# Branch and working-tree counts off the readers started above.
+BRANCH=""; GIT_STATUS=""; GIT_PLAIN=""
+STAGED=0; UNTRACKED=0; DIFF_ADDED=0; DIFF_REMOVED=0
+if IFS= read -r line <&4; then
+    BRANCH=${line#'## '}; BRANCH=${BRANCH%%...*}
+    BRANCH=${BRANCH#No commits yet on }
+    while IFS= read -r line; do
+        case "$line" in [MADRC]*) STAGED=$((STAGED+1)) ;; '??'*) UNTRACKED=$((UNTRACKED+1)) ;; esac
+    done <&4
+    while read -r a d _; do
+        case "$a" in ''|*[!0-9]*) ;; *) DIFF_ADDED=$((DIFF_ADDED+a)) ;; esac
+        case "$d" in ''|*[!0-9]*) ;; *) DIFF_REMOVED=$((DIFF_REMOVED+d)) ;; esac
+    done <&5
+    [ "$STAGED" -gt 0 ] && { GIT_STATUS="${GIT_STATUS}${GREEN}+${STAGED}${RESET} "; GIT_PLAIN="${GIT_PLAIN}+${STAGED} "; }
+    if [ "$DIFF_ADDED" -gt 0 ] || [ "$DIFF_REMOVED" -gt 0 ]; then
+        GIT_STATUS="${GIT_STATUS}${GREEN}+${DIFF_ADDED}${RESET} ${RED}-${DIFF_REMOVED}${RESET} "
+        GIT_PLAIN="${GIT_PLAIN}+${DIFF_ADDED} -${DIFF_REMOVED} "
+    fi
+    [ "$UNTRACKED" -gt 0 ] && { GIT_STATUS="${GIT_STATUS}?${UNTRACKED} "; GIT_PLAIN="${GIT_PLAIN}?${UNTRACKED} "; }
+    GIT_STATUS="${GIT_STATUS% }"; GIT_PLAIN="${GIT_PLAIN% }"
+fi
+exec 4<&- 5<&-
+
+# Greedy-wrap segments to terminal_width (falling back to $COLUMNS).
+SEG_COLORED=(); SEG_PLAIN=()
+add_seg() { [ -n "$2" ] && { SEG_COLORED+=("$1"); SEG_PLAIN+=("$2"); }; }
+
+SEP=" | "; SEPLEN=3
+COLS="$TERM_WIDTH"
+[ "$COLS" -le 0 ] && COLS="${COLUMNS:-0}"
+OUT=""
+end_row() {
+    local n=${#SEG_PLAIN[@]} i line="" linelen=0 seglen
+    [ "$n" -gt 0 ] || return 0
+    for ((i=0; i<n; i++)); do
+        seglen=${#SEG_PLAIN[i]}
+        if [ -z "$line" ]; then
+            line="${SEG_COLORED[i]}"; linelen=$seglen
+        elif [ "$COLS" -le 0 ] || [ $(( linelen + SEPLEN + seglen )) -le "$COLS" ]; then
+            line="${line}${SEP}${SEG_COLORED[i]}"; linelen=$(( linelen + SEPLEN + seglen ))
+        else
+            OUT="${OUT:+$OUT$'\n'}${line}"; line="${SEG_COLORED[i]}"; linelen=$seglen
+        fi
+    done
+    OUT="${OUT:+$OUT$'\n'}${line}"
+    SEG_COLORED=(); SEG_PLAIN=()
+}
+
+add_seg "${LAVENDER}${DISPLAY_DIR}${RESET}" "$DISPLAY_DIR"
+add_seg "${PINK}${BRANCH}${RESET}" "$BRANCH"
+add_seg "$CTX_DISPLAY" "$CTX_PLAIN"
+add_seg "$GIT_STATUS" "$GIT_PLAIN"
+end_row
+
+printf '%s' "$OUT"

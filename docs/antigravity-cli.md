@@ -50,13 +50,22 @@ is removed from the file, so `agy`'s default returns. `twin`'s
 Two traps:
 
 - **Set only values that differ from agy's defaults.** `agy` deletes a key
-  left at its default, and a missing owned key reads as a local edit.
+  left at its default, and a missing owned key reads as a local edit. For
+  `statusLine`, `agy` drops `"padding": 0` and writes `"type": ""` when
+  `"type"` is omitted, so the fixed point is `type`, `command`, and
+  `stack_with_default`.
 - **Effort is part of the model's name.** `agy` 1.5.10 rejects an `effort`
   key (`--settings: unknown setting "effort"`), so the source sets
   `"model": "Gemini 4 Neon (High)"`, the user's pick over Neon's XHigh;
   `agy models` lists the names. The command line takes model and effort
   apart (`--model gemini-4-neon --effort high`) and never reads the
   settings' effort, so a command that names the model names the effort too.
+
+The tracked `statusLine` runs `~/.local/bin/agy-statusline` stacked beneath
+`agy`'s built-in bar (`stack_with_default: true`), reusing Claude Code's theme
+palette (`claude/.claude/commands/statusline-palette.sh`) and display path
+helper (`tmux/.config/tmux/scripts/lib/display-path.sh`) for workspace path,
+branch, context percentage, and git status counts.
 
 A change made inside `agy`, `/model` or `/config` on an owned key, is drift
 and stops the next apply:
