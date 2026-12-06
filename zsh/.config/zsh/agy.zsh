@@ -24,3 +24,9 @@ agy() {
   dir=${dir//\"/\\\"}
   command agy --settings "{\"trustedWorkspaces\":[\"$dir\"]}" "$@"
 }
+
+# Explicit Neon launcher; delegates through agy() so folder trust still applies.
+neon() {
+  emulate -L zsh
+  agy --model gemini-4-neon "$@"
+}
