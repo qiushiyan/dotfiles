@@ -594,15 +594,17 @@ failures. `init.lua` only loads them, and its header maps them.
   `rex-chip` and `rexd` take for no name (`test-rex-chip.sh` K12).
 - **Theme:** `rex-theme`, run by `theme-set` on each machine, makes the app
   paint the terminal theme (`docs/theming.md`).
-- **Default file handler (`rex-edit` / `rex-edit-install`):** `rex-edit-install`
-  compiles a tiny AppKit wrapper at `~/Applications/Neovim.app`
-  (`com.qiushi.neovim-open`, declaring imported UTIs for extensions macOS leaves
-  dynamic such as `.lua`, `.go`, `.rs`, `.conf`) and registers it with `duti`
-  for text, Markdown, config and source files. Open Document events call
-  `rex-edit`, which opens Neovim in a new tab of the local Rex session
-  (preferring `rex-lab/here`, selecting the tab on the local unix-socket app
-  client, and bringing `Rex.app` to front) and falls back to a standalone
-  Ghostty window when Rex is not running.
+- **Default file handler (`rex-edit`, `rex-edit-install`):** `rex-edit-install`
+  builds `~/Applications/Neovim.app` and sets macOS default file handlers via
+  `duti` on each desk machine (`mac`, `mini2`; `--status` verifies) so Finder
+  and `open` open text, Markdown, config and source files in a new Rex tab
+  through `rex-edit`, falling back to a standalone Ghostty window when Rex is
+  closed. Two traps stay pinned in the tools: macOS refuses `dyn.*` UTIs with
+  `-50`, so `Neovim.app` declares `UTImportedTypeDeclarations` for extensions
+  macOS leaves dynamic (and waits briefly for `lsregister`/`duti` to commit
+  asynchronously through `lsd`); and `ghostty/.config/ghostty/config` sets
+  `wait-after-command = true`, so the fallback passes
+  `--wait-after-command=false` beside `-e` so `:q` closes the window.
 
 It reaches into other packages, which is where a change to them can break it:
 the Claude hooks in `claude/.claude/settings.json` (each guarded by

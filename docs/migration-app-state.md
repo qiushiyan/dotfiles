@@ -60,6 +60,11 @@ checkbox. Just be aware of the categories:
   /System/Library/PrivateFrameworks/SystemAdministration.framework/Resources/activateSettings -u
   ```
   ctrl+space then switches the input source once per press.
+- **Default text and Markdown handler (`Neovim.app`)**: Launch Services
+  handlers are per-machine system state; run `rex-edit-install` on each desk
+  Mac (`rex-edit-install --status` verifies) to build
+  `~/Applications/Neovim.app` and bind text, Markdown, config and source files
+  through `duti` (`docs/rex.md` § What the lab builds).
 
 ### 5d. Sync app state from the old Mac
 
