@@ -1,0 +1,223 @@
+#!/usr/bin/env bash
+# rex-edit [FILE...]: open FILE(s) in Neovim, in a new tab of the local Rex
+# session when Rex.app and its server are running, else in a standalone Ghostty
+# window. A directory opens Neovim on that directory; files sharing a directory
+# share one tab or window, so a Finder multi-selection makes one tab per folder.
+#
+# Session choice on this machine's local Rex server (each candidate is verified
+# against the local server's session list before use):
+#   1. $REX_EDIT_SESSION (explicit override)
+#   2. $REX_SESSION (explicit Rex target)
+#   3. The session holding $REX_BLOCK, when invoked from a local Rex pane
+#   4. The session recorded in ~/.local/state/rex-lab/here
+#   5. The first session attached to this machine's Rex.app client
+#   6. The first session on the local server (or a new one if none exists)
+#
+# Finder reaches this through ~/Applications/Neovim.app (built and registered
+# with duti by rex-edit-install). Can also be invoked directly from a shell.
+set -euo pipefail
+
+if [ -z "${REX_EDIT_KEEP_PATH:-}" ]; then
+  export PATH="$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:$PATH:/usr/bin:/bin:/usr/sbin:/sbin"
+fi
+
+REX_APP=${REX_APP:-/Applications/Rex.app}
+GHOSTTY_APP=${GHOSTTY_APP:-/Applications/Ghostty.app}
+STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/rex-lab"
+
+die() { printf 'rex-edit: %s\n' "$*" >&2; exit 1; }
+
+# Run rex against this machine's local unix-socket server, never a remote
+# REX_SERVER inherited from an enclosing pane, and never autostarting one.
+local_rex() {
+  env -u REX_BLOCK -u REX_SESSION -u REX_SERVER rex --autostart=false "$@"
+}
+
+# Build normalized target paths. Relative paths resolve against caller $PWD;
+# a not-yet-existing file whose parent directory exists is still opened so
+# Neovim can create it.
+paths=()
+for p in "$@"; do
+  if [ -d "$p" ]; then
+    paths+=("$(cd "$p" && pwd)")
+  elif [ -e "$p" ] || [ -L "$p" ]; then
+    paths+=("$(cd "$(dirname "$p")" && pwd)/$(basename "$p")")
+  else
+    parent=$(dirname "$p")
+    if [ -d "$parent" ]; then
+      paths+=("$(cd "$parent" && pwd)/$(basename "$p")")
+    else
+      printf 'rex-edit: no such file or parent directory: %s\n' "$p" >&2
+    fi
+  fi
+done
+
+if [ $# -gt 0 ] && [ ${#paths[@]} -eq 0 ]; then
+  die "nothing to open"
+fi
+
+# Group paths by working directory without breaking on spaces.
+dirs=()
+has_dir() {
+  local needle=$1 item
+  for item in "${dirs[@]+"${dirs[@]}"}"; do
+    [ "$item" = "$needle" ] && return 0
+  done
+  return 1
+}
+
+if [ ${#paths[@]} -eq 0 ]; then
+  dirs+=("$HOME")
+else
+  for p in "${paths[@]}"; do
+    d=$p
+    [ -d "$p" ] || d=$(dirname "$p")
+    has_dir "$d" || dirs+=("$d")
+  done
+fi
+
+# Collect files belonging to directory $1 into the global array `group`, and
+# compute a safe, bounded tab/window label in `label`.
+build_group() {
+  local d=$1 p base extra
+  group=()
+  if [ ${#paths[@]} -eq 0 ]; then
+    label="nvim"
+    return
+  fi
+  for p in "${paths[@]}"; do
+    if [ -d "$p" ]; then
+      [ "$p" = "$d" ] && group+=("$p")
+    elif [ "$(dirname "$p")" = "$d" ]; then
+      group+=("$p")
+    fi
+  done
+  base=$(basename "${group[0]:-$d}")
+  if [ ${#group[@]} -gt 1 ]; then
+    extra=$(( ${#group[@]} - 1 ))
+    label="${base} (+${extra})"
+  else
+    label=$base
+  fi
+  # Guard against Cobra parsing a filename starting with '-' as a flag.
+  [[ $label == -* ]] && label="nvim: $label"
+  if [ ${#label} -gt 100 ]; then
+    label="${label:0:97}..."
+  fi
+}
+
+session_exists() {
+  local sessions_json=$1 candidate=$2
+  [ -n "$candidate" ] || return 1
+  printf '%s' "$sessions_json" | jq -e --arg id "$candidate" \
+    'any(.sessions[]?; .session_id == $id)' >/dev/null 2>&1
+}
+
+pick_local_session() {
+  local clients_json=$1 sessions_json=$2 app_id=$3 cand=""
+
+  for cand in "${REX_EDIT_SESSION:-}" "${REX_SESSION:-}"; do
+    if session_exists "$sessions_json" "$cand"; then
+      printf '%s\n' "$cand"
+      return 0
+    fi
+  done
+
+  if [ -n "${REX_BLOCK:-}" ] && { [ -z "${REX_SERVER:-}" ] || [[ "$REX_SERVER" == unix://* ]]; }; then
+    cand=$(env -u REX_SERVER rex --autostart=false --timeout 2s whoami --json 2>/dev/null \
+      | jq -r '.session_id // empty' 2>/dev/null || true)
+    if session_exists "$sessions_json" "$cand"; then
+      printf '%s\n' "$cand"
+      return 0
+    fi
+  fi
+
+  if [ -r "$STATE_DIR/here" ]; then
+    read -r cand _ < "$STATE_DIR/here" || true
+    if session_exists "$sessions_json" "$cand"; then
+      printf '%s\n' "$cand"
+      return 0
+    fi
+  fi
+
+  cand=$(printf '%s' "$clients_json" | jq -r --arg app "$app_id" '
+    [.clients[]? | select(.client_id == $app) | .session_ids[]?][0] // empty' 2>/dev/null || true)
+  if session_exists "$sessions_json" "$cand"; then
+    printf '%s\n' "$cand"
+    return 0
+  fi
+
+  cand=$(printf '%s' "$sessions_json" | jq -r '.sessions[0].session_id // empty' 2>/dev/null || true)
+  if [ -n "$cand" ]; then
+    printf '%s\n' "$cand"
+    return 0
+  fi
+
+  local_rex --timeout 3s new --json 2>/dev/null | jq -r '.session_id // empty' 2>/dev/null || true
+}
+
+open_in_rex() {
+  [ -d "$REX_APP" ] || return 1
+  command -v rex >/dev/null 2>&1 || return 1
+  command -v jq >/dev/null 2>&1 || return 1
+  pgrep -qf '/Rex\.app/Contents/MacOS/Rex$' 2>/dev/null || return 1
+
+  local clients_json app sessions_json sid d win_json last_wid=""
+  clients_json=$(local_rex --timeout 2s client ls --json 2>/dev/null) || return 1
+  app=$(printf '%s' "$clients_json" | jq -r '
+    [.clients[]? | select(.info.kind? == "app" and .principal.transport? == "unix")
+     | .client_id][0] // empty' 2>/dev/null || true)
+  [ -n "$app" ] || return 1
+
+  sessions_json=$(local_rex --timeout 2s ls --json 2>/dev/null) || return 1
+  sid=$(pick_local_session "$clients_json" "$sessions_json" "$app")
+  [ -n "$sid" ] || return 1
+
+  for d in "${dirs[@]}"; do
+    build_group "$d"
+    # --shell none avoids login(1) wrapping the pane; /bin/zsh -c sources
+    # ~/.zshenv (full toolchain PATH + UTF-8 locale) without loading ~/.zshrc,
+    # and `exec nvim` leaves nvim as the direct foreground process so Rex
+    # keybinds (ctrl+h/j/k/l) pass through and :q closes the tab cleanly.
+    if [ ${#group[@]} -gt 0 ]; then
+      win_json=$(local_rex --timeout 5s window new -s "$sid" -c "$d" --shell none --json "$label" -- \
+        /bin/zsh -c 'exec nvim -- "$@"' _ "${group[@]}" 2>/dev/null) || return 1
+    else
+      win_json=$(local_rex --timeout 5s window new -s "$sid" -c "$d" --shell none --json "$label" -- \
+        /bin/zsh -c 'exec nvim' 2>/dev/null) || return 1
+    fi
+    last_wid=$(printf '%s' "$win_json" | jq -r '.window_id // empty' 2>/dev/null || true)
+  done
+
+  if [ -n "$last_wid" ]; then
+    local_rex --timeout 2s -C "$app" "do" session.select "session_id=$sid" "window_id=$last_wid" >/dev/null 2>&1 || true
+  else
+    local_rex --timeout 2s -C "$app" "do" session.select "session_id=$sid" >/dev/null 2>&1 || true
+  fi
+  open -a "$REX_APP"
+}
+
+open_in_ghostty() {
+  [ -d "$GHOSTTY_APP" ] || die "neither Rex nor Ghostty ($GHOSTTY_APP) is available"
+  local d
+  for d in "${dirs[@]}"; do
+    build_group "$d"
+    # -e forces quit-after-last-window-closed=true; --wait-after-command=false
+    # overrides ghostty/config so :q closes the standalone window immediately.
+    if [ ${#group[@]} -gt 0 ]; then
+      open -na "$GHOSTTY_APP" --args \
+        --working-directory="$d" \
+        --wait-after-command=false \
+        --title="$label" \
+        -e /bin/zsh -c 'exec nvim -- "$@"' _ "${group[@]}"
+    else
+      open -na "$GHOSTTY_APP" --args \
+        --working-directory="$d" \
+        --wait-after-command=false \
+        --title="$label" \
+        -e /bin/zsh -c 'exec nvim'
+    fi
+  done
+}
+
+open_in_rex || open_in_ghostty

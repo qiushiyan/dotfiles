@@ -1,0 +1,318 @@
+#!/usr/bin/env bash
+# rex-edit-install: build ~/Applications/Neovim.app and set it as the macOS
+# default "Open With" handler (via duti) for plain text, Markdown, config, and
+# source code files.
+#
+# Neovim.app is a tiny native AppKit binary (LSUIElement, no Dock icon, no
+# Automation prompt) that receives macOS Open Documents events and delegates
+# them to ~/.local/bin/rex-edit — which opens Neovim in a new tab of the local
+# Rex session, or in a standalone Ghostty window if Rex is not running.
+#
+# Usage:
+#   rex-edit-install             build Neovim.app, register it, and apply duti
+#   rex-edit-install --app-only  build and register Neovim.app without duti
+#   rex-edit-install --status    verify Neovim.app and all extension defaults
+set -euo pipefail
+
+if [ -z "${REX_EDIT_KEEP_PATH:-}" ]; then
+  export PATH="$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:$PATH:/usr/bin:/bin:/usr/sbin:/sbin"
+fi
+
+BUNDLE_ID=com.qiushi.neovim-open
+APP=${REX_EDIT_APP:-"$HOME/Applications/Neovim.app"}
+LAUNCHER=${REX_EDIT_LAUNCHER:-"$HOME/.local/bin/rex-edit"}
+LSREGISTER=${REX_EDIT_LSREGISTER:-/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister}
+
+UTIS=(
+  public.plain-text
+  public.source-code
+  net.daringfireball.markdown
+  public.json
+  public.yaml
+  public.toml
+  public.shell-script
+  public.zsh-script
+  public.bash-script
+  public.python-script
+  public.ruby-script
+  com.netscape.javascript-source
+  com.microsoft.typescript
+  org.iso.sql
+  com.apple.log
+  com.microsoft.ini
+)
+
+# Extensions macOS has no built-in declared UTI for (they otherwise resolve to
+# dyn.* UTIs, which LSSetDefaultRoleHandlerForContentType refuses with -50).
+# Importing them here gives Launch Services a real UTI conforming to plain text.
+IMPORTED_EXTS=(jsonc jsonl conf env lua go rs jsx cjs vim)
+
+EXTENSIONS=(
+  md markdown
+  txt text
+  json jsonc jsonl
+  yaml yml toml conf cfg ini env log
+  sh zsh bash
+  lua py go rs ts tsx js jsx mjs cjs rb sql vim
+)
+
+die() { printf 'rex-edit-install: %s\n' "$*" >&2; exit 1; }
+
+usage() {
+  cat <<'EOF'
+usage: rex-edit-install [--app-only | --status | -h]
+EOF
+}
+
+mode=install
+case ${1:-} in
+  "") ;;
+  --app-only) mode=app-only ;;
+  --status) mode=status ;;
+  -h|--help) usage; exit 0 ;;
+  *) usage >&2; exit 2 ;;
+esac
+
+check_status() {
+  local rc=0 ext got
+  if [ -x "$APP/Contents/MacOS/NeovimOpen" ]; then
+    printf 'app: ok (%s)\n' "$APP"
+  else
+    printf 'app: missing (%s)\n' "$APP"
+    rc=1
+  fi
+  command -v duti >/dev/null 2>&1 || die "duti is not installed (brew install duti)"
+  for ext in "${EXTENSIONS[@]}"; do
+    got=$(duti -x "$ext" 2>/dev/null | sed -n '3p' || true)
+    if [ "$got" = "$BUNDLE_ID" ]; then
+      printf '  ok   .%-10s -> %s\n' "$ext" "$got"
+    else
+      printf '  MISS .%-10s -> %s (expected %s)\n' "$ext" "${got:-(none)}" "$BUNDLE_ID"
+      rc=1
+    fi
+  done
+  return "$rc"
+}
+
+if [ "$mode" = status ]; then
+  check_status
+  exit $?
+fi
+
+[ -x "$LAUNCHER" ] || die "rex-edit not executable at $LAUNCHER (run make restow first)"
+command -v swiftc >/dev/null 2>&1 || die "swiftc not found (install Xcode Command Line Tools)"
+if [ "$mode" = install ]; then
+  command -v duti >/dev/null 2>&1 || die "duti not found (brew install duti)"
+fi
+
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+
+cat > "$tmp/main.swift" <<'SWIFT'
+import AppKit
+import Foundation
+
+final class OpenDelegate: NSObject, NSApplicationDelegate {
+    private let launcher: String
+    private var handledOpen = false
+    private var inFlight = 0
+    private var quitWorkItem: DispatchWorkItem?
+
+    override init() {
+        self.launcher = ProcessInfo.processInfo.environment["REX_EDIT_LAUNCHER"]
+            ?? FileManager.default.homeDirectoryForCurrentUser
+                .appendingPathComponent(".local/bin/rex-edit").path
+        super.init()
+    }
+
+    private func scheduleQuit(after delay: TimeInterval = 0.1) {
+        quitWorkItem?.cancel()
+        let item = DispatchWorkItem {
+            if self.inFlight == 0 {
+                NSApp.terminate(nil)
+            }
+        }
+        quitWorkItem = item
+        DispatchQueue.main.asyncAfter(deadline: .now() + delay, execute: item)
+    }
+
+    private func runLauncher(paths: [String]) {
+        quitWorkItem?.cancel()
+        inFlight += 1
+        DispatchQueue.global(qos: .userInitiated).async {
+            let proc = Process()
+            proc.executableURL = URL(fileURLWithPath: self.launcher)
+            proc.arguments = paths
+            proc.standardInput = FileHandle.nullDevice
+            proc.standardOutput = FileHandle.nullDevice
+            proc.standardError = FileHandle.nullDevice
+            do {
+                try proc.run()
+                proc.waitUntilExit()
+            } catch {
+                // Best-effort helper; nothing interactive to display.
+            }
+            DispatchQueue.main.async {
+                self.inFlight -= 1
+                if self.inFlight == 0 {
+                    self.scheduleQuit()
+                }
+            }
+        }
+    }
+
+    func application(_ application: NSApplication, open urls: [URL]) {
+        handledOpen = true
+        let paths = urls.filter(\.isFileURL).map(\.path)
+        if paths.isEmpty {
+            scheduleQuit()
+            return
+        }
+        runLauncher(paths: paths)
+    }
+
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        // Wait briefly for Launch Services to deliver application(_:open:) when
+        // launched via a document double-click; if none arrives, open empty nvim.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) {
+            if !self.handledOpen {
+                self.runLauncher(paths: [])
+            }
+        }
+    }
+}
+
+let app = NSApplication.shared
+app.setActivationPolicy(.accessory)
+let delegate = OpenDelegate()
+app.delegate = delegate
+app.run()
+SWIFT
+
+swiftc -O -framework AppKit "$tmp/main.swift" -o "$tmp/NeovimOpen"
+
+imported_plist=""
+for ext in "${IMPORTED_EXTS[@]}"; do
+  imported_plist+="    <dict>
+      <key>UTTypeIdentifier</key>
+      <string>${BUNDLE_ID}.ext.${ext}</string>
+      <key>UTTypeDescription</key>
+      <string>${ext} text file</string>
+      <key>UTTypeConformsTo</key>
+      <array>
+        <string>public.plain-text</string>
+        <string>public.source-code</string>
+      </array>
+      <key>UTTypeTagSpecification</key>
+      <dict>
+        <key>public.filename-extension</key>
+        <array>
+          <string>${ext}</string>
+        </array>
+      </dict>
+    </dict>
+"
+done
+
+cat > "$tmp/Info.plist" <<PLIST
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>CFBundleDevelopmentRegion</key>
+  <string>en</string>
+  <key>CFBundleDisplayName</key>
+  <string>Neovim</string>
+  <key>CFBundleExecutable</key>
+  <string>NeovimOpen</string>
+  <key>CFBundleIdentifier</key>
+  <string>${BUNDLE_ID}</string>
+  <key>CFBundleInfoDictionaryVersion</key>
+  <string>6.0</string>
+  <key>CFBundleName</key>
+  <string>Neovim</string>
+  <key>CFBundlePackageType</key>
+  <string>APPL</string>
+  <key>CFBundleShortVersionString</key>
+  <string>1.0</string>
+  <key>CFBundleVersion</key>
+  <string>1</string>
+  <key>LSMinimumSystemVersion</key>
+  <string>13.0</string>
+  <key>LSUIElement</key>
+  <true/>
+  <key>CFBundleDocumentTypes</key>
+  <array>
+    <dict>
+      <key>CFBundleTypeName</key>
+      <string>Text, Markdown, and Source Code</string>
+      <key>CFBundleTypeRole</key>
+      <string>Editor</string>
+      <key>LSHandlerRank</key>
+      <string>Alternate</string>
+      <key>LSItemContentTypes</key>
+      <array>
+        <string>public.plain-text</string>
+        <string>public.text</string>
+        <string>public.source-code</string>
+        <string>net.daringfireball.markdown</string>
+        <string>public.data</string>
+      </array>
+    </dict>
+  </array>
+  <key>UTImportedTypeDeclarations</key>
+  <array>
+${imported_plist}  </array>
+</dict>
+</plist>
+PLIST
+
+mkdir -p "$(dirname "$APP")"
+stage=$(mktemp -d "$(dirname "$APP")/.neovim-app.XXXXXX")
+mkdir -p "$stage/Contents/MacOS"
+cp "$tmp/NeovimOpen" "$stage/Contents/MacOS/NeovimOpen"
+chmod 755 "$stage/Contents/MacOS/NeovimOpen"
+cp "$tmp/Info.plist" "$stage/Contents/Info.plist"
+codesign --force --sign - "$stage" >/dev/null 2>&1 || die "codesign failed for $stage"
+
+rm -rf "$APP"
+mv "$stage" "$APP"
+
+# Clean up any legacy RexEdit.app bundle when installing to the default path.
+if [ -z "${REX_EDIT_APP:-}" ] && [ -d "$HOME/Applications/RexEdit.app" ]; then
+  [ -x "$LSREGISTER" ] && "$LSREGISTER" -u "$HOME/Applications/RexEdit.app" >/dev/null 2>&1 || true
+  rm -rf "$HOME/Applications/RexEdit.app"
+fi
+
+if [ -x "$LSREGISTER" ]; then
+  "$LSREGISTER" -f "$APP" >/dev/null 2>&1 || true
+fi
+
+printf 'built %s (%s)\n' "$APP" "$BUNDLE_ID"
+
+if [ "$mode" = app-only ]; then
+  exit 0
+fi
+
+# Give Launch Services a brief beat to index the bundle's UTImportedTypeDeclarations
+# before setting default handlers, then apply all UTIs and extensions in one pass.
+sleep 0.5
+: > "$tmp/duti.conf"
+for uti in "${UTIS[@]}"; do
+  printf '%s\t%s\tall\n' "$BUNDLE_ID" "$uti" >> "$tmp/duti.conf"
+done
+for ext in "${EXTENSIONS[@]}"; do
+  printf '%s\t.%s\tall\n' "$BUNDLE_ID" "$ext" >> "$tmp/duti.conf"
+done
+duti "$tmp/duti.conf" || die "duti failed to apply defaults"
+
+# Launch Services commits LSHandlers asynchronously via lsd/cfprefsd; wait up to
+# ~2s for all extensions to reflect the new default before printing status.
+for _ in 1 2 3 4 5 6; do
+  if check_status >/dev/null 2>&1; then
+    break
+  fi
+  sleep 0.3
+done
+
+check_status
