@@ -262,6 +262,11 @@ the other machines' sessions beside its own in one sidebar.
   `read_state` reads the lab's state there, `copy` copies on the app's
   machine; `rexkit.shell`'s `bin` names a tool for a pane by the pane host's
   `$HOME`.
+- **Those calls speak the app's API revision, not the host's.** The laptop's
+  app on 1.0.1-preview.1 reaches the minis on revision 34, so a method newer
+  than that fails there with "needs API revision" while it works on the
+  host's own app; `prompt_jump` uses the terminal's `write`, not `input`
+  (revision 35), for that reason.
 - **Ctrl+V is the app's paste, except to Neovim.** Elsewhere it is Cmd+V
   (§ Protocols that carry agent work). Neovim pastes an image itself
   (img-clip: a file under `/tmp/img-clip`, and in Markdown its link), so
@@ -661,7 +666,8 @@ the Claude hooks in `claude/.claude/settings.json` (each guarded by
 in `nvim/.config/nvim/lua/config/autocmds.lua`, the clipboard gate and the
 Rex mark in `nvim/.config/nvim/lua/config/options.lua`, img-clip's
 insert-mode paste in `nvim/.config/nvim/lua/plugins/img-clip.lua`, the Rex route in
-`scripts/.local/bin/toclip`, and `~/.config/rex` as a real directory
+`scripts/.local/bin/toclip`, the jump mod's `alt+j` that `cmd+j` writes
+(`claude/.claude/mods/jump`), and `~/.config/rex` as a real directory
 (`docs/stow-layout.md`).
 
 ## Keys
@@ -689,7 +695,8 @@ every binding. The shape:
   (§ Several machines), `cmd+up/down` send `ctrl+home`/`ctrl+end` to the pane,
   `ctrl+shift+up/down` every tab in sidebar order
   across sessions and hosts, `shift+up/down` move the tab, ⌘⇧S the steps
-  sidecar; the app's own ⌘. for Activity.
+  sidecar, `cmd+j` in a Claude Code pane the list of your prompts (the jump
+  mod, `docs/claude-mods.md`); the app's own ⌘. for Activity.
 - **Hyper never reaches a terminal.** Caps Lock is Hyper through Karabiner,
   and Raycast takes the Hyper chords it has hotkeys for before Rex sees them.
   Rex passes any other one to the pane, where Caps+Z arrived as ctrl+z and

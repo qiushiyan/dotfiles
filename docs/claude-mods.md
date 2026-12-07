@@ -63,6 +63,19 @@ list: `claude --plugin-dir ~/.claude/mods/<name>`.
   session has edits.** A mod's pane is then not visible, while the engine
   still reports it shown. A mod's always-on surface is the band, and a command
   that opens a pane also prints its content.
+- **A `ui.key` hook has 50 ms to answer**, `$` calls included; past that the
+  key goes on to the composer, where an ↑ recalls an old prompt. A hook that
+  needs a read works from one made ahead and answers at once.
+- **Keys that reach the terminal in one read raise no `ui.key`.** A sender
+  sends one key per write, or a single key such as `alt+j`.
+- **A mod moves the conversation only from the person's input.**
+  `$.ui.scroll` to a transcript row is refused ("not person-initiated") unless
+  called before a `ui.key` hook answers, or from a press or command; a timer
+  or a watcher cannot.
+- **The fullscreen view draws only the message rows near the viewport,** so a
+  `UserMessage` render hook never sees most of a long or resumed session.
+  `$.session.messages` lists them; its `uuid` is the row's `requestId`, which
+  `$.ui.scroll` reaches whether or not the row was drawn.
 
 ## Checks
 
@@ -142,6 +155,24 @@ the worktree at once.
 - **A failure is reported and nothing is forced:** no usable branch from the
   fork, a `gwt` refusal, or a refused move each print what happened and what
   to type.
+
+## jump
+
+`claude/.claude/mods/jump` lists the person's own prompts in the band above
+the composer: `ctrl+x j` or `alt+j` opens it, Rex's `cmd+j` sends `alt+j`
+(`docs/rex.md` § Keys). ↑↓ scroll the conversation to each prompt as the
+cursor moves, typing filters, Enter stays, Esc returns to the bottom.
+
+- **The band, driven from the prompt's keys, over a pane or Rex's palette.**
+  A pane loses the keyboard while the composer holds a draft, and Rex's
+  palette can only scroll on Enter, since each scroll needs a key the mod
+  answers; the band follows the cursor and leaves the draft alone.
+- **Prompts are addressed by message uuid,** never by counting transcript
+  mode's `{`, which also stops on interrupt rows.
+- **Read ahead, at load and as each main turn starts and ends,** so opening
+  scrolls inside the key's 50 ms; a fresh read lands in the open list after.
+- **A prompt before a compaction can be out of the view;** the list says so
+  when its scroll is refused.
 
 ## themes
 
