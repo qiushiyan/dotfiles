@@ -1,0 +1,32 @@
+# Shared global rules across coding agent harnesses.
+# Canonical plain-Markdown files live in `source_dir`; `skill-sync` projects
+# them into each harness and `skill-sync --check` fails on drift:
+#   - `symlink_dir`: one relative symlink per selected rule file (live immediately)
+#   - `file`: concatenated plain Markdown; when the file carries
+#     `<!-- BEGIN skill-sync generated rules -->` / `<!-- END skill-sync generated rules -->`,
+#     only that block is replaced so a harness-local tail stays intact.
+source_dir: agents/.agents/rules
+targets:
+  claude:
+    symlink_dir: claude/.claude/rules
+    rules:
+      - context7.md
+      - docs.md
+      - scoping.md
+      - stops.md
+      - worktrees.md
+  agy:
+    file: agy/.gemini/config/AGENTS.md
+    rules:
+      - context7.md
+      - docs.md
+      - scoping.md
+      - stops.md
+      - worktrees.md
+  codex:
+    file: codex/.codex/AGENTS.md
+    rules:
+      - context7.md
+      - docs.md
+      - scoping.md
+      - snapshot.md

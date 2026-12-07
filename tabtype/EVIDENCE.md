@@ -1014,9 +1014,16 @@ pass's.
 
 **Open comparisons.**
 1. Complexity pushback after 12-03. Predicate: by-hand turns matching
-   `overfit|over-?engineer|too (much|many|complex|complicated|heavy)|simpl(er|ify)|overkill`.
-   Baseline: mini2, 50 of 421 sessions, 10-05 → 12-04. Reverse: no fall over
-   the next 300 sessions means the paragraph is not what a design turn reads.
+   `overfit|over-?engineer|too (much|many|complex|complicated|heavy)|simpl(er|ify)|overkill`,
+   excluding doc-simplification asks matching
+   `(sync|simplify|untangle|clean).{0,35}docs?|docs?.{0,25}(simplif|untangle)`.
+   Baseline (all 3 machines, human Claude turns 10-05 → 12-03T16:17Z): 72 of
+   1,412 sessions (5.1%; raw mini2 baseline was 50 of 421). Interim reading
+   12-03T16:17Z → 12-07 (4 days, n=89 human Claude sessions across 3 machines):
+   5 of 89 non-doc (5.6%; 5 of 10 raw mini2 hits were `"simplify the docs"`
+   passes), 0 of 25 code-editing sessions reported compatibility kept, and `agy`
+   had 0 global rules (now wired via `agy/.gemini/config/AGENTS.md`). Still
+   open: reverse if no fall over ~300 sessions.
 2. "Ambitious" retyped beside "next milestone" after 12-03. Baseline: 8 of
    the 40 sessions say it in the same turn. Still typed means the always-loaded line does not
    reach that turn, and the key should say it.

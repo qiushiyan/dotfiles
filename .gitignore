@@ -39,6 +39,20 @@ claude/.agents/*
 !claude/.agents/skills
 !claude/.agents/.skill-lock.json
 
+# === Neutral global agent rules (agents/.agents/) ===
+# ~/.agents is a real directory; only rules/ is linked from here.
+agents/.agents/*
+!agents/.agents/rules/
+
+# === Antigravity CLI (agy/.gemini/) ===
+# ~/.gemini and ~/.gemini/config are real directories (Makefile REAL_DIRS):
+# agy writes conversations, history, caches, MCP config, and settings under
+# ~/.gemini/. Only config/AGENTS.md is tracked here.
+agy/.gemini/*
+!agy/.gemini/config/
+agy/.gemini/config/*
+!agy/.gemini/config/AGENTS.md
+
 # === Codex CLI (codex/.codex/) ===
 # ~/.codex is a real directory (like ~/.claude); only config is symlinked in
 # from here, so Codex's runtime state — sqlite DBs (logs ~160 MB), session

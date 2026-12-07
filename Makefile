@@ -19,7 +19,8 @@ PACKAGES := $(filter-out vpn-private/ docs/ references/ node_modules/ $(OTHER_LA
 # exist on any lived-in Mac but not on a fresh one, where installers then write
 # into the clone: uv's Pythons and Claude Code's versions under ~/.local/share,
 # brew services' plists under ~/Library/LaunchAgents.
-REAL_DIRS := $(HOME)/.claude $(HOME)/.codex $(HOME)/.agents $(HOME)/.config/lazygit $(HOME)/.config/rex \
+REAL_DIRS := $(HOME)/.claude $(HOME)/.codex $(HOME)/.agents $(HOME)/.gemini $(HOME)/.gemini/config \
+	$(HOME)/.config/lazygit $(HOME)/.config/rex \
 	$(HOME)/.local/bin $(HOME)/.local/share $(HOME)/Library/LaunchAgents
 
 install: ## Stow all packages

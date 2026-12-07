@@ -155,18 +155,22 @@ case_fresh_home_keeps_runtime_dirs_real() {
   h="$tmp/home"
   # ~/Library exists in every macOS home; ~/.local need not.
   mkdir -p "$h/.config" "$h/Library" "$h/dotfiles/scripts/.local/share/dotfiles" "$h/dotfiles/scripts/.local/bin" \
-    "$h/dotfiles/launchd-mini2/Library/LaunchAgents" "$h/dotfiles/claude/.claude"
+    "$h/dotfiles/launchd-mini2/Library/LaunchAgents" "$h/dotfiles/claude/.claude" \
+    "$h/dotfiles/agents/.agents/rules" "$h/dotfiles/agy/.gemini/config"
   print mini2 > "$h/.config/machine"
   : > "$h/dotfiles/scripts/.local/share/dotfiles/data"
   : > "$h/dotfiles/scripts/.local/bin/tool"
   : > "$h/dotfiles/launchd-mini2/Library/LaunchAgents/agent.plist"
   : > "$h/dotfiles/claude/.claude/settings.json"
+  : > "$h/dotfiles/agents/.agents/rules/scoping.md"
+  : > "$h/dotfiles/agy/.gemini/config/AGENTS.md"
   HOME="$h" make -s -f "$DOT/Makefile" -C "$h/dotfiles" install >/dev/null 2>&1 || { print "make install failed"; rc=1 }
   # Resolved, so a linked parent counts as a link too.
-  for d in .local/bin .local/share Library/LaunchAgents .claude; do
+  for d in .local/bin .local/share Library/LaunchAgents .claude .agents .gemini .gemini/config; do
     [[ -d "$h/$d" && "$h/$d" == "${${:-$h/$d}:A}" ]] || { print "~/$d is not a real directory"; rc=1 }
   done
   [[ -L "$h/Library/LaunchAgents/agent.plist" ]] || { print "the agent plist was not linked"; rc=1 }
+  [[ -L "$h/.gemini/config/AGENTS.md" ]] || { print "agy AGENTS.md was not linked"; rc=1 }
   [[ -n "$tmp" && -d "$tmp" ]] && rm -rf -- "$tmp"
   return $rc
 }

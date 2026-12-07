@@ -82,7 +82,7 @@ Pi follows `~/.config/terminal-theme` through `scripts/.local/bin/pi-theme`
 `web-search.json`, sessions, caches, installed packages, and the generated
 `themes/terminal.json`. Nothing is stowed
 into it, which is why it is not in the Makefile's `REAL_DIRS`, and `twin` does
-not carry it between machines — the same boundary as `~/.gemini`
-(`docs/antigravity-cli.md` § What stays out of the repository). Any future
+not carry it between machines — the same boundary as `~/.gemini`'s runtime state
+(`docs/antigravity-cli.md` § Global rules and what stays out of the repository). Any future
 package that links a file under `~/.pi/agent/` must add `~/.pi` and
 `~/.pi/agent` to `REAL_DIRS` first (`docs/stow-layout.md`).

@@ -4,8 +4,9 @@
 # dependencies = ["ruamel.yaml==0.18.16"]
 # ///
 """Synchronize Codex skill visibility and invocation policies, hold the skills
-this repository owns and its lessons to their size budget, and copy broadcast documents from
-this repository into other checkouts."""
+this repository owns and its lessons to their size budget, project shared global
+rules across harnesses, and copy broadcast documents from this repository into
+other checkouts."""
 
 import argparse
 from copy import deepcopy
@@ -26,18 +27,23 @@ from ruamel.yaml.error import YAMLError
 
 FIELD = "allow_implicit_invocation"
 MANIFEST = "scripts/.local/share/dotfiles/documents.yaml"
+RULES_MANIFEST = "scripts/.local/share/dotfiles/rules.yaml"
 SKILL_POLICY = "scripts/.local/share/dotfiles/skill-policy.yaml"
 SKILL_BUDGET = "scripts/.local/share/dotfiles/skill-budget.yaml"
 SKILL_LOCK = "claude/.agents/.skill-lock.json"
 BLOCK_START = "# BEGIN skill-sync generated exclusions"
 BLOCK_END = "# END skill-sync generated exclusions"
+RULES_BLOCK_START = "<!-- BEGIN skill-sync generated rules -->"
+RULES_BLOCK_END = "<!-- END skill-sync generated rules -->"
 
 
 @dataclass
 class Change:
     before: bytes | None  # None: the destination does not exist yet
-    after: bytes
+    after: bytes | None
     external: bool
+    symlink: str | None = None
+    delete: bool = False
 
 
 def yaml_parser():
@@ -310,6 +316,107 @@ def plan_documents(manifest, repo, reserved):
     return changes, len(sources), skipped
 
 
+def render_rule_block(body, manifest_rel, source_rel):
+    header = (
+        f"<!-- Generated from {manifest_rel}; edit {source_rel}/*.md and run skill-sync. -->"
+    )
+    return f"{RULES_BLOCK_START}\n{header}\n\n{body}\n{RULES_BLOCK_END}"
+
+
+def plan_rules(manifest, repo, reserved):
+    """Project canonical plain-Markdown global rules into each harness target."""
+    data = mapping(manifest.read_text(), manifest)
+    if set(data) != {"source_dir", "targets"} or not isinstance(data["targets"], CommentedMap) or not data["targets"]:
+        raise ValueError(f"{manifest}: expected source_dir and non-empty targets mapping")
+    source_rel = relative_inside(data["source_dir"], "source_dir", manifest)
+    source_dir = (repo / source_rel).resolve()
+    if not source_dir.is_dir() or not source_dir.is_relative_to(repo):
+        raise ValueError(f"{source_dir}: source_dir must be a directory inside {repo}")
+    manifest_rel = manifest.relative_to(repo).as_posix() if manifest.is_relative_to(repo) else str(manifest)
+    changes = {}
+    outputs = set(reserved)
+    rule_cache = {}
+    for name, target in data["targets"].items():
+        if not isinstance(target, CommentedMap):
+            raise ValueError(f"{manifest}: target {name!r} must be a mapping")
+        keys = set(target)
+        if "rules" not in keys or not (keys - {"rules"} in ({"file"}, {"symlink_dir"})):
+            raise ValueError(f"{manifest}: target {name!r} needs rules and exactly one of file or symlink_dir")
+        rules = target["rules"]
+        if not isinstance(rules, CommentedSeq) or not rules or len(set(rules)) != len(rules):
+            raise ValueError(f"{manifest}: target {name!r} rules must be a non-empty list of unique filenames")
+        sources = []
+        for rule in rules:
+            if not isinstance(rule, str) or "/" in rule or "\\" in rule or not rule.endswith(".md"):
+                raise ValueError(f"{manifest}: target {name!r} rule {rule!r} must be a .md filename")
+            src = (source_dir / rule).resolve()
+            if not src.is_file() or src.parent != source_dir:
+                raise ValueError(f"{src}: rule file missing from {source_dir}")
+            if src not in rule_cache:
+                rule_cache[src] = src.read_text().strip()
+            sources.append((rule, src))
+        if "file" in target:
+            dest_rel = relative_inside(target["file"], "file", manifest)
+            dest = repo / dest_rel
+            if dest.is_symlink():
+                raise ValueError(f"{dest}: rule file destination is a symlink")
+            if dest.exists() and not dest.is_file():
+                raise ValueError(f"{dest}: rule file destination is not a file")
+            resolved = dest.parent.resolve() / dest.name
+            if not resolved.is_relative_to(repo):
+                raise ValueError(f"{dest}: destination resolves outside {repo}")
+            if resolved in outputs:
+                raise ValueError(f"{resolved}: written by more than one sync job")
+            outputs.add(resolved)
+            body = "\n\n".join(rule_cache[src] for _, src in sources)
+            before = resolved.read_bytes() if resolved.exists() else None
+            if before is not None and (RULES_BLOCK_START in before.decode() or RULES_BLOCK_END in before.decode()):
+                text = before.decode()
+                if text.count(RULES_BLOCK_START) != 1 or text.count(RULES_BLOCK_END) != 1:
+                    raise ValueError(f"{resolved}: malformed skill-sync rules block")
+                start = text.index(RULES_BLOCK_START)
+                end = text.index(RULES_BLOCK_END) + len(RULES_BLOCK_END)
+                if end <= start:
+                    raise ValueError(f"{resolved}: malformed skill-sync rules block")
+                block = render_rule_block(body, manifest_rel, source_rel.as_posix())
+                after = (text[:start] + block + text[end:]).encode()
+            else:
+                header = (
+                    f"<!-- Generated by skill-sync from {manifest_rel} — "
+                    f"edit {source_rel.as_posix()}/*.md and run skill-sync. -->"
+                )
+                after = f"{header}\n\n{body}\n".encode()
+            if before != after:
+                changes[resolved] = Change(before, after, False)
+        else:
+            dir_rel = relative_inside(target["symlink_dir"], "symlink_dir", manifest)
+            dest_dir = repo / dir_rel
+            if dest_dir.is_symlink() or (dest_dir.exists() and not dest_dir.is_dir()):
+                raise ValueError(f"{dest_dir}: symlink_dir must be a real directory")
+            resolved_dir = dest_dir.resolve()
+            if not resolved_dir.is_relative_to(repo):
+                raise ValueError(f"{dest_dir}: symlink_dir resolves outside {repo}")
+            wanted = set()
+            for rule, src in sources:
+                wanted.add(rule)
+                link_path = resolved_dir / rule
+                if link_path in outputs:
+                    raise ValueError(f"{link_path}: written by more than one sync job")
+                outputs.add(link_path)
+                rel_target = os.path.relpath(src, resolved_dir)
+                if link_path.is_symlink() and os.readlink(link_path) == rel_target:
+                    continue
+                changes[link_path] = Change(None, None, False, symlink=rel_target)
+            if resolved_dir.is_dir():
+                for existing in sorted(resolved_dir.iterdir()):
+                    if existing.name.endswith(".md") and existing.name not in wanted:
+                        if existing in outputs:
+                            raise ValueError(f"{existing}: written by more than one sync job")
+                        outputs.add(existing)
+                        changes[existing] = Change(None, None, False, delete=True)
+    return changes, len(data["targets"]), outputs
+
+
 LOGS = {"DESIGN.md", "EVIDENCE.md", "LESSONS.md"}  # a skill's records, not text a session reads to act
 
 
@@ -443,6 +550,19 @@ def write_atomic(path, content):
             os.unlink(temporary)
 
 
+def symlink_atomic(path, target):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fd, temporary = tempfile.mkstemp(prefix=".skill-sync-", dir=path.parent)
+    os.close(fd)
+    os.unlink(temporary)
+    try:
+        os.symlink(target, temporary)
+        os.replace(temporary, path)
+    finally:
+        if os.path.lexists(temporary):
+            os.unlink(temporary)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, epilog=(
         "Requires uv (dependencies are cached). Exit: 0 synchronized, "
@@ -469,16 +589,24 @@ def main():
         "hold owned skills and the lessons tree to their recorded sizes, lowering a record as it shrinks; "
         f"defaults to {SKILL_BUDGET} on an unscoped run."
     ))
+    parser.add_argument("--rules", type=Path, metavar="MANIFEST", help=(
+        "project canonical global rules into each harness target; "
+        f"defaults to {RULES_MANIFEST} on an unscoped run."
+    ))
     args = parser.parse_args()
     repo = Path(__file__).resolve().parents[3]
     scoped = (args.skills_dir is not None or args.documents is not None
-              or args.policy is not None or args.budget is not None)
+              or args.policy is not None or args.budget is not None
+              or args.rules is not None)
     # planlab-skills: the operator's Planlab-only skills, which the Planlab overlay
     # links into its sessions (docs/planlab.md); held to the same budgets.
     default_roots = [repo / "claude/.claude/skills", repo / ".claude/skills",
                      repo / "scripts/.local/share/dotfiles/planlab-skills"]
     roots = args.skills_dir or ([] if scoped and args.policy is None else default_roots)
     manifest = args.documents or (None if scoped else repo / MANIFEST)
+    rules = args.rules or (None if scoped else repo / RULES_MANIFEST)
+    if rules is not None and args.rules is None and not rules.exists():
+        rules = None
     policy = args.policy or (None if scoped else repo / SKILL_POLICY)
     if policy is not None and args.policy is None and not policy.exists():
         policy = None
@@ -516,6 +644,10 @@ def main():
             changes.update(budget_changes)
             budgeted = "owned skills budgeted" if lessons is None else f"owned skills and {lessons} lessons budgeted"
             summaries.append((count, budgeted, len(budget_changes), "budget files"))
+        if rules is not None:
+            rule_changes, count, outputs = plan_rules(rules.expanduser().resolve(strict=True), repo, outputs)
+            changes.update(rule_changes)
+            summaries.append((count, "rule targets checked", len(rule_changes), "rule files"))
         if manifest is not None:
             doc_changes, count, skipped = plan_documents(manifest.expanduser().resolve(strict=True), repo, outputs)
             changes.update(doc_changes)
@@ -523,12 +655,21 @@ def main():
                 print(f"skipped {root}: checkout absent")
             summaries.append((count, "documents checked", len(doc_changes), "copies"))
         for path, change in changes.items():
-            if not args.check:
-                current = path.read_bytes() if path.exists() else None
-                if current != change.before:
-                    raise ValueError(f"{path}: changed during scan; rerun skill-sync")
-                write_atomic(path, change.after)
-            verb = "would update" if args.check else "updated"
+            if change.delete:
+                if not args.check:
+                    path.unlink()
+                verb = "would remove" if args.check else "removed"
+            elif change.symlink is not None:
+                if not args.check:
+                    symlink_atomic(path, change.symlink)
+                verb = "would link" if args.check else "linked"
+            else:
+                if not args.check:
+                    current = path.read_bytes() if path.exists() else None
+                    if current != change.before:
+                        raise ValueError(f"{path}: changed during scan; rerun skill-sync")
+                    write_atomic(path, change.after)
+                verb = "would update" if args.check else "updated"
             note = ""
             if change.external:
                 runtime = Path.home() / ".codex/skills/.system"

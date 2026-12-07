@@ -30,8 +30,9 @@ unlinked: `scripts/` lists `bootstrap.sh` and `list-secrets.sh`, which run as
 
 ## Directories that must stay real
 
-`~/.claude`, `~/.codex`, `~/.agents`, `~/.config/lazygit` and `~/.config/rex`
-are listed in `REAL_DIRS` in the Makefile. `make install` / `make restow` `mkdir -p` them *before* running
+`~/.claude`, `~/.codex`, `~/.agents`, `~/.gemini`, `~/.gemini/config`,
+`~/.config/lazygit` and `~/.config/rex` are listed in `REAL_DIRS` in the
+Makefile. `make install` / `make restow` `mkdir -p` them *before* running
 `stow`. That ordering is the enforcement: Stow folds a package into an existing
 directory, but links the whole directory when it is absent. `~/.local/bin`,
 `~/.local/share` and `~/Library/LaunchAgents` are listed too: every lived-in

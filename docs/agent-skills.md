@@ -111,19 +111,30 @@ agent-browser --version
 type -a agent-browser
 ```
 
-## Shared procedures and composed skills
+## Shared procedures, global rules, and composed skills
 
-`find-docs` is the upstream source of truth for documentation lookup. Claude's
-`rules/context7.md` and Codex's global `AGENTS.md` contain only pointers to that
-shared skill, so CLI instructions and query guidance update with its body.
-Keep its default invocation enabled; a manual-only override would prevent
-Claude from following the automatic documentation route.
+`find-docs` is the upstream source of truth for documentation lookup;
+`agents/.agents/rules/context7.md` holds only a pointer to it. Keep its default
+invocation enabled; a manual-only override would prevent Claude from following
+the automatic documentation route.
 
-`rules/scoping.md` and `rules/docs.md` are inline rather than pointers,
-because they have to act from the first turn. Codex's global `AGENTS.md`
-(`codex/.codex/AGENTS.md`) carries the same text after the find-docs pointer;
-edit each rule and its copy together. The snapshot rule is off for Claude (see
-`docs/recovery.md` § Local snapshots) but still in Codex's `AGENTS.md`.
+Canonical plain-Markdown global rules live in `agents/.agents/rules/`
+(`context7.md`, `docs.md`, `scoping.md`, `stops.md`, `worktrees.md`,
+`snapshot.md`) and are projected into each harness by `skill-sync` from
+`scripts/.local/share/dotfiles/rules.yaml`:
+
+- **Claude Code:** relative symlinks in `claude/.claude/rules/` (live
+  immediately; `claude/.claude/CLAUDE.md` stays empty). Claude does not load
+  `~/.agents/rules/` natively.
+- **Antigravity CLI (`agy`):** rendered into `agy/.gemini/config/AGENTS.md`.
+- **Codex:** rendered into the marked `<!-- BEGIN/END skill-sync generated rules -->`
+  block at the top of `codex/.codex/AGENTS.md`, preserving its Codex-only
+  Planlab tail below. `snapshot.md` stays enabled for Codex only
+  (`docs/recovery.md` § Local snapshots); `stops.md` and `worktrees.md` are
+  omitted from Codex because it runs mainly as headless envoy voices.
+
+Edit the canonical file in `agents/.agents/rules/`, then run `skill-sync` and
+`skill-sync --check`.
 
 `grill-with-docs` composes `grilling` with `domain-modeling`; the upstream
 `grill-me` alias adds nothing beyond `grilling`, so it is not installed. When

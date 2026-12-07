@@ -311,6 +311,7 @@ class SkillSyncTest(unittest.TestCase):
         root.parent.mkdir(parents=True)
         root.symlink_to(self.root, target_is_directory=True)
         (self.repo / ".claude/skills").mkdir(parents=True)
+        (self.repo / "scripts/.local/share/dotfiles/planlab-skills").mkdir(parents=True)
         original = config.read_bytes()
         self.run_sync()
         self.assertFalse(metadata.exists())
@@ -537,6 +538,55 @@ class SkillSyncTest(unittest.TestCase):
         self.assertEqual((target / "docs/standard.md").read_bytes(), b"A\r\nB\r\n")
         self.assertTrue((target / "docs/empty.md").exists())
         self.run_script(script, "--documents", str(manifest), "--check")
+
+    def test_rules_project_to_symlinks_full_files_and_marked_blocks(self):
+        repo, script = self.repo, self.script
+        rules_dir = repo / "agents/.agents/rules"
+        rules_dir.mkdir(parents=True)
+        (rules_dir / "a.md").write_text("Rule A.\n")
+        (rules_dir / "b.md").write_text("Rule B.\n")
+        claude_dir = repo / "claude/.claude/rules"
+        claude_dir.mkdir(parents=True)
+        # Pre-existing plain file replaced by symlink; stale rule removed.
+        (claude_dir / "a.md").write_text("stale copy\n")
+        (claude_dir / "retired.md").write_text("old\n")
+        codex_file = repo / "codex/.codex/AGENTS.md"
+        codex_file.parent.mkdir(parents=True)
+        codex_file.write_text(
+            "<!-- BEGIN skill-sync generated rules -->\nold\n<!-- END skill-sync generated rules -->\n\n"
+            "Local tail stays.\n"
+        )
+        manifest = repo / "scripts/.local/share/dotfiles/rules.yaml"
+        manifest.write_text(json.dumps({
+            "source_dir": "agents/.agents/rules",
+            "targets": {
+                "claude": {"symlink_dir": "claude/.claude/rules", "rules": ["a.md", "b.md"]},
+                "agy": {"file": "agy/.gemini/config/AGENTS.md", "rules": ["a.md", "b.md"]},
+                "codex": {"file": "codex/.codex/AGENTS.md", "rules": ["a.md"]},
+            },
+        }))
+        self.run_script(script, "--rules", str(manifest), "--check", expected=1)
+        self.assertTrue((claude_dir / "retired.md").exists())
+        self.run_script(script, "--rules", str(manifest))
+        for name in ("a.md", "b.md"):
+            link = claude_dir / name
+            self.assertTrue(link.is_symlink())
+            self.assertEqual(os.readlink(link), f"../../../agents/.agents/rules/{name}")
+        self.assertFalse((claude_dir / "retired.md").exists())
+        agy_text = (repo / "agy/.gemini/config/AGENTS.md").read_text()
+        self.assertIn("Rule A.\n\nRule B.\n", agy_text)
+        codex_text = codex_file.read_text()
+        self.assertIn("Rule A.", codex_text)
+        self.assertNotIn("Rule B.", codex_text)
+        self.assertIn("Local tail stays.\n", codex_text)
+        self.run_script(script, "--rules", str(manifest), "--check")
+        # Editing canonical source causes drift on rendered files until resynced.
+        (rules_dir / "a.md").write_text("Rule A revised.\n")
+        self.run_script(script, "--rules", str(manifest), "--check", expected=1)
+        self.run_script(script, "--rules", str(manifest))
+        self.assertIn("Rule A revised.", codex_file.read_text())
+        self.assertIn("Rule A revised.", (repo / "agy/.gemini/config/AGENTS.md").read_text())
+        self.run_script(script, "--rules", str(manifest), "--check")
 
 
 if __name__ == "__main__":

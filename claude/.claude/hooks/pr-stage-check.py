@@ -1,27 +1,28 @@
 #!/usr/bin/env python3
 """PreToolUse(Bash) hook: stop the first `gh pr create` of a session that has
-run no review round or no verification, once, and say when each one pays.
+no recorded review, verification, or docs step, once, and note what is missing.
 
-In a project listed in PROJECTS a pull request follows a review round and a
-verification where the change needs them, and the session decides which it
-does. When a Bash command run from one of the project's checkouts opens a
-pull request, the hook asks claude-steps what the session has run
-(`claude-steps show <session id> --json`). If the session was read whole
-(`status` is ok) and its `review` or `verify` label has no step, the call is
-refused with a message that says, for each one missing, what it catches and
-when the change needs it, and names the prompt check too when the `prompts`
-label has no step either. A label the view lacks says nothing either way.
+In a project listed in PROJECTS a pull request normally follows review,
+verification, and a docs pass where the change needs them, and the session
+decides which apply. When a Bash command run from one of the project's
+checkouts opens a pull request, the hook asks claude-steps what the session
+has run (`claude-steps show <session id> --json`). If the session was read
+whole (`status` is ok) and its `review`, `verify`, or `docs` label has no step,
+the call is refused once with a short checklist naming only the missing steps
+(plus the prompt check when `prompts` has no step either). A label the view
+lacks says nothing either way.
 
 Advisory. It speaks once per session: a marker file named by the session id,
 under ${XDG_STATE_HOME:-~/.local/state}/claude-hooks/pr-stage-check/, lets
-every later `gh pr create` of that session through, so the second attempt
-passes. The marker holds JSON naming what was missing, so a later pass can
-count the refusals by kind. Whatever it cannot establish passes in silence: a
-payload without a session id or a cwd, no claude-steps on PATH, an answer
-slower than LIMIT seconds or one that is not the JSON `claude-steps show
---help` documents, a view that is partial, unreadable or missing, labels
-without a `review` or a `verify`, and a marker that cannot be written, since a
-refusal it could not remember would repeat.
+every later `gh pr create` of that session through, so retrying the command
+passes immediately (including when steps ran outside the tracked skills or the
+user asked to skip them). The marker holds JSON naming what was missing, so a
+later pass can count the refusals by kind. Whatever it cannot establish passes
+in silence: a payload without a session id or a cwd, no claude-steps on PATH,
+an answer slower than LIMIT seconds or one that is not the JSON `claude-steps
+show --help` documents, a view that is partial, unreadable or missing, labels
+without `review`, `verify`, or `docs`, and a marker that cannot be written,
+since a refusal it could not remember would repeat.
 
 The shell reading is block-dangerous-git.py's lexer, loaded from beside this
 file, so `gh pr create` counts wherever the shell would run it (behind
@@ -40,17 +41,18 @@ import subprocess
 import sys
 
 # One entry per project. The session is in the project when its cwd is one of
-# `checkouts` or below it. `review` and `prompt_check` are the keys of TabType
-# snippets in `file`, which the message prints as it is written here; `verify`
-# is the skill that verifies a branch.
+# `checkouts` or below it. `verify`, `docs`, and `prompt_check` name the skills
+# the session can load directly; `prompt_guide` names the project guide passed
+# alongside `prompt_check`.
 PROJECTS = (
     {
         "name": "Planlab",
         "checkouts": ("~/dev/planlab/main", "~/dev/.worktrees/main"),
-        "review": "review-verify",
-        "prompt_check": "loopy-prompt-check",
         "verify": "pl-verify",
-        "file": "~/dev/planlab/main/.tabtype.toml",
+        "docs": "pl-loopy-handoff",
+        "docs_fallback": "or `update-docs` outside Loopy",
+        "prompt_check": "revise-prompt",
+        "prompt_guide": "docs/loopy/prompting-guide.md",
     },
 )
 
@@ -58,58 +60,52 @@ LIMIT = 5   # seconds claude-steps has to answer
 SESSION_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]*")  # a file name, and never an option
 HERE = os.path.dirname(os.path.realpath(__file__))
 
-# What the opening says has not run, by what is missing. The hook knows only
-# what claude-steps saw load, so it names the skill, not the work.
-NOT_RUN = {
-    ("review", "verify"): "neither a review round with the review skill nor a verification with {verify}",
-    ("review",): "no review round with the review skill",
-    ("verify",): "no verification with {verify}",
+STEP_LABEL = {
+    "review": "review",
+    "verify": "verification",
+    "docs": "docs",
 }
 OPENING = (
-    "This command opens a pull request, and this session has run {not_run}. "
-    "Decide what this change needs before the pull request opens, and say in "
-    "your report what you ran and why you skipped the rest.\n"
+    "Pre-PR check (once per session): no recorded {missing_list} step in this session.\n\n"
 )
-# Each one's text says what it catches that the other does not, and when a
-# change needs it (the evidence is in drive-session/EVIDENCE.md, 2026-11-16).
-WHEN = {
+ITEMS = {
     "review": (
-        "\nA review (the review skill, as `astra full review`) catches what a "
-        "careful reader of the code can: a defect in logic that spans modules, "
-        "behaviour no test pins, and text that no longer matches the code, such "
-        "as a skill or tool description a model reads, a doc, or a claim in the "
-        "pull request. It pays for logic across several modules or a few "
-        "hundred lines, a pattern later code will copy, text a model reads, or "
-        "claims about production. A contained fix whose test fails without it "
-        "rarely needs one.\n"
+        "- Review: `/review` (`astra full review`) — for multi-module logic, "
+        "unpinned behaviour, or model-facing text.\n"
     ),
     "verify": (
-        "\nA verification (the {verify} skill, which drives the change where "
-        "it runs) shows what "
-        "tests cannot reach: how a real model behaves with the new prompt or "
-        "tool, real data's shape and size, the wiring between the app, the "
-        "master and its workers, a restart or deploy in the middle of a run, "
-        "timing on a real clock. Use the cheapest check that answers the "
-        "question: a run with a real model in process often needs no lane, and "
-        "a read of production gives real data's shape and size. When the tests "
-        "already exercise what the change promises, as for a pure function, an "
-        "engine change with its comparison tests, or a refactor that keeps "
-        "behaviour, skip it.\n"
+        "- Verification: `{verify}` skill — when tests cannot reach the real "
+        "runtime, model, or data.\n"
+    ),
+    "docs": (
+        "- Docs: `{docs}` skill ({docs_fallback}) — dedicated doc pass on this "
+        "branch before opening the PR.\n"
     ),
 }
-BOTH = "\nWhen both pay, the `{review}` entry in {file} starts them together.\n"
-CLOSING = (
-    "\nRun what this change needs, fix what it confirms, then run this command "
-    "again. When none of it applies, as for a docs change that makes no new "
-    "claim about the code or a model's behaviour, a step that ran in another "
-    "session, a check you already ran here that answers it, or one the user "
-    "told you to skip, run the command again as it is.\n"
+BOTH = (
+    "\nWhen both review and verification apply, run `/review` in the background "
+    "while verifying with `{verify}`.\n"
 )
 PROMPT_CHECK = (
-    "\nIf the change touches text a model reads (a prompt, a tool's "
-    "description or result, a skill), the `{prompt_check}` entry in {file} "
-    "comes before the pull request too.\n"
+    "\nAlso, if this branch edits prompts, skills, or tool text, run the "
+    "`{prompt_check}` skill (with `{prompt_guide}`) first.\n"
 )
+CLOSING = (
+    "\nRun any step this change still needs, then retry the command. "
+    "If what applies already ran outside the tracked skills, the user asked to "
+    "skip it, or the change does not need it (e.g. a docs-only or trivial fix), "
+    "retry the command as-is — this check only runs once.\n"
+)
+
+
+def format_missing(missing):
+    """Readable list of missing step names, e.g. 'review, verification, or docs'."""
+    names = [STEP_LABEL[name] for name in missing]
+    if len(names) == 1:
+        return names[0]
+    if len(names) == 2:
+        return f"{names[0]} or {names[1]}"
+    return ", ".join(names[:-1]) + f", or {names[-1]}"
 
 
 def project_of(cwd):
@@ -185,13 +181,13 @@ def refusal(payload):
     ).stdout)
     if view["status"] != "ok":
         return None
-    missing = tuple(name for name in ("review", "verify") if has_step(view, name) is False)
+    missing = tuple(name for name in ("review", "verify", "docs") if has_step(view, name) is False)
     if not missing:
         return None
     prompts = has_step(view, "prompts")
-    message = OPENING.format(not_run=NOT_RUN[missing].format(**project))
-    message += "".join(WHEN[name].format(**project) for name in missing)
-    if len(missing) == 2:
+    message = OPENING.format(missing_list=format_missing(missing))
+    message += "".join(ITEMS[name].format(**project) for name in missing)
+    if "review" in missing and "verify" in missing:
         message += BOTH.format(**project)
     if prompts is False:
         message += PROMPT_CHECK.format(**project)

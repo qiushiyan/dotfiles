@@ -61,11 +61,12 @@ typeset -aU PYS=(${commands[python3]} /usr/bin/python3(N))
 
 # What a refusal must tell the session, from the hook's PROJECTS table: the
 # review skill's round when no review ran, the verify skill when no
-# verification ran, the review snippet and its file (which starts both) only
-# when neither ran, and the prompt check's snippet when that has not run
-# either. The message's wording is the hook's own.
-REVIEW='review-verify' FILE='~/dev/planlab/main/.tabtype.toml' PROMPTS='loopy-prompt-check'
-VERIFY='pl-verify' ROUND='astra full review'
+# verification ran, the docs skill when no docs pass ran, the parallel hint
+# only when neither review nor verify ran, and the prompt-check skill when that
+# has not run either. The message's wording is the hook's own.
+PROMPTS='revise-prompt' GUIDE='docs/loopy/prompting-guide.md'
+VERIFY='pl-verify' DOCS='pl-loopy-handoff' ROUND='astra full review'
+BOTH_HINT='in the background while verifying'
 
 pass() { (( PASS++ )) || true; print -r -- "PASS ${1//$'\n'/⏎}" }
 fail() {
@@ -104,26 +105,29 @@ hook() { OUT=$(print -r -- "$2" | env -i $HOOK_ENV "$1" "$HOOK" 2>&1); RC=$? }
 newsid() { SID="prsc-test-$$-$(( ++NSID ))" }
 
 # refused <label> <cwd> <command> [ran ...]: exit 2 with a message that names
-# what did not run, among the review (its snippet and file), the verification
-# (its skill) and the prompt check (its snippet), and nothing that ran; a
-# marker for the session that records what was missing; claude-steps asked.
+# what did not run, among review, verification, docs, and the prompt check, and
+# nothing that ran; a marker for the session that records what was missing;
+# claude-steps asked.
 refused() {
   local label="$1" cwd="$2" cmd="$3" py
   local -a ran=("${@[4,-1]}") missing=()
   (( ${ran[(Ie)review]} )) || missing+=(review)
   (( ${ran[(Ie)verify]} )) || missing+=(verify)
+  (( ${ran[(Ie)docs]} )) || missing+=(docs)
   local want=$(jq -cn '$ARGS.positional' --args $missing)
   for py in $PYS; do
     newsid; hook "$py" "$(payload "$SID" "$cwd" "$cmd")"
     if (( RC != 2 )); then fail "want refused, got rc=$RC [$py]  $label" "$OUT"
     elif (( ${missing[(Ie)review]} )) && [[ "$OUT" != *"\`$ROUND\`"* ]]; then fail "no review ran, and the review round is not named [$py]  $label" "$OUT"
     elif (( ! ${missing[(Ie)review]} )) && [[ "$OUT" == *"\`$ROUND\`"* ]]; then fail "names the review round though a review ran [$py]  $label" "$OUT"
-    elif (( $#missing == 2 )) && [[ "$OUT" != *"\`$REVIEW\`"* || "$OUT" != *"$FILE"* ]]; then fail "neither ran, and the snippet that starts both or its file is not named [$py]  $label" "$OUT"
-    elif (( $#missing == 1 )) && [[ "$OUT" == *"\`$REVIEW\`"* ]]; then fail "one ran, yet the snippet that runs both is named [$py]  $label" "$OUT"
+    elif (( ${missing[(Ie)review]} && ${missing[(Ie)verify]} )) && [[ "$OUT" != *"$BOTH_HINT"* ]]; then fail "neither review nor verify ran, and the parallel hint is not printed [$py]  $label" "$OUT"
+    elif (( ! (${missing[(Ie)review]} && ${missing[(Ie)verify]}) )) && [[ "$OUT" == *"$BOTH_HINT"* ]]; then fail "review or verify ran, yet the parallel hint is printed [$py]  $label" "$OUT"
     elif (( ${missing[(Ie)verify]} )) && [[ "$OUT" != *"$VERIFY"* ]]; then fail "no verification ran, and the verify skill is not named [$py]  $label" "$OUT"
     elif (( ! ${missing[(Ie)verify]} )) && [[ "$OUT" == *"$VERIFY"* ]]; then fail "names the verify skill though a verification ran [$py]  $label" "$OUT"
+    elif (( ${missing[(Ie)docs]} )) && [[ "$OUT" != *"$DOCS"* ]]; then fail "no docs pass ran, and the docs skill is not named [$py]  $label" "$OUT"
+    elif (( ! ${missing[(Ie)docs]} )) && [[ "$OUT" == *"$DOCS"* ]]; then fail "names the docs skill though a docs pass ran [$py]  $label" "$OUT"
     elif (( ${ran[(Ie)prompts]} )) && [[ "$OUT" == *"$PROMPTS"* ]]; then fail "names the prompt check though one ran [$py]  $label" "$OUT"
-    elif (( ! ${ran[(Ie)prompts]} )) && [[ "$OUT" != *"$PROMPTS"* ]]; then fail "refused without naming the prompt check [$py]  $label" "$OUT"
+    elif (( ! ${ran[(Ie)prompts]} )) && [[ "$OUT" != *"$PROMPTS"* || "$OUT" != *"$GUIDE"* ]]; then fail "refused without naming the prompt check or guide [$py]  $label" "$OUT"
     elif [[ ! -e "$MARKERS/$SID" ]]; then fail "refused without a marker [$py]  $label"
     elif ! jq -e --argjson w "$want" '.missing == $w' "$MARKERS/$SID" >/dev/null 2>&1; then fail "the marker does not record $want as missing [$py]  $label" "$(cat "$MARKERS/$SID")"
     elif ! asked "$SID"; then fail "refused without asking claude-steps [$py]  $label"
@@ -167,21 +171,25 @@ says ok onboard spec build prompts
 refused "main checkout, a prompt check ran: review and verification" "$MAIN" "gh pr create --fill" prompts
 refused "a worktree, a prompt check ran: review and verification" "$WT" "gh pr create --fill" prompts
 
-# --- one of the two ran: refused, naming the other alone --------------------------
+# --- subset ran: refused, naming only what did not run --------------------------
 says ok review
-refused "a review ran: verification and prompt check named" "$WT" "gh pr create --fill" review
-says ok build review prompts
-refused "a review and a prompt check ran: verification alone" "$WT" "gh pr create --fill" review prompts
+refused "a review ran: verification, docs and prompt check named" "$WT" "gh pr create --fill" review
+says ok build review prompts docs
+refused "review, docs and prompt check ran: verification alone" "$WT" "gh pr create --fill" review prompts docs
 says ok verify
-refused "a verification ran: review and prompt check named" "$WT" "gh pr create --fill" verify
-says ok verify prompts
-refused "a verification and a prompt check ran: review alone" "$MAIN" "gh pr create --fill" verify prompts
+refused "a verification ran: review, docs and prompt check named" "$WT" "gh pr create --fill" verify
+says ok verify prompts docs
+refused "verification, docs and prompt check ran: review alone" "$MAIN" "gh pr create --fill" verify prompts docs
+says ok review verify
+refused "review and verification ran: docs and prompt check named" "$WT" "gh pr create --fill" review verify
+says ok review verify prompts
+refused "review, verification and prompt check ran: docs alone" "$WT" "gh pr create --fill" review verify prompts
 
 # A label whose latest step is only a prompt naming its skill ran nothing.
-stub "echo '{\"status\":\"ok\",\"labels\":[{\"name\":\"review\",\"latest\":{\"at\":\"x\",\"kind\":\"skill\"}},{\"name\":\"verify\",\"latest\":{\"at\":\"x\",\"kind\":\"mention\"}},{\"name\":\"prompts\",\"latest\":{\"at\":\"x\",\"kind\":\"snippet\"}}]}'"
-refused "a verification only mentioned: verification named" "$WT" "gh pr create --fill" review prompts
-stub "echo '{\"status\":\"ok\",\"labels\":[{\"name\":\"review\",\"latest\":{\"at\":\"x\",\"kind\":\"mention\"}},{\"name\":\"verify\",\"latest\":{\"at\":\"x\",\"kind\":\"mention\"}},{\"name\":\"prompts\",\"latest\":{\"at\":\"x\",\"kind\":\"mention\"}}]}'"
-refused "all three only mentioned: all three named" "$MAIN" "gh pr create --fill"
+stub "echo '{\"status\":\"ok\",\"labels\":[{\"name\":\"review\",\"latest\":{\"at\":\"x\",\"kind\":\"skill\"}},{\"name\":\"verify\",\"latest\":{\"at\":\"x\",\"kind\":\"mention\"}},{\"name\":\"docs\",\"latest\":{\"at\":\"x\",\"kind\":\"skill\"}},{\"name\":\"prompts\",\"latest\":{\"at\":\"x\",\"kind\":\"snippet\"}}]}'"
+refused "a verification only mentioned: verification named" "$WT" "gh pr create --fill" review docs prompts
+stub "echo '{\"status\":\"ok\",\"labels\":[{\"name\":\"review\",\"latest\":{\"at\":\"x\",\"kind\":\"mention\"}},{\"name\":\"verify\",\"latest\":{\"at\":\"x\",\"kind\":\"mention\"}},{\"name\":\"docs\",\"latest\":{\"at\":\"x\",\"kind\":\"mention\"}},{\"name\":\"prompts\",\"latest\":{\"at\":\"x\",\"kind\":\"mention\"}}]}'"
+refused "all four only mentioned: all four named" "$MAIN" "gh pr create --fill"
 
 # --- once per session ------------------------------------------------------------
 says ok
@@ -199,12 +207,12 @@ for py in $PYS; do
   fi
 done
 
-# --- a review step and a verify step: silent --------------------------------------
-says ok review verify
-silent asked "main checkout, a review and a verification" "$MAIN" "gh pr create --fill"
-silent asked "a worktree, a review and a verification" "$WT" "gh pr create --fill"
-says ok build review verify prompts
-silent asked "a review, a verification and a prompt check" "$WT/src" "gh pr create --fill"
+# --- review, verify and docs all ran: silent -------------------------------------
+says ok review verify docs
+silent asked "main checkout, review, verification and docs" "$MAIN" "gh pr create --fill"
+silent asked "a worktree, review, verification and docs" "$WT" "gh pr create --fill"
+says ok build review verify docs prompts
+silent asked "review, verification, docs and prompt check" "$WT/src" "gh pr create --fill"
 
 # --- gh pr create wherever the shell runs it -------------------------------------
 says ok
@@ -335,8 +343,8 @@ spec = importlib.util.spec_from_file_location("hook", sys.argv[1]); hook = impor
 labels = {l["name"]: l for l in tomllib.load(open(sys.argv[2], "rb"))["label"]}
 for p in hook.PROJECTS:
     if p["verify"] not in labels["verify"].get("skills", []): print(f'{p["name"]}: {p["verify"]} is not a verify skill')
-    for name in ("review", "verify"):
-        if p["review"] not in labels[name].get("snippets", []): print(f'{p["name"]}: {p["review"]} is not a {name} snippet')
+    if p["docs"] not in labels["docs"].get("skills", []): print(f'{p["name"]}: {p["docs"]} is not a docs skill')
+    if p["prompt_check"] not in labels["prompts"].get("skills", []): print(f'{p["name"]}: {p["prompt_check"]} is not a prompts skill')
 PY
 )
 if [[ $? == 0 && -z "$labels_out" ]]; then pass "the board's labels hold every name the hook prints"

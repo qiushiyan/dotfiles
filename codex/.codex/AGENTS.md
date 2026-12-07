@@ -1,7 +1,25 @@
+<!-- BEGIN skill-sync generated rules -->
+<!-- Generated from scripts/.local/share/dotfiles/rules.yaml; edit agents/.agents/rules/*.md and run skill-sync. -->
+
 For documentation questions about a library, framework, SDK, API, CLI tool,
 or cloud service, read and follow `~/.agents/skills/find-docs/SKILL.md`.
 That upstream skill owns when to look up docs, query formulation, the CLI
 procedure, and error handling.
+
+While implementing a change, leave descriptive docs alone so doc updates do not
+interleave with unsettled code. Keep specs and other working documents the
+implementation is built from current as part of the work.
+
+Before opening a pull request — or before finishing a branch that merges into
+the default branch — run a dedicated documentation pass as its own commit on
+the same branch, using the project's docs or handoff skill (else
+`~/.agents/skills/update-docs/SKILL.md`). Keep the docs with the change rather
+than splitting them into a follow-up PR, unless the user asks to defer docs or
+the change is a draft or unshipped exploration.
+
+Once that pass has run on the branch — or on an already-open PR — keep the docs
+current by the same standards when a later change, such as a review or CI fix,
+makes them wrong.
 
 Scope work by what the problem needs. A feature or refactor ships as one PR,
 however much code it touches and including the follow-up fixes found along the
@@ -23,16 +41,6 @@ with it, so a retired switch leaves code that reads as if it was never there;
 compatibility stays only for what users hold (stored data, a public API, a
 release in flight), and the report names what was kept.
 
-Update documentation when the user asks for it. After implementing a change,
-leave the docs that describe it as they are: the user starts a separate pass
-that reconciles them against the project's documentation standards, once the
-implementation has settled. Once that pass has run in the session, the docs
-are yours to keep current: when a later change, such as a review fix, makes
-them wrong, correct them by the same standards.
-
-Specs and other working documents the implementation is built from are part
-of the work; keep them current.
-
 Before an operation that could destroy work git cannot bring back —
 uncommitted edits, gitignored files, anything outside a repository — run
 `snapshot` first. It takes an APFS snapshot of the whole Data volume in a few
@@ -46,6 +54,7 @@ reveals, since the path exists only once it runs. Skip it when every path
 involved is inside a scratchpad or temp directory, or was created by this
 session. If `snapshot` fails or is missing, tell the user before going ahead.
 Restoring needs sudo; `snapshot --help` has the mount command to hand the user.
+<!-- END skill-sync generated rules -->
 
 The next two rules apply in the planlab repository (`~/dev/planlab/main` and
 its worktrees under `~/dev/.worktrees/main/`).
