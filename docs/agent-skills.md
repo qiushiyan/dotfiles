@@ -119,19 +119,19 @@ invocation enabled; a manual-only override would prevent Claude from following
 the automatic documentation route.
 
 Canonical plain-Markdown global rules live in `agents/.agents/rules/`
-(`context7.md`, `docs.md`, `scoping.md`, `stops.md`, `worktrees.md`,
-`planlab-stops.md`) and are projected into each harness by `skill-sync` from
-`scripts/.local/share/dotfiles/rules.yaml`:
+(`context7.md`, `docs.md`, `scoping.md`, `stops.md`, `worktrees.md`);
+Planlab-only personal rules live separately in
+`scripts/.local/share/dotfiles/planlab-rules/` (`stops.md`). `skill-sync`
+projects both from `scripts/.local/share/dotfiles/rules.yaml`:
 
 - **Claude Code:** relative symlinks in `claude/.claude/rules/` (live
   immediately; `claude/.claude/CLAUDE.md` stays empty). Claude does not load
-  `~/.agents/rules/` natively. `planlab-stops.md` projects into the marked
-  block of `scripts/.local/share/dotfiles/planlab-overlay.toml` so Planlab
-  sessions get the product-specific decision bar without adding it outside
-  Planlab.
-- **Antigravity CLI (`agy`):** rendered into `agy/.gemini/config/AGENTS.md`
-  (carrying both the universal `stops.md` closer and the Planlab-scoped
-  `planlab-stops.md`).
+  `~/.agents/rules/` natively. `planlab-rules/stops.md` projects into the
+  marked block of `scripts/.local/share/dotfiles/planlab-overlay.toml`.
+- **Antigravity CLI (`agy`):** global rules render into
+  `agy/.gemini/config/AGENTS.md`; `planlab-rules/stops.md` renders into
+  `scripts/.local/share/dotfiles/planlab-agy/AGENTS.md`, which `agy()` in
+  `zsh/.config/zsh/agy.zsh` attaches via `--add-dir` only in Planlab checkouts.
 - **Codex:** rendered into the marked `<!-- BEGIN/END skill-sync generated rules -->`
   block at the top of `codex/.codex/AGENTS.md` (`context7`, `docs`, `scoping`),
   preserving its Codex-only Planlab tail below; interactive rules (`stops.md`,

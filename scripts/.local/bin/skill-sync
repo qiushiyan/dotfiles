@@ -328,10 +328,10 @@ def plan_rules(manifest, repo, reserved):
     data = mapping(manifest.read_text(), manifest)
     if set(data) != {"source_dir", "targets"} or not isinstance(data["targets"], CommentedMap) or not data["targets"]:
         raise ValueError(f"{manifest}: expected source_dir and non-empty targets mapping")
-    source_rel = relative_inside(data["source_dir"], "source_dir", manifest)
-    source_dir = (repo / source_rel).resolve()
-    if not source_dir.is_dir() or not source_dir.is_relative_to(repo):
-        raise ValueError(f"{source_dir}: source_dir must be a directory inside {repo}")
+    default_source_rel = relative_inside(data["source_dir"], "source_dir", manifest)
+    default_source_dir = (repo / default_source_rel).resolve()
+    if not default_source_dir.is_dir() or not default_source_dir.is_relative_to(repo):
+        raise ValueError(f"{default_source_dir}: source_dir must be a directory inside {repo}")
     manifest_rel = manifest.relative_to(repo).as_posix() if manifest.is_relative_to(repo) else str(manifest)
     changes = {}
     outputs = set(reserved)
@@ -339,9 +339,16 @@ def plan_rules(manifest, repo, reserved):
     for name, target in data["targets"].items():
         if not isinstance(target, CommentedMap):
             raise ValueError(f"{manifest}: target {name!r} must be a mapping")
-        keys = set(target)
+        keys = set(target) - {"source_dir"}
         if "rules" not in keys or not (keys - {"rules"} in ({"file"}, {"symlink_dir"})):
             raise ValueError(f"{manifest}: target {name!r} needs rules and exactly one of file or symlink_dir")
+        if "source_dir" in target:
+            source_rel = relative_inside(target["source_dir"], "source_dir", manifest)
+            source_dir = (repo / source_rel).resolve()
+            if not source_dir.is_dir() or not source_dir.is_relative_to(repo):
+                raise ValueError(f"{source_dir}: source_dir must be a directory inside {repo}")
+        else:
+            source_rel, source_dir = default_source_rel, default_source_dir
         rules = target["rules"]
         if not isinstance(rules, CommentedSeq) or not rules or len(set(rules)) != len(rules):
             raise ValueError(f"{manifest}: target {name!r} rules must be a non-empty list of unique filenames")

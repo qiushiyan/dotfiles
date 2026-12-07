@@ -545,6 +545,9 @@ class SkillSyncTest(unittest.TestCase):
         rules_dir.mkdir(parents=True)
         (rules_dir / "a.md").write_text("Rule A.\n")
         (rules_dir / "b.md").write_text("Rule B.\n")
+        scoped_dir = repo / "scripts/.local/share/dotfiles/planlab-rules"
+        scoped_dir.mkdir(parents=True)
+        (scoped_dir / "scoped.md").write_text("Scoped rule.\n")
         claude_dir = repo / "claude/.claude/rules"
         claude_dir.mkdir(parents=True)
         # Pre-existing plain file replaced by symlink; stale rule removed.
@@ -563,6 +566,11 @@ class SkillSyncTest(unittest.TestCase):
                 "claude": {"symlink_dir": "claude/.claude/rules", "rules": ["a.md", "b.md"]},
                 "agy": {"file": "agy/.gemini/config/AGENTS.md", "rules": ["a.md", "b.md"]},
                 "codex": {"file": "codex/.codex/AGENTS.md", "rules": ["a.md"]},
+                "scoped": {
+                    "source_dir": "scripts/.local/share/dotfiles/planlab-rules",
+                    "file": "scripts/.local/share/dotfiles/planlab-agy/AGENTS.md",
+                    "rules": ["scoped.md"],
+                },
             },
         }))
         self.run_script(script, "--rules", str(manifest), "--check", expected=1)
@@ -575,6 +583,8 @@ class SkillSyncTest(unittest.TestCase):
         self.assertFalse((claude_dir / "retired.md").exists())
         agy_text = (repo / "agy/.gemini/config/AGENTS.md").read_text()
         self.assertIn("Rule A.\n\nRule B.\n", agy_text)
+        self.assertNotIn("Scoped rule.", agy_text)
+        self.assertIn("Scoped rule.", (repo / "scripts/.local/share/dotfiles/planlab-agy/AGENTS.md").read_text())
         codex_text = codex_file.read_text()
         self.assertIn("Rule A.", codex_text)
         self.assertNotIn("Rule B.", codex_text)

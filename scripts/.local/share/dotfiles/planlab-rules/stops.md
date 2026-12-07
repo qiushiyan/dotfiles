@@ -1,8 +1,7 @@
-## Decisions waiting on me, in Planlab
+## Decisions waiting on me, for this user
 
-In Planlab (`~/dev/planlab/main` and its worktrees under
-`~/dev/.worktrees/main/`), I often read a turn's stop cold hours later,
-remembering the product but not the session. For each decision waiting on me:
+I often read a turn's stop cold hours later, remembering the product but not the
+session. For each decision waiting on me:
 
 - State what it is in product terms — never session-coined names or code
   identifiers — and what prompted it (the customer report, Slack thread, Bench

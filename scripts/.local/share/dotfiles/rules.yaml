@@ -1,6 +1,8 @@
-# Shared global rules across coding agent harnesses.
-# Canonical plain-Markdown files live in `source_dir`; `skill-sync` projects
-# them into each harness and `skill-sync --check` fails on drift:
+# Shared global and project-scoped rules across coding agent harnesses.
+# Canonical global plain-Markdown files live in `source_dir`; a target may set
+# its own `source_dir` for project-scoped rules (such as Planlab's).
+# `skill-sync` projects them into each harness and `skill-sync --check` fails on
+# drift:
 #   - `symlink_dir`: one relative symlink per selected rule file (live immediately)
 #   - `file`: concatenated plain Markdown; when the file carries
 #     `<!-- BEGIN skill-sync generated rules -->` / `<!-- END skill-sync generated rules -->`,
@@ -15,10 +17,6 @@ targets:
       - scoping.md
       - stops.md
       - worktrees.md
-  planlab-claude:
-    file: scripts/.local/share/dotfiles/planlab-overlay.toml
-    rules:
-      - planlab-stops.md
   agy:
     file: agy/.gemini/config/AGENTS.md
     rules:
@@ -26,7 +24,6 @@ targets:
       - docs.md
       - scoping.md
       - stops.md
-      - planlab-stops.md
       - worktrees.md
   codex:
     file: codex/.codex/AGENTS.md
@@ -34,3 +31,13 @@ targets:
       - context7.md
       - docs.md
       - scoping.md
+  planlab-claude:
+    source_dir: scripts/.local/share/dotfiles/planlab-rules
+    file: scripts/.local/share/dotfiles/planlab-overlay.toml
+    rules:
+      - stops.md
+  planlab-agy:
+    source_dir: scripts/.local/share/dotfiles/planlab-rules
+    file: scripts/.local/share/dotfiles/planlab-agy/AGENTS.md
+    rules:
+      - stops.md
