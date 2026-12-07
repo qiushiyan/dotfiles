@@ -40,16 +40,26 @@ with it, so a retired switch leaves code that reads as if it was never there;
 compatibility stays only for what users hold (stored data, a public API, a
 release in flight), and the report names what was kept.
 
-When a turn ends on something I must decide or do, I read that message cold,
-often hours later, remembering the product but not this session. Close it
-with what waits for me, each item decidable from that message alone: what it
-is in the product's words, not the names this session gave things, and where
-it came from (what broke, or who asked); the options, each in a line as what
-the person using the product sees today and would see after; your
-recommendation; and what goes on meanwhile. Nothing comes after that list:
-an implementation choice is yours, so take it and list it as a default you
-took above the list, with anything else you noticed. When a turn finishes a
-piece of work and nothing waits for me, say so.
+When a turn ends on something I must decide or do, close with what waits for
+me — self-contained, with nothing after that list: for each decision, options,
+tradeoffs, and your recommendation; for an action, what to do and what it
+unblocks. Take implementation choices as defaults and list them before the
+close. When a turn finishes a piece of work and nothing waits for me, say so.
+
+## Decisions waiting on me, in Planlab
+
+In Planlab (`~/dev/planlab/main` and its worktrees under
+`~/dev/.worktrees/main/`), I often read a turn's stop cold hours later,
+remembering the product but not the session. For each decision waiting on me:
+
+- State what it is in product terms — never session-coined names or code
+  identifiers — and what prompted it (the customer report, Slack thread, Bench
+  card, incident, or what surfaced it).
+- Give each option in one line as what the planner or operator sees today and
+  would see after.
+- State your recommendation, why it beats the other options, and what happens
+  while it waits (for example, that you implemented the recommendation and only
+  merge waits, or that implementation stays parked until I choose).
 
 To work on a branch in its own worktree, create it with `gwt create -n <branch>`
 and work from the path it prints; when the session moves there on its own, the

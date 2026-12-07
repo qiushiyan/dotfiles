@@ -120,18 +120,23 @@ the automatic documentation route.
 
 Canonical plain-Markdown global rules live in `agents/.agents/rules/`
 (`context7.md`, `docs.md`, `scoping.md`, `stops.md`, `worktrees.md`,
-`snapshot.md`) and are projected into each harness by `skill-sync` from
+`planlab-stops.md`) and are projected into each harness by `skill-sync` from
 `scripts/.local/share/dotfiles/rules.yaml`:
 
 - **Claude Code:** relative symlinks in `claude/.claude/rules/` (live
   immediately; `claude/.claude/CLAUDE.md` stays empty). Claude does not load
-  `~/.agents/rules/` natively.
-- **Antigravity CLI (`agy`):** rendered into `agy/.gemini/config/AGENTS.md`.
+  `~/.agents/rules/` natively. `planlab-stops.md` projects into the marked
+  block of `scripts/.local/share/dotfiles/planlab-overlay.toml` so Planlab
+  sessions get the product-specific decision bar without adding it outside
+  Planlab.
+- **Antigravity CLI (`agy`):** rendered into `agy/.gemini/config/AGENTS.md`
+  (carrying both the universal `stops.md` closer and the Planlab-scoped
+  `planlab-stops.md`).
 - **Codex:** rendered into the marked `<!-- BEGIN/END skill-sync generated rules -->`
-  block at the top of `codex/.codex/AGENTS.md`, preserving its Codex-only
-  Planlab tail below. `snapshot.md` stays enabled for Codex only
-  (`docs/recovery.md` § Local snapshots); `stops.md` and `worktrees.md` are
-  omitted from Codex because it runs mainly as headless envoy voices.
+  block at the top of `codex/.codex/AGENTS.md` (`context7`, `docs`, `scoping`),
+  preserving its Codex-only Planlab tail below; interactive rules (`stops.md`,
+  `worktrees.md`) are omitted because Codex runs mainly as headless envoy
+  voices.
 
 Edit the canonical file in `agents/.agents/rules/`, then run `skill-sync` and
 `skill-sync --check`.

@@ -4,7 +4,7 @@
 #   - `symlink_dir`: one relative symlink per selected rule file (live immediately)
 #   - `file`: concatenated plain Markdown; when the file carries
 #     `<!-- BEGIN skill-sync generated rules -->` / `<!-- END skill-sync generated rules -->`,
-#     only that block is replaced so a harness-local tail stays intact.
+#     only that block is replaced so surrounding content stays intact.
 source_dir: agents/.agents/rules
 targets:
   claude:
@@ -15,6 +15,10 @@ targets:
       - scoping.md
       - stops.md
       - worktrees.md
+  planlab-claude:
+    file: scripts/.local/share/dotfiles/planlab-overlay.toml
+    rules:
+      - planlab-stops.md
   agy:
     file: agy/.gemini/config/AGENTS.md
     rules:
@@ -22,6 +26,7 @@ targets:
       - docs.md
       - scoping.md
       - stops.md
+      - planlab-stops.md
       - worktrees.md
   codex:
     file: codex/.codex/AGENTS.md
@@ -29,4 +34,3 @@ targets:
       - context7.md
       - docs.md
       - scoping.md
-      - snapshot.md
