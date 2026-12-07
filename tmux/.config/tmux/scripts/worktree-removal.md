@@ -1,5 +1,9 @@
 # Worktree removal — the popup's part
 
+**Status: legacy.** Rex is the terminal and the multiplexer on every machine
+(`docs/rex.md`); this tmux popup has no Rex counterpart, and `gwt remove` is
+the worktree interface.
+
 Satellite of `worktree.md`. Read this when changing ctrl-x, reap, branch
 prompts, or how removal treats windows. `gwt remove` is the engine: it owns
 refusals, the merged verdict, recovery refs, their expiry and the trash

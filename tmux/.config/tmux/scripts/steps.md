@@ -1,5 +1,10 @@
 # Session board — design
 
+**Status: the popup is legacy.** Rex is the terminal and the multiplexer on
+every machine (`docs/rex.md`); there the steps sidecar shows a session's steps
+(`docs/rex.md` § What the lab builds). What this doc says of `claude-steps`
+holds without the popup.
+
 `prefix S` opens one Claude session's steps beside its status and a list of
 the other sessions, laid out as lazygit is. The main panel, on the right, is
 the steps of the session the key was pressed in, newest first, and with `Tab`

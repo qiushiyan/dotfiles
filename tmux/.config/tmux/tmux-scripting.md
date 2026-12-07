@@ -1,5 +1,9 @@
 # tmux scripting patterns
 
+**Status: legacy.** Rex is the terminal and the multiplexer on every machine
+(`docs/rex.md`); an agent drives another pane with the `rex` CLI (the `rex`
+skill). These patterns hold for a tmux session still running.
+
 Patterns for scripting tmux panes programmatically, e.g. Claude Code driving Codex in another pane, and the traps any tmux script or `tmux.conf` edit can hit.
 
 ## Query current state

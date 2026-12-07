@@ -1,5 +1,9 @@
 # Floating zoom & pane mode — design notes
 
+**Status: legacy.** Rex is the terminal and the multiplexer on every machine
+(`docs/rex.md`), whose `prefix p` pane mode and floating scratch shell are the
+lab's (`docs/rex.md` § Keys).
+
 One control plane for moving panes around, in three parts:
 
 - **`prefix z`** — maximize the current pane into a *floating* overlay instead of

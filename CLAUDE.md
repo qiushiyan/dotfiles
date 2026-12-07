@@ -37,6 +37,10 @@ them from the environment.
   `.claude/machines/<name>.md` says what differs there. Claude Code gets that
   file at session start, with `twin`'s state of this checkout
   (`.claude/hooks/machine-context.sh`); any other agent reads it first.
+- **Rex is the terminal and the multiplexer on every machine** (`docs/rex.md`).
+  A feature request or bug report runs in Rex: "the pane", "the tab", a key or
+  the clipboard mean Rex's unless tmux or Ghostty is named. Both are legacy,
+  changed only when named.
 - Edits are live; no build. Use `make restow` after file additions or removals
   that require new links. `dotadd <path>` brings an unmanaged file under Stow.
 - Commit directly on the current branch without asking; push after milestone implementation has finished.
@@ -45,8 +49,9 @@ them from the environment.
   else `README.md`, before the first edit there: commit policy, tests and
   install differ between repositories. `docs/repos.md` says what each
   repository is for and what here depends on it.
-- For shortcut or usage questions, read the tool's config and
-  `tmux/.config/tmux/workflow.md`; treat the request as read-only.
+- For shortcut or usage questions, read the tool's config and, for the
+  terminal, `docs/rex.md` § Keys and `rex keymap`; treat the request as
+  read-only.
 - For theme additions or ports, follow `.claude/skills/add-theme/SKILL.md`
   (`/add-theme`, or `$add-theme` in Codex). `docs/theming.md` owns the system
   model across tools.
@@ -81,20 +86,20 @@ and commit skills, generated metadata/config, policy, and lockfile together.
 
 Read the owning docs before changing a feature that spans packages:
 
-- **Claude context chip** (`claude/`, `tmux/`, `zsh/`):
-  `tmux/.config/tmux/scripts/context-chip.md`. `tmux-agent-status.sh` alone
-  turns pane borders off.
-- **Worktrees** (`tmux/`, `claude/`, `git/`, `~/dev/gwt`, the clean-worktrees skill):
-  `tmux/.config/tmux/scripts/worktree.md`. gwt owns placement, listing,
-  every merged verdict and removal; the `prefix W` popup owns windows and
-  prompts.
-- **Session board** (`tmux/`, `claude-steps/`, `~/dev/claude-steps`):
-  `tmux/.config/tmux/scripts/steps.md`. Neither the `claude-steps` binary nor
-  the `prefix S` popup sends anything to a session.
-- **Rex lab** (`rex/`, `claude/`, `zsh/`, `nvim/`, `scripts/`): `docs/rex.md`.
+- **Rex** (`rex/`, `claude/`, `zsh/`, `nvim/`, `scripts/`): `docs/rex.md`.
   Superlogical's docs (`superlogical.com/rex/docs.md`) and the server's own
   `/llms.txt` are the reference; each hook into another package does nothing
   outside Rex.
+- **Claude context chip** (`claude/`, `tmux/`, `zsh/`):
+  `tmux/.config/tmux/scripts/context-chip.md`, whose statusline also feeds
+  `rex-chip`. `tmux-agent-status.sh` alone turns pane borders off.
+- **Worktrees** (`tmux/`, `claude/`, `git/`, `~/dev/gwt`, the clean-worktrees skill):
+  `tmux/.config/tmux/scripts/worktree.md`. gwt owns placement, listing,
+  every merged verdict and removal; the legacy `prefix W` popup owns
+  windows and prompts.
+- **Session board** (`tmux/`, `claude-steps/`, `~/dev/claude-steps`):
+  `tmux/.config/tmux/scripts/steps.md`. Neither the `claude-steps` binary nor
+  the `prefix S` popup sends anything to a session.
 - **Session driving** (`claude/` the drive-session skill, `rex/` rex-agent,
   `scripts/` grokbot-transcript, `~/dev/drive`): `~/dev/drive/CLAUDE.md`. The
   skill teaches the judgment and relies on drive's messages for the commands,
@@ -136,5 +141,4 @@ Additional routes beyond the feature docs above:
   company tailnet, its toolchain and the jobs it hosts: `docs/qiushi-mini.md`.
   The second one, mini2 (`ssh qiushi-mini-2`), is the office workstation with
   the desk: `docs/qiushi-mini-2.md`.
-- Unbuilt tmux features: `tmux/.config/tmux/roadmap.md`.
 

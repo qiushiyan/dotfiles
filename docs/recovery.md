@@ -216,6 +216,9 @@ for d in $(snapshot --list); do tmutil deletelocalsnapshots "$d"; done          
 
 ## A dead tmux server
 
+**Legacy:** tmux is legacy (`docs/rex.md`). Restarting Rex and bringing a
+pane's Claude session back are in `docs/rex.md` § Restarting.
+
 The terminal shows the last frame tmux drew, `[server exited unexpectedly]`
 spliced into a pane, and a bare shell prompt below it; `tmux ls` finds no
 server. Every program in every pane died with it: shells, Claude sessions, and

@@ -1,5 +1,9 @@
 # Worktree popup — UI contract
 
+**Status: legacy.** Rex is the terminal and the multiplexer on every machine
+(`docs/rex.md`); this tmux popup has no Rex counterpart, and `gwt` is the
+worktree interface.
+
 Satellite of `worktree.md`. Read this when changing fzf output, popup keys,
 window selection, copy, or PR checkout. The comments in `tmux-worktree.sh` own
 the mechanism; this file keeps the rules a change must not break.

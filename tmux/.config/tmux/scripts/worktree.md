@@ -1,5 +1,10 @@
 # Worktree control — design
 
+**Status: the popup is legacy.** Rex is the terminal and the multiplexer on
+every machine (`docs/rex.md`); the tmux `prefix W` popup has no Rex
+counterpart. What this doc says of `gwt` and the shared model holds without
+it.
+
 `prefix W` opens the tmux worktree popup. This spine owns the shared model and
 core boundary; read the satellite for the branch being changed:
 

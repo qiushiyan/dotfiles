@@ -1,5 +1,10 @@
 # Claude context chip — design
 
+**Status: the pane border is legacy.** Rex is the terminal and the multiplexer
+on every machine (`docs/rex.md`); there `rex-chip` draws the chip in the pane
+header. The statusline, the quota cache and the payload fields this doc
+describes feed both.
+
 Satellite of `tmux/.config/tmux/workflow.md`. Read this when changing the Claude
 statusline, quota cache, pane-border lifecycle, or responsive shedding.
 

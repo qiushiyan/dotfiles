@@ -145,6 +145,9 @@ from `lazy-lock.json`, and Mason installs LSPs on first open.
 
 ## Terminal over SSH
 
+**Legacy:** this is the tmux path. The desk machines reach the mini's sessions
+as a Rex host (`docs/rex.md` § Several machines).
+
 The laptop's Ghostty → ssh → mini tmux chain (§ Clipboard and attach says
 why the laptop tmux stays out of it) needs these on top of a default mini:
 
@@ -176,6 +179,9 @@ why the laptop tmux stays out of it) needs these on top of a default mini:
   even at the desk.
 
 ## Clipboard and attach
+
+**The `mini` attach is the legacy tmux path;** in Rex the mini is a host in
+the app's sidebar, and the table's Rex rows apply.
 
 The laptop reaches the mini from its own Ghostty window, never from inside
 the laptop tmux: both tmux configs use the same prefixes, so a nested mini

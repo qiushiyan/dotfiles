@@ -1,5 +1,11 @@
 # Ghostty fonts
 
+**Status: legacy.** Rex is the terminal and the multiplexer on every machine
+(`docs/rex.md`); the Ghostty app is unused, and Rex's font is set in the Rex
+app's own settings. The `ghostty` package stays stowed because Rex imports its
+themes (`docs/theming.md`); this doc describes the Ghostty font setup as it
+stands.
+
 ## Ownership and resolution
 
 `ghostty/.config/ghostty/config` owns the primary font, symbol fallbacks and CJK

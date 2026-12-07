@@ -1,5 +1,9 @@
 # tmux: features not yet built
 
+**Status: legacy.** Rex is the terminal and the multiplexer on every machine
+(`docs/rex.md`): nothing here is built for tmux. An idea that still matters is
+built in Rex, where Rex's own API may already do it.
+
 A backlog of tmux improvements worth building. The current design starts at
 `workflow.md`, whose sections name each feature's design doc.
 

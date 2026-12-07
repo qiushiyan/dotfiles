@@ -1,5 +1,12 @@
 # tmux workflow guide
 
+**Status: legacy.** Rex is the terminal and the multiplexer on every machine
+(`docs/rex.md`), and its keys (`docs/rex.md` § Keys) carry this setup's muscle
+memory. This guide and the design docs it names describe the tmux setup as it
+stands, for a tmux session still running and as the source the Rex keys port;
+a question about a key or a workflow is about Rex unless it names tmux.
+Unbuilt tmux ideas are in `roadmap.md`.
+
 How this setup is meant to be *used*, organized around everyday scenarios rather
 than a wall of keys. A grouped cheat sheet lives at the very bottom for quick
 lookup once the workflows are familiar.

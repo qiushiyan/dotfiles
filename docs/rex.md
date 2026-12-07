@@ -1,11 +1,14 @@
-# Rex lab
+# Rex
 
-Rex is Superlogical's terminal multiplexer, in private beta: a long-lived
-server that owns every session, and clients (the macOS app, the `rex` CLI,
-scripts) that connect to it, each rendering terminals with libghostty. Rex
-runs beside tmux as a trial, on all three machines, while the two are compared;
-tmux is not being replaced. The `rex/` package carries the tmux muscle memory
-into Rex and tries what Rex makes possible for agent work.
+Rex is Superlogical's terminal multiplexer: a long-lived server that owns
+every session, and clients (the macOS app, the `rex` CLI, scripts) that
+connect to it, each rendering terminals with libghostty. **Rex is the
+terminal and the multiplexer on every machine**: the desk machines work in
+the Rex app, and the mini's sessions are reached as a Rex host
+(§ Several machines). tmux and the Ghostty app are legacy, and their docs
+say so. The `rex/` package, called the lab after its Lua config, carries the
+tmux muscle memory into Rex and builds on what Rex makes possible for agent
+work.
 
 **Superlogical's docs are the reference:**
 `https://www.superlogical.com/rex/docs.md`, every page also as `.md`, all of
@@ -15,8 +18,8 @@ Read them before guessing at Rex, and above all
 each `rex.*` function does and where it works (init.lua at load, inside an
 action, a `rex do` script).
 
-This doc carries what the trial learned, so the next agent builds on it
-instead of re-deriving it: how Rex is shaped, where its truth lives, which of
+This doc carries what working in Rex has taught, so the next agent builds on
+it instead of re-deriving it: how Rex is shaped, where its truth lives, which of
 its protocols carry agent work, how the machines meet in it, and the
 traps. Each tool under `rex/` explains itself in its header. What is here was
 last checked against server preview.22 and app builds 2061 (preview) and 2083
@@ -190,8 +193,8 @@ agents; a new integration should reach for them first.
 
 ## Several machines
 
-Each machine runs its own Rex server, and the laptop's app shows the minis'
-sessions beside its own in one sidebar, as `mini` attached tmux over ssh.
+Each machine runs its own Rex server, and the app on a desk machine shows
+the other machines' sessions beside its own in one sidebar.
 
 - **Each mini's server serves its API over Tailscale** as
   `qiushi-mini-rex.tailf7adf1.ts.net` and `qiushi-mini-2-rex.tailf7adf1.ts.net`,
@@ -659,8 +662,6 @@ every binding. The shape:
 - **The stray `^b` after a paste in Neovim:** seen sometimes before Ctrl+V
   went to Neovim's own paste there; whether the app's paste or something else
   typed it was never probed.
-- **Comparison with tmux:** which workflows feel better in each, as sessions
-  move to Rex during the trial.
 - **Copying a command from Rex:** no key copies the latest command as tmux's
   `prefix o` does (`prefix o` is free). An action would run `cout --print
   --pane <block>` and hand the text to `rexkit.host.copy`; on another host's

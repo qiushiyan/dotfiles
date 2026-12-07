@@ -1,7 +1,10 @@
 # tmux-popupfix: why tmux comes from a local tap
 
-**Status: temporary carry.** Homebrew's `tmux` is replaced by
-`qiushiyan/local/tmux-popupfix` — stock tmux 3.7c with jemalloc plus a patch
+**Status: legacy.** Rex is the terminal and the multiplexer on every machine
+(`docs/rex.md`). The carry stays while tmux is installed.
+
+Homebrew's `tmux` is replaced by `qiushiyan/local/tmux-popupfix` — stock tmux
+3.7c with jemalloc plus a patch
 to `screen-redraw.c` for the defects below, and a diagnostic patch to
 `log.c` that records why the server dies (§ A fatal's reason in fatal.log). Retire it (see below) once an
 upstream release after 3.7c passes the reproduction harness. Upstream's 3.8
