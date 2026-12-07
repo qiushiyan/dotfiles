@@ -1,0 +1,5 @@
+{
+  "name": "jump",
+  "version": "0.1.0",
+  "description": "ctrl+x j lists your own prompts above the composer; arrow keys scroll the conversation to each, typing filters, Enter stays, Esc returns to the bottom."
+}

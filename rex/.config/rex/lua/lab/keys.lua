@@ -24,6 +24,8 @@ local root = {
   -- with shift+left/right: up and down, since the tabs are a vertical list.
   { "shift+up", "client.tab.move.backward" }, { "shift+down", "client.tab.move.forward" },
   { "cmd+shift+s", "steps_sidecar" },
+  -- cmd+j: in a Claude Code pane, the list of your own prompts (lab.agents).
+  { "cmd+j", "prompt_jump" },
   -- alt+cmd+.: the focused agent's floating status chip, beside the app's own
   -- cmd+. (Toggle Activity); shift+cmd+. is its Dismiss Notice.
   { "alt+cmd+.", "chip_toggle" },

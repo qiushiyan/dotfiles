@@ -126,3 +126,28 @@ define{
     return { opened = label, layer = r.layer_id }
   end,
 }
+
+-- cmd+j: the list of the person's own prompts in a Claude Code pane, from
+-- the jump mod (claude/.claude/mods/jump), which owns the list and the
+-- scrolling and opens on its chord, ctrl+x j. Only Claude Code hears it: in
+-- a shell or nvim the chord would be ctrl+x and a stray j. Its process is
+-- named claude, or for the native build its version (2.1.337).
+local function is_claude(fg)
+  local name = fg and (fg.name or ""):match("[^/]+$") or ""
+  return name == "claude" or name:match("^%d+%.%d+%.%d+$") ~= nil
+end
+
+define{
+  name = "prompt_jump",
+  title = "Jump to a Prompt",
+  args = action.schema({}),
+  run = function(ctx, args)
+    local sid, bid = action.block(ctx, args)
+    if not (sid and bid and is_claude(api.foreground(sid, bid))) then
+      return { sent = false, reason = "not a Claude Code pane" }
+    end
+    rex.client.queue("pane.send_key", { key = "ctrl+x" })
+    rex.client.queue("pane.send_key", { key = "j" })
+    return { sent = true }
+  end,
+}
