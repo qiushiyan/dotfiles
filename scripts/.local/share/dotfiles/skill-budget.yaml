@@ -249,6 +249,8 @@ skills:
   # milestone was reconsidered (tabtype/EVIDENCE.md, 2026-12-04) (+41 total)
   pl-closeout: {body: 467, total: 714}
   exa: {body: 192, total: 192}
+  # first record at the committed text (2026-12-07); an earlier draft had been recorded mid-build
+  pl-colleague-pr: {body: 929, total: 929}
 # Every lesson file at its word count, under the same ratchet: the consult and
 # review voices read these each round. Dot-directories (the pinned upstream
 # copies) are skipped; skill-sync records a new file and drops a removed one.

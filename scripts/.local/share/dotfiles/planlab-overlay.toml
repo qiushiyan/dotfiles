@@ -44,6 +44,9 @@ keep = [
 personal = [
   # the closeout after a merge, for every domain (docs/planlab.md)
   "planlab-skills/pl-closeout",
+  # a colleague's PR taken from review to released, the reply included
+  # (docs/planlab.md)
+  "planlab-skills/pl-colleague-pr",
 ]
 
 [agents]

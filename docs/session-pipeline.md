@@ -279,7 +279,8 @@ data, ask. Beyond that:
   required checks green. An approving review the branch rule requires and
   the project's approver skips, as on a teammate's pull request the session
   reworked, the session submits under the user's account once that
-  strategic review has folded, and reports. The strategic review's fold is change the user
+  strategic review has folded (on a colleague's PR, once `pl-colleague-pr`'s
+  own review has run), and reports. The strategic review's fold is change the user
   asked for, so the code review's churn stop after it is no reason to hold:
   the merge goes on with `--churn-ok`. A churn stop before that review goes
   to the review, which reads the whole change.
@@ -302,7 +303,8 @@ data, ask. Beyond that:
   `pl-loopy-handoff-distill` § The announcement — clear user-facing posts send
   automatically, internal changes skip, only `@channel` or genuine uncertainty
   holds, and a driver judges the borderline ones). A message addressed to a
-  person goes as a draft the user sends.
+  person goes as a draft the user sends, unless the user asked for that
+  message, as for the reply on a colleague's PR (planlab: `pl-colleague-pr`).
 - **A judgment the user would hand to a model**: a spec review, a blind
   comparison, whether a gate's evidence holds. A fresh session decides it.
 
