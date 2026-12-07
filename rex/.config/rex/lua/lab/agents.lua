@@ -129,9 +129,11 @@ define{
 
 -- cmd+j: the list of the person's own prompts in a Claude Code pane, from
 -- the jump mod (claude/.claude/mods/jump), which owns the list and the
--- scrolling and opens on its chord, ctrl+x j. Only Claude Code hears it: in
--- a shell or nvim the chord would be ctrl+x and a stray j. Its process is
--- named claude, or for the native build its version (2.1.337).
+-- scrolling and opens on alt+j. One key, sent to the block through the
+-- server: Claude Code's key hooks hear no keys that arrive in one read, so a
+-- sent ctrl+x j vanished, as did the app's pane.send_key queued twice. Only
+-- Claude Code gets it, since a shell or nvim would read alt+j as its own.
+-- Its process is named claude, or for the native build its version (2.1.337).
 local function is_claude(fg)
   local name = fg and (fg.name or ""):match("[^/]+$") or ""
   return name == "claude" or name:match("^%d+%.%d+%.%d+$") ~= nil
@@ -146,8 +148,8 @@ define{
     if not (sid and bid and is_claude(api.foreground(sid, bid))) then
       return { sent = false, reason = "not a Claude Code pane" }
     end
-    rex.client.queue("pane.send_key", { key = "ctrl+x" })
-    rex.client.queue("pane.send_key", { key = "j" })
+    local _, err = api.block(sid, bid, "input", { parts = { { key = "alt+j" } } })
+    if err then error("prompt_jump: " .. tostring(err), 0) end
     return { sent = true }
   end,
 }

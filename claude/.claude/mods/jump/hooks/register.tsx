@@ -1,5 +1,5 @@
 // jump: a list of the person's own prompts above the composer, opened with
-// ctrl+x j (Rex's cmd+j sends it). ↑↓ walk the prompts and the conversation
+// ctrl+x j, or alt+j (Rex's cmd+j sends that). ↑↓ walk the prompts and the conversation
 // follows, each prompt brought to the top of the view; typing narrows the
 // list; Enter stays there, Esc goes back to the bottom.
 //
@@ -19,7 +19,11 @@ import type { EngineInterface, Register } from 'claude-code'
 import { matching, opened, press, promptsFrom, refreshed, windowStart } from './prompts'
 import type { List, Prompt, Step } from './prompts'
 
-const CHORD = 'ctrl+x j'
+// What opens and closes the list: the chord to type, and the one key Rex's
+// cmd+j sends. A key hook hears no keys that reach the terminal in one read,
+// so a sent chord can vanish where one key does not.
+const isToggle = (e: { key: string; meta?: true; ctrl?: true }) =>
+  e.key === 'ctrl+x j' || (e.key === 'j' && e.meta === true && e.ctrl === undefined)
 // The most prompts the list shows at once; fewer where the band has less room.
 const ROWS = 8
 
@@ -90,7 +94,7 @@ export const register: Register = on => {
   })
 
   on('ui.key', { component: 'Prompt' }, ($, e, next) => {
-    if (e.key === CHORD) {
+    if (isToggle(e)) {
       if (open === undefined) {
         // Read ahead, the newest prompt comes into view now; read only now
         // (the first open after a reload), it waits for ↑ or ↓.
