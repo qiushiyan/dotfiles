@@ -1,0 +1,32 @@
+# Coding agent CLIs
+
+How the coding-agent CLIs are installed, configured, and kept reproducible across machines without bringing logins or session transcripts into Git. Shared skills and lessons across all CLIs live in `docs/agent-skills.md` (`claude/.claude/skills/`, stowed to `~/.agents/skills/`).
+
+## Config activation boundary
+
+Each CLI handles its settings file differently, so a change activates differently by tool:
+
+- **Claude Code** (primary): per-item Stow symlinks from `claude/.claude/` into `~/.claude/` and seeded into `~/.claude-accounts/<email>/` (`docs/stow-layout.md`). Edits are live immediately; `~/.claude` stays a real directory and `claude/.claude/CLAUDE.md` stays empty.
+- **Antigravity CLI (`agy`)** (secondary, growing customizations): rendered by `twin dotfiles apply` from `twin/.config/twin/agy/{shared,<machine>}.json` into `~/.gemini/antigravity-cli/settings.json` — never a symlink, because `agy` rewrites the file on startup (`docs/antigravity-cli.md`).
+- **Pi (`pi`)** (model experimentation via OpenRouter): `~/.pi/agent/settings.json`, natively discovers `~/.agents/skills/` (`docs/pi.md`).
+- **Codex** (seldom used directly; primarily headless envoy voices): rendered by `twin dotfiles apply` from `codex/` (`docs/twin.md` § Codex config), shares `~/.agents/skills/`.
+
+Credentials, OAuth tokens, and session histories stay per-machine and outside Git for every CLI.
+
+## Subdomains
+
+### Claude Code
+
+- **Accounts & launchers:** `docs/claude-accounts.md` — `x*` launchers in `zsh/.config/zsh/claude.zsh` delegate routing and validation to `~/dev/headroom`; engine fixes belong in that repository.
+- **Session store & retention:** `docs/claude-sessions-store.md` — one `~/.claude/projects/` store shared across accounts, retention via `ccclean`, search via `obelisk`.
+- **Mods:** `docs/claude-mods.md` — in-session hooks with UI (`quota`, `worktree`, `themes`) loaded across every account.
+- **Auto-compaction:** `docs/claude-autocompact.md` — window-based threshold and why the `env` block does not reach it.
+- **Ctrl+G prompt helpers:** `docs/claude-prompt-completion.md` (slash completion) and `docs/claude-prompt-reference.md` (reply reference).
+- **Statusline / context chip:** `tmux/.config/tmux/scripts/context-chip.md` — shared statusline script that also feeds `rex-chip`.
+- **Bundled skill visibility:** `docs/bundled-skills.md` — which built-in Claude and Codex skills stay hidden.
+
+### Other CLIs
+
+- **Antigravity CLI (`agy`):** `docs/antigravity-cli.md` — Homebrew cask install, per-machine login, `twin` settings render, folder trust, model/effort traps.
+- **Pi (`pi`):** `docs/pi.md` — Homebrew install, OpenRouter/ChatGPT providers, lean extension set; `docs/exa.md` for Exa web search.
+- **Codex:** `docs/twin.md` § Codex config and `docs/bundled-skills.md` § Codex controls.
