@@ -10,14 +10,12 @@ it; delete the file when it is empty.
 
 ## Rex
 
-- **The first restart under Rex's own resume, on each machine.** Every app
-  is on the preview channel. Once the laptop's and the mini's apps have
-  updated past build 2275, run `Restart Server…` on each, and on mini2. Check
-  `rex server status` shows 1.0.2-preview.1 or later, `rex-doctor` passes,
-  and each Claude Code came back on its account (`rex server logs` names each
-  program it resumed). Until the laptop restarts, its keys that run work on
-  another host (copy path, open on GitHub, rename a chip pane) fail, and its
-  server resumes no Claude Code.
+- **The first restart under Rex's own resume, on mini2 and the mini.** The
+  laptop runs 1.0.2-preview.1 with Rex's resume in force. Once the mini's app
+  has updated past build 2275, run `Restart Server…` there and on mini2 at a
+  quiet point. Check `rex server status` shows 1.0.2-preview.1 or later,
+  `rex-doctor` passes, and each Claude Code came back on its account (`rex
+  server logs` names each program it resumed).
 
 ## The mini
 
