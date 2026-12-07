@@ -61,7 +61,15 @@ cat > "$SANDBOX/bin/open" <<EOF
 #!/bin/sh
 printf '%s\n' "\$*" >> "$SANDBOX/open.out"
 EOF
-chmod +x "$SANDBOX/bin/pbcopy" "$SANDBOX/bin/open"
+# rex: browser-clip's `rex open` in a Rex pane, recorded, or failing as
+# REX_OPEN_FAIL says; no server is reached and nothing opens.
+cat > "$SANDBOX/bin/rex" <<EOF
+#!/bin/sh
+[ "\$1" = open ] || exit 2
+[ -n "\${REX_OPEN_FAIL:-}" ] && exit 1
+shift; printf '%s\n' "\$*" >> "$SANDBOX/rex-open.out"
+EOF
+chmod +x "$SANDBOX/bin/pbcopy" "$SANDBOX/bin/open" "$SANDBOX/bin/rex"
 export PATH="$SANDBOX/bin:$PATH"
 unset SSH_CONNECTION SSH_TTY REX_BLOCK
 
@@ -282,9 +290,14 @@ CASE=K17; if want; then
     ( unset TMUX; REX_BLOCK=block:test SSH_CONNECTION='10.0.0.1 1 10.0.0.2 22' "$TOCLIP" --remote ); ok "K17 Rex, ssh variables: remote" 0 "$?"
     rex_detached rex-url "$BROWSER_CLIP" 'https://github.com/o/r/pull/3'
     ok "K17 Rex URL from a detached opener: succeeds" 0 "$?"
+    ok "K17 Rex URL: handed to rex open" "https://github.com/o/r/pull/3" "$(cat "$SANDBOX/rex-open.out" 2>/dev/null)"
     ok "K17 Rex URL: not opened here" "" "$(opened)"
-    ok "K17 Rex URL: OSC 52 to the pane" 1 "$(osc52_in rex-url https://github.com/o/r/pull/3)"
-    ok "K17 Rex URL: this machine's pasteboard too" "https://github.com/o/r/pull/3" "$(pbcopied)"
+    ok "K17 Rex URL: not copied" "" "$(pbcopied)"
+    fresh; rm -f "$SANDBOX/rex-open.out"
+    REX_OPEN_FAIL=1 rex_detached rex-url2 "$BROWSER_CLIP" 'https://github.com/o/r/pull/4'
+    ok "K17 Rex URL rex open fails: succeeds" 0 "$?"
+    ok "K17 Rex URL rex open fails: OSC 52 to the pane" 1 "$(osc52_in rex-url2 https://github.com/o/r/pull/4)"
+    ok "K17 Rex URL rex open fails: this machine's pasteboard too" "https://github.com/o/r/pull/4" "$(pbcopied)"
 fi
 
 CASE=K18; if want; then

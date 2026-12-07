@@ -28,7 +28,7 @@ define{
     local path
     local fg = api.foreground(sid, bid)
     if fg and fg.name == "nvim" then
-      local body = host.read_state(ctx, sid, "yank/" .. bid:gsub(":", "_"))
+      local body = host.read_state("yank/" .. bid:gsub(":", "_"))
       local abs, rel = (body or ""):match("^([^\n]+)\n?([^\n]*)")
       path = args.rel and rel ~= "" and rel or abs
     end
@@ -73,8 +73,8 @@ define{
 
 -- The URL gopen would open for the checkout in DIR, run on the session's
 -- host, or nil.
-local function gopen_url(ctx, sid, dir)
-  local url = host.run_there(ctx, sid, "gopen --print </dev/null", {}, dir)
+local function gopen_url(dir)
+  local url = host.run_there("gopen --print </dev/null", {}, dir)
   return url and url:match("https?://%S+")
 end
 
@@ -93,7 +93,7 @@ define{
     -- On another host's session gopen runs there, in the block's checkout,
     -- and the URL opens here, where the app is.
     if ctx.server then
-      local url = gopen_url(ctx, sid, dir)
+      local url = gopen_url(dir)
       if not url then
         feedback.notify("GitHub", "gopen found no URL: is the branch on origin?")
         return { opened = false, reason = "gopen found no URL" }
@@ -104,7 +104,7 @@ define{
     -- A key pressed in the laptop's app would open the browser on this
     -- machine: there the URL goes to that app's clipboard instead (OSC 52).
     if not host.client_is_local(ctx.client_id) then
-      local url = gopen_url(ctx, sid, dir)
+      local url = gopen_url(dir)
       if not url then return { opened = false, reason = "gopen found no URL" } end
       feedback.osc52(sid, bid, url)
       feedback.toast(sid, bid, "ok", "Copied GitHub URL", url)
@@ -131,10 +131,10 @@ define{
   run = function(ctx, args)
     local sid, bid = action.block(ctx, args)
     if not (sid and bid) then return { opened = false } end
-    -- The picker runs on the session's host and opens the pick on the machine
-    -- the key was pressed on, which only this action can name.
+    -- The picker runs on the session's host; Rex's `rex open` there opens the
+    -- pick on the Mac whose app shows the split.
     local block = api.split(sid, bid, { direction = "vertical", ratio = 0.6, label = "urls",
-      cwd = api.cwd(sid, bid), command = shell.bin("rex-urls", sid, bid, host.viewer(ctx)), focus = true })
+      cwd = api.cwd(sid, bid), command = shell.bin("rex-urls", sid, bid), focus = true })
     return { opened = block }
   end,
 }

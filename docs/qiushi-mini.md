@@ -172,7 +172,8 @@ why the laptop tmux stays out of it) needs these on top of a default mini:
   shell, and the shim asks `toclip` per URL: when the pane's session was last
   typed at over ssh the URL goes to the laptop clipboard instead of the mini's
   Safari, otherwise it opens on the mini (§ Clipboard and attach); in a Rex
-  pane it always copies (`docs/rex.md` § Lessons). A check at
+  pane it is Rex's `rex open`, which opens it on the Mac you look from
+  (`docs/rex.md` § Several machines). A check at
   shell start goes stale: a pane keeps the environment it was created with,
   and tmux gives new panes the environment of the shell that started the
   server, so after a server started over ssh every pane would send URLs away

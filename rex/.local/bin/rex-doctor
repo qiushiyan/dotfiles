@@ -11,7 +11,9 @@ Run it after a Rex update, a server restart or a config edit. It only reads:
 server status, the keymap, help.all, list_blocks and a block's process. For
 this server and each `rex hosts` label it reports
 
-  - the build and API revision the server runs;
+  - the build and API revision the server runs, and for this machine's
+    server, which runs every key's action, whether it is new enough for the
+    Lua the actions call (NEEDS);
   - whether it loaded the same config as the first server (the keymap's hash
     covers init.lua and every module it requires) and the keymap's diagnostics;
   - the contract: every server call the Lua and the tools make, against the
@@ -213,6 +215,21 @@ def rexd_alive(host):
     return False
 
 
+# The oldest server whose Lua has everything the actions call:
+# rex.exec.session (rexkit.host) came with 1.0.2-preview.1. The contract check
+# below sees server methods, not Lua functions, so this is kept by hand.
+NEEDS = "1.0.2-preview.1"
+
+
+def version_key(v):
+    """1.0.2-preview.1 -> (1, 0, 2, 0, 1); a release sorts after its previews."""
+    m = re.match(r"(\d+)\.(\d+)\.(\d+)(?:-[a-z]+\.(\d+))?", v or "")
+    if not m:
+        return None
+    major, minor, patch, pre = m.groups()
+    return (int(major), int(minor), int(patch), 0 if pre else 1, int(pre or 0))
+
+
 def check_servers(config, bindir):
     hosts = [h["host"]["label"] for h in (rex_json("hosts", "--json") or {}).get("hosts", [])]
     try:
@@ -234,6 +251,12 @@ def check_servers(config, bindir):
             nonlocal wrong
             wrong += 0 if ok else 1
             print(("  ok    " + good) if ok else ("  WRONG " + bad))
+
+        if host is None:
+            have = version_key(st.get("rex_version"))
+            say(have is not None and have >= version_key(NEEDS), f"new enough for the actions (>= {NEEDS})",
+                f"older than {NEEDS}, which the actions need: update the app on the preview channel "
+                "and restart its server")
 
         keymap = rex_json("keymap", "--json", host=host) or {}
         digest = (keymap.get("config") or {}).get("hash", "")

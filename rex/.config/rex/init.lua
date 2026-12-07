@@ -1,6 +1,6 @@
--- Rex config. An experiment, not a tmux port: what Rex makes possible for
--- agent work. Lab notebook, findings and open questions:
--- ~/dotfiles/docs/rex.md. Validate with `rex config check`, apply with
+-- Rex config: the tmux muscle memory, and what Rex makes possible for agent
+-- work, on Rex's own features wherever it has one. What it has taught and the
+-- open questions: ~/dotfiles/docs/rex.md. Validate with `rex config check`, apply with
 -- `rex config reload` (the reload reads the modules below again too).
 --
 --   lua/rexkit/  the library, shared with the `rex do` scripts and tools:

@@ -10,11 +10,13 @@ it; delete the file when it is empty.
 
 ## Rex
 
-- **The first restart under Rex's own resume, on each machine.** Rex resumes
-  Claude Code itself from preview.27 on, on the conversation's account. After
-  the app's `Restart Server…`, check `rex server status` shows preview.27 and
-  each Claude Code came back on its account (`rex server logs` names each
-  program it resumed).
+- **The first restart under Rex's own resume, on each machine.** The laptop
+  and the mini run the stable channel (app build 2275), whose server has no
+  `rex.exec.session`: put each app on preview first (`rex -S <host> do -C
+  <app> client.update.set_channel channel=preview`, or Settings › General),
+  install the update, then `Restart Server…`. Check `rex server status` shows
+  1.0.2-preview.1 or later, `rex-doctor` passes, and each Claude Code came
+  back on its account (`rex server logs` names each program it resumed).
 
 ## The mini
 

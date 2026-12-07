@@ -28,16 +28,6 @@ function M.app_is_here(ctx)
   return ctx.server ~= nil or M.client_is_local(ctx.client_id)
 end
 
--- The name of the machine the person is at (~/.config/machine, also its ssh
--- alias): this one when the app is here, else "unknown".
-function M.viewer(ctx)
-  if not M.app_is_here(ctx) then return "unknown" end
-  local f = io.open(os.getenv("HOME") .. "/.config/machine")
-  local name = f and f:read("*l")
-  if f then f:close() end
-  return name and name ~= "" and name or "unknown"
-end
-
 -- Put TEXT on the clipboard of the machine you are looking from: this
 -- machine's pasteboard when the app is here and the block is another host's
 -- (no tty of it here), else through the block's terminal (OSC 52), which the
@@ -48,49 +38,23 @@ function M.copy(ctx, session_id, block_id, text, fg)
   return feedback.osc52(session_id, block_id, text, fg)
 end
 
--- The output of a shell command run on the host the session's calls go to,
--- in directory CWD (optional), or nil. SCRIPT is sh source; ARGS become $1,
--- $2, …. Here it is a plain shell. On another host's session a hidden block
--- in SESSION_ID runs it there, its screen is read back once the end mark
--- shows, and the block is closed.
-local MARK = "--rex-lab-end--"
-
-function M.run_there(ctx, session_id, script, args, cwd)
-  args = args or {}
-  if not ctx.server then
-    local line = "PATH=" .. shell.quote(shell.PATH) .. " sh -c " .. shell.quote(script) .. " sh"
-    for _, a in ipairs(args) do line = line .. " " .. shell.quote(a) end
-    if cwd then line = "cd " .. shell.quote(cwd) .. " && " .. line end
-    return shell.capture(line .. " 2>/dev/null")
-  end
-  local command = { "/bin/sh", "-c",
-    'export PATH="$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"; '
-      .. 'mark=$1; shift; ( ' .. script .. ' ) 2>/dev/null; printf "\\n%s\\n" "$mark"; sleep 10',
-    "run", MARK }
-  for _, a in ipairs(args) do command[#command + 1] = a end
-  local r = api.try("session.new_block", { session_id = session_id, flavor = api.SHELL,
-    label = "rex-lab-run", options = { command = command, cwd = cwd } })
-  if not (r and r.block_id) then return nil end
-  -- Polled, since an action hears no events: quickly at first, for about
-  -- five seconds in all.
-  local text, wait = nil, 0.05
-  for _ = 1, 15 do
-    local out = api.block(session_id, r.block_id, "format", { format = "text", unwrap = true })
-    out = out and out.content or ""
-    local at = out:find(MARK, 1, true)
-    if at then text = out:sub(1, at - 1); break end
-    shell.pause(wait)
-    wait = math.min(wait * 2, 0.4)
-  end
-  api.close(session_id, r.block_id)
-  if text then text = text:gsub("%s+$", "") end
+-- The output of a shell command run on the host of the session the action
+-- is about, in directory CWD (optional), or nil. SCRIPT is sh source; ARGS
+-- become $1, $2, …. Rex's rex.exec.session runs it there, through the
+-- session's own server when that is another host's; its output carries
+-- stderr too, so the script's is dropped here.
+function M.run_there(script, args, cwd)
+  local argv = { "/bin/sh", "-c", "( " .. script .. " ) 2>/dev/null", "sh" }
+  for _, a in ipairs(args or {}) do argv[#argv + 1] = a end
+  local r = rex.exec.session(argv, { cwd = cwd, timeout = 10 })
+  local text = r and r.output and r.output:gsub("%s+$", "")
   return text ~= "" and text or nil
 end
 
 -- The text of a file in the lab's state directory (~/.local/state/rex-lab)
 -- on the session's host, or nil.
-function M.read_state(ctx, session_id, relpath)
-  return M.run_there(ctx, session_id, 'cat "${XDG_STATE_HOME:-$HOME/.local/state}/rex-lab/$1"', { relpath })
+function M.read_state(relpath)
+  return M.run_there('cat "${XDG_STATE_HOME:-$HOME/.local/state}/rex-lab/$1"', { relpath })
 end
 
 return M

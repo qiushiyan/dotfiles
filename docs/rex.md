@@ -22,7 +22,8 @@ This doc carries what working in Rex has taught, so the next agent builds on
 it instead of re-deriving it: how Rex is shaped, where its truth lives, which of
 its protocols carry agent work, how the machines meet in it, and the
 traps. Each tool under `rex/` explains itself in its header. What is here was
-last checked against server preview.27 and app preview.39.
+last checked against server 1.0.2-preview.1 and app 1.0.1-preview.1 (build
+2304).
 
 **Rex's own features win.** When Rex does a job the lab does, the lab drops
 its piece and composes with Rex's, even where ours did a little more: the gap
@@ -173,8 +174,7 @@ agents; a new integration should reach for them first.
   this Mac a temporary file, in a pane on another host one it uploads there
   first. Since a pane cannot say where you are, the copy tools copy through
   the terminal in every Rex pane, and also onto the pane host's own
-  pasteboard, which is what Neovim's `p` reads there: `toclip` (so
-  `browser-clip` copies a URL rather than open it on the host), Neovim's `y`,
+  pasteboard, which is what Neovim's `p` reads there: `toclip`, Neovim's `y`,
   and tmux's `load-buffer -w` for a tmux client running in a Rex pane. A copy
   made on one host reaches another host's `p` only through the Mac you look
   from, by pasting. `docs/qiushi-mini.md` § Clipboard and attach owns the
@@ -257,8 +257,8 @@ the other machines' sessions beside its own in one sidebar.
 - **A key in another host's session runs the config of the app's own
   machine.** The action sees `ctx.server`, and its `rex.call`s travel through
   the app to that host, but its files, processes, `$HOME`, clipboard and `open`
-  are the laptop's. `rexkit.host` carries the guards: `run_there` runs a command on
-  the session's host in a hidden block and reads its screen back,
+  are the laptop's. `rexkit.host` carries the guards: `run_there` runs a
+  command on the session's host through Rex's `rex.exec.session`,
   `read_state` reads the lab's state there, `copy` copies on the app's
   machine; `rexkit.shell`'s `bin` names a tool for a pane by the pane host's
   `$HOME`.
@@ -271,11 +271,13 @@ the other machines' sessions beside its own in one sidebar.
   (`rex/.config/rex/lua/lab/tools.lua`). A pane on another host keeps its
   file there, so it gets the app's paste, whose path img-clip turns into the
   same link (`docs/neovim-image-handling.md`).
-- **The app opens a remote pane's links on the Mac you look from.** ⌘-click
-  downloads a file from the pane's host into Downloads › Rex and opens it,
-  forwards a port for a localhost link, and ⌘Y previews every link on screen.
-  `prefix u` is the keyboard picker over the pane's scrollback, which hands
-  the pick to `rex-open` on the pane's host; it reaches what is off screen.
+- **Rex opens a pane's links on the Mac you look from.** ⌘-click downloads a
+  file from the pane's host into Downloads › Rex and opens it, forwards a port
+  for a localhost link, and ⌘Y previews every link on screen. `rex open`, run
+  in a pane, does the same from the command line, on the app that owns the
+  pane: the one showing it. `prefix u` is the keyboard picker over the pane's
+  scrollback, which hands the pick to `rex open`; it reaches what is off
+  screen. `browser-clip`, the minis' `BROWSER`, is `rex open` in a Rex pane.
   Fullscreen Claude Code's capture is its current screen, broken mid-word by
   its renderer, so scroll to the path first; the picker rejoins a path only
   if the result exists.
@@ -302,8 +304,10 @@ that carry agent work). Program status starts empty.
   server keeps the old build until `Restart Server…`
   (`client.server.restart`) or a reboot. Every app follows the preview
   channel (`client.update.set_channel`; Settings › Server › Server Version
-  chooses the server's apart from the app's). `rex-doctor` names a server too
-  old for a call the lab makes.
+  chooses the server's apart from the app's): the lab needs what reaches the
+  preview channel first, such as `rex.exec.session` (1.0.2-preview.1), on the
+  server bundled with each desk Mac's app, since that server runs every key's
+  action. `rex-doctor` names a server too old for a call the lab makes.
 - **From another machine,** `rex -C <app> do client.server.restart` works
   with Remote Control on, unless the app did not start the running server
   ("isn't available here right now"); AppleScript over ssh waits on a
@@ -500,9 +504,9 @@ one exists.
   `^A`; `rex config check ~/.config/rex/init.lua` names the line. A command
   is stopped when the action or script that started it returns, unless
   `rex.exec.start` started it detached. Guard: `rexkit.shell` is the one
-  place that forks. A server before preview.27
-  also crashes the whole script on `for … in (s:gsub(…) .. x):gmatch(…)`; the
-  same through a local works.
+  place that forks, but for `rex.exec.session`, which runs a command on the
+  session's host, through that host's server, with the login `PATH`; its
+  `output` carries stderr too, and it takes `cwd`, `env` and `timeout`.
 - **A control reply carries at most 1 MiB.** A `format` call past it is a
   `too_large` error, reached by the HTML long before the text. `rex capture`
   reads in parts, so anything reading a whole scrollback uses it, as `rex-urls`
@@ -547,9 +551,10 @@ one exists.
   5–20 ms a `ps` that every hook waits on. Text crosses into bash already
   encoded, since jq's `@tsv` escapes a backslash and `read -r` keeps it.
   Guard: `scripts/.local/share/dotfiles/tests/test-rex-agent.sh`.
-- **Nothing in a pane says where its viewer is.** Its environment is the
-  server's, so a tool deciding where you are tests `REX_BLOCK` and copies
-  through the terminal: `toclip` and Neovim's clipboard gate, pinned by
+- **Nothing in a pane's environment says where its viewer is.** Its
+  environment is the server's. Opening goes through `rex open`, which asks
+  the server which app owns the pane; a copy tool tests `REX_BLOCK` and
+  copies through the terminal: `toclip` and Neovim's clipboard gate, pinned by
   `scripts/.local/share/dotfiles/tests/test-toclip.sh` and
   `nvim/.config/nvim/tests/test-clipboard.sh`.
 - **Claude Code does not recognise `TERM_PROGRAM=rex`** and prints URLs as
@@ -702,13 +707,8 @@ every binding. The shape:
 - **The stray `^b` after a paste in Neovim:** seen sometimes before Ctrl+V
   went to Neovim's own paste there; whether the app's paste or something else
   typed it was never probed.
-- **`rex open` for `prefix u`:** Rex's `rex open` (preview.26) opens a link or
-  file on the Mac running the app, downloading a remote file and forwarding a
-  localhost link, which is `rex-open`'s job without its ssh copy, so the
-  rule this doc opens with would retire `rex-open`. Unknown: which app it picks when both Macs'
-  apps attach to one server, and whether it needs Remote Control.
 - **Copying a command from Rex:** no key copies the latest command as tmux's
   `prefix o` does (`prefix o` is free). An action would run `cout --print
   --pane <block>` and hand the text to `rexkit.host.copy`; on another host's
-  session `host.run_there` trims trailing spaces and stops at 1 MiB, so the
-  text would travel base64-encoded.
+  session `host.run_there` trims trailing space, so the text would travel
+  base64-encoded.

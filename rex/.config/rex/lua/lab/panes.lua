@@ -316,8 +316,8 @@ define{
 -- has the chip as its label, so its own name is rex-chip's to keep: the
 -- rename goes through rex-chip on the pane's host, which draws the chip
 -- again after it. label, given as an arg, skips the question.
-local function chip_base(ctx, sid, bid)
-  return host.read_state(ctx, sid, "chip/" .. bid:gsub(":", "_") .. ".base")
+local function chip_base(bid)
+  return host.read_state("chip/" .. bid:gsub(":", "_") .. ".base")
 end
 
 define{
@@ -333,8 +333,8 @@ define{
     if not (sid and bid) then return { renamed = false } end
     label = label:gsub("^%s+", ""):gsub("%s+$", "")
     if label == "" then label = "shell" end
-    if chip_base(ctx, sid, bid) then
-      host.run_there(ctx, sid, 'REX_SESSION="$1" rex-chip rename "$2" "$3" >/dev/null 2>&1; echo done',
+    if chip_base(bid) then
+      host.run_there('REX_SESSION="$1" rex-chip rename "$2" "$3" >/dev/null 2>&1; echo done',
         { sid, bid, label })
       return { renamed = label, chip = true }
     end

@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
-# rex-urls SESSION BLOCK [MACHINE]: pick a URL or file from a Rex terminal's
-# screen and scrollback and open it on MACHINE, the Mac the person is at (prefix
-# u, the urls action, which runs this in a split below the block, on the block's
-# host). `rex capture` hands over the text, newest first in the list; fullscreen
+# rex-urls SESSION BLOCK: pick a URL or file from a Rex terminal's screen and
+# scrollback and open it on the Mac the person is at (prefix u, the urls action,
+# which runs this in a split below the block, on the block's host). `rex capture` hands over the text, newest first in the list; fullscreen
 # Claude Code has only its current screen there, so scroll it to the path first.
 #
-#   enter    open it (rex-open), or copy it when MACHINE is unknown or unreachable
+#   enter    open it with Rex's `rex open`, on the Mac whose app shows this
+#            split (a file is downloaded there, a localhost link forwarded);
+#            copy it when that fails
 #   ctrl-y   copy it instead (OSC 52: the clipboard of the machine you look from)
 #   esc      close
 #
@@ -17,9 +18,8 @@
 # with a space in it is not found.
 set -u
 export PATH="$PATH:$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
-session=${1:?usage: rex-urls SESSION BLOCK [MACHINE]}
-block=${2:?usage: rex-urls SESSION BLOCK [MACHINE]}
-machine=${3:-unknown}
+session=${1:?usage: rex-urls SESSION BLOCK}
+block=${2:?usage: rex-urls SESSION BLOCK}
 
 say() { printf '\n  %s\n' "$1"; sleep "$2"; }
 copy() { printf '\e]52;c;%s\a' "$(printf %s "$1" | base64 | tr -d '\n')"; }
@@ -84,20 +84,17 @@ if [ -z "$targets" ]; then
 fi
 
 out=$(printf '%s\n' "$targets" | fzf --reverse --height=100% --prompt='open> ' \
-  --expect=enter,ctrl-y --header="enter: open on $machine · ctrl-y: copy") || exit 0
+  --expect=enter,ctrl-y --header="enter: open · ctrl-y: copy") || exit 0
 key=$(sed -n 1p <<<"$out")
 target=$(sed -n 2p <<<"$out")
 [ -n "$target" ] || exit 0
 
 if [ "$key" = ctrl-y ]; then
   copy "$target"
-elif [ "$machine" = unknown ]; then
-  copy "$target"
-  say "cannot tell which machine you are at: copied it instead" 2
 else
-  printf '\n  opening on %s…\n' "$machine"
-  why=$(rex-open "$machine" "$target" 2>&1) || {
+  printf '\n  opening…\n'
+  why=$(rex open "$target" 2>&1) || {
     copy "$target"
-    say "not opened on $machine, copied it instead: $(tail -1 <<<"$why")" 4
+    say "not opened, copied it instead: $(tail -1 <<<"$why")" 4
   }
 fi
