@@ -27,9 +27,9 @@ local root = {
   -- alt+cmd+.: the focused agent's floating status chip, beside the app's own
   -- cmd+. (Toggle Activity); shift+cmd+. is its Dismiss Notice.
   { "alt+cmd+.", "chip_toggle" },
-  -- ctrl+`: the scratch shell floating over the tab, in the pane's directory;
-  -- the same key inside it hides it (lab.panes). prefix Z does the same.
-  { "ctrl+`", "scratch" },
+  -- ctrl+`: Rex's quick terminal, a shell over any app; the same key hides it.
+  -- prefix Z floats a new pane over the tab instead (pane.new_floating).
+  { "ctrl+`", "client.quick_terminal.toggle" },
   -- ctrl+v: the app's own paste, as cmd+v, which also uploads copied files
   -- and screenshots to a pane on another host and types their paths; to
   -- Neovim, where it is in front, its own image-aware paste (lab.tools).
@@ -60,12 +60,12 @@ local panes = {
   -- Two ways out, not three: each binding is a row of the mode's key panel,
   -- which Rex cuts off when it runs long.
   { "escape", "client.mode.exit" }, { "q", "client.mode.exit" },
-  { "g", "pane_hold" }, { "p", "pane_put" }, { "shift+g", "pane_release" }, { "w", "pane_pick" },
+  { "g", "pane_hold" }, { "p", "pane_put" }, { "shift+g", "pane_release" }, { "w", "pane.move_to_tab" },
   { "b", "pane.move_to_new_tab" }, { "e", "pane.balance" }, { "z", "pane.zoom" },
   { "space", "layout_toggle" },
 }
 for _, dir in ipairs(DIRECTIONS) do
-  panes[#panes + 1] = { HJKL[dir], "pane_push", { direction = dir } }
+  panes[#panes + 1] = { HJKL[dir], "pane.move", { direction = dir } }
   panes[#panes + 1] = { "shift+" .. HJKL[dir], "pane.resize", { direction = dir } }
   panes[#panes + 1] = { dir, "pane.focus", { direction = dir } }
 end
@@ -99,13 +99,15 @@ local prefix = {
   { "h", "pane.focus.left" }, { "j", "pane.focus.down" }, { "k", "pane.focus.up" }, { "l", "pane.focus.right" },
   { "z", "pane.zoom" }, { "shift+x", "pane.close" }, { "space", "layout_toggle" },
   { "b", "pane.move_to_new_tab" }, { "p", "client.mode.enter", { name = "panes" } },
-  { "shift+z", "scratch" }, { "shift+m", "label_pane" }, { "ctrl+k", "clear_all" },
+  { "shift+z", "pane.new_floating" }, { "shift+m", "label_pane" }, { "ctrl+k", "clear_all" },
   -- tabs (tmux windows) and sessions; ctrl+shift+up/down also step through
   -- every tab in the sidebar, across sessions and hosts
   { "c", "client.tab.new" }, { "n", "client.tab.new" }, { "shift+n", "window_new_here" },
   { "ctrl+h", "window_cycle", { step = -1 } }, { "ctrl+l", "window_cycle", { step = 1 } },
   { "ctrl+p", "window_cycle", { step = -1 } }, { "ctrl+n", "window_cycle", { step = 1 } },
-  { "tab", "tab_back" }, { "shift+tab", "session_back" },
+  -- Tab and S-Tab: back and forward through where you were, pane by pane,
+  -- across tabs and sessions (the app's Navigate Back and Forward).
+  { "tab", "client.navigate.back" }, { "shift+tab", "client.navigate.forward" },
   { "x", "client.mode.enter", { name = "close-tab", once = true } }, { "m", "client.tab.rename" }, { "shift+4", "session.rename" },
   { "shift+t", "session.switch" }, { "shift+9", "session.previous" }, { "shift+0", "session.next" },
   -- tools

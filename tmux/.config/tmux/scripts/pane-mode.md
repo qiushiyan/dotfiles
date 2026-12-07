@@ -1,8 +1,8 @@
 # Pane mode — design
 
 **Status: legacy.** Rex is the terminal and the multiplexer on every machine
-(`docs/rex.md`), whose `prefix p` pane mode is the lab's
-(`docs/rex.md` § Keys).
+(`docs/rex.md`), whose `prefix p` pane mode moves panes with Rex's own
+actions (`docs/rex.md` § Keys).
 
 Satellite of `float-pane.md`. Read this when changing the `prefix p` key table,
 directional push, the undo journal, or cross-window moves (hold, put, pick).

@@ -38,8 +38,8 @@ end
 -- (rex-toast draws it). The layer is sized in cells from the block's own grid
 -- and rect, takes no focus, and closes when the toast's process exits. A new
 -- toast replaces one still showing.
--- Off since the app painted no floating layer. It paints them now (the
--- scratch shell floats), but toasts have not been tried since; callers keep
+-- Off since the app painted no floating layer. It paints them now (floating
+-- panes show), but toasts have not been tried since; callers keep
 -- calling it, and true turns them back on.
 M.LAYER_TOASTS = false
 

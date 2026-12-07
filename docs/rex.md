@@ -473,8 +473,7 @@ one exists.
 - **The app's history is Navigate Back and Forward** (⌥⌘[ and ⌥⌘]), across
   panes, tabs, sessions and hosts; `session.recent` and the recent-pane
   actions the docs list answer "isn't available here right now". `prefix
-  S-Tab` (`session_back`) calls the server's focus history
-  (`focus_history.reverse`), this host's alone.
+  Tab` and `S-Tab` bind them.
 - **A client step runs after the action returns, and the app learns of a new
   window later still.** A tab step queued right after `session.new_window`
   lands one tab too far, in the next session. On this host the action selects
@@ -569,7 +568,7 @@ one exists.
 Each of these reaches the server and never the screen, or was not seen
 there, so nothing essential depends on them:
 
-- **Toasts:** floating layers are painted (the scratch shell floats), but the
+- **Toasts:** floating layers are painted (floating panes show), but the
   lab's toasts (`rexkit.feedback`'s `LAYER_TOASTS`) stay off, untried since.
   An action reports through the app instead: a raised error, or the palette.
 - **Names set through the API:** a block or window label changed by
@@ -617,10 +616,11 @@ failures. `init.lua` only loads them, and its header maps them.
 
 - **The tmux keys** (§ Keys), on Rex's own API: pane focus that passes
   `ctrl+h/j/k/l` through to nvim and fzf, per-session tab numbers kept by a
-  watcher (`rexd`, in a detached block a Rex shell starts), pane mode with
-  push within a tab and hold and put or a pick across tabs, a floating
-  scratch shell, rename in the palette, and a URL picker and pane export over
-  the block's scrollback. Where Rex has its own action the key binds it.
+  watcher (`rexd`, in a detached block a Rex shell starts), a split in the
+  directory the pane works in, pane mode's hold and put across tabs, rename
+  in the palette, and a URL picker and pane export over the block's
+  scrollback. Where Rex has its own action the key binds it, as pane mode's
+  push and pick, the floating shell and the way back do.
 - **Agent status:** every Claude in Rex publishes its state over OSC 7501
   (`rex-agent`, from the hooks), which the app draws on the tab and in its
   Activity sidebar and notifies (§ Protocols that carry agent work). It is only what a hook
@@ -673,18 +673,19 @@ every binding. The shape:
   `escape` leaves it, and `ctrl+a` again sends a literal `ctrl+a`.
 - **Panes after the prefix** follow tmux: `|` `-` split, `hjkl` focus, `HJKL`
   resize, `z` zoom, `X` close, `space` side by side or stacked, `b` to a new
-  tab, `Z` a scratch shell below, `M` rename, `C-k` clear with scrollback, `p`
-  pane mode (`hjkl` push, `HJKL` resize, `space` as above, `e` balance, `g`
-  hold, `p` put, `G` release, `w` pick a tab to move it to, `Esc` or `q`
+  tab, `Z` a new floating pane, `M` rename, `C-k` clear with scrollback, `p`
+  pane mode (`hjkl` move the pane, `HJKL` resize, `space` as above, `e`
+  balance, `g` hold, `p` put, `G` release, `w` move it to a tab, `Esc` or `q`
   leave).
 - **Tabs and sessions after the prefix:** `1`–`9` this session's tab N, `C-h`
-  `C-l` (`C-p` `C-n`) previous and next, `Tab` the last tab, `S-Tab` the last
-  session on this host (§ Lessons), `c` new tab, `N` new tab here, `x` close after asking
+  `C-l` (`C-p` `C-n`) previous and next, `Tab` and `S-Tab` back and forward
+  through where you were (§ Lessons), `c` new tab, `N` new tab here, `x` close after asking
   (`y` closes, `n` or `escape` keeps it), `m` rename, `T` `(` `)` sessions, `$`
   rename the session.
 - **Tools after the prefix:** `y`/`Y` copy path, `g` gopen, `u` URLs and
   files, `e` export, `S` steps sidecar, `i` the floating status chip.
-- **Without the prefix:** `ctrl+h/j/k/l` pane focus, `ctrl+v` paste
+- **Without the prefix:** `ctrl+h/j/k/l` pane focus, `` ctrl+` `` the quick
+  terminal, `ctrl+v` paste
   (§ Several machines), `cmd+up/down` send `ctrl+home`/`ctrl+end` to the pane,
   `ctrl+shift+up/down` every tab in sidebar order
   across sessions and hosts, `shift+up/down` move the tab, ⌘⇧S the steps

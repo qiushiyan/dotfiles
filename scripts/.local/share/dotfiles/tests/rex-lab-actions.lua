@@ -6,7 +6,7 @@
 -- Every pane it opens runs a command with login = false. A pane with no
 -- command is the account's real login shell under the real HOME, whose
 -- rex.zsh reaches the live server. So `window_new_here`, which starts one, is
--- not pressed here, and `scratch` is pressed with a stand-in command.
+-- not pressed here.
 local SHELL = "com.superlogical.terminal.shell"
 local OSC = string.char(27) .. "]7501;state=blocked:kind=permission:id=claude:app=claude" .. string.char(27) .. "\\"
 local function blk(label, cmd)
@@ -121,76 +121,10 @@ ok("chip_toggle keeps the chip inside the window", bounds ~= nil and bounds[1] >
 r = press("chip_toggle", A, {})
 ok("chip_toggle again closes it", r.closed == chip and layer_of(chip) == nil, dump(r))
 
--- The scratch float: a layer in the pressed pane's tab, in its directory;
--- pressed inside, it hides; pressed from the pane, it comes back focused.
--- The stand-in is no shell, so it counts as busy and is never replaced.
-local function scratch_layer()
-  for _, w in ipairs(must("session.view", { session_id = S }).windows) do
-    for _, layer in ipairs(w.layers or {}) do
-      for _, b in ipairs(layer.blocks or {}) do
-        if b.label == "scratch" then return w.window_id, layer, b.block_id end
-      end
-    end
-  end
-end
-local SLEEP = { command = { "/bin/sleep", "3600" } }
-r, q, e = press("scratch", A, SLEEP)
-local sw, sl, sb = scratch_layer()
-ok("scratch floats a shell in the pressed pane's tab", sb ~= nil and r.opened == sb and sw == w1.window_id
-  and sl.kind ~= "tiled" and sl.state ~= "minimized", e or dump(r))
-ok("scratch floats it centred, three quarters of the tab", sl and sl.bounds and sl.bounds[1] == 0.125
-  and sl.bounds[2] == 0.125 and sl.bounds[3] == 0.75 and sl.bounds[4] == 0.75, dump(sl and sl.bounds))
-local proc = sb and rex.block.call("com.superlogical.terminal", "process", { session_id = S, block_id = sb, args = {} })
-local scwd = proc and (proc.foreground or proc.child or {}).cwd
-ok("scratch starts in the pane's directory", scwd == "/tmp" or scwd == "/private/tmp", dump(proc))
-r = press("scratch", sb, SLEEP)
-sw, sl = scratch_layer()
-ok("scratch pressed inside the float hides it", r.hidden == sb and sl and sl.state == "minimized", dump(r))
-r = press("scratch", A, SLEEP)
-sw, sl = scratch_layer()
-ok("scratch from the pane brings the same float back", r.shown == sb and sl and sl.state ~= "minimized", dump(r))
-if sb then rex.call("block.close", { session_id = S, block_id = sb }) end
-ok("closing the float's block removes its layer", scratch_layer() == nil, "layer stayed")
--- A float whose shell sits idle in another directory is replaced from a pane
--- elsewhere; in its own session, so the tabs above keep their panes.
-local fs = must("session.create", { label = "float" }).session_id
-must("session.attach", { session_id = fs })
-local root = blk("root"); root.block.options.cwd = "/"
-local fw = must("session.new_window", { session_id = fs, layout = { split = { direction = "horizontal", before = blk("x"), after = root } } })
-local function fpress(block, args)
-  local res = rex.call("client.action", { action = "scratch", origin = "key", session_id = fs, block_id = block, args = args })
-  return (res and res.result) or {}
-end
-local first = fpress(fw.block_ids[1], { command = { "/bin/sh" } }).opened
-rex.sleep(0.3)
-r = fpress(fw.block_ids[2], { command = { "/bin/sh" } })
-ok("scratch replaces an idle float in another directory", first ~= nil and r.replaced == first and r.opened ~= first, dump(r))
-rex.call("session.destroy", { session_id = fs })
-
-r = press("pane_push", A, { direction = "right" }); ok("pane_push right swaps with the neighbour", r.swapped == B, dump(r))
 r = press("layout_toggle", A, {});                  ok("layout_toggle stacks a side-by-side tab", r.layout == "stacked", dump(r))
 r = press("layout_toggle", A, {});                  ok("layout_toggle again puts it side by side", r.layout == "side by side", dump(r))
 r, q = press("pane_hold", A, {});                   ok("pane_hold holds and leaves pane mode", r.held == A and steps(q) == "client.mode.exit", dump(r))
 r = press("pane_put", C, {});                       ok("pane_put moves the held pane to the other tab", r.put == A and window_of(A) == w2.window_id, dump(r))
-
--- Pane mode w asks in the command palette. No app is connected here, so the
--- question comes back unanswered and the action ends cancelled, moving
--- nothing; given window_id, as the answer, it moves the pane into that tab
--- and shows it, leaving pane mode on.
-r, q, e = press("pane_pick", B, {})
-ok("pane_pick with no app to ask moves nothing", r.cancelled == true and window_of(B) == w1.window_id and #q == 0, e or dump(r))
-r, q = press("pane_pick", B, { window_id = w2.window_id })
-local active = must("session.view", { session_id = S }).active_window_id
-ok("pane_pick moves the pane to the picked tab and shows it",
-  r.placed == B and window_of(B) == w2.window_id and active == w2.window_id and #q == 0, dump(r))
-r, q = press("pane_pick", B, { window_id = w2.window_id })
-ok("pane_pick into the pane's own tab moves nothing", r.reason == "same tab" and #q == 0, dump(r))
-local lone = must("session.create", { label = "lone" }).session_id
-must("session.attach", { session_id = lone })
-local lw = must("session.new_window", { session_id = lone, layout = blk("solo") })
-r, e = rex.call("client.action", { action = "pane_pick", origin = "key", session_id = lone, block_id = lw.block_ids[1] })
-ok("pane_pick in a one-tab session refuses, saying why", r == nil and tostring(e):find("no other tab", 1, true) ~= nil, dump(r) .. " " .. tostring(e))
-rex.call("session.destroy", { session_id = lone })
 
 -- prefix M asks too; given label, it names the pane, and an empty name is "shell".
 r, q, e = press("label_pane", C, {})
@@ -211,42 +145,6 @@ if f then f:write("1\n"); f:close() end
 r, q = press("paste", A, {})
 ok("paste with Neovim in front passes ctrl+v to it", f ~= nil and r.passed == "nvim" and steps(q) == "pane.send_key", dump(q))
 os.remove(mark)
-
--- prefix S-Tab: back to the session focus was last in, from the server's
--- focus history; in a session with no other to go back to, nothing.
-local back = must("session.create", { label = "back" }).session_id
-must("session.attach", { session_id = back })
-local bw = must("session.new_window", { session_id = back, layout = blk("other") })
-must("session.focus_block", { session_id = back, block_id = bw.block_ids[1] })
-must("session.focus_block", { session_id = S, block_id = A })
-r, q = press("session_back", A, {})
-ok("session_back goes to the session focus was in before", r.moved == back and steps(q) == "session.select", dump(r) .. " " .. dump(q))
-rex.call("session.destroy", { session_id = back })
-
--- prefix Tab: back to the tab of this session focus was last in, from the
--- server's focus history, never to another session's. A session of its own,
--- since the cases above move panes between S's tabs; each focus_block changes
--- the tab, as one that changes nothing is not history.
-local ts = must("session.create", { label = "tabs" }).session_id
-must("session.attach", { session_id = ts })
-local t1 = must("session.new_window", { session_id = ts, layout = blk("t1") })
-local t2 = must("session.new_window", { session_id = ts, layout = blk("t2") })
-local t3 = must("session.new_window", { session_id = ts, layout = blk("t3") })
-local T1, T2, T3 = t1.block_ids[1], t2.block_ids[1], t3.block_ids[1]
-local function press_in(block)
-  local x = rex.call("client.action", { action = "tab_back", origin = "key", session_id = ts, block_id = block, args = {} })
-  return (x and x.result) or {}, (x and x.client_actions) or {}
-end
-must("session.focus_block", { session_id = ts, block_id = T3 })
-must("session.focus_block", { session_id = ts, block_id = T2 })
-must("session.focus_block", { session_id = ts, block_id = T1 })
-r, q = press_in(T1)
-ok("tab_back goes to the tab focus was in before", r.moved == t2.window_id and steps(q) == "session.select", dump(r) .. " " .. dump(q))
-must("session.focus_block", { session_id = S, block_id = AG })
-must("session.focus_block", { session_id = ts, block_id = T2 })
-r, q = press_in(T2)
-ok("tab_back never leaves the session", r.moved == t1.window_id, dump(r) .. " " .. dump(q))
-rex.call("session.destroy", { session_id = ts })
 
 -- An action run with no block (rex do NAME, the palette) acts on the focused one.
 local r2 = rex.call("client.action", { action = "copy_path", origin = "api", args = { session_id = S } })

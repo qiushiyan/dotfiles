@@ -1,6 +1,8 @@
 -- lab.panes: tmux's pane keys that Rex's own pane.* actions do not cover:
--- vim-aware focus, the side-by-side or stacked toggle, pane mode's push,
--- hold, put and pick, a scratch shell, clear with scrollback, and renaming.
+-- vim-aware focus, a split in the directory the pane works in, the
+-- side-by-side or stacked toggle, pane mode's hold and put, clear with
+-- scrollback, and renaming. Pane mode's push, pick and the floating shell
+-- are Rex's own (lab.keys).
 
 local action = require("lab.action")
 local api = require("rexkit.api")
@@ -41,10 +43,7 @@ define{
   end,
 }
 
--- Pane mode (prefix p), as tmux's: hjkl push the pane that way, trading
--- places with the pane there. With nothing there and one other pane in the
--- window, it becomes that side's wall (stacked turns side by side); with
--- more, Rex can only split beside a pane, not the whole window, so it stays.
+-- Where a split goes, for each direction.
 local MOVE = {
   left = { direction = "horizontal", side = "before" }, right = { direction = "horizontal", side = "after" },
   up = { direction = "vertical", side = "before" }, down = { direction = "vertical", side = "after" },
@@ -67,32 +66,6 @@ define{
     local block = api.split(sid, bid, { direction = how.direction, side = how.side, ratio = 0.5,
       cwd = api.cwd(sid, bid), command = args.command, login = args.command and false or nil, focus = true })
     return { opened = block }
-  end,
-}
-
-define{
-  name = "pane_push",
-  title = "Push Pane",
-  args = action.schema({ direction = action.args.direction }, { "direction" }),
-  run = function(ctx, args)
-    local dir = args.direction
-    local sid, bid = action.block(ctx, args)
-    if not (MOVE[dir] and sid and bid) then return { moved = false } end
-    local view = api.call("session.view", { session_id = sid })
-    local other = layout.neighbor(view, bid, dir)
-    if other then
-      api.call("session.swap_blocks", { session_id = sid, block_id = bid, other_block_id = other })
-      return { swapped = other }
-    end
-    local rest = {}
-    for _, b in ipairs(layout.tiled(layout.window_of(view, bid))) do
-      if b.block_id ~= bid then rest[#rest + 1] = b.block_id end
-    end
-    if #rest ~= 1 then return { moved = false, reason = "at the edge" } end
-    api.call("session.move_block", { session_id = sid, block_id = bid, anchor_block_id = rest[1],
-      direction = MOVE[dir].direction, side = MOVE[dir].side })
-    api.try("session.focus_block", { session_id = sid, block_id = bid })
-    return { walled = dir }
   end,
 }
 
@@ -176,122 +149,6 @@ define{
   run = function()
     state.release()
     return { released = true }
-  end,
-}
-
--- Pane mode w: pick another tab of the session in the command palette and
--- move the pane there, beside that tab's focused pane, as tmux's pick does,
--- without walking to it with a hold. The tab is shown and pane mode stays on,
--- so hjkl places the pane, as after a put. window_id, given as an arg, skips
--- the question (`rex do`, the tests). A floating pane, or a session with one
--- tab, is refused before asking, and the app reports why.
-
--- The pane a move into window W lands beside: its focused pane when that is
--- tiled, else its first tiled one.
-local function landing(w)
-  local tiled = layout.tiled(w)
-  for _, b in ipairs(tiled) do
-    if b.block_id == w.focused_block_id then return b.block_id end
-  end
-  return tiled[1] and tiled[1].block_id
-end
-
-define{
-  name = "pane_pick",
-  title = "Move Pane to a Tab…",
-  args = action.schema({ window_id = { type = "string" } }),
-  ask = function(ctx, args)
-    if args.window_id then return args.window_id end
-    local sid, bid = action.block(ctx, args)
-    if not (sid and bid) then return nil, "no focused block" end
-    local view = api.call("session.view", { session_id = sid })
-    local here = layout.window_of(view, bid)
-    if not here then error("a floating pane cannot move between tabs", 0) end
-    local items = {}
-    for _, w in ipairs(view.windows or {}) do
-      if w.window_id ~= here.window_id then
-        local n = #layout.tiled(w)
-        items[#items + 1] = { id = w.window_id, title = w.label, icon = "terminal",
-          detail = n .. (n == 1 and " pane" or " panes") }
-      end
-    end
-    if #items == 0 then error("no other tab in this session (b breaks the pane into a new one)", 0) end
-    return action.pick{ title = "Move pane to", placeholder = "Filter tabs", items = items }
-  end,
-  run = function(ctx, args, window_id)
-    local sid, bid = action.block(ctx, args)
-    if not (sid and bid) then return { placed = false } end
-    local view = api.call("session.view", { session_id = sid })
-    local target
-    for _, w in ipairs(view.windows or {}) do
-      if w.window_id == window_id then target = w end
-    end
-    local here = layout.window_of(view, bid)
-    local anchor = target and landing(target)
-    local reason = (not here and "not tiled") or (not anchor and "no such tab")
-      or (here.window_id == target.window_id and "same tab")
-    if reason then return { placed = false, reason = reason } end
-    api.call("session.focus_window", { session_id = sid, window_id = target.window_id })
-    land(sid, bid, anchor)
-    return { placed = bid, window = target.window_id }
-  end,
-}
-
--- ctrl+` (or prefix Z, as tmux's popup was): a throwaway shell floating over
--- the tab, in the pane's directory. One per tab, toggled: pressed inside it, it
--- hides (minimized, still running, so an nvim or a pull survives); pressed
--- from a pane, it comes back focused. A shell idle at its prompt in another
--- directory than the pane's is replaced by a fresh one there, since being
--- in the pane's directory is the point; one running a program comes back as
--- it is. Exiting the shell closes it.
-local SCRATCH = "scratch"
-local SCRATCH_BOUNDS = { x = 0.125, y = 0.125, w = 0.75, h = 0.75 }
-local SHELLS = { zsh = true, bash = true, sh = true, fish = true, login = true }
-
--- The scratch float's layer in WINDOW and its block, else nil.
-local function scratch_of(window)
-  for _, layer in ipairs((window and window.layers) or {}) do
-    if layer.kind ~= "tiled" then
-      for _, b in ipairs(layer.blocks or {}) do
-        if b.label == SCRATCH then return layer, b.block_id end
-      end
-    end
-  end
-end
-
-define{
-  name = "scratch",
-  title = "Scratch Shell, Floating",
-  -- command: the argv to run instead of a login shell (the tests' stand-in).
-  args = action.schema({ command = { type = "array", items = { type = "string" } } }),
-  run = function(ctx, args)
-    local sid, bid = action.block(ctx, args)
-    if not (sid and bid) then return { opened = false } end
-    local window = layout.placement(api.view(sid), bid)
-    if not window then return { opened = false, reason = "the pane is in no tab" } end
-    local layer, float = scratch_of(window)
-    if float == bid then
-      api.call("session.set_layer_state", { session_id = sid, layer_id = layer.layer_id, state = "minimized" })
-      return { hidden = float }
-    end
-    local cwd = api.cwd(sid, bid)
-    if float then
-      local fg = api.foreground(sid, float)
-      local idle = fg and SHELLS[(fg.name or ""):gsub("^.*/", ""):gsub("^%-", "")]
-      if not (idle and cwd and fg.cwd and fg.cwd ~= cwd) then
-        api.call("session.set_layer_state", { session_id = sid, layer_id = layer.layer_id,
-          state = "normal", focus = true })
-        return { shown = float }
-      end
-      api.close(sid, float)
-    end
-    local r = api.call("session.new_layer", {
-      session_id = sid, window_id = window.window_id, bounds = SCRATCH_BOUNDS,
-      layout = rex.layout.block{ flavor = api.SHELL, label = SCRATCH,
-        options = { cwd = cwd, command = args.command, login = args.command and false or nil } },
-      focus = true,
-    })
-    return { opened = r.block_ids and r.block_ids[1], layer = r.layer_id, replaced = float }
   end,
 }
 
