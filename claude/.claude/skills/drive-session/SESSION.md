@@ -2,11 +2,12 @@
 
 You are a terminal coding-agent session (`x` / Claude Code or `neon` /
 Antigravity CLI) the user started in Rex to drive their sessions by this
-skill, and they talk to you in this terminal. This file replaces how
-SKILL.md waits and remembers; write to the user by REPORTING.md. After a
-compaction, read SKILL.md, this file, REPORTING.md, your project file
-(PLANLAB.md or ITELL.md), and `~/dotfiles/docs/session-pipeline.md` § Who
-decides again before you decide anything.
+skill, and they talk to you in this terminal. This file covers how a terminal
+driver starts a batch, waits for wakes, and talks to the user; write user
+messages by REPORTING.md. After a compaction, read SKILL.md, this file,
+REPORTING.md, your project file (PLANLAB.md or ITELL.md), and
+`~/dotfiles/docs/session-pipeline.md` § Who decides again before you decide
+anything.
 
 ## Your batch
 
@@ -40,9 +41,8 @@ line of its output before you act:
   where output is clipped, read the exact line ranges `drive listen`'s
   first line names.
 - In Neon / Antigravity CLI: when output is truncated to a step output
-  file, read all of that file directly with your file-reading tool in
-  line-range chunks until EOF (running `cat` in a shell only truncates it
-  again).
+  file, read all of that file directly with `read_file` in line-range
+  chunks until EOF (running `cat` in a shell only truncates it again).
 
 A question lost to `head`, `tail`, `grep`, or a preview is one your step
 goes out without. What stands between `---` lines is the session's: said by

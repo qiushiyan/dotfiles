@@ -128,10 +128,9 @@ drive adopt cut-turn               # prints what was said meanwhile
 
 ## Acting and asking
 
-Ask the user only for design questions, unplanned live mutations of
-production data, demo workspace writes, and what only they can do (§ Who
-decides). Everything else § Who decides hands over is yours or a session's;
-list it under **Done without asking**:
+Follow `session-pipeline.md` § Who decides (and your project file's § Who
+can be hurt) for what asks the user; everything else they hand over is yours
+or a session's, listed under **Done without asking**:
 
 - closeouts after merge/deploy, recommended follow-up cards, non-demo
   internal workspace writes, your own waits;
@@ -155,10 +154,7 @@ replies, `git`, and `gh pr view`), and `--queue`/`--account` are refused.
 it (`drive record grant`), clear open non-critical design asks (`drive
 record answer <ID> --took recommended --source 'go-to-bed grant'`), and
 drive those sessions through merge and release on their recommendations.
-All other § Who decides gates (critical questions, questions without a
-recommendation, UI prototype picks, demo workspace writes, unplanned live
-production mutations, paused releases/cutovers, iTELL prod deploys,
-`next-milestone` picks) stay intact.
+Every other `session-pipeline.md` § Who decides gate stays intact.
 
 **Headroom Fable refusal:** if `drive open` ends `Fable has room again on
 <account> <when>: …` or `nothing says when Fable has room again: …`, do not
@@ -197,8 +193,8 @@ drive record answer A3 --took moot --source '<what showed it no longer holds>'
 ## Sending
 
 Every word a session receives is instruction. Send the user's snippets with
-trailing text; stages that stop or hold (land, merge, closeout) MUST go by
-snippet key in their own step (paraphrasing drops stops and merges
+trailing text; stages that stop or hold (land, merge, closeout) **always go
+by snippet key in their own step** (paraphrasing drops stops and merges
 unreviewed). Write everything else in first person as the user — their
 words where given, no mention of you, chat, or ask IDs. Agreeing to
 recommendations grants all of them, so explicitly name what stays held.

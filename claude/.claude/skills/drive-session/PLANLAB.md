@@ -171,7 +171,7 @@ yours unless the user says "hold merges":
 ```bash
 drive send summary-decisions@… --snippet strategic-review-brief   # replies with the review's opening line
 drive open sr-summary-decisions --dir ~/dev/planlab/main --goal 'Review #9531 before it merges: where its design or evidence could be wrong.' '/strategic-review 9531 @<the brief file>'
-drive open sr-summary-decisions --cli neon …       # opt-in only: --cli neon (Neon), or --model fable / --effort xhigh (Claude)
+# opt-in variants on that open: add --cli neon (Neon), or --model fable / --effort xhigh (Claude)
 drive send summary-decisions@… --snippet recap
 drive close summary-decisions@… --asks-to sr-summary-decisions    # its open asks follow the change; its branch and worktree wait for the cleanup after the merge
 drive send sr-summary-decisions@… 'Fold all in, minors included, and leave F3 for me. I agree with your recommendations; I answer F4 before the merge.'   # on its report: F3 has no recommendation, F4 is asked

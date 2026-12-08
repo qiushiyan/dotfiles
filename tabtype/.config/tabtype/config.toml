@@ -220,7 +220,7 @@ rex_hosts = [
 [[snippets]]
 key = "go-to-bed"
 expand = '''
-I'm going to bed now. Lift merge holds on non-critical recommended design questions and drive those sessions through merge and release on their recommended options. Keep critical decisions (significant production customer impact, major user-exposed product questions, or permanent schema/release-gate contracts), questions without a recommendation, demo workspace writes, unplanned live production data mutations, paused releases/cutovers, iTELL production deploys, and next-milestone picks gated for me. Record each choice you take and report everything in the morning. $0'''
+I'm going to bed now. Lift merge holds on non-critical recommended design questions and drive those sessions through merge and release on their recommended options. Keep critical decisions (significant production customer impact, major user-exposed product questions, or permanent schema/release-gate contracts), questions without a recommendation, UI prototype picks, demo workspace writes, unplanned live production data mutations, paused releases/cutovers, iTELL production deploys, and next-milestone picks gated for me. Record each choice you take and report everything in the morning. $0'''
 
 # misc helpers
 [[snippets]]
