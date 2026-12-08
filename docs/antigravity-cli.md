@@ -24,7 +24,9 @@ Use only `agy` itself with that login. A proxy or third-party tool that reuses
 its OAuth token is what Google suspends Antigravity accounts for. headroom's
 Antigravity page keeps to this: it reads quota by running `agy -p /usage` and
 never reads the sign-in (`~/dev/headroom/DESIGN.md` § A third vendor:
-Antigravity).
+Antigravity). skill-evals copies the sign-in into a keychain of each run's
+own, because its sandbox shuts out the real Keychain, and only `agy` reads
+that copy (`~/dev/skill-evals/README.md` § The agy route).
 
 ## Settings: rendered by twin, never a link
 

@@ -396,12 +396,15 @@ cases, fixtures, commands and how to read a report.
   the `CLAUDE.md` rule on isolating live state. A skill that consults codex
   gets it as a provider: the run copies in an access token that cannot
   refresh, so the live login stays out of reach. The agent bills the Claude
-  subscriptions by default, each session on an account headroom picks. The
-  judge is Claude Sonnet 5.5 through `claude -p` unless `--judge` names
-  another (`codex:<model>` through `codex exec`, or an OpenRouter model); the
-  README's judge note says what a same-family judge does not yet show. The
-  fixture's content (sessions, or a repository's code) reaches Anthropic, the
-  judge's provider when it is another, and OpenAI through a codex consult. Why a launcher such as `x -p` cannot stand in: the
+  subscriptions by default, each session on an account headroom picks, or
+  the Antigravity plan for an `agy:<model>` such as Neon, which runs on
+  agy's sign-in sealed into a keychain of the run's own. The judge is Claude
+  Sonnet 5.5 through `claude -p` unless `--judge` names another
+  (`codex:<model>` through `codex exec`, `agy:<model>` through `agy`, or an
+  OpenRouter model); the README's judge note says what a same-family judge
+  does not yet show. The fixture's content (sessions, or a repository's code)
+  reaches Anthropic, the judge's provider when it is another, OpenAI through
+  a codex consult, and Google through an agy agent or judge. Why a launcher such as `x -p` cannot stand in: the
   README's billing note.
 
 Two readings decide what a result means. A case the revision before a fix
