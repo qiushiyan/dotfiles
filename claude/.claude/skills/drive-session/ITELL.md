@@ -156,7 +156,7 @@ waits for the user (stage 9):
 ```bash
 drive send invite-links@… --snippet strategic-review-brief   # replies with the review's opening line
 drive open sr-invite-links --dir ~/dev/itell/apps/platform --goal 'Review #412 before it merges: where its design or evidence could be wrong.' '/strategic-review 412 @<the brief file>'
-drive open sr-invite-links --model fable …                   # only when the user asks for Fable
+drive open sr-invite-links --cli neon …                      # opt-in only: --cli neon (Neon), or --model fable (Claude)
 drive send invite-links@… --snippet recap                    # then close invite-links
 drive send sr-invite-links@… 'Fold all in, minors included, and leave F3 for me. I agree with your recommendations; I answer F2 before the merge.'   # on its report: F3 has no recommendation, F2 is asked
 drive send sr-invite-links@… "F3: <the user's answer>. Fold it in."   # the finding left for the user

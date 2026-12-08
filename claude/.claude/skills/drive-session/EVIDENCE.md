@@ -167,6 +167,30 @@ per PR (7 of 8 sampled, one skipped on a grant); "holds typed text" refusals
 10-30 (no iTELL batch on mini2 since); a Rex restart's reopen; the 11-07
 worktree counts, which need a pass of their own.
 
+## 2026-12-08 — multi-harness drive (Claude + Neon/agy), compact status blocks, workspace & go-to-bed policy, and doc condensation (drive `6d41079` `6342ed3`, consult `consult-r1+4`)
+
+**Ask.** Condense and sharpen `drive-session` and `docs/session-pipeline.md`; support Neon (`agy`) cleanly as both driver and driven session (`x` default, `neon` option); make `drive status` easier for agents to read; clarify non-demo internal vs demo workspaces, planned vs unplanned production writes, and an explicit overnight `go-to-bed` snippet; explore targeted consult inside `/strategic-review`.
+
+**Corpus.** Batches `2026-11-25`, `2026-11-28`, `2026-12-04` (Claude `d30cd489`), `2026-12-05-search` (Claude `f6172ffd`), and `2026-12-07` (Neon `antigravity-cli:4ed10daa`); 20 recent `/strategic-review` sessions (`is_sidechain=0` split at fold turn); live `agy` Rex probe on `mini2`.
+
+**Found.**
+- Only 2 of 40 asks in `12-04` and `12-05-search` were clearly internal (`12-04` A3 `AGENTS.md`, `12-05` A7 doc/code disagreement); `12-04` bedtime override followed A14 (6 internal workspaces).
+- `drive open`'s `/bin/zsh -lic` could hang on oh-my-zsh's interactive update prompt (`[oh-my-zsh] Would you like to update? [Y/n]`).
+- `agy` emits `app: "antigravity"` to Rex, allocates its conversation id on the first prompt (`lsof` shows `conversations/<uuid>.db-shm`), writes `transcript_full.jsonl` with 1-second timestamps (2231/7612 consecutive rows tie), supports `@/abs/path`, uses `>` in its VT box and `Esc x2` to interrupt, and does not record mid-turn queued inputs.
+- `/strategic-review` pre-report spans 254k–392k tokens (0/18 compactions), while post-fold hits 720k–800k (10/16 Claude folds compact), so any in-review consult must be conditional and output-capped.
+
+**Changed.**
+- `~/dev/drive` (`6d41079`, `6342ed3`): added `internal/harness` (`claude` and `agy`/`neon`), `$ANTIGRAVITY_CONVERSATION_ID` caller detection, `drive open --cli neon` (launching through login zsh `neon`), sequence-ordered `Frontier`, explicit refusals for `--queue` / `--account` on `agy`, explicit `(no claude-steps stage reading)` note in `drive listen`, compact `label@view` status blocks, and collapsed prior-batch `left by` summary count.
+- `zsh/.zshrc` & `docs/zsh.md`: `zstyle ':omz:update' mode disabled`.
+- `tabtype/.config/tabtype/config.toml`: added manual `go-to-bed` snippet; added `$ANTIGRAVITY_CONVERSATION_ID` fallback in `strategic-review-brief`.
+- `docs/session-pipeline.md`, `drive-session/{SKILL.md,SESSION.md,PLANLAB.md,ITELL.md,REPORTING.md}`, and `~/dev/planlab/CLAUDE.local.md`: condensed `SKILL.md` body by 25.7% (`3,161 → 2,348` words; total `12,404 → 11,836`); unified `SESSION.md` for Claude Code and Neon drivers (noting `agy` step output file chunk reading); documented `--cli neon` opt-in (`x` default), non-demo internal workspace writes allowed with report notice (demo workspaces still ask), shipped runtime code vs unplanned live production writes, paused-release / cutover merge handling, and explicit `go-to-bed` overnight grant.
+
+**Verified.**
+- `~/dev/drive`: `make check` (`go vet`, `go fix -diff`, `go test -race ./...`, `gofmt`) and `make install`; new `harness_test.go` and `turn/agy_test.go` cover same-second sequence ordering, `PromptBeforeID`, `--cli neon`, `--queue`/`--account` refusals, `Esc x2` interrupt, and compact status blocks.
+- Fresh `revise-prompt` audit and independent cold reader across all edited surfaces + `drive --help` + `~/dev/planlab/CLAUDE.local.md`; all 11 audit findings and cold-reader gaps folded before evals.
+- `skill-evals` `drive-step-ctrl-1208` (control smoke, `agy:gemini-4-neon`, judge `agy:gemini-4-neon-high`): 4/4 cases, 14/14 checks passed.
+- `skill-evals` `drive-step-ab-1208` (`asis-1208` vs `rev-1208`, `n=3`, `agy:gemini-4-neon`, judge `agy:gemini-4-neon-high`, 36 rollouts): `21.00/21.00` vs `18.00/21.00` (`[+3.00, +3.00]`). `q-internal-workspace-vs-demo`: `0/3 → 3/3`; `q-neon-sr-handoff`: `0/3` (173s) → `3/3` (31s); `q-paused-release-merge`: `3/3` (132s → 59s); `q-internal-vs-customer-merge`, `q-critical-question`, and `q-checkpoint-mixed` held `3/3` with zero regressions.
+
 ## 2026-12-04 — what the user types to a driver, and which asks hold a merge
 
 An improve-tool pass on how agents are briefed (`tabtype/EVIDENCE.md`, same

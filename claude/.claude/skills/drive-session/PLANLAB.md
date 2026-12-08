@@ -111,10 +111,12 @@ and the internal workspaces have no customer behind them (planlab
 
 - **Read production:** `planlab` backstage reads and read-only SQL
   (`pl-planlab-cli`), `pl-backstage-db`, CloudWatch logs.
-- **Use the user's sandbox workspace,** `planlab-dev-qiushi`: reads and
-  writes there go ahead, including `planlab loopy`, `replay` and `case run`,
-  and the session's report lists what it wrote. Every internal workspace
-  can be read.
+- **Use the user's sandbox and non-demo internal workspaces**
+  (`planlab-dev-qiushi`, other `planlab-dev-*` workspaces, `qiushi-lab`):
+  reads and writes go ahead without waiting for approval, including
+  `planlab loopy`, `replay`, and `case run`. Note what was written in the
+  report (and prefer `planlab-dev-qiushi` when it suffices). Every internal
+  workspace can be read.
 - **Use internal systems:** file and update Bench cards, and create, rename
   and sync briefs in the handoffs repository.
 - **Clean up a review branch** such as `pr-<N>-review` in the main
@@ -133,18 +135,20 @@ and the internal workspaces have no customer behind them (planlab
   as-is.
 
 A workspace is internal only when Planlab's organization owns it; when unsure,
-treat it as a customer's.
+treat it as a customer's. When unsure whether an internal workspace is a demo
+workspace, treat it as a demo and ask.
 
 Ask:
 
-- **A write in any other internal workspace:** `loopy-os-demo`, the other
-  `planlab-dev-*` ones, `qiushi-lab`, the demo workspaces, a demo check
-  after a release included. The sandbox is the default; send the ask when
-  only a write there can show what the session is proving, naming the
-  workspace, the write and why the sandbox cannot show it.
-- **A write in a customer's workspace or data:** a replay or `case run`
-  there, an `--as-user` support session, an `aperture` switch for a
-  customer, or a backfill's `--commit` against the production database.
+- **A write in a demo workspace** (`loopy-os-demo` or any other demo
+  workspace, a post-release demo check included): the sandbox is the
+  default; ask only when a write there is the only way to prove it, naming
+  the workspace, the write, and why the sandbox cannot show it.
+- **An unplanned live write in a customer's workspace or data:** an ad-hoc
+  replay or `case run` there, an `--as-user` support session, an `aperture`
+  switch for a customer, or a backfill's `--commit` against the production
+  database. (Normal shipped application code whose planned runtime writes
+  happen when customers use the feature rides the merge and release.)
 - **A migration gate over customer data:** a migration that drops or
   rewrites customer data or installs something that writes it, or a forced
   check. Send the session's recommendation and
@@ -167,7 +171,7 @@ yours unless the user says "hold merges":
 ```bash
 drive send summary-decisions@… --snippet strategic-review-brief   # replies with the review's opening line
 drive open sr-summary-decisions --dir ~/dev/planlab/main --goal 'Review #9531 before it merges: where its design or evidence could be wrong.' '/strategic-review 9531 @<the brief file>'
-drive open sr-summary-decisions --model fable …    # only when the user asks for Fable; --effort xhigh only when asked too
+drive open sr-summary-decisions --cli neon …       # opt-in only: --cli neon (Neon), or --model fable / --effort xhigh (Claude)
 drive send summary-decisions@… --snippet recap
 drive close summary-decisions@… --asks-to sr-summary-decisions    # its open asks follow the change; its branch and worktree wait for the cleanup after the merge
 drive send sr-summary-decisions@… 'Fold all in, minors included, and leave F3 for me. I agree with your recommendations; I answer F4 before the merge.'   # on its report: F3 has no recommendation, F4 is asked
@@ -189,6 +193,15 @@ drive send sr-summary-decisions@… --snippet recap
   merge step, and the `closeout` key for a PR merged elsewhere, need the
   same hold.
   PRs that touch the same code merge one after another.
+- **Paused releases and cutovers:** during a release freeze or while a
+  multi-PR migration cutover is paused, hold merges for PRs that touch the
+  cutover or cannot safely sit behind it (post a waiting PR comment and
+  park with `--until` or on the cutover's ask). Unrelated PRs may still
+  merge into `develop` unless the user held all merges: send `--snippet
+  merge-when-ready --hold release` with explicit trailing text telling the
+  session to squash-merge to `develop`, skip the production release and
+  post-deploy closeout (`pl-closeout`), post a waiting PR comment, and stop
+  (park until the freeze lifts).
 - A PR that skipped its review merges from its builder. A PR whose session
   is gone gets a new session for its merge, so the merge runs where its
   checks and its report are.

@@ -24,9 +24,10 @@ along a skill or doc here.
 - **brief:** carries work between sessions; it indexes the briefs under
   `~/dev/.handoffs/<project>/`. The handoff, consult and review skills
   here call it, and `zsh/` completes its arguments.
-- **drive:** the commands a driver (a chat bot or a Claude Code session)
-  uses to run Claude Code sessions in Rex. The `drive-session` skill here
-  relies on drive's messages (`CLAUDE.md` § Domains).
+- **drive:** the commands a driver (a chat bot or a terminal Claude Code /
+  Neon session) uses to run Claude Code and Antigravity CLI (Neon) sessions
+  in Rex. The `drive-session` skill here relies on drive's messages
+  (`CLAUDE.md` § Domains).
 - **envoy:** runs headless `claude` and `codex` turns as named jobs. The
   consult, review and improve-tool skills here dispatch through it.
 - **headroom:** picks the account with quota left and launches the vendor

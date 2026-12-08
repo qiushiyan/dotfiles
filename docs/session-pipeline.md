@@ -22,135 +22,111 @@ Other homes:
 
 ## The stages
 
-In order; a stage the branch does not need is skipped, and a later fix can
-send the branch back through review and docs. Where the work builds on a
-branch — planlab and itell always, a tool under `~/dev` for a change that
-runs these stages — a session starts on the main checkout and moves to a
-worktree before it installs or builds anything:
-`gwt` places it and the session follows with its context
-(`docs/claude-mods.md` § worktree). Other sessions run from the main checkout, so an install there
-changes what they run. Other work on a tool, such as a fix or the half of a
-change made in another repository, commits where the tool's `CLAUDE.md`
-says, which for most is `main`. `~/dotfiles` commits on `main`, and its
-`closeout` then skips the merge.
+In order; skip stages the branch does not need, and re-run review and docs
+after a later fix. Where work builds on a branch (planlab and itell always,
+and a `~/dev` tool when running these stages), start on the main checkout
+and move to a worktree before installing or building (`gwt` places it and
+the session follows with its context — `docs/claude-mods.md` § worktree),
+since other sessions share the main checkout. Tool fixes outside this
+pipeline commit where the tool's `CLAUDE.md` says (usually `main`);
+`~/dotfiles` commits on `main` and its `closeout` skips the merge.
+
+**CLI choice:** `x` (Claude Code) is the default for both build and
+strategic-review sessions; `neon` (Antigravity CLI) is an option for either
+when the user asks (`drive open --cli neon` in driven batches). `neon`
+sessions have no `claude-steps` stage tracking, so check their replies and
+git/PR state directly.
 
 1. **Onboard.** `/onboarding <goal>` (itell, duet), `/pl-loopy-onboarding
-   <goal>` (planlab's Loopy), or a handoff brief's pointer. It ends in an
-   analysis that asks the user its product questions. `think-holistic` asks
-   for the same analysis where no onboarding skill exists; `be-ambitious`,
-   sent by hand on the user's word, opens a brainstorm before a direction is
-   settled: it questions the goal itself and comes back with directions,
-   changing nothing. A routine
-   pass over a personal Go tool, with no request
-   behind it, enters at `go-cli-maintain`
-   (`claude/.claude/skills/go-cli/MAINTAIN.md`). Its report holds fixes it
-   already verified, so the branch goes straight to `review-then-closeout`
-   unless a decision reshapes the design, which takes `consult-then-build`.
-   A Loopy incident (an id, a window, a Bench card) enters at
-   `/pl-loopy-debug` instead; its dossier recommends whether to build a
-   fix, and a fix goes on with `/pl-loopy-onboarding <the dossier's route>`.
-   An iTELL learner's bug report enters at `/bug-report-triage <reportId>`,
-   and a fix it recommends goes on with `/onboarding`.
-   In planlab, when the user has not said what the next batch holds,
-   sessions that change no code decide it before any of its sessions
-   onboards: `loopy-slack-triage` for what arrived,
-   `loopy-initiatives-review` for what was planned, `loopy-batch-review`
-   for a fresh review of both, and `loopy-batch-notes` for the start note
-   each session opens from: its `opens:` line names the brief that carries
-   the work or the line to type, and the note sets up the work and leaves
-   its stages to be sent. A driver's procedure is `PLANLAB-NEXT-BATCH.md` beside its
-   skill.
-2. **Design.** The path decides the prompt (§ Choosing the path):
-   - **Light:** `consult-then-build` — one consult round with the user's
-     open questions on trial, a spike where the direction rests on an
-     assumption reading cannot settle, then the build, stopping only for
-     what a default cannot settle. Stages 3 and 4 are inside it.
-   - **Heavy:** `consult-design`, or a freeform "consult with fable and
-     neon" — the round settles the high-level design and the
-     implementation tenets and comes back with decisions.
-   - **A larger change to how the product looks or feels** shows its design,
-     since that is decided by eye: `emil-prototype` builds variants and
-     stops at them for the user's pick, in planlab on the `pl-prototype-bar`
-     harness, and `emil-finish` builds the pick. `emil-improve` is for a
-     change the user already knows, with no prototype. All three follow
-     `claude/.claude/skills/emil-design/SKILL.md`.
-3. **Spec** (heavy). `/write-spec <answers to the consult's decisions>`. It
-   runs the unknowns the design turns on (thin spikes), commits the spec,
-   has it read cold and validated by a consult, and ends with any decisions
-   of its own, whose answers are written into the spec before the build.
-4. **Build.** Heavy: `/compact`, then `implement-spec`, which rebuilds the
-   model from the committed spec. `implement-now` builds from decisions
-   settled in the conversation. Commits land at milestones.
-5. **Review and verify.** `review-verify`, which planlab replaces with its
-   own (the verification through `pl-verify`, which picks the rig each
-   claim needs), and `itell-review-verify` in itell (its `verify` skill's
-   lane): a review round while the session proves the intended behaviour
-   where it runs. Confirmed findings are folded in ("fold it in");
-   substantive fixes get a second round. A branch may need only one;
-   planlab's `verify` is the verification alone.
-6. **Prompt check**, when the branch's diff touches model-facing text —
-   prompts, skill bodies, snippets, tool descriptions and results, a
-   `CLAUDE.md`: `loopy-prompt-check` in planlab, `prompt-check` elsewhere.
-7. **Land.** By project (§ Finishes): planlab `land-pr`, whose PR body is
-   the one `pl-pr`'s step 6 lays out; itell `land-pr`, against `main`, its
-   verdicts in the PR body; a personal tool `closeout`.
-   `review-then-closeout` is stages 5 and 7 in one prompt, for a branch
-   nothing has reviewed yet; sent after a review, it would start another.
-   In planlab a session's first `gh pr create` is refused once when stage 5
-   has not run in it, with when review and verification each pay
+   <goal>` (planlab's Loopy), or a handoff brief's pointer — ends in an
+   analysis asking its product questions. `think-holistic` serves where no
+   onboarding skill exists; `be-ambitious` (sent by hand on the user's word)
+   opens a direction brainstorm without changing code. Special entries:
+   - Personal Go tool maintenance: `go-cli-maintain`
+     (`claude/.claude/skills/go-cli/MAINTAIN.md`) — its report holds
+     verified fixes, so go straight to `review-then-closeout` unless a
+     design change earns `consult-then-build`.
+   - Loopy incident (id, window, Bench card): `/pl-loopy-debug`; a
+     recommended fix enters `/pl-loopy-onboarding <dossier route>`.
+   - iTELL learner bug report: `/bug-report-triage <reportId>`; a
+     recommended fix enters `/onboarding`.
+   - Unplanned planlab batch: read-only planning sessions settle the batch
+     before any build opens (`loopy-slack-triage`,
+     `loopy-initiatives-review`, `loopy-batch-review`, `loopy-batch-notes`
+     producing start notes with `opens:` lines); see `PLANLAB-NEXT-BATCH.md`.
+2. **Design.** Chosen by path (§ Choosing the path):
+   - **Light:** `consult-then-build` — one consult round with open questions
+     on trial, a spike if an assumption cannot be settled by reading, then
+     the build (stages 3 and 4 inside it), stopping only when a default
+     cannot settle it.
+   - **Heavy:** `consult-design` (or "consult with fable and neon") —
+     settles the high-level design and implementation tenets and returns
+     with decisions.
+   - **UI / UX look-and-feel:** `emil-prototype` builds variants (on
+     planlab's `pl-prototype-bar`) and stops for the user's pick;
+     `emil-finish` builds the pick. `emil-improve` is for a known UI change
+     without prototyping (`claude/.claude/skills/emil-design/SKILL.md`).
+3. **Spec** (heavy). `/write-spec <answers to consult decisions>` — runs
+   thin spikes on remaining unknowns, commits the spec, validates it cold
+   via consult, and ends with any decisions of its own (written into the
+   spec before building).
+4. **Build.** Heavy: `/compact`, then `implement-spec` (rebuilds model from
+   the committed spec). Light / settled conversation: `implement-now`.
+   Commit at milestones.
+5. **Review and verify.** `review-verify` (planlab overrides it with
+   `pl-verify`; itell uses `itell-review-verify` on its `verify` lane):
+   review round while proving intended behaviour where it runs. Fold
+   confirmed findings ("fold it in"); substantive fixes get a second round.
+   Planlab's `verify` runs verification alone.
+6. **Prompt check** (when the diff touches prompts, skills, snippets, tool
+   descriptions/results, or `CLAUDE.md`): `loopy-prompt-check` in planlab,
+   `prompt-check` elsewhere.
+7. **Land.** By project (§ Finishes): planlab `land-pr` (PR body per
+   `pl-pr` step 6); itell `land-pr` against `main` with verdicts; personal
+   tool `closeout`. `review-then-closeout` combines stages 5 and 7 for an
+   unreviewed branch (never send after a review). In planlab, a session's
+   first `gh pr create` is refused once if stage 5 has not run
    (`claude/.claude/hooks/pr-stage-check.py`); the session decides.
-8. **Settle the PR** (planlab). `land-pr` hands the PR to the team's
-   `pl-land`, which asks for CI by label, handles red CI and what reviewers
-   post, and ends at ready to merge or at a churn stop. It merges only on
-   the user's approval, which `merge-when-ready` carries.
-   `handle-review` is one round of the review handling alone, for when the
-   user runs the loop.
-9. **Strategic review** (planlab, by default). `strategic-review-brief` has
-   the build session write the reviewer's prompt, and a fresh session runs
-   `/strategic-review <PR>` and stops at its report. Told to fold, it builds
-   every finding, minors included. A design question among them is built as
-   recommended and asked like any other (§ Who decides); one with no
-   recommendation stays unbuilt, and an unrun check the verdict rests on
-   holds the merge and is asked. The merge is a step of its own. A change
-   skips the review when it is contained and isolated, touches no production
-   path, and is a simple fix its own review round has settled; the build
-   session says so in its report. Elsewhere it runs on a PR the user names,
-   or in an itell batch on the driver's judgment.
-10. **Recap**, once a session has finished or stopped on something that is
-   the user's: `recap` has it explain from its diff what it did, what was
-   verified and what waits, for a user who did not watch; `/show-me`
-   answers a narrower question about it later.
+8. **Settle the PR** (planlab). `land-pr` hands off to `pl-land` (CI label,
+   red CI, reviewer comments), ending at ready to merge or churn stop;
+   merges only on approval (`merge-when-ready`). `handle-review` runs one
+   manual review-handling pass.
+9. **Strategic review** (planlab default; elsewhere when the user names a
+   PR or on an itell driver's judgment). `strategic-review-brief` writes
+   the reviewer's prompt; a fresh session runs `/strategic-review <PR>` and
+   stops at its report. Told to fold, it builds every finding, minors
+   included. A design question with a recommendation is built and asked
+   (§ Who decides); one without a recommendation stays unbuilt; an unrun
+   check the verdict rests on holds the merge and is asked. The merge is a
+   separate step. Skip only when the change is contained, isolated, touches
+   no production path, and is a simple fix settled by its own review round
+   (stated in the build report).
+10. **Recap.** Once finished or stopped for the user, `recap` explains from
+    the diff what changed, what was verified, and what waits; `/show-me`
+    answers narrower follow-ups later.
 
-After the merge (§ Who decides; in a planlab batch, `PLANLAB.md` § After
-the PR says who runs them, in an itell one `ITELL.md` § After the PR), a
-planlab session that merged closes out on its own with `pl-closeout`, which
-ships the change and settles what the merge owes; `merge-when-ready` ends on
-it, and a hook reminds a session that merged any other way
-(`claude/.claude/hooks/closeout-owed.py`). The `closeout` key is for a PR
-merged outside a session. Elsewhere, itell's `closeout` key included,
-`/distill-handoffs` retires the spent brief.
+After merge (§ Who decides; `PLANLAB.md` / `ITELL.md` § After the PR),
+planlab runs `pl-closeout` (at the end of `merge-when-ready`;
+`claude/.claude/hooks/closeout-owed.py` reminds any other merge; `closeout`
+covers a PR merged outside a session). Elsewhere (including itell's
+`closeout`), `/distill-handoffs` retires the spent brief.
 
-On a track with milestones still to come, `next-milestone` goes to the
-session that holds the last one's work: its builder, or in a planlab batch
-the review session that merges it. It is sent once the work is merged or
-ready to be, and before the next milestone's session starts. The session
-reconsiders what comes next from the work and from how the thing is used,
-with the planned order and the docs pass's own review as one opinion. This
-question waits for the user's pick: no brief is rewritten and no next
-session opens on the recommendation alone. A pick other than the plan has
-the session update the sequence and the brief the next session starts from.
+On a multi-milestone track, send `next-milestone` to the session holding
+the last milestone's work (builder, or planlab review session) once merged
+or ready to merge and before opening the next milestone. It reconsiders
+what comes next from the work and usage; this question waits for the user's
+pick (never rewrite a brief or open the next session on recommendation
+alone). If the user diverges from the plan, that session updates the
+sequence and next brief.
 
-A brief one session writes to start another lists, by the names above, every
-stage from its entry to its finish, so the new session runs them all: a
-planlab finish of "open the PR, then handle code review" drops review and
-verification.
+A brief written to start another session must list every stage by name from
+entry to finish so none are silently dropped.
 
-Every stage that judges — a consult, a spike, a review — buys a judgment the
-authoring session cannot make about itself, so an artifact's author is never
-its only judge, and an outside finding is checked against the source before
-it is acted on: a peer is evidence, not authority. Compact at artifact
-boundaries: once a spec or a committed range carries the state, the
-exploration that produced it is disposable.
+Every judging stage (consult, spike, review) buys judgment the author
+cannot make about itself: an author is never its only judge, and outside
+findings are checked against source before acting (peer = evidence, not
+authority). Compact at artifact boundaries once a spec or commit range
+carries the state.
 
 ## Choosing the path
 
@@ -257,18 +233,30 @@ the user comes back to everything else done.
 
   These are examples to reason from, on both sides: judge each case, and
   expect one or two critical questions in a batch.
-- **Mutations of production data**: SQL, a script or a backfill run against
-  a production database; a write in a customer's workspace or data; a change
-  to production infrastructure, such as taking down or resizing a tier; and a
-  release whose migration drops or rewrites customer data, or whose
-  migration installs something that writes it. Any other migration rides its release, below.
+- **Unplanned live mutations of production data**: any live write a session
+  runs against a production database or customer workspace — ad-hoc SQL, a
+  script or backfill `--commit`, a replay or `case run` in a customer
+  workspace, an `--as-user` or `aperture` change — plus taking down or
+  resizing production infrastructure, and any release whose migration drops
+  or rewrites customer data or installs something that writes it. Normal
+  shipped application code whose planned runtime writes happen when
+  customers use the feature (and any other migration) rides the merge and
+  release below.
+
+Before stepping away overnight, the user may explicitly send the
+`go-to-bed` snippet to lift merge holds on non-critical recommended design
+questions while keeping critical questions (above) and every other gate
+(questions without a recommendation, UI prototype picks, demo workspace
+writes, unplanned live production data mutations, paused releases/cutovers,
+iTELL production deploys, `next-milestone` picks, and out-of-reach limits)
+intact.
 
 **Handled without asking**, and reported: anything reversible that reaches
 no customer, such as the test account accepting the terms of service on
 staging. A fact that can be looked up, such as whether a pull request
 merged, is looked up. When unsure whether a reversible step needs the user,
-do it and report it; when unsure whether a write lands in a customer's workspace or
-data, ask. Beyond that:
+do it and report it; when unsure whether a live write lands in a customer's
+workspace or data, ask. Beyond that:
 
 - **Every choice inside the change** once its design is settled:
   implementation, technical defaults, follow-up cards for work outside it.
@@ -293,12 +281,12 @@ data, ask. Beyond that:
   checkouts and scratch files the sessions recommend; a branch that is not
   merged stays, stated plainly and not asked about; a spent brief is
   retired by the project's closeout (planlab's `pl-closeout`), never by hand.
-- **Reads of production, and writes to the user's own sandbox workspace
-  and to internal systems** such as an issue tracker or the handoffs
-  repository; the report lists what was written. A write to a demo or any
-  other internal workspace waits for the user's word, asked for only when
-  the sandbox cannot show what the session is proving (planlab:
-  `CLAUDE.local.md`; a demo broke under an experiment).
+- **Reads of production, and writes to the user's sandbox, non-demo
+  internal workspaces, and internal systems** such as an issue tracker or
+  the handoffs repository; the report lists what was written (with notice
+  for any internal workspace write). A write to a **demo workspace** still
+  waits for the user's word, asked only when the sandbox cannot prove it
+  (planlab: `CLAUDE.local.md`; a demo broke under an experiment).
 - **Announcements in a channel**, by the project's own rule (planlab:
   `pl-loopy-handoff-distill` § The announcement — clear user-facing posts send
   automatically, internal changes skip, only `@channel` or genuine uncertainty

@@ -18,8 +18,10 @@ different kind of shell:
   `EQUALS` off.
   It must end with status 0 (§ Lessons learned).
 - **`.zprofile`** — login shells only; each machine's own (below).
-- **`.zshrc`** — interactive shells only. oh-my-zsh, syntax highlighting,
-  completions, Oh My Posh prompt, fzf/zoxide, the lazy `nvm` stub.
+- **`.zshrc`** — interactive shells only. oh-my-zsh (with `zstyle ':omz:update'
+  mode disabled` so interactive update prompts never block `drive open`'s
+  `zsh -lic` launches), syntax highlighting, completions, Oh My Posh
+  prompt, fzf/zoxide, the lazy `nvm` stub.
 - **`.zlogin`** — login shells only, after the other startup files. Reapplies
   the shared tool paths so login profiles cannot shadow the selected Node.
 

@@ -128,7 +128,7 @@ The reviewer reads the whole diff for correctness, tests, design and claims eith
 
 Lead with the risks that matter most and skip any angle this change does not raise. Name doubts, not reassurances. Keep it under 300 words.
 
-Save the brief in your scratchpad, its first line `Build session: <id>` with the id from `$CLAUDE_CODE_SESSION_ID`, and reply with only this line:
+Save the brief in your scratchpad, its first line `Build session: <id>` with the id from `$CLAUDE_CODE_SESSION_ID` (or `$ANTIGRAVITY_CONVERSATION_ID` on Neon), and reply with only this line:
 
 ```
 /strategic-review <PR number> @<the brief's absolute path>
@@ -212,6 +212,15 @@ rex_hosts = [
   { server = "mac", ssh = "qiushi-mac" },
 ]
 
+
+# ── Driver ─────────────────────────────────────────────
+# Sent manually to a driver before going to sleep: lifts non-critical merge
+# holds overnight while keeping significant customer impact and unplanned
+# production data mutations gated.
+[[snippets]]
+key = "go-to-bed"
+expand = '''
+I'm going to bed now. Lift merge holds on non-critical recommended design questions and drive those sessions through merge and release on their recommended options. Keep critical decisions (significant production customer impact, major user-exposed product questions, or permanent schema/release-gate contracts), questions without a recommendation, demo workspace writes, unplanned live production data mutations, paused releases/cutovers, iTELL production deploys, and next-milestone picks gated for me. Record each choice you take and report everything in the morning. $0'''
 
 # misc helpers
 [[snippets]]

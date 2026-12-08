@@ -1,7 +1,7 @@
 # Telling the user, and keeping the record
 
 Every driver writes to the user this way and keeps this record, whether it
-is a chat bot (BOT.md) or a Claude Code session (SESSION.md). SKILL.md §
+is a chat bot (BOT.md) or a terminal session (SESSION.md). SKILL.md §
 Report gives a report's sections; this file is how any message to the user
 reads.
 

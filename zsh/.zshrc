@@ -149,6 +149,10 @@ ZSH_AUTOSUGGEST_MANUAL_REBIND=1
 # directory on this fpath is this account's or Homebrew's.
 ZSH_DISABLE_COMPFIX=true
 
+# Never block interactive login shells (`drive open` uses `/bin/zsh -lic`) on
+# an oh-my-zsh "[Y/n] Would you like to update?" prompt.
+zstyle ':omz:update' mode disabled
+
 source "$ZSH/oh-my-zsh.sh"
 
 # --------------------------------------------------------------------
