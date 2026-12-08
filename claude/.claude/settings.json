@@ -295,5 +295,6 @@
   "editorMode": "vim",
   "verbose": true,
   "autoCompactEnabled": true,
-  "idleCompaction": false
+  "idleCompaction": false,
+  "switchModelsOnFlag": false
 }
