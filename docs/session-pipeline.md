@@ -85,8 +85,11 @@ git/PR state directly.
    `pl-pr` step 6); itell `land-pr` against `main` with verdicts; personal
    tool `closeout`. `review-then-closeout` combines stages 5 and 7 for an
    unreviewed branch (never send after a review). In planlab, a session's
-   first `gh pr create` is refused once if stage 5 has not run
-   (`claude/.claude/hooks/pr-stage-check.py`); the session decides.
+   first `gh pr create` is refused once when the branch diff adds ≥ 200
+   non-test lines with no recorded review (mentioning `pl-verify` beside it if
+   also missing) or touches model-facing files with no recorded prompt check;
+   `docs:` titles and small/doc/test diffs pass silently
+   (`claude/.claude/hooks/pr-stage-check.py`), and the session decides.
 8. **Settle the PR** (planlab). `land-pr` hands off to `pl-land` (CI label,
    red CI, reviewer comments), ending at ready to merge or churn stop;
    merges only on approval (`merge-when-ready`). `handle-review` runs one

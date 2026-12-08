@@ -1,37 +1,39 @@
 #!/usr/bin/env python3
-"""PreToolUse(Bash) hook: stop the first `gh pr create` of a session that has
-no recorded review, verification, or docs step, once, and note what is missing.
+"""PreToolUse(Bash) hook: stop the first `gh pr create` of a session once when
+the branch diff warrants a review or prompt check that claude-steps has not
+recorded.
 
-In a project listed in PROJECTS a pull request normally follows review,
-verification, and a docs pass where the change needs them, and the session
-decides which apply. When a Bash command run from one of the project's
-checkouts opens a pull request, the hook asks claude-steps what the session
-has run (`claude-steps show <session id> --json`). If the session was read
-whole (`status` is ok) and its `review`, `verify`, or `docs` label has no step,
-the call is refused once with a short checklist naming only the missing steps
-(plus the prompt check when `prompts` has no step either). A label the view
-lacks says nothing either way.
+In a project listed in PROJECTS, two independent asks pair diff facts from
+`git diff --numstat <base>...HEAD` with absent labels from
+`claude-steps show <session id> --json`:
 
-Advisory. It speaks once per session: a marker file named by the session id,
-under ${XDG_STATE_HOME:-~/.local/state}/claude-hooks/pr-stage-check/, lets
-every later `gh pr create` of that session through, so retrying the command
-passes immediately (including when steps ran outside the tracked skills or the
-user asked to skip them). The marker holds JSON naming what was missing, so a
-later pass can count the refusals by kind. Whatever it cannot establish passes
-in silence: a payload without a session id or a cwd, no claude-steps on PATH,
-an answer slower than LIMIT seconds or one that is not the JSON `claude-steps
-show --help` documents, a view that is partial, unreadable or missing, labels
-without `review`, `verify`, or `docs`, and a marker that cannot be written,
-since a refusal it could not remember would repeat.
+- **Review:** added non-doc, non-test, non-generated lines >= REVIEW_FLOOR and
+  the `review` label has no step. Model-facing files (skills, prompts,
+  CLAUDE.md, AGENTS.md) count as reviewable behaviour, not docs. When `verify`
+  has no step either, `pl-verify` rides alongside the review ask; `verify`
+  never refuses on its own.
+- **Prompt check:** at least one model-facing file changed and the `prompts`
+  label has no step.
 
-The shell reading is block-dangerous-git.py's lexer, loaded from beside this
-file, so `gh pr create` counts wherever the shell would run it (behind
-`cd … &&`, VAR=value prefixes and wrappers, inside a command substitution)
-and nowhere else: quoted text, quoted heredoc bodies and comments stay inert.
-`gh pr new` is the same command; with `--help` or `--dry-run` it opens
-nothing and passes. Out of scope, as there: gh aliases, `gh api`, and strings
-handed to another interpreter. Only the payload's cwd places the command; a
-`cd` inside it is not followed. Exit 2 refuses (stderr goes to the model).
+PRs whose `--title` / `-t` starts with `docs:` / `docs(...):` pass silently
+before touching git or claude-steps. Docs-only, test-only, pure-deletion, and
+small (< REVIEW_FLOOR) non-prompt diffs pass silently before calling
+claude-steps.
+
+Advisory and fail-open. It speaks once per session: a marker file named by the
+session id under ${XDG_STATE_HOME:-~/.local/state}/claude-hooks/pr-stage-check/
+lets every later `gh pr create` of that session through, so retrying passes
+immediately. The marker holds JSON naming the missing asks and the diff facts
+the hook saw, so later audits do not have to reconstruct them from transcripts.
+Whatever it cannot establish passes in silence with no marker: an unresolvable
+`cd` before `gh`, a dynamic `--base`, a failed or slow `git diff` or
+`claude-steps`, a partial/unreadable/missing view, labels lacking the checked
+name, or a marker that cannot be written.
+
+Shell reading uses block-dangerous-git.py's lexer beside this file, following
+literal `cd` commands while keeping subshell `cd`s scoped. Quoted text, quoted
+heredoc bodies, and comments stay inert; `--help`, `-h`, and `--dry-run` pass.
+Exit 2 refuses (stderr goes to the model).
 """
 import importlib.util
 import json
@@ -40,77 +42,92 @@ import re
 import subprocess
 import sys
 
-# One entry per project. The session is in the project when its cwd is one of
-# `checkouts` or below it. `verify`, `docs`, and `prompt_check` name the skills
-# the session can load directly; `prompt_guide` names the project guide passed
-# alongside `prompt_check`.
+# One entry per project. The session is in the project when the resolved repo
+# directory is one of `checkouts` or below it. `base` is the default target
+# branch when `gh pr create` omits `--base`.
 PROJECTS = (
     {
         "name": "Planlab",
         "checkouts": ("~/dev/planlab/main", "~/dev/.worktrees/main"),
+        "base": "develop",
         "verify": "pl-verify",
-        "docs": "pl-loopy-handoff",
-        "docs_fallback": "or `update-docs` outside Loopy",
         "prompt_check": "revise-prompt",
         "prompt_guide": "docs/loopy/prompting-guide.md",
     },
 )
 
-LIMIT = 5   # seconds claude-steps has to answer
-SESSION_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]*")  # a file name, and never an option
+REVIEW_FLOOR = 200  # added non-doc, non-test, non-generated lines (drive-session/EVIDENCE.md)
+LIMIT = 5           # seconds git or claude-steps has to answer
+SESSION_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]*")  # a file name, never an option
+DOCS_TITLE = re.compile(r"^docs(\([^)]*\))?!?:", re.IGNORECASE)
+DYNAMIC_SHELL = re.compile(r"\$[A-Za-z_{(]|`")
+UNSAFE_CD = re.compile(r"[$`*?[]")
+RENAME_BRACE = re.compile(r"\{[^{}]* => ([^{}]*)\}")
 HERE = os.path.dirname(os.path.realpath(__file__))
 
-STEP_LABEL = {
-    "review": "review",
-    "verify": "verification",
-    "docs": "docs",
-}
-OPENING = (
-    "Pre-PR check (once per session): no recorded {missing_list} step in this session.\n\n"
+# File classification for `git diff --numstat`, checked in this order:
+# generated -> test -> model-facing -> doc -> code. Model-facing files are
+# checked before doc so skills/prompts markdown counts as behaviour, not docs.
+GENERATED_FILE = re.compile(
+    r"(^|/)(pnpm-lock\.yaml|package-lock\.json|yarn\.lock|Cargo\.lock|go\.sum)$"
+    r"|\.lock$|\.snap$|(^|/)generated/|\.gen\.|\.generated\.|/migrations/.*\.sql$"
 )
-ITEMS = {
-    "review": (
-        "- Review: `/review` (`astra full review`) — for multi-module logic, "
-        "unpinned behaviour, or model-facing text.\n"
-    ),
-    "verify": (
-        "- Verification: `{verify}` skill — when tests cannot reach the real "
-        "runtime, model, or data.\n"
-    ),
-    "docs": (
-        "- Docs: `{docs}` skill ({docs_fallback}) — dedicated doc pass on this "
-        "branch before opening the PR.\n"
-    ),
+TEST_FILE = re.compile(
+    r"\.(test|spec)\.[^/]+$|(^|/)__tests__/|(^|/)fixtures?/"
+)
+MODEL_FACING_FILE = re.compile(
+    r"(^|/)(SKILL|CLAUDE|AGENTS)\.md$"
+    r"|(^|/)(skills|prompts)/"
+    r"|(^|/)\.(agents|claude)/"
+    r"|(^|/)\.tabtype(\.local)?\.toml$"
+)
+DOC_FILE = re.compile(
+    r"\.mdx?$|(^|/)(docs|user-docs)/"
+)
+
+# Valued flags of `gh pr create` so option values (e.g. --body) are never read
+# as flags or operands.
+GH_VALUED_LONG = {
+    "--assignee", "--base", "--body", "--body-file", "--head", "--label",
+    "--milestone", "--project", "--recover", "--repo", "--reviewer",
+    "--template", "--title",
 }
-BOTH = (
+GH_VALUED_SHORT = set("aBbFHlmpRrTt")
+
+REVIEW_ITEM = (
+    "- Review: `/review` (`astra full review`) — for multi-module logic, "
+    "unpinned behaviour, or model-facing text.\n"
+)
+VERIFY_ITEM = (
+    "- Verification: `{verify}` skill — when tests cannot reach the real "
+    "runtime, model, or data.\n"
+)
+BOTH_HINT = (
     "\nWhen both review and verification apply, run `/review` in the background "
     "while verifying with `{verify}`.\n"
 )
-PROMPT_CHECK = (
-    "\nAlso, if this branch edits prompts, skills, or tool text, run the "
-    "`{prompt_check}` skill (with `{prompt_guide}`) first.\n"
+PROMPT_ITEM = (
+    "- Prompt check: `{prompt_check}` skill (with `{prompt_guide}`) — review "
+    "the prompt, skill, or tool text changes on this branch.\n"
 )
 CLOSING = (
     "\nRun any step this change still needs, then retry the command. "
-    "If what applies already ran outside the tracked skills, the user asked to "
-    "skip it, or the change does not need it (e.g. a docs-only or trivial fix), "
-    "retry the command as-is — this check only runs once.\n"
+    "If what applies already ran outside the tracked skills or the user asked "
+    "to skip it, retry the command as-is — this check only runs once.\n"
 )
 
 
-def format_missing(missing):
-    """Readable list of missing step names, e.g. 'review, verification, or docs'."""
-    names = [STEP_LABEL[name] for name in missing]
-    if len(names) == 1:
-        return names[0]
-    if len(names) == 2:
-        return f"{names[0]} or {names[1]}"
-    return ", ".join(names[:-1]) + f", or {names[-1]}"
+def load_shell():
+    spec = importlib.util.spec_from_file_location(
+        "shell_reading", os.path.join(HERE, "block-dangerous-git.py"))
+    sh = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(sh)
+    return sh
 
 
-def project_of(cwd):
-    """The PROJECTS entry whose checkouts hold `cwd`, else None."""
-    here = os.path.realpath(cwd)
+def project_of(path):
+    """The PROJECTS entry whose checkouts hold `path`, else None."""
+    here = os.path.realpath(path)
     for project in PROJECTS:
         for checkout in project["checkouts"]:
             root = os.path.realpath(os.path.expanduser(checkout))
@@ -119,31 +136,215 @@ def project_of(cwd):
     return None
 
 
-def opens_pull_request(command):
-    """Whether a simple command the shell would run is `gh pr create`."""
-    spec = importlib.util.spec_from_file_location(
-        "shell_reading", os.path.join(HERE, "block-dangerous-git.py"))
-    sh = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(sh)
-    for argv in sh.commands(command):
-        _, argv = sh.strip_prefix(argv)
-        if not argv or os.path.basename(argv[0]) != "gh":
-            continue
-        args = argv[1:]
-        if "--help" in args or "--dry-run" in args:
-            continue
-        # The first two operands; -R/--repo may stand before the subcommand.
-        operands, i = [], 0
-        while i < len(args) and len(operands) < 2:
-            if args[i] in ("-R", "--repo"):
-                i += 2
-                continue
-            if not args[i].startswith("-"):
-                operands.append(args[i])
+def resolve_cd(argv, current):
+    """Directory after a simple `cd`/`pushd` argv, or None when unresolvable."""
+    i = 1
+    while i < len(argv) and argv[i].startswith("-") and argv[i] != "-":
+        if argv[i] == "--":
             i += 1
-        if operands in (["pr", "create"], ["pr", "new"]):
-            return True
-    return False
+            break
+        i += 1
+    if i >= len(argv):
+        return os.path.expanduser("~")
+    target = argv[i]
+    if target == "-" or UNSAFE_CD.search(target):
+        return None
+    if target == "~" or target.startswith("~/"):
+        return os.path.normpath(os.path.expanduser(target))
+    if target.startswith("~"):
+        return None
+    if os.path.isabs(target):
+        return os.path.normpath(target)
+    if current is None:
+        return None
+    return os.path.normpath(os.path.join(current, target))
+
+
+def parse_gh_pr_create(argv):
+    """If `argv` runs `gh pr create` / `gh pr new` (without --help/-h/--dry-run),
+    return {'title': str|None, 'base': str|None, 'dynamic_base': bool}, else None."""
+    if not argv or os.path.basename(argv[0]) != "gh":
+        return None
+    args = argv[1:]
+    operands = []
+    title = None
+    base = None
+    dynamic_base = False
+    i = 0
+    stop_opts = False
+    while i < len(args):
+        a = args[i]
+        if stop_opts:
+            operands.append(a)
+            i += 1
+            continue
+        if a == "--":
+            stop_opts = True
+            i += 1
+            continue
+        if a in ("--help", "-h", "--dry-run"):
+            return None
+        if a.startswith("--"):
+            if "=" in a:
+                opt, val = a.split("=", 1)
+                if opt == "--title":
+                    title = val
+                elif opt == "--base":
+                    base = val
+                i += 1
+            elif a in GH_VALUED_LONG:
+                val = args[i + 1] if i + 1 < len(args) else ""
+                if a == "--title":
+                    title = val
+                elif a == "--base":
+                    base = val
+                i += 2
+            else:
+                i += 1
+            continue
+        if a.startswith("-") and len(a) > 1:
+            for k, ch in enumerate(a[1:], 2):
+                if ch == "h":
+                    return None
+                if ch in GH_VALUED_SHORT:
+                    if k < len(a):
+                        val = a[k:]
+                        i += 1
+                    else:
+                        val = args[i + 1] if i + 1 < len(args) else ""
+                        i += 2
+                    if ch == "t":
+                        title = val
+                    elif ch == "B":
+                        base = val
+                    break
+            else:
+                i += 1
+            continue
+        operands.append(a)
+        i += 1
+    if operands[:2] not in (["pr", "create"], ["pr", "new"]):
+        return None
+    if title is not None and DYNAMIC_SHELL.search(title):
+        title = None
+    if base is not None and DYNAMIC_SHELL.search(base):
+        base = None
+        dynamic_base = True
+    return {"title": title, "base": base, "dynamic_base": dynamic_base}
+
+
+def find_pr_create(command, cwd):
+    """Find the first `gh pr create` / `gh pr new` the shell would run,
+    returning {'repo_dir': str|None, 'title': str|None, 'base': str|None,
+    'dynamic_base': bool}, or None if none is run."""
+    sh = load_shell()
+
+    def scan(src, start_dir):
+        subs = []
+        items = sh.lex(src, subs)
+        dir_stack = [start_dir]
+        argv = []
+        skip_redir = False
+
+        def handle_cmd():
+            if not argv:
+                return None
+            _, stripped = sh.strip_prefix(argv)
+            if not stripped:
+                return None
+            cmd = os.path.basename(stripped[0])
+            if cmd in ("cd", "pushd"):
+                dir_stack[-1] = resolve_cd(stripped, dir_stack[-1])
+                return None
+            parsed = parse_gh_pr_create(stripped)
+            if parsed is not None:
+                parsed["repo_dir"] = dir_stack[-1]
+                return parsed
+            return None
+
+        for kind, val in items:
+            if kind == "op":
+                if val in sh.SEPARATORS:
+                    found = handle_cmd()
+                    argv = []
+                    if found is not None:
+                        return found
+                    if val == "(":
+                        dir_stack.append(dir_stack[-1])
+                    elif val == ")" and len(dir_stack) > 1:
+                        dir_stack.pop()
+                skip_redir = val not in sh.SEPARATORS
+            elif skip_redir:
+                skip_redir = False
+            else:
+                argv.append(val)
+        found = handle_cmd()
+        if found is not None:
+            return found
+        for sub in subs:
+            found = scan(sub, dir_stack[-1])
+            if found is not None:
+                return found
+        return None
+
+    return scan(command, cwd)
+
+
+def dest_path(raw):
+    """Destination path from a `git diff --numstat` path (handling renames)."""
+    if " => " not in raw:
+        return raw
+    if "{" in raw and "}" in raw:
+        return re.sub(r"/+", "/", RENAME_BRACE.sub(r"\1", raw)).lstrip("/")
+    return raw.split(" => ", 1)[1]
+
+
+def classify_numstat(output):
+    """Summarize `git diff --numstat` stdout into added_code, files, prompt_files."""
+    added_code = 0
+    files = 0
+    prompt_files = 0
+    for line in output.splitlines():
+        parts = line.split("\t")
+        if len(parts) != 3:
+            continue
+        added_s, _, raw_path = parts
+        files += 1
+        added = 0 if added_s == "-" else int(added_s)
+        path = dest_path(raw_path)
+        if GENERATED_FILE.search(path):
+            continue
+        if TEST_FILE.search(path):
+            continue
+        if MODEL_FACING_FILE.search(path):
+            prompt_files += 1
+            added_code += added
+            continue
+        if DOC_FILE.search(path):
+            continue
+        added_code += added
+    return {
+        "added_code": added_code,
+        "files": files,
+        "prompt_files": prompt_files,
+    }
+
+
+def diff_stats(repo_dir, base):
+    """Run `git diff --numstat <base>...HEAD` in `repo_dir`, or None on failure."""
+    if not os.path.isdir(repo_dir):
+        return None
+    candidates = (base,) if base.startswith("origin/") else (f"origin/{base}", base)
+    for ref in candidates:
+        res = subprocess.run(
+            ["git", "-c", "core.quotepath=false", "-C", repo_dir,
+             "diff", "--numstat", f"{ref}...HEAD"],
+            stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+            timeout=LIMIT,
+        )
+        if res.returncode == 0:
+            return classify_numstat(res.stdout.decode("utf-8", errors="replace"))
+    return None
 
 
 def has_step(view, name):
@@ -159,6 +360,53 @@ def has_step(view, name):
     return None
 
 
+def decide(diff, view, project):
+    """Pure decision from diff facts, claude-steps view, and project entry.
+    Returns (missing_tuple, message) or ((), None) to let the call through."""
+    labels = view["labels"]
+    if not isinstance(labels, list) or not all(isinstance(l, dict) and "name" in l for l in labels):
+        raise ValueError("unreadable labels")
+    need_review = diff["added_code"] >= REVIEW_FLOOR and has_step(view, "review") is False
+    need_prompts = diff["prompt_files"] > 0 and has_step(view, "prompts") is False
+    if not need_review and not need_prompts:
+        return (), None
+    also_verify = need_review and has_step(view, "verify") is False
+
+    missing = []
+    facts = []
+    if need_review:
+        missing.append("review")
+        facts.append(f"+{diff['added_code']} non-test lines")
+    if also_verify:
+        missing.append("verify")
+    if need_prompts:
+        missing.append("prompts")
+        n = diff["prompt_files"]
+        facts.append(f"{n} model-facing file" + ("" if n == 1 else "s"))
+
+    if need_review and need_prompts:
+        missing_phrase = "review or prompt-check"
+    elif need_review:
+        missing_phrase = "review"
+    else:
+        missing_phrase = "prompt-check"
+
+    message = (
+        f"Pre-PR check (once per session): {' and '.join(facts)}, "
+        f"with no recorded {missing_phrase} step.\n\n"
+    )
+    if need_review:
+        message += REVIEW_ITEM
+    if also_verify:
+        message += VERIFY_ITEM.format(**project)
+    if need_prompts:
+        message += PROMPT_ITEM.format(**project)
+    if need_review and also_verify:
+        message += BOTH_HINT.format(**project)
+    message += CLOSING
+    return tuple(missing), message
+
+
 def refusal(payload):
     """The message that refuses this call, or None to let it through."""
     command = payload["tool_input"]["command"]
@@ -167,12 +415,24 @@ def refusal(payload):
         return None
     if not os.path.isabs(cwd) or not SESSION_ID.fullmatch(session_id):
         return None
-    project = project_of(cwd)
-    if project is None or not opens_pull_request(command):
+    pr = find_pr_create(command, cwd)
+    if pr is None or pr["repo_dir"] is None or pr["dynamic_base"]:
+        return None
+    repo_dir = pr["repo_dir"]
+    project = project_of(repo_dir)
+    if project is None:
+        return None
+    if pr["title"] and DOCS_TITLE.match(pr["title"].strip()):
         return None
     state = os.environ.get("XDG_STATE_HOME") or os.path.expanduser("~/.local/state")
     marker = os.path.join(state, "claude-hooks", "pr-stage-check", session_id)
     if os.path.exists(marker):
+        return None
+    base = pr["base"] or project["base"]
+    diff = diff_stats(repo_dir, base)
+    if diff is None:
+        return None
+    if diff["added_code"] < REVIEW_FLOOR and diff["prompt_files"] == 0:
         return None
     view = json.loads(subprocess.run(
         ["claude-steps", "show", session_id, "--json"],
@@ -181,20 +441,18 @@ def refusal(payload):
     ).stdout)
     if view["status"] != "ok":
         return None
-    missing = tuple(name for name in ("review", "verify", "docs") if has_step(view, name) is False)
-    if not missing:
+    missing, message = decide(diff, view, project)
+    if not message:
         return None
-    prompts = has_step(view, "prompts")
-    message = OPENING.format(missing_list=format_missing(missing))
-    message += "".join(ITEMS[name].format(**project) for name in missing)
-    if "review" in missing and "verify" in missing:
-        message += BOTH.format(**project)
-    if prompts is False:
-        message += PROMPT_CHECK.format(**project)
-    message += CLOSING
     # The marker is the last step that can fail, so the hook never remembers a
     # refusal it did not make. O_EXCL raises when the marker is already there.
-    record = json.dumps({"missing": list(missing), "prompt_check": prompts is not False})
+    record = json.dumps({
+        "missing": list(missing),
+        "added_code": diff["added_code"],
+        "files": diff["files"],
+        "prompt_files": diff["prompt_files"],
+        "repo": repo_dir,
+    })
     os.makedirs(os.path.dirname(marker), exist_ok=True)
     fd = os.open(marker, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o644)
     try:

@@ -112,18 +112,7 @@ adding more.
    answers that amended a build already made, with the rework each cost
    (baseline before the change: 3 of 38 design questions not taken as
    recommended). The user judges it after a few batches.
-3. **What a PR-hook refusal leads to.** Each refusal's marker now names
-   what was missing (`~/.local/state/claude-hooks/pr-stage-check/<id>`,
-   `{"missing": [...]}`). Predicate: per refusal, what the session ran
-   before its next `gh pr create` (the review skill; `pl-loopy-verify` or
-   its file; neither, with the reason it gave), against what the change
-   was (the 11-16 entry's size and kind classes). Baseline, 11-10 → 11-16
-   on the text before: 28 refusals, 12 went on and said why, 9 ran both, 7
-   the review alone. Revise the guidance if sessions still skip
-   verification on changes whose kind the 11-16 entry found it paying for
-   (model behaviour, data shape, wiring, restarts), or run it on pure
-   engine or refactor changes; reverse the verify half if you undo it
-   twice as noise.
+3. *(Answered 12-08 below.)*
 4. **A stop the user could not decide from.** Baseline: at least 9 answers
    in three batches needed a question first. After `rules/stops.md` reaches
    the sessions: the next two batches.
@@ -159,6 +148,14 @@ adding more.
 Answered 11-30: critical questions (was 7): 10 of 110 design asks in three
 batches (7 of 61, 1 of 35, 2 of 14), 9 taken as recommended and 1 amended;
 the third batch also labelled 12 asks "not critical".
+Answered 12-08 (consult `consult-r1+5`): PR-hook refusals (was 3): 60 newest
+markers (11-26 → 12-08) gave 43/60 (72%) immediate retries (25/40 manual,
+18/20 driven), 18/19 skips on standalone `verify`, 0/9 acted under 150
+non-prompt code lines, 4/7 acted under 150 with model-facing files, and 9/16
+acted at 150+. Rebuilt `pr-stage-check.py` as a diff-gated two-ask hook
+(`review` at ≥ 200 added non-test/non-doc lines with `verify` as companion
+only; `prompts` on any model-facing file; `docs:` titles and `docs` dropped;
+replay: 21/60 fires, 13/21 acted).
 
 Retired, answered here: wakes that drew no action (12 of 76 in 11-09,
 against 14 of 124 and the 70% the engine pass began from); strategic reviews
