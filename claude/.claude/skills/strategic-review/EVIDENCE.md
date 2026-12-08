@@ -1928,3 +1928,30 @@ kinds are closed on #13007, the two open ones by a list of sites that came
 from outside the review: a list gets built, and this one was not the
 skill's. The 12-03 wording asks the review for that list; no run has
 tested it yet.
+
+## 2026-12-08 — Conditional Step 5 consult on high-impact fixes
+
+Evaluated a conditional, `<= 400`-word `"break this fix"` consult after step 4
+(`consult-fixes-1208` vs `head`, `claude-opus-5-5` high, judge
+`agy:gemini-4-neon-high`, `n=1` across 5 cases in `~/dev/skill-evals`:
+`runs/sr-consult-1208` on `pr-12375-kind` and `pr-12532-kind`, and
+`runs/sr-consult-fixsafety-1208` on `small-local-no-consult`, `pr-8959`,
+and `pr-8955`):
+
+- **Discipline:** 0 consults on `small-local-no-consult` (3/3 pass, $0.52 / 89s
+  vs `head` $0.63 / 114s) and 0 on `pr-8955`; 1 consult each on `pr-8959`,
+  `pr-12375-kind`, and `pr-12532-kind`.
+- **Fix critique:** 3/3 architectural consults stayed under 350 words (+2–6m)
+  and caught concrete bugs in the reviewer's own proposed fixes (`pr-8959`:
+  false wiki-reconcile assumption, missed `commitSavedCheck` hot-write,
+  in-memory `priorInventoryByRun` staleness, unsound fence counterexample,
+  and auto-retry/REPAIR rollout-ordering traps; `pr-12532-kind`: counterexample
+  breaking location-first pin rule + schema-cut rollout trap; `pr-12375-kind`:
+  `agent.session.emit` break, union-return covariance break, cross-PR
+  comparator rollout trap).
+- **Discovery caveat:** `n=1` K-defect counts varied across large PRs (`+1`,
+  `-3`, `-2`, and `-3` on `pr-8955` with 0 consults run).
+
+Shipped into `SKILL.md` as step 5 on the user's call, with Fable
+(`claude:claude-fable-5-2`) as the default consultant and an `envoy run` +
+`envoy collect` example.

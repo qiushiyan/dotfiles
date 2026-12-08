@@ -213,7 +213,10 @@ skills:
   # skipped four); a finding names its kind's sites, not a count, and the fold ends by re-running
   # the finding's search (the fold closed the kind whose six sites were listed and left the two given
   # as a count or as one site) (EVIDENCE.md 2026-12-03, the live run) (+53 body, +85 total)
-  strategic-review: {body: 1372, total: 3090}
+  # raised 2026-12-08 on the user's call (EVIDENCE.md 2026-12-08, sr-consult-1208 &
+  # sr-consult-fixsafety-1208): step 5 conditional consult on high-impact fixes with
+  # Fable as default consultant and envoy run/collect example (+166 body, +166 total)
+  strategic-review: {body: 1538, total: 3256}
   tailwind-best-practices: {body: 699, total: 699}
   test-audit: {body: 1129, total: 1974}
   thermo-nuclear-code-quality-review: {body: 1883, total: 1883}
