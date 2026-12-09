@@ -110,15 +110,15 @@ behind them (planlab `AGENTS.md`). Run these and report them:
 
 - **Read production:** `planlab` backstage reads, read-only SQL, CloudWatch.
 - **Non-demo internal workspaces** (`planlab-dev-*`, `qiushi-lab*`; prefer
-  `planlab-dev-qiushi`): reads and writes as `qiushi@planlab.ai` (`loopy`,
-  `replay`, `case run`). Never seat `qiushiyan@planlab.ai` (non-admin test
-  account) in an internal workspace.
+  `planlab-dev-qiushi`): act as `qiushi@planlab.ai` (`loopy`, `replay`, `case
+  run`). Never seat `qiushiyan@planlab.ai` (non-admin test account) internally.
 - **Backstage approval gates stay mechanical:** chat grants and `go-to-bed`
   never clear Backstage's browser click on customer/demo workspaces,
-  fleet/`ask` routes, or excepted fields. Unattended/overnight, save a local
-  `plan.json` (`approvals init`/`add`) and park rather than calling `prepare`;
-  when the user returns, prepare parked plans together and send one
-  `https://backstage.planlab.in/approve` link.
+  non-internal/fleet routes, or excepted fields. Overnight, prepare one set
+  (`approvals init`/`add`/`prepare`, keeping `prepared.json`), park without
+  `execute`, and send one `https://backstage.planlab.in/approve` link (save a
+  local `plan.json` if unpreparable). Clear unused sets with `approvals
+  withdraw`.
 - **Internal systems:** Bench cards; create, rename, and sync handoff briefs.
 - **Clean up review branches** (`pr-<N>-review`) in main after merge.
 - **Leave a Bench card's verifier unnamed** (it closes after a quiet week).
