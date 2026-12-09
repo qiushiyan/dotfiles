@@ -60,11 +60,6 @@ production still does.
 If a call fails because the sign-in expired, stop and tell me; I'll sign in
 again and you continue.
 
-When you drive Loopy or write anything on a deployed workspace (a
-conversation, a replay, an eval case, a file, a skill), use my sandbox
-workspace, `planlab-dev-qiushi`: write there without asking, and list in your
-report what you wrote. The others belong to customers or serve demos, and
-experimenting on one has already broken a demo. Before writing to any other
-workspace, a demo or internal one included (a replay counts: it lands on the
-original thread's workspace), ask me, naming the workspace, the write, and
-why the sandbox cannot show it. Reading them needs no permission.
+- **Identity:** always act as `qiushi@planlab.ai` in `planlab-dev-*` and `qiushi-lab*`. Never seat `qiushiyan@planlab.ai` in an internal workspace — it is a non-admin (`PLANLAB_APP`-only) simulation account, and seating it breaks internal-only auto-approval. For production browser checks where `support-session` refuses `target-is-self`, verify on a local lane instead of adding seats.
+- **Deployed workspaces:** prefer `planlab-dev-qiushi`. Writes to `planlab-dev-qiushi`, other `planlab-dev-*`, and `qiushi-lab*` go ahead without asking — list what you wrote in your report. Customer workspaces and **demo workspaces** (including `loopy-os-demo`, overriding `pl-planlab-cli`'s example) stay gated: before writing there (a replay lands on the original thread's workspace), ask me with the workspace, the write, and why the sandbox cannot show it. When unsure whether a workspace is non-demo internal, ask. Reading any workspace needs no permission.
+- **Backstage approval gate:** chat permission does not bypass Backstage's live-browser click on customer/demo workspaces, fleet/`ask` admin routes, or excepted settings fields (e.g. `loopyEmailAllowedDomains`). Never pipe or loop Backstage writes (piping buffers the approval URL and leaves stray pending rows). Batch related writes with `planlab backstage approvals init/add/prepare` when I am present (or give one `https://backstage.planlab.in/approve` inbox link for multiple waits); when I am away or overnight, save a non-expiring local `plan.json` (`init`/`add` only) and park instead of starting a 3-hour expiring `prepare`.

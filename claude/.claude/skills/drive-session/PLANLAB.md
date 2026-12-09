@@ -105,59 +105,45 @@ done once this report is sent.
 
 ## Who can be hurt decides what you ask
 
-Planlab's spaces, by the pipeline doc's § Who decides. Eval, Steward, Bench
-and the internal workspaces have no customer behind them (planlab
-`AGENTS.md`). Do these, or have the session do them, and report them:
+Eval, Steward, Bench, and non-demo internal workspaces have no customer
+behind them (planlab `AGENTS.md`). Run these and report them:
 
-- **Read production:** `planlab` backstage reads and read-only SQL
-  (`pl-planlab-cli`), `pl-backstage-db`, CloudWatch logs.
-- **Use the user's sandbox and non-demo internal workspaces**
-  (`planlab-dev-qiushi`, other `planlab-dev-*` workspaces, `qiushi-lab`):
-  reads and writes go ahead without waiting for approval, including
-  `planlab loopy`, `replay`, and `case run`. Note what was written in the
-  report (and prefer `planlab-dev-qiushi` when it suffices). Every internal
-  workspace can be read.
-- **Use internal systems:** file and update Bench cards, and create, rename
-  and sync briefs in the handoffs repository.
-- **Clean up a review branch** such as `pr-<N>-review` in the main
-  checkout once its PR has merged; `drive cleanup` leaves it.
-- **Leave a Bench card's verifier unnamed:** the card closes itself after a
-  quiet week.
-- **An approving review under the user's GitHub account** on a teammate's
-  PR the batch reworked, which the automatic approver skips: once its
-  strategic review has folded, never before.
-- **A release's migration gate**, by the pipeline doc's § Who decides. First
-  check whether a teammate's release already shipped what it holds
-  (`pl-check-deployed`, and who ran the last `release prod`): then it needs
-  no override. Name an override, what it covered and why it was safe.
-- **A `#loopy` announcement**, by `pl-loopy-handoff-distill`: judge borderline
-  value or audience yourself, and never tell a closeout to send a saved draft
-  as-is.
+- **Read production:** `planlab` backstage reads, read-only SQL, CloudWatch.
+- **Non-demo internal workspaces** (`planlab-dev-*`, `qiushi-lab*`; prefer
+  `planlab-dev-qiushi`): reads and writes as `qiushi@planlab.ai` (`loopy`,
+  `replay`, `case run`). Never seat `qiushiyan@planlab.ai` (non-admin test
+  account) in an internal workspace.
+- **Backstage approval gates stay mechanical:** chat grants and `go-to-bed`
+  never clear Backstage's browser click on customer/demo workspaces,
+  fleet/`ask` routes, or excepted fields. Unattended/overnight, save a local
+  `plan.json` (`approvals init`/`add`) and park rather than calling `prepare`;
+  when the user returns, prepare parked plans together and send one
+  `https://backstage.planlab.in/approve` link.
+- **Internal systems:** Bench cards; create, rename, and sync handoff briefs.
+- **Clean up review branches** (`pr-<N>-review`) in main after merge.
+- **Leave a Bench card's verifier unnamed** (it closes after a quiet week).
+- **Approve a teammate's reworked PR** as the user after its strategic review
+  folds, never before.
+- **Release migration gate** (§ Who decides): check `pl-check-deployed` first
+  in case a teammate's release shipped it; otherwise override and report what
+  it covered.
+- **`#loopy` announcements** (`pl-loopy-handoff-distill`): judge borderline
+  audience/value yourself; never send a saved draft as-is.
 
-A workspace is internal only when Planlab's organization owns it; when unsure,
-treat it as a customer's. When unsure whether an internal workspace is a demo
-workspace, treat it as a demo and ask.
+Unsure whether a workspace is non-demo internal? Treat it as customer/demo and ask.
 
 Ask:
 
-- **A write in a demo workspace** (`loopy-os-demo` or any other demo
-  workspace, a post-release demo check included): the sandbox is the
-  default; ask only when a write there is the only way to prove it, naming
-  the workspace, the write, and why the sandbox cannot show it.
-- **An unplanned live write in a customer's workspace or data:** an ad-hoc
-  replay or `case run` there, an `--as-user` support session, an `aperture`
-  switch for a customer, or a backfill's `--commit` against the production
-  database. (Normal shipped application code whose planned runtime writes
-  happen when customers use the feature rides the merge and release.)
-- **A migration gate over customer data:** a migration that drops or
-  rewrites customer data or installs something that writes it, or a forced
-  check. Send the session's recommendation and
-  its reasoning with the ask, and say in plain words what the gate protects.
-- **Production infrastructure:** taking down or resizing a tier on
-  `planlab-prod`.
-- **A message addressed to a person** in Slack: draft it for the user to
-  send, once the change it reports is live.
-- **An @channel tag** in `#loopy`: its post waits with it.
+- **Demo workspace writes** (`loopy-os-demo`, etc.): only when the sandbox
+  cannot prove it; name workspace, write, and why.
+- **Unplanned live customer writes:** ad-hoc replay/`case run`, `--as-user`
+  support session, customer `aperture` switch, or prod backfill `--commit`.
+  (Shipped app code rides merge and release.)
+- **Customer-data migration gates:** drops/rewrites customer data or forced
+  checks; include recommendation and what the gate protects.
+- **Production infra:** taking down or resizing a `planlab-prod` tier.
+- **Slack messages to a person:** draft for the user once live.
+- **`@channel` in `#loopy`:** holds its post.
 
 ## After the PR: strategic review, merge, release
 
