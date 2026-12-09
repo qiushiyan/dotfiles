@@ -54,6 +54,11 @@ over that history; the passes themselves are the provenance below.
   the evidence matched the cause's home 5/17 times. The map a later phase
   needs is named by the diagnosis, so the pipeline runs evidence first and
   routes the read from its output (pl-loopy-debug pass, 2026-09-08).
+- **Measure compaction survival before trusting prose.** Count sessions that
+  read a doc, compacted afterwards, and re-read it versus kept editing without
+  it (codebase-design pass 2026-12-09: 175 read, 119 compacted, 9 re-read, 65
+  kept editing TS). Rules that must hold past compaction belong in code shape,
+  types, or deterministic checks.
 - **Measure the doctrine gap before writing doctrine.** Count the door the
   instructions present against the door agents take (calls / distinct
   sessions). What agents rebuild by hand in every session — a join, a
@@ -317,39 +322,28 @@ planlab's `.agents/skills/pl-loopy-handoff/EVIDENCE.md`).
 
 ## Feedback compounds only if it is captured and re-read
 
-Feedback to an agent normally dies with the session. Here it does not — the
-session index keeps every correction the user typed, at no extra cost to
-them — but a correction is only as findable as its wording, and a keyword
-sweep for "wrong" or "again" drowns in briefs and snippets. A one-word
-marker (`friction:`) in the correction makes it mined verbatim. The other
-half of compounding is re-measurement: a pass that records each friction's
-count beside its fix lets the next pass ask whether the fix held, which is
-the only evidence a rule has earned its place.
+The session index keeps every correction the user typed at no extra cost, but
+keyword sweeps for "wrong" or "again" drown in briefs and snippets. A one-word
+marker (`friction:`) makes corrections mineable verbatim. Re-measurement is the
+other half: recording each friction's count beside its fix lets the next pass
+check whether the fix held.
 
 ## An example in an instruction is what the reader says back
 
-An instruction to say what an onboarding goal is for listed the users it
-might serve: "a planner, an operator, Loopy's main agent when it delegates, a
-later session". On the replay whose answer was "the main agent is the user",
-the instructed arm passed 5 of 5 against 0 of 5, and one reply said the
-children "are used by the main agent itself when it delegates". On the three
-replays whose answers the list did not name, the instruction gained nothing.
-The model copies an example more readily than it applies the principle
-behind it. A list of examples steers hard toward its items, so choose them
-from the cases that recur. When testing an instruction, keep its examples off
-every case's answer, or the eval measures the examples. A check that the
-control arm fails is broken, not hard: in the same run, a check demanded an
-order that another check ruled out (improve-tool pass 2026-10-17, skill-evals
-run `onb-altitude-1017`; receipts in planlab's
+An instruction listing example users ("a planner, an operator, Loopy's main
+agent when it delegates, a later session") passed 5/5 against 0/5 on the case
+matching that phrasing (one reply echoed "used by the main agent itself when it
+delegates") and gained nothing on three other cases. Models copy examples more
+readily than principles: pick recurring examples, keep tested examples off case
+answers (or evals measure the examples), and treat a check the control arm fails
+as broken (improve-tool pass 2026-10-17, `onb-altitude-1017`, planlab
 `.agents/skills/pl-loopy-handoff/EVIDENCE.md`).
 
 ## Observed, not inferred
 
-A stall in a job log is a fact; "the engine hung" is an inference. One
-mining pass read a cluster of stalls as engine failures until the user
-pointed out the laptop had left wifi on a commute. A ledger records what
-the logs show and what it cost, and lets the tag (engine or instructions)
-follow only from that.
+A stall in a job log is a fact; "the engine hung" is an inference (one stall
+cluster was a laptop leaving wifi on a commute). Record what logs show and cost,
+and let the tag (engine or instructions) follow from that.
 
 > _Lesson · distilled 2026-08-29 from the envoy CLI pass (`d1a2fe7d`), the
 > planlab triage-toolkit passes (`54711f30`, `e96abdd5`), the

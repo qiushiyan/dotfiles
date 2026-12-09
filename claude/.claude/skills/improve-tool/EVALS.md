@@ -44,25 +44,27 @@ that consults codex. Name them in the pass's disclosure.
    took its treatment from the counts `tool.json` `track` adds.
 
 A question about phrasing, or a skill against none, is a set of arms
-(`arms.json`). Every arm set needs a control: an arm marked `hints`, whose
-request carries the case's `## Control`, naming where the outcome lives.
-Without it, zeros cannot say whether the arms missed the outcome or the rig
-hid it.
+(`arms.json`). Every arm set needs a control (`hints`, whose request carries
+`## Control`, naming where the outcome lives) so zeros distinguish missed
+outcomes from a broken rig. Keep case answers distinct from code examples in
+the tested skill, or blind ranking measures example-echoing rather than
+generalization. Test across model families when disposition (copying neighbours
+and prose vs reading widely and widening edits) can outweigh prompt or shape.
 
 ## Reading the result
 
-- **Evidence for the edit:** the earlier revision fails the case, the edit
-  passes it, and no passing case starts failing. Report per-case counts, not
-  one verdict.
-- **Earlier revision passes too:** the harness did not reproduce the mistake
-  at this run count. Say so rather than claim the edit helped. The rule
-  becomes a deletion candidate once enough runs and the live history both
-  show the model no longer makes the mistake.
-- **Deleting a rule:** run its cases against a copy of the skill without it.
-  Compare cost as well as verdicts, since a rule can stop guarding
-  correctness and still save a round.
-- **After a model upgrade:** rerun the tool's cases at HEAD to see which
-  rules the new model still needs.
+- **Evidence for the edit:** the earlier revision fails, the edit passes, and no
+  passing case regresses. Report per-case counts, not one verdict.
+- **Earlier revision passes too:** the harness did not reproduce the mistake at
+  this run count; say so rather than claiming gain. When binary checks saturate
+  (~100-file synthetic repos saturate both correctness and cold-session joins),
+  blind `rank` breaks ties but measures rubric conformity by the same model
+  families, not proven real-repo outcomes. A rule becomes a deletion candidate
+  once enough runs and live history show the model no longer makes the mistake.
+- **Deleting a rule:** replay without it; compare cost as well as verdicts,
+  since a rule can stop guarding correctness and still save a round.
+- **After a model upgrade:** rerun at HEAD to see which rules the new model
+  still needs.
 
 After committing, set the case's `green` to the commit.
 

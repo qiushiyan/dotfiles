@@ -29,10 +29,10 @@ query rules apply in full.
   lists those among facet A's ten, so raise its `LIMIT` to check all. Report
   the corpus per machine and an unreached machine as a coverage gap. Keep
   constants as fragments below the home directory: the homes differ.
-- **Writes and reads go through the shell too.** Count files across
+- **Writes and reads go through the shell too.** Count writes across
   `Edit`/`Write` and Bash heredocs (`cat >`, `python3 - <<`, `sed -i`), and
-  reads across `Read` and `cat`/`sed -n`/`head`/`tail`: a count over the edit
-  or read tools alone undercounts.
+  reads across `Read` and `cat`/`sed -n`/`head`/`tail` after stripping
+  heredocs (`<<…`) so heredoc writes naming a path do not inflate reads.
 - **The skill body's own claims are queries.** "Agents call `describe` before
   guessing a column" is a count, and the count says whether the rule works.
 
@@ -47,40 +47,27 @@ query rules apply in full.
 - **A reply's length and delay are not verdicts.** Read the report before it
   to tell approval from clarification, correction and restart.
 - **A stored result of exactly 10,000 characters was cut by the index;**
-  `raw()` windows the source. The harness's own output limit is a separate
-  measurement.
+  `raw()` windows the source. The harness's own output limit is separate.
+- **Hook findings live in raw JSONL attachments, not the index.** Obelisk sees
+  only shell output; read raw transcripts for hook findings, and split them by
+  door (`Bash` vs `Edit`/`Write`) before judging hook noise.
 
 ## The measure follows the tool's kind
 
 - **A CLI** (consumed output) is measured by drive cost: the script below.
-- **A reporting engine** (lint, audit, a test suite, a review pass) is
-  measured downstream: per finding class, what did the repair improve?
-  Inspect the consequence of the change, not its line count; a one-line
-  correction can restore a critical fact. Repeated maintenance suggests
-  where to look, not that the findings were noise.
-- **A document** (`CLAUDE.md`, `AGENTS.md`, a rules file, an onboarding
-  skill) is measured by what happened after it was read. An always-loaded
-  one has no invocation, so the population is every session in the project
-  and the measure is **pointer hit-rate**: for each pointer, sessions whose
-  edits fell in its branch against sessions that read its target. An invoked
-  one (`/onboarding <goal>`) has a window, invocation to the next user turn,
-  and three measures inside it: the docs read, the `Explore` prompts
-  spawned, and whether the doc owning an edited area was read before the
-  first edit there. A cluster
-  of directories edited often whose docs are read rarely is a candidate
-  routing gap. Check reads through other tools, already-loaded context, and
-  whether the task needed that document, and pair the measure with the
-  first-prompt task mix.
-- **No engine** (a pure-instruction skill, a snippet): there is no Bash
-  signature, and an empty `cli` matches every call, so drop the script's
-  Bash facets and build `used` from the invocation rows. The failure facet
-  becomes the user's turns plus the files the sessions touched. Inspect why
-  a repair was needed: it can expose an instruction gap, a useful
-  adaptation, or a defect elsewhere in the workflow. For an adoption or
-  missing-capability question, comparable tasks done without the tool can
-  reveal alternatives worth testing, within the authorized scope.
-- **A pipeline** (one session writes what another consumes): pairs, in the
-  last section.
+- **A reporting engine** (lint, audit, tests, review) is measured downstream:
+  per finding class, what did the repair improve? Inspect the consequence, not
+  line count; repeated maintenance suggests where to look, not noise.
+- **A document** (`CLAUDE.md`, `AGENTS.md`, rules, onboarding) is measured by
+  what followed reading it. Always-loaded docs use **pointer hit-rate**:
+  sessions editing a branch against sessions reading its target. Invoked docs
+  (`/onboarding <goal>`) measure docs read, `Explore` prompts spawned, and
+  whether the area's doc was read before the first edit there. Check other
+  tools, loaded context, task need, and first-prompt mix.
+- **No engine** (pure-instruction skill, snippet): drop Bash facets, build
+  `used` from invocation rows, and read the user's turns plus touched files.
+  Compare tasks done without the tool to surface alternatives within scope.
+- **A pipeline** (writer → reader): pairs, below.
 
 ## The script (a CLI)
 
@@ -227,8 +214,8 @@ const briefDir = '.handoffs/<project>/';          // the writer's output, as a p
 const pointer  = '/<onboarding-skill>';           // what the reader's first message carries
 const stage = f => /README\.md$|agent\.md$/.test(f) ? 'core' : /routes\//.test(f) ? 'route'
   : f.includes(briefDir) ? 'brief' : /pickup\//.test(f) ? 'gate' : /docs\//.test(f) ? 'doc' : 'code';
-const pathsOf = tc => { const j = JSON.parse(tc.input_json);            // Read → file_path; Bash → the paths in cat/sed -n/head/tail
-  return tc.name === 'Read' ? [j.file_path] : (j.command || '').match(/\S+\.(md|ts|go|sh)\b/g) || []; };
+const pathsOf = tc => { const j = JSON.parse(tc.input_json);            // Read → file_path; Bash → paths before heredoc (<<)
+  return tc.name === 'Read' ? [j.file_path] : (j.command || '').split('<<')[0].match(/\S+\.(md|ts|go|sh)\b/g) || []; };
 // G. pairs — a reader window per pointer message; the writer is whoever wrote that brief's file
 const readers = sql(`SELECT m.session_id sid, m.uuid, m.timestamp ts, m.text FROM messages m
   WHERE m.role='user' AND COALESCE(m.is_meta,0)=0 AND COALESCE(m.is_sidechain,0)=0

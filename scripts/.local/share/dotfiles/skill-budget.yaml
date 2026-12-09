@@ -154,7 +154,7 @@ skills:
   # tool is for and why it is shaped so back to it, in the user's words (+33)
   # raised 2026-12-03 on the user's ask: MINE.md's script counts agy's shell and read tools and
   # keeps voices' briefs out of the user's turns (+43)
-  improve-tool: {body: 1498, total: 4907}
+  improve-tool: {body: 1498, total: 4822}
   # raised 2026-12-03 on the user's ask: agy (Antigravity CLI) sessions join the index, with the
   # rules a query over them needs (voices' projects, empty model and skill, the frozen Codex) (+130)
   obelisk: {body: 2755, total: 2755}
@@ -267,7 +267,7 @@ lessons:
     SYNTHESIS.md: 1369
     agent-tooling/README.md: 148
     agent-tooling/onboarding-auto-routing.md: 2295
-    agent-tooling/usage-lessons.md: 3697
+    agent-tooling/usage-lessons.md: 3599
     # raised 2026-11-16: the topic row for steering.md
     codebase-design/README.md: 151
     codebase-design/composition.md: 1769
