@@ -1,13 +1,18 @@
 # Codebase Design
 
-Module-design vocabulary and structural patterns. Shared language for designing **deep modules** — a lot of behaviour behind a small interface, at a clean seam, testable through that interface — and for judging how those modules stack into call paths.
+Codebase design and steering lessons for code that both humans and cold coding sessions can change safely.
 
-| Lesson | Role | Read when |
-|--------|------|-----------|
-| [`deep-modules.md`](deep-modules.md) | The vocabulary (module, interface, depth, seam, adapter, leverage, locality) and the core principles (deletion test, interface-is-test-surface, one-vs-two adapters, make illegal states unrepresentable). **Start here.** | always |
-| [`composition.md`](composition.md) | The path *between* modules: what each hop in a call chain adds, whether adjacent layers change the abstraction, and whether a change was absorbed by the existing concepts or accreted beside them (pass-throughs, special-general mixture, connascence across seams, the lava layer). | when a change joins existing code — at design time to choose the join, at review time always |
-| [`steering.md`](steering.md) | What a change leaves for the next one to copy, an avoid/prefer pair per principle, and which mechanism holds a pattern. | when a change sets a pattern later changes copy, adds a second way, or fixes a recurring fault |
-| [`deepening.md`](deepening.md) | How to deepen a cluster of shallow modules safely, by dependency category, and how its tests change. | when restructuring an existing cluster |
-| [`design-it-twice.md`](design-it-twice.md) | Parallel sub-agent pattern to explore several radically different interfaces before committing. | when the interface is uncertain |
+**Start here (required):**
 
-The test-side counterparts live in [`../testing/`](../testing/README.md) — `deep-modules.md` owns the testability *principles*; `testing/` owns the test *mechanics*.
+- [`steering.md`](steering.md) — what a change leaves for the next cold session: visible obligations, earned steering, the deterministic mechanism ladder (ordered by when checks fire), and the next-change walk.
+
+**Open only when it matches the task:**
+
+| Lesson | Read when |
+|---|---|
+| [`composition.md`](composition.md) | joining or extending an existing call path, or reviewing a diff for pass-throughs, bolt-ons, or lava layers |
+| [`deep-modules.md`](deep-modules.md) | defining a module's interface, seam placement, deletion test, illegal states, or test seam |
+| [`design-it-twice.md`](design-it-twice.md) | the interface is uncertain and warrants exploring radically different shapes first |
+| [`deepening.md`](deepening.md) | restructuring an existing cluster of shallow modules across DB, network, or external dependencies |
+
+The test-side counterparts live in [`../testing/`](../testing/README.md). Upstream methodology refreshes from `mattpocock/skills` are tracked in [`../.upstream/PINNED.txt`](../.upstream/PINNED.txt).

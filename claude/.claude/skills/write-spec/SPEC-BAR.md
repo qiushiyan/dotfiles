@@ -30,15 +30,9 @@ project at hand.
 The vocabulary the spec's decisions are made in, in `~/.config/lessons/`;
 trim only for a contained change:
 
-- `codebase-design/deep-modules.md`: depth, seams, the deletion test,
-  illegal states.
-- `codebase-design/design-it-twice.md`: before the Design section.
-- `codebase-design/deepening.md`: when the change restructures a cluster
-  or crosses a seam you don't own.
-- `codebase-design/composition.md`: when the change extends existing code.
-- `codebase-design/steering.md`: when the change sets a pattern later
-  changes will copy, adds a second way beside an old one, or fixes a fault
-  that came back or sits in several places.
+- `codebase-design/steering.md` (skip only for a contained change with no
+  repeating shape), plus any single matching companion from
+  `codebase-design/README.md`.
 - `testing/tdd-loop.md` and `testing/mocking-and-fixtures.md`: `## The bar`
   of each.
 - `collaboration/tenets.md`: the form a tenet takes.

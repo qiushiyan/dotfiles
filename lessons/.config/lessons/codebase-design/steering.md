@@ -1,149 +1,137 @@
-# Steering
+# Steering the Next Change
 
-What a change leaves for the next one to copy. It builds on [deep-modules.md](deep-modules.md) and [composition.md](composition.md).
+What a change leaves for the next cold session to copy. Builds on [deep-modules.md](deep-modules.md) and [composition.md](composition.md).
 
-The **next author** is a session with a one-line request and none of the design. It searches for a name, opens what comes up, copies the code beside its edit, takes the shortest path that compiles, and stops when the checks pass. So ask of any design or diff: *what will the next change of this kind look like if it is written by copying this one?*
+The **next author** starts from a one-line prompt and none of your context. It searches for a name, reads long files in windows, writes the better shape when it can see one and the nearest when it cannot tell, takes the shortest path that compiles, and stops at green. Unloaded docs do nothing, and early prose decays across compactions; what survives is code shape, types, and checks.
+
+**Root test — visible obligations:** can a cold session see every participant, shared rule, and legal state transition in the types and entry seam — without hunting across leaves, flag bags, ambient reads, or unlinked parallel switches? Messy code with visible seams stays traceable; tidy code where obligations hide inside leaves, booleans, or separate switches lets the next session miss them silently.
+
+Ask of any design or diff: *what will the next change look like if written by copying this one, and what can it skip while staying green?*
+
+## Earned steering
+
+Apply where a change sets a **repeating shape**: an extensible kind, entry point, migration, second way beside an old one, or a fault that recurred or spanned sites. Repetition earns the mechanism — live members, multiple authors, or recurrence. Reshape a shared type only when growth pays for every producer touched. **For a one-off, leave code direct:** machinery where nothing repeats is *speculative generality*.
+
+```ts
+// avoid: registry for one exporter
+export const EXPORTERS = [defineExporter({ name: 'csv', run: exportCsv })] as const
+
+// prefer: direct function until a second exists
+export function exportCsv(rows: Row[]): string { /* … */ }
+```
 
 ## The bar
 
-These apply where a change sets a pattern, a shape later changes will copy: an entry point, a registry, a kind that keeps growing, a migration or a second way beside an old one, the fix for a fault that came back or sits in several places. Each is earned by a next change the code already shows: members added before, several authors, a recurrence. For a one-off, leave the code direct.
+Each principle converts into a deterministic check rather than a rule to remember.
 
-- **One way to do the job.** Two live shapes means later changes copy either (composition's *lava layer*).
-- **One declaration per fact.** Lists that name a thing are derived from where it is declared (*information leakage*).
-- **The wrong version does not compile.** An omitted step is an error where the decision belongs (*illegal states*, in deep-modules).
-- **Decide once, at the top.** Which mode, host or capability applies is settled in the entry point and passed down as data.
-- **A small door, and nothing else to import.** The shortcut that compiles becomes the interface.
-- **One name, one path.** Each thing has one specific name and one place it is imported from.
-- **A failure names the fix.** Its reader is a session in the middle of a task.
+- **Explicit entry, explicit state, no ambient reads.** Keep an orchestration entry short enough to read whole, importing participants directly. Parse untrusted input once (*parse, don't validate*) and settle mode, host, clock, or capability once at the edge; work branches stay in the owning module. Replace flag state with named states and one transition owner, one tag per independent dimension.
+- **One way — easier to call than to copy.** Two live shapes mean later changes copy either (*lava layer*). Finish migrations and delete the old way — with a check counting old sites so sessions finish — or refuse new uses first. Scoping a shared fix to one caller forks the owner; change the owner, or say why callers differ. Export the owner cleanly so calling beats copying.
+- **One declaration per fact, read by consumers.** Lists, registries, rules, and safety flags derive from one typed value read directly by consumers. A label is only true of the code reading it: one nothing reads can say anything. For look-alike code, ask: *would these change together for the same reason?* Shared facts get one home; look-alikes that evolve independently stay local.
+- **The wrong version does not compile.** Prefer required fields, required arguments, closed unions, and exhaustive `satisfies Record<Kind, …>` maps over optional knobs or silent `default:` branches.
+- **A small door, and nothing else to import.** The shortcut that compiles becomes the interface. Keep unsafe internals and raw registries unexported; across packages, `package.json` `exports` is the door. File by what changes together, block catch-all folders (`utils/`, `helpers.ts`), avoid nested `index.ts` barrels, and use specific domain names.
+- **Actionable failures in the author's loop.** A guard steers only when the author meets it (type-check, test, or commit hook) and names what is wrong, the file to edit, and how to tell which fix is right when two turn green.
 
 ## What it looks like
 
-**One way to do the job.** Finish the conversion in the change and delete the old way. Where it cannot finish, refuse new uses of the old shape first.
-
-```text
-avoid   api/projects.ts  getProject()    12 uses
-        legacy/fetch.ts  fetchProject()  40 uses     ← the one a search finds first
-prefer  api/projects.ts  getProject()    52 uses
-```
-
-**One declaration per fact.** Adding an instance is copying a sibling file and adding it to one list. The declaration is a typed value a search finds; registration by filename convention or an import's side effect hides it.
+**Explicit participants and states:**
 
 ```ts
-// avoid: a new tool means finding every table that spells its name
+// avoid: legal states implied by whichever flags happen to be set
+type Run = { started: boolean; done: boolean; error?: string; cancelled?: boolean }
+
+// prefer: entry names every stage; run is in one named state
+const STAGES = [parse, redact, deliver] as const
+type Run =
+  | { state: 'queued' }
+  | { state: 'running'; startedAt: Date }
+  | { state: 'failed'; error: string }
+  | { state: 'done' }
+```
+
+**Explicit entry, decide once:**
+
+```ts
+// avoid: flag travels down; each layer re-decides
+function run(input: Input, opts: { isBatch?: boolean }) { return stage(input, opts) }
+function stage(input: Input, opts: { isBatch?: boolean }) { if (opts.isBatch) { /* … */ } }
+
+// prefer: short entry settles decisions once
+export async function run(request: Request) {
+  const input = parseRunInput(request)      // untrusted → typed, once
+  const plan = resolvePlan(input)           // host, capability, policy settled once
+  return present(await execute(plan), plan.surface)
+}
+```
+
+**One declaration per fact, behind a small door:**
+
+```ts
+// avoid: adding a tool means updating every table spelling its name
 export const TOOL_NAMES = ['search', 'export'] as const         // tools/names.ts
 const HANDLERS = { search: runSearch, export: runExport }       // tools/dispatch.ts
 const MUTATING = new Set(['export'])                            // auth/permissions.ts
 
-// prefer: one declaration, and the other lists are views of it
-export const exportTool = defineTool({                          // tools/export.ts
-  name: 'export',
-  mutates: true,
-  run: runExport,
-})
-export const TOOLS = [searchTool, exportTool] as const          // tools/index.ts
-export const MUTATING = new Set(TOOLS.filter((t) => t.mutates).map((t) => t.name))
+// prefer: one typed declaration; raw list stays private behind the door
+type ToolDef<N extends string> =
+  | { name: N; mutates: false; run: (ctx: ReadCtx) => void }
+  | { name: N; mutates: true; run: (ctx: WriteCtx) => void }
+const defineTool = <const N extends string>(tool: ToolDef<N>) => tool
+const exportTool = defineTool({ name: 'export', mutates: true, run: runExport })
+const TOOLS = [searchTool, exportTool] as const                 // unexported
+export type ToolKind = (typeof TOOLS)[number]['name']
+export function dispatchTool(name: ToolKind, ctx: ToolContext) { /* checks auth, passes ReadCtx/WriteCtx */ }
 ```
 
-This is about facts, not look-alike code. A decision copied into two files drifts when a session edits one; two functions that merely resemble each other are cheaper than one helper bent to fit both.
-
-**The wrong version does not compile.** A required field, a closed union or an exhaustive map, over a default that absorbs the new case.
+**The wrong version does not compile:**
 
 ```ts
-// avoid: a new kind falls through and ships as a row
-function faceOf(kind: string): Face {
-  switch (kind) {
-    case 'export': return 'card'
-    default: return 'row'
-  }
-}
+// avoid: new kind falls through silently
+function maxRetries(kind: string): number { return kind === 'export' ? 0 : 3 }
 
-// prefer: a new tool is an error here until someone decides
-type ToolKind = (typeof TOOLS)[number]['name']       // defineTool keeps the literal name
-const FACE = { search: 'row', export: 'card' } satisfies Record<ToolKind, Face>
+// prefer: new tool fails compilation until decided (consumer-owned policy)
+const MAX_RETRIES = { search: 3, export: 0 } satisfies Record<ToolKind, number>
 ```
 
-**Decide once, at the top.** The entry point lists the decisions, each made once; code below receives them as data. Branches about the work itself stay inside the module that owns it. Input is parsed once at the edge (*parse, don't validate*), because a session copies the checks it sees.
+**Small door, names as addresses:**
 
 ```ts
-// avoid: a flag travels down, and each layer decides again
-async function run(input: Input, opts: { isPool?: boolean }) {
-  return stage(input, opts)
-}
-function stage(input: Input, opts: { isPool?: boolean }) {
-  if (opts.isPool) { /* … */ } else { /* … */ }     // and once more two files deeper
-}
-
-// prefer: one place answers "which host, which capability"
-export async function run(request: Request) {
-  const input = parseRunInput(request)      // untrusted → typed, once
-  const plan = resolvePlan(input)           // the decisions
-  const result = await execute(plan)        // reads the plan, never asks which host
-  return present(result, plan.surface)
-}
-```
-
-**A small door, and nothing else to import.** If the unsafe piece is one import away, it gets used. Leave it unexported; across packages, the package's `exports` map is the door.
-
-```ts
-// avoid: the encoder is exported, so the next author writes the URL by hand
-import { encode } from '@/view-state/encode'
-history.replaceState(null, '', `?${encode(state)}`)
-
-// prefer: view-state/url.ts keeps it private behind the operation that holds the invariant
-function encode(state: ViewState): string { /* … */ }
-export function writeViewState(state: ViewState) {
-  history.replaceState(null, '', `?${encode(state)}`)
-}
-```
-
-**One name, one path.** Across packages a name comes through the package's door; inside one, from the file that declares it.
-
-```ts
-// avoid
-import { TextInput as Field } from '@/components'      // three index.ts files from its home
+// avoid: internal exported via barrel + alias; generic name
+import { encode as encodeUrl } from '@/view-state'
+history.replaceState(null, '', `?${encodeUrl(state)}`)
 function process(data: Data) { /* … */ }
 
-// prefer
-import { TextInput } from '@acme/forms'
+// prefer: internal stays private; specific domain name
+function encode(state: ViewState): string { /* … */ }
+export function writeViewState(state: ViewState) { history.replaceState(null, '', `?${encode(state)}`) }
 function applyInvoiceLineDiscount(line: InvoiceLine) { /* … */ }
 ```
 
-**A failure names the fix**: what is wrong, the file to edit and what to do. Where two edits would both turn it green, it says how to tell which is right.
+**A failure names the fix:**
 
 ```text
 avoid   expected 41 to equal 42
-prefer  tools/risk.ts is not in TOOLS (tools/index.ts).
-        Add it to the list, or delete the file if the tool was removed.
+prefer  tools/risk.ts is not in TOOLS (tools/registry.ts).
+        Add it to TOOLS, or delete tools/risk.ts if removed.
 ```
 
-**For a one-off, the direct code.** The same care spent where nothing repeats is *speculative generality* with a safety label.
+## Which mechanism (by when it fires)
 
-```ts
-// avoid: a registry and a guard for the only exporter there is
-export const EXPORTERS = [defineExporter({ name: 'csv', run: exportCsv })] as const
+Take the earliest rung the fact allows; a lower fix states why an earlier rung could not hold it.
 
-// prefer: one function, called directly, until a second exporter exists
-export function exportCsv(rows: Row[]): string { /* … */ }
-```
+1. **Shape and visible seams.** One way, one declaration, short entry, domain folder, small door — the right edit is shortest before any check runs.
+2. **Type.** Fails the package type-check the author runs.
+3. **Automated check (commit hook, lint, or test).** Custom lint rules, commit hooks, directory/registration guards, contract suites, and migration counters catch what types miss, survive compaction, and name the fix beside an exemplar. Prefer commit- or check-time gates over mid-edit hooks, which fire on transient states and add noise mid-implementation.
+4. **Prose (last resort).** Prose is backed by a check, a dated decision record, or on the definition it describes. On conventions, a loaded instruction file can override unanimous code, so an instruction file should say the code wins where the two disagree; delete prose once an earlier rung replaces it. Unloaded docs do nothing.
 
-## Which mechanism
-
-Take the strongest the fact allows. Each stands behind the ones above it, never in their place, and a fix placed lower says why the level above could not hold it.
-
-1. **The shape**: one way, one declaration, a door that hides the rest.
-2. **The type**: the wrong version does not compile.
-3. **A check** whose failure points at a file the author is already editing.
-4. **A lint rule**, for a construction no type can see. Its message can name the right shape, which must already exist beside the edit for a session to copy.
-5. **An instruction file, then a doc.** Docs hold the *why* and the places where the code still misleads. Nothing fails when a session skips them.
-
-Two things weigh more than they did when people wrote the code. One odd file is a pattern: a workaround, or the comment excusing it, spreads. And typing is free: long names, required fields and exhaustive maps cost an agent nothing, so brevity is no reason to leave a step to memory.
+Two asymmetries weigh more when agents write code. **One odd file is a template:** a workaround or legacy shape spreads into sibling changes. **Typing is free:** long names, required fields, and exhaustive maps cost nothing, so brevity is no reason to leave a step to memory.
 
 ## Checking it
 
-- **Walk the next change** (composition prices it; this follows its author). Name it (the next tool, the next key, the next caller) and follow a session through every step that change owes: what its search returns, what it copies, what fails when it skips one. A step nothing forces is the finding.
-- **Read how sessions fared there.** Before reshaping an area agents edit or a CLI they call, read recent sessions in it (obelisk): where one searched twice, copied a legacy shape or tripped a check is the change to make.
-- **Take the wrong path.** Relabel it, cast it, skip the registration, import the internal. A guard that still passes was checking its own declaration.
+- **Walk the next change.** Name the next instance (tool, route, key, caller) and trace a cold session through search hits, imports, what it copies, and what fails on omission. An unforced step on a growing kind is the finding.
+- **Take the wrong path.** Relabel a tag, cast it, skip registration, import an internal, leave one legacy site. A guard that passes was checking its own declaration.
+- **Check earned steering.** Cite what shows the kind growing; without it, ask for direct code.
+- **Read real sessions before reshaping.** Check recent session logs or run a cold probe: reshape where sessions searched twice, copied a legacy shape, wrote a copy, or found a required file late.
 
 ---
 
-> _Lesson · codebase-design. New 2026-11, generalized from Planlab's Loopy changeability docs (`docs/loopy/changeability/README.md` § Where a change is steered, tenets 8 and 9; `lenses.md` lens 9) and from sessions in which the user asked this by hand (`~/dotfiles/claude/.claude/skills/strategic-review/EVIDENCE.md`, 2026-11-16). The order of mechanisms follows Lauren Tan's pstack (`cursor/plugins`, `skills/correct`). These are practitioners' observations, with no study of which of two shapes an agent copies; the split between duplicated facts and duplicated code is this lesson's reconciliation of sources that disagree on DRY. No upstream skill baseline._
+> _Lesson · codebase-design. Reorganized 2026-12 from v1 (2026-11; Planlab `docs/loopy/changeability/README.md`, `lenses.md` lens 9; Lauren Tan's pstack `skills/correct`). Empirical basis: `claude/.claude/skills/codebase-design/EVIDENCE.md`._

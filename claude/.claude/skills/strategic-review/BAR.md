@@ -10,12 +10,10 @@ Read each applicable standard in full:
 - `~/.config/lessons/collaboration/finding-classes.md`, for finding class tags;
 - `~/dotfiles/claude/.claude/skills/thermo-nuclear-code-quality-review/SKILL.md`,
   for code quality and the "code judo" reshape;
-- `~/dotfiles/claude/.claude/skills/codebase-design/SKILL.md` with
-  `~/.config/lessons/codebase-design/composition.md`, for design, and
-  `steering.md` beside it when the PR sets a pattern later changes will
-  copy: an entry point, a registry, a kind that keeps growing, a
-  migration or a second way beside an old one, the fix for a fault that
-  came back or sits in several places;
+- `~/.config/lessons/codebase-design/composition.md` (other companions in
+  `README.md` only when matching), plus `steering.md` when the PR sets a
+  repeating shape: entry point, registry, growing kind, migration or second
+  way, or a fault that recurred or spanned sites;
 - `~/.config/lessons/testing/test-quality.md`, for tests;
 - `~/dotfiles/claude/.claude/skills/prompt-engineering/SKILL.md`, when the
   PR description or the touched files show a model-facing change: a

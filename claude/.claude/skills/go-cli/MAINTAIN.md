@@ -30,9 +30,10 @@ the work ready.
   review for structural simplification. It is written for a branch's diff,
   so ask its questions of the whole tool. Its 1,000-line and type-cast rules
   prompt judgment here; they are not gates.
-- **Codebase design:** `../codebase-design/SKILL.md`, the vocabulary of deep
-  modules, seams and the deletion test. Apply the deletion test to each
-  module you suspect is shallow.
+- **Codebase design:** `../codebase-design/SKILL.md` (and
+  `~/.config/lessons/codebase-design/deep-modules.md` for seams and the
+  deletion test). Apply the deletion test to each module you suspect is
+  shallow.
 - **Test audit:** `../test-audit/SKILL.md`, which finds the tests to add,
   repair and delete. Use area scope for each package, or its `CAMPAIGN.md`
   when one reader cannot hold the whole suite.

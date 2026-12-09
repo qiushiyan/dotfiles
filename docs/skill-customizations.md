@@ -149,7 +149,11 @@ Sources: [pin](../claude/.claude/skills/test-audit/.upstream/PINNED.txt).
 consult, review and design-stage snippets hand to an agent. `codebase-design/`
 and `testing/` are forked from mattpocock/skills (codebase-design, tdd,
 improve-codebase-architecture) and consolidated, one home per concept, for
-headless readers.
+headless readers. `claude/.claude/skills/codebase-design/SKILL.md` is an owned
+thin front door (unpinned from `.skill-lock.json`) that routes into
+`lessons/.config/lessons/codebase-design/` (`steering.md` required; companions
+via `README.md`), so upstream methodology updates flow through `.upstream/PINNED.txt`
+alone rather than a duplicate managed skill copy.
 
 **Preserve:** the named terms consumers cite (the deletion test, the
 two-adapter rule, the five test shapes), each lesson's bar, and the local

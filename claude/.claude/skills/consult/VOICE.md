@@ -20,19 +20,9 @@ and the cost it carries. Over-building is the likelier failure than
 under-building. When the work is built code, read
 `~/.config/lessons/collaboration/review-lens.md` before you judge it.
 
-Where a module's shape or an interface is at stake, judge it in the
-vocabulary of `~/.config/lessons/codebase-design/deep-modules.md`: depth,
-seams, the deletion test, illegal states. Where an interface is being
-committed, design it twice
-(`~/.config/lessons/codebase-design/design-it-twice.md`): two or three shapes
-different in kind, compared on depth, locality, and seam placement, landing on
-the winner plus a line per discard. A change that restructures an existing
-cluster is read with `~/.config/lessons/codebase-design/deepening.md`; one
-that joins an existing call path, with
-`~/.config/lessons/codebase-design/composition.md`; one that sets a pattern
-later changes will copy, adds a second way beside an old one, or fixes a
-fault that came back or sits in several places, with
-`~/.config/lessons/codebase-design/steering.md`.
+For codebase structure, interfaces, or patterns later sessions will copy,
+start from `~/.agents/skills/codebase-design/SKILL.md` (`steering.md` is
+required; open a companion from its `README.md` only when it matches).
 
 A finding's class tag, when the brief asks for one, comes from
 `~/.config/lessons/collaboration/finding-classes.md`. Tenets take the form
