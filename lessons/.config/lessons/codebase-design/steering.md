@@ -120,7 +120,7 @@ Take the earliest rung the fact allows; a lower fix states why an earlier rung c
 
 1. **Shape and visible seams.** One way, one declaration, short entry, domain folder, small door — the right edit is shortest before any check runs.
 2. **Type.** Fails the package type-check the author runs.
-3. **Automated check (commit hook, lint, or test).** Custom lint rules, commit hooks, directory/registration guards, contract suites, and migration counters catch what types miss, survive compaction, and name the fix beside an exemplar. Prefer commit- or check-time gates over mid-edit hooks, which fire on transient states and add noise mid-implementation.
+3. **Automated check (commit hook, lint, or test).** Custom lint rules, commit hooks, directory/registration guards, contract suites, and migration counters catch what types miss, survive compaction, and name the fix beside an exemplar. Fire when work is ready (commit or check time), not mid-edit on transient states that teach workarounds.
 4. **Prose (last resort).** Prose is backed by a check, a dated decision record, or on the definition it describes. On conventions, a loaded instruction file can override unanimous code, so an instruction file should say the code wins where the two disagree; delete prose once an earlier rung replaces it. Unloaded docs do nothing.
 
 Two asymmetries weigh more when agents write code. **One odd file is a template:** a workaround or legacy shape spreads into sibling changes. **Typing is free:** long names, required fields, and exhaustive maps cost nothing, so brevity is no reason to leave a step to memory.
