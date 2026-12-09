@@ -25,7 +25,7 @@ Nothing loads a lesson unasked; each reader's list has one home.
 
 | # | Lesson | Role at design time | Read when |
 |---|--------|---------------------|-----------|
-| 1 | [`codebase-design/steering.md`](codebase-design/steering.md) | What a change leaves for the next cold session: visible obligations, earned steering, mechanism ladder | **required first** (companions in [`codebase-design/README.md`](codebase-design/README.md) only when matching) |
+| 1 | [`codebase-design/`](codebase-design/README.md) (`steering.md`, `composition.md`) | Steering the next cold session and joining existing call paths | **required first** (other companions via `README.md` when matching) |
 | 2 | [`testing/tdd-loop.md`](testing/tdd-loop.md) | Slicing + red-green-refactor — how the plan is structured | planning tests |
 | 3 | [`testing/mocking-and-fixtures.md`](testing/mocking-and-fixtures.md) | The bridge: how the modules you shaped get tested | planning tests |
 | 4 | [`testing/test-quality.md`](testing/test-quality.md) | The bar the planned tests must clear — and the shapes to reject | writing or reviewing tests |

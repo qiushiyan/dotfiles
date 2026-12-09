@@ -5,12 +5,12 @@ Codebase design and steering lessons for code that both humans and cold coding s
 **Start here (required):**
 
 - [`steering.md`](steering.md) — what a change leaves for the next cold session: visible obligations, earned steering, the deterministic mechanism ladder (ordered by when checks fire), and the next-change walk.
+- [`composition.md`](composition.md) — joining or extending an existing call path: the trace, pass-throughs, accretion vs integration, lava layers, and connascence.
 
 **Open only when it matches the task:**
 
 | Lesson | Read when |
 |---|---|
-| [`composition.md`](composition.md) | joining or extending an existing call path, or reviewing a diff for pass-throughs, bolt-ons, or lava layers |
 | [`deep-modules.md`](deep-modules.md) | defining a module's interface, seam placement, deletion test, illegal states, or test seam |
 | [`design-it-twice.md`](design-it-twice.md) | the interface is uncertain and warrants exploring radically different shapes first |
 | [`deepening.md`](deepening.md) | restructuring an existing cluster of shallow modules across DB, network, or external dependencies |

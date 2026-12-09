@@ -30,9 +30,8 @@ project at hand.
 The vocabulary the spec's decisions are made in, in `~/.config/lessons/`;
 trim only for a contained change:
 
-- `codebase-design/steering.md` (skip only for a contained change with no
-  repeating shape), plus any single matching companion from
-  `codebase-design/README.md`.
+- `~/.agents/skills/codebase-design/SKILL.md` (skip `steering.md` only for a
+  contained change with no repeating shape).
 - `testing/tdd-loop.md` and `testing/mocking-and-fixtures.md`: `## The bar`
   of each.
 - `collaboration/tenets.md`: the form a tenet takes.

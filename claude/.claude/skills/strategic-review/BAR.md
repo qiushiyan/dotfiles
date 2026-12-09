@@ -10,10 +10,7 @@ Read each applicable standard in full:
 - `~/.config/lessons/collaboration/finding-classes.md`, for finding class tags;
 - `~/dotfiles/claude/.claude/skills/thermo-nuclear-code-quality-review/SKILL.md`,
   for code quality and the "code judo" reshape;
-- `~/.config/lessons/codebase-design/composition.md` (other companions in
-  `README.md` only when matching), plus `steering.md` when the PR sets a
-  repeating shape: entry point, registry, growing kind, migration or second
-  way, or a fault that recurred or spanned sites;
+- `~/.agents/skills/codebase-design/SKILL.md`, for codebase design and steering;
 - `~/.config/lessons/testing/test-quality.md`, for tests;
 - `~/dotfiles/claude/.claude/skills/prompt-engineering/SKILL.md`, when the
   PR description or the touched files show a model-facing change: a
@@ -133,7 +130,9 @@ Read each applicable standard in full:
   unrelated flows, copied helpers, leaking types, a second mechanism beside
   an existing owner, and the reshape that would make the code smaller and
   the problem disappear.
-- **What the next change copies**, when you read `steering.md`. Name
+- **What the next change copies**, when the PR sets a repeating shape
+  (entry point, registry, growing kind, migration or second way, or a fault
+  that recurred or spanned sites). Name
   the next change of that kind and walk it as a session that read none of
   the design: what its search finds, what it copies, what fails when it
   skips a step. Where you can, take the easy wrong path

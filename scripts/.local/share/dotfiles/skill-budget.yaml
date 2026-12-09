@@ -24,7 +24,7 @@ skills:
   # raised 2026-11-17 on the user's word: GPT-6.2 Astra runs on high, a spelled-out Astra ID too (+6 body, +6 total)
   # raised 2026-11-20 on the user's word: fable is the voice when none is named (+7 body, +7 total)
   # raised 2026-12-01: VOICE.md judges model text by the house rules' pass (+3 total)
-  consult: {body: 1006, total: 3394}
+  consult: {body: 1006, total: 3389}
   # raised 2026-11-17 on the user's word: GPT-6.2 Astra runs on high, a spelled-out Astra ID too (+6 body, +6 total)
   distill-docs: {body: 2232, total: 2232}
   distill-handoffs: {body: 2737, total: 2737}
@@ -216,7 +216,7 @@ skills:
   # raised 2026-12-08 on the user's call (EVIDENCE.md 2026-12-08, sr-consult-1208 &
   # sr-consult-fixsafety-1208): step 5 conditional consult on high-impact fixes with
   # Fable as default consultant and envoy run/collect example (+166 body, +166 total)
-  strategic-review: {body: 1538, total: 3238}
+  strategic-review: {body: 1538, total: 3230}
   tailwind-best-practices: {body: 699, total: 699}
   test-audit: {body: 1129, total: 1974}
   thermo-nuclear-code-quality-review: {body: 1883, total: 1883}
@@ -226,7 +226,7 @@ skills:
   # next change with its lines in the Design example, which the user had typed by hand at design in 5 sessions (strategic-review
   # EVIDENCE.md, 2026-11-16)
   # 11-16, later: the Read-first trigger names its three cases (+20)
-  write-spec: {body: 1197, total: 6180}
+  write-spec: {body: 1197, total: 6174}
   add-theme: {body: 1432, total: 2030}
   rex: {body: 65, total: 65}
   # raised 2026-11-06: routes for work with no prototype (2 of 7 uses) and the closing
@@ -254,7 +254,9 @@ skills:
   exa: {body: 192, total: 192}
   # first record at the committed text (2026-12-07); an earlier draft had been recorded mid-build
   pl-colleague-pr: {body: 929, total: 929}
-  codebase-design: {body: 89, total: 89}
+  # raised 2026-12-09 on the user's call: promote composition.md beside steering.md as
+  # required reading so strategic-review, write-spec, consult, and tabtype route through SKILL.md (+21)
+  codebase-design: {body: 110, total: 110}
 # Every lesson file at its word count, under the same ratchet: the consult and
 # review voices read these each round. Dot-directories (the pinned upstream
 # copies) are skipped; skill-sync records a new file and drops a removed one.
@@ -263,13 +265,13 @@ lessons:
   files:
     CLAUDE.md: 790
     # raised 2026-11-16: the roadmap row for codebase-design/steering.md, a new lesson
-    README.md: 364
+    README.md: 361
     SYNTHESIS.md: 1369
     agent-tooling/README.md: 148
     agent-tooling/onboarding-auto-routing.md: 2295
     agent-tooling/usage-lessons.md: 3599
     # raised 2026-11-16: the topic row for steering.md
-    codebase-design/README.md: 151
+    codebase-design/README.md: 150
     codebase-design/composition.md: 1769
     codebase-design/deep-modules.md: 1058
     codebase-design/deepening.md: 522

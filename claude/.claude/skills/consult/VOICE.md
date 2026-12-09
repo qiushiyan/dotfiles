@@ -21,8 +21,8 @@ under-building. When the work is built code, read
 `~/.config/lessons/collaboration/review-lens.md` before you judge it.
 
 For codebase structure, interfaces, or patterns later sessions will copy,
-start from `~/.agents/skills/codebase-design/SKILL.md` (`steering.md` is
-required; open a companion from its `README.md` only when it matches).
+read `~/.agents/skills/codebase-design/SKILL.md` (`steering.md` and
+`composition.md` required; companions in `README.md` when matching).
 
 A finding's class tag, when the brief asks for one, comes from
 `~/.config/lessons/collaboration/finding-classes.md`. Tenets take the form

@@ -151,8 +151,8 @@ and `testing/` are forked from mattpocock/skills (codebase-design, tdd,
 improve-codebase-architecture) and consolidated, one home per concept, for
 headless readers. `claude/.claude/skills/codebase-design/SKILL.md` is an owned
 thin front door (unpinned from `.skill-lock.json`) that routes into
-`lessons/.config/lessons/codebase-design/` (`steering.md` required; companions
-via `README.md`), so upstream methodology updates flow through `.upstream/PINNED.txt`
+`lessons/.config/lessons/codebase-design/` (`steering.md` and `composition.md`
+required; other companions via `README.md`), so upstream methodology updates flow through `.upstream/PINNED.txt`
 alone rather than a duplicate managed skill copy.
 
 **Preserve:** the named terms consumers cite (the deletion test, the
