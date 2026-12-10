@@ -1,6 +1,6 @@
 -- Claude Code's Ctrl+G prompt buffers: the one test for "is this a prompt
 -- file", shared by skill completion, the reply reference window, and the
--- tmux path-copy exclusion in config/autocmds.lua.
+-- yank-path exclusion in config/autocmds.lua.
 
 local M = {}
 

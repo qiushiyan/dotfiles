@@ -54,7 +54,7 @@ So there are no cases for:
 - an old implementation, name or flag being absent;
 - edges nobody hits, except a safety bypass;
 - wording, colours or layout that no program or model parses;
-- legacy tools: tmux and Ghostty (docs/rex.md);
+- legacy tools: Ghostty (docs/rex.md);
 - an external binary's own behaviour. That belongs in the binary's repo;
   this repo's suites test only its wiring.
 

@@ -7,8 +7,8 @@ disable-model-invocation: true
 # Add a terminal theme
 
 One name in `~/.config/terminal-theme`; every terminal-side tool maps it to
-its own hand-tuned palette. Nine surfaces: three new files (Ghostty, tmux,
-Neovim) and six shared files that each gain an arm or a row. Done when
+its own hand-tuned palette. Seven surfaces: two new files (Ghostty, Neovim)
+and five shared files that each gain an arm or a row. Done when
 `theme-set <name>` reports every reload, the theme is live for the user to
 judge, and one commit holds exactly its files. A tool that does not pick the
 switch up → `docs/theming.md`.
@@ -37,23 +37,15 @@ in [`sources.md`](sources.md).
 
 `<name>` is snake_case: `forest_night`. Files use dashes — Ghostty
 `themes/forest-night`, Neovim `colors/forest-night.lua`, colorscheme
-`forest-night` — except tmux, `themes/forest_night_tmux.conf`. A Ghostty
-built-in keeps its spaced name in theme-set (`theme = Rose Pine Dawn`).
+`forest-night`. A Ghostty built-in keeps its spaced name in theme-set (`theme = Rose Pine Dawn`).
 
-## 3. The three new files
+## 3. The two new files
 
 - **Ghostty** `ghostty/.config/ghostty/themes/<name-dashed>` — 16 `palette =
   N=#hex` lines plus `background`, `foreground`, `cursor-color`,
   `selection-background`, `selection-foreground`. Slot 8 (bright black) is the
   zsh autosuggestion color and must read on the background (≈4:1). A Ghostty
   built-in needs no file.
-- **tmux** `tmux/.config/tmux/themes/<name>_tmux.conf` — copy the exemplar;
-  its header names each slot and the decisions (the two badge accents, the
-  session pill, the active chip one step lighter than the inactive one).
-  `@thm_crust` on `@thm_yellow` is also the copy-mode selection; if that pair
-  is under ~4.5:1 (a light theme whose yellow is a deep ochre), set the
-  optional `@thm_mode_bg` as `vellum` does → `docs/theming.md`, Ghostty
-  section, for why the selection may never be bold.
 - **Neovim**, one of two:
   - hand-rolled `nvim/.config/nvim/colors/<name-dashed>.lua` — copy the
     exemplar group for group and map the source's token colors onto it
@@ -72,12 +64,12 @@ built-in keeps its spaced name in theme-set (`theme = Rose Pine Dawn`).
     `StatusLine` bg; if that barely differs from the editor background, give
     the colorscheme a `band_override` entry in `lua/plugins/ui.lua`.
 
-## 4. Patch the six shared files
+## 4. Patch the five shared files
 
 One script, one run; it stops before writing if any anchor is not exactly
 once in its file. The anchors are structural (the `*)` fallthroughs, each
 list's or table's closing) and survive every port, so a port replaces the NAME
-line, the colors and the comments, nothing else. Light and dark differ in five
+line, the colors and the comments, nothing else. Light and dark differ in four
 places:
 
 | | dark | light |
@@ -86,12 +78,11 @@ places:
 | theme-set `bold-color` | warmer and brighter than fg — the bright yellow (`#FFB74D`) | deeper and more saturated than fg (orng `#c94d24`) |
 | zsh row (`'<bg> <fg>'`) | `'dark 8'` | `'light 242'` — `'light 8'` only when slot 8 reads on the paper |
 | oh-my-posh `lavender` | the fg | the `pink` value |
-| tmux `session=` (the pill) | `@thm_green` | `@thm_surface_1` — the green is too dark for the ink icon |
 
 ```bash
 cd ~/dotfiles && python3 - <<'PY'
 import pathlib, re, sys
-NAME, DASHED, LABEL, KEY, BG = "forest_night", "forest-night", "forest night", "F", "dark"   # KEY: a letter no menu row uses yet
+NAME, DASHED, BG = "forest_night", "forest-night", "dark"
 
 def patch(path, old, new):
     p = pathlib.Path(path); s = p.read_text()
@@ -130,17 +121,6 @@ patch("ohmyposh/.config/ohmyposh/zen.omp.json", "\n      }\n    }\n",
       '        "lavender": "#c9d1d9",\n        "blue": "#4ECDC4",\n        "green": "#8FBC8F",\n'
       '        "peach": "#E67E22",\n        "red": "#E91E63"\n      }\n    }\n')
 
-# tmux: the selector branch before the `*)` default, and a row appended to the prefix-t menu
-patch("tmux/.config/tmux/tmux.conf", "       *)                palette=",
-      f'       {NAME}) palette="$HOME/.config/tmux/themes/{NAME}_tmux.conf"; session="##{{E:@thm_green}}" ;; \\\n'
-      "       *)                palette=")
-p = pathlib.Path("tmux/.config/tmux/tmux.conf"); lines = p.read_text().split("\n")
-i = next(k for k, l in enumerate(lines) if "bind t display-menu" in l)
-while lines[i].rstrip().endswith("\\"): i += 1                       # the last menu row has no trailing backslash
-assert f' {KEY} "' not in "\n".join(lines[i-12:i+1]), f"menu key {KEY} is taken"
-lines[i] += " \\"; lines.insert(i + 1, f'\t"{LABEL}" {KEY} "run-shell \'~/.local/bin/theme-set {NAME}\'"')
-p.write_text("\n".join(lines)); print("patched menu row")
-
 # Neovim: the name → colorscheme map
 patch("nvim/.config/nvim/lua/config/theme.lua", "\n}\n\nM.name = resolve()",
       f'\n  {NAME} = {{ colorscheme = "{DASHED}", background = "{BG}" }},\n}}\n\nM.name = resolve()')
@@ -158,7 +138,7 @@ BAND="+lua local h = vim.api.nvim_get_hl(0, { name = 'StatusLine', link = false 
 nvim --clean --headless "+set rtp+=$HOME/.config/nvim" "+colorscheme $DASHED" "$BAND" +q   # → forest-night #222a30, the band
 nvim --headless "+colorscheme $DASHED" "$BAND" +qa
 oh-my-posh cache clear
-theme-set $NAME               # → "tmux:    reloaded (+env)"; "source-file failed" points at the tmux.conf edit
+theme-set $NAME               # → "rex app:" and "pi:" name the theme; "not switched" there exits 1
 printf '{"model":{"id":"claude-fable-5-1"},"workspace":{"current_dir":"/tmp"},"session_id":"x","context_window":{"context_window_size":200000,"total_input_tokens":1000,"total_output_tokens":0}}' \
   | bash claude/.claude/commands/statusline-command.sh 2>&1 | cat -v | head -1  # → six escapes render, no "unknown theme"
 ```
@@ -168,8 +148,7 @@ the theme alone, by path, since the working tree usually holds unrelated edits:
 
 ```bash
 git add scripts/.local/bin/theme-set zsh/.config/zsh/theme.zsh claude/.claude/commands/statusline-palette.sh \
-  ohmyposh/.config/ohmyposh/zen.omp.json tmux/.config/tmux/tmux.conf tmux/.config/tmux/themes/${NAME}_tmux.conf \
-  nvim/.config/nvim/lua/config/theme.lua \
+  ohmyposh/.config/ohmyposh/zen.omp.json nvim/.config/nvim/lua/config/theme.lua \
   nvim/.config/nvim/colors/$DASHED.lua ghostty/.config/ghostty/themes/$DASHED
 # plugin scheme: lua/plugins/theme.lua instead of colors/, and only the theme's lock hunk:
 #   git add -p nvim/.config/nvim/lazy-lock.json; a Ghostty built-in adds no themes/ file
@@ -181,7 +160,7 @@ The report names the source and the contrast calls. A rejected theme is
 
 ## Optional: Apple Terminal.app
 
-Terminal.app is not one of the nine live-switched surfaces: its profiles are
+Terminal.app is not one of the seven live-switched surfaces: its profiles are
 static imports. When the user explicitly asks for Terminal.app, create and
 activate a matching `.terminal` profile after the main port. Follow
 [`terminal-app-themes.md`](terminal-app-themes.md); its helper

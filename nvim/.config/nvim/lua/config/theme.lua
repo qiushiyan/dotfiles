@@ -73,8 +73,8 @@ function M.apply(name)
   pcall(vim.cmd.colorscheme, e.colorscheme)
 end
 
--- Live theme switching. `theme-set` (the shared switcher behind tmux `prefix t`)
--- writes the canonical name to ~/.config/terminal-theme; every running nvim
+-- Live theme switching. `theme-set` (the shared switcher) writes
+-- the canonical name to ~/.config/terminal-theme; every running nvim
 -- watches that file and re-applies the matching colorscheme without a restart.
 -- fs_poll, not fs_event: on macOS fs_event watches the inode and goes stale on
 -- the atomic rename theme-set does, so it would only ever fire once. lazy.nvim's

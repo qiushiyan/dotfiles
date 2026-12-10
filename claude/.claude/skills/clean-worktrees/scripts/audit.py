@@ -95,7 +95,7 @@ def repository(path, should_fetch, base):
 def merged_verdict(path, head, base_head):
     """Is HEAD's work already in the verified base: gwt's verdict, returned as
     (True | False | None, error). It is the one definition of "merged" that gwt
-    remove and the tmux popup also use (ancestry, squash, or rebase, and a
+    remove also uses (ancestry, squash, or rebase, and a
     patch match only when merging would leave the base unchanged). --into
     judges against the base this audit verified, and gwt never fetches here."""
     try:

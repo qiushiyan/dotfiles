@@ -6,7 +6,7 @@
 # Usage: bash test-theme-set.sh [T1 T3 … R1 …]
 #
 # ISOLATION. HOME is a temporary directory. PATH is the stubs plus
-# /usr/bin:/bin, so no real tmux, rex, rex-theme or pi is reachable: the
+# /usr/bin:/bin, so no real rex, rex-theme or pi is reachable: the
 # theme-set cases log calls to a stub rex-theme, and the rex-theme cases run
 # the working tree's script over a stub rex, defaults and pgrep. Z1 asserts
 # the real ~/.config/terminal-theme and Pi settings are untouched.

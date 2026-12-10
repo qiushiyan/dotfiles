@@ -49,8 +49,8 @@ header.
 ## Why leader keys, not Ctrl-Shift
 
 `config/keymaps.lua` also carries `<C-S-d>`/`<C-S-f>` bindings for the float
-and code actions — they only work **outside tmux**. Terminals collapse
-Ctrl-Shift chords to plain Ctrl unless the extended-keys protocol is enabled
-end-to-end, and this tmux config doesn't enable it, so inside tmux `<C-S-d>`
-arrives as `<C-d>` — half-page scroll, silently. Leader chords are ordinary
-keystrokes and survive every layer; new bindings should prefer them.
+and code actions. Terminals collapse Ctrl-Shift chords to plain Ctrl unless
+the extended-keys protocol is enabled end-to-end, and where it is not,
+`<C-S-d>` arrives as `<C-d>` — half-page scroll, silently. Leader chords are
+ordinary keystrokes and survive every layer; new bindings should prefer
+them.

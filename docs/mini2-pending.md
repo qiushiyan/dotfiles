@@ -33,5 +33,5 @@ it; delete the file when it is empty.
   `com.apple.access_screensharing`. mini2 (27.0) signs in to the mini
   (27.0); the laptop runs 26.5. Next: Screen Share from the laptop to the
   mini. If that fails too, it is the laptop's version, not mini2.
-- `claude-tomini`, `tomini`, `frommini` and the `mini`/`mac` attach script
-  still target the mini only; left as they are for now.
+- `claude-tomini`, `tomini` and `frommini` still target the mini only; left
+  as they are for now.

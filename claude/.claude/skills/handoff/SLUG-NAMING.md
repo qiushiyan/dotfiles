@@ -9,7 +9,7 @@ the branch and worktree put the folder in front of the slug:
 ## The cold-read test
 
 The name is read **cold** — days later, from a branch listing, a worktree leaf
-or a tmux window, with none of the prose around it. It passes when someone who
+or a Rex tab, with none of the prose around it. It passes when someone who
 did not attend the session can say **which part of the system it touches** and
 **what will be different about it**.
 

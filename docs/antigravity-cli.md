@@ -66,7 +66,7 @@ Two traps:
 The tracked `statusLine` runs `~/.local/bin/agy-statusline` stacked beneath
 `agy`'s built-in bar (`stack_with_default: true`), reusing Claude Code's theme
 palette (`claude/.claude/commands/statusline-palette.sh`) and display path
-helper (`tmux/.config/tmux/scripts/lib/display-path.sh`) for workspace path,
+helper (`claude/.claude/commands/statusline-path.sh`) for workspace path,
 branch, context percentage, and git status counts.
 
 A change made inside `agy`, `/model` or `/config` on an owned key, is drift

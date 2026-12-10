@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
 # A Rex-pane statusline render sets the header chip once per change, keeping the pane's own name, with right account, live quota, throttled refresher, and line.
 # covers: rex/.local/bin/rex-chip claude/.claude/commands/statusline-*.sh claude/.claude/commands/claude-quota-refresh.sh
-# covers: tmux/.config/tmux/scripts/lib/display-path.sh
 #
 # Usage: bash test-rex-chip.sh [K1 K3 ...]     # requires jq and git
 #
@@ -9,7 +8,7 @@
 # stub `rex` that records each call and keeps the block's label in a file;
 # rex-chip reaches Rex only through $HOME/.local/bin/rex, so the stub is the
 # only server there is. The statusline and the tools are the working tree's.
-# REX_*, TMUX*, CLAUDE_PID and XDG_STATE_HOME are stripped from every command.
+# REX_*, CLAUDE_PID and XDG_STATE_HOME are stripped from every command.
 # The quota refresher is off (CLAUDE_CTX_REFRESH_CMD=) except in K15, which
 # points it at a stub, and K16, which runs the real one against a fake
 # `headroom` at the head of PATH; their lanes are fake names, so Z1 can say
@@ -46,9 +45,8 @@ real_state() {
 }
 REAL_AT_START=$(real_state)
 
-mkdir -p "$H/.local/bin" "$H/work" "$H/.config/tmux/scripts/lib"
+mkdir -p "$H/.local/bin" "$H/work"
 ln -s "$CHIP" "$H/.local/bin/rex-chip"
-ln -s "$REPO/tmux/.config/tmux/scripts/lib/display-path.sh" "$H/.config/tmux/scripts/lib/display-path.sh"
 # The stub server: one block, block:t1 in session:t, whose label lives in
 # $SANDBOX/label. whoami finds the session of the block REX_BLOCK names, as
 # Rex's does; the block's environment carries no REX_SESSION.
@@ -99,7 +97,7 @@ until_true() {
 lines() { if [ -e "$1" ]; then wc -l < "$1" | tr -d ' '; else echo 0; fi; }
 grown() { [ "$(lines "$1")" -gt "$2" ]; }   # grown FILE N: FILE has more than N lines
 
-CLEAN=(env -u REX_SERVER -u REX_SESSION -u REX_BLOCK -u REX_BIN_DIR -u TMUX -u TMUX_PANE -u CLAUDE_PID
+CLEAN=(env -u REX_SERVER -u REX_SESSION -u REX_BLOCK -u REX_BIN_DIR -u CLAUDE_PID
   -u CLAUDE_CONFIG_DIR -u XDG_STATE_HOME -u COLUMNS -u ANTHROPIC_BASE_URL -u REX_CHIP_CMD)
 IN_REX=(HOME="$H" REX_BLOCK=block:t1 LC_ALL=en_US.UTF-8)
 
@@ -282,7 +280,9 @@ fi
 # K17: the line's branch is the porcelain header minus any "...upstream", so
 # a dotted name keeps its dots (release-1.2 once lost everything after its
 # first dot); the counts are staged files, +added -removed lines against HEAD,
-# and untracked files.
+# and untracked files. A linked worktree shows as its main checkout, wearing
+# the linked-copy glyph (statusline-path.sh, which the line sources
+# silently: a helper it cannot find leaves the raw path).
 CASE=K17; if want; then
   fresh
   repo="$H/dev/proj"
@@ -296,6 +296,9 @@ CASE=K17; if want; then
   line=$(DIR=$repo render 31 12 30)
   has "K17 a dotted branch keeps its dots and drops its upstream" "proj | release-1.2 | " "$line"
   has "K17 staged, added, removed and untracked counts" "+1 +3 -1 ?1" "$line"
+  g -C "$repo" worktree add -b feat "$H/dev/.worktrees/proj/feat"
+  line=$(DIR="$H/dev/.worktrees/proj/feat" render 31 12 30)
+  ok "K17 a linked worktree shows its main checkout" $'\xef\x89\x8d proj | feat' "${line%% | feat*} | feat"
   rm -rf "$H/dev"
 fi
 

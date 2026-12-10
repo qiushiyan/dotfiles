@@ -8,7 +8,6 @@
 alias zshconfig="cd ~/dotfiles/zsh && nvim ."
 alias nvimconfig="cd ~/.config/nvim && nvim ."
 alias ghosttyconfig="nvim ~/.config/ghostty/config"
-alias tmuxconfig="nvim ~/.config/tmux/tmux.conf"
 alias zedconfig="zed ~/.config/zed"
 alias sshconfig="nvim ~/.ssh/config"
 alias ttconfig="nvim ~/.config/tabtype/config.toml"
@@ -16,16 +15,6 @@ alias handoffs="cd ~/dev/.handoffs/planlab-main/ && nvim README.md"
 alias gitconfig="git config --global --edit"
 alias ohmyzsh="code ~/.oh-my-zsh"
 alias cspellconfig="code ~/.cspell/custom-dictionary-user.txt"
-
-# --------------------------------------------------------------------
-# Tmux
-# --------------------------------------------------------------------
-# t: attach to the most recent session, create one only if none exist
-# (function, not alias, so it can fall through; see CLAUDE.md zsh lessons)
-t() {
-    emulate -L zsh
-    tmux attach 2>/dev/null || tmux new-session
-}
 
 # --------------------------------------------------------------------
 # Twin

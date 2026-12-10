@@ -158,7 +158,7 @@ function M.open()
   render()
 end
 
--- Follow pane resizes (tmux zoom, splits): flip the layout when the width
+-- Follow pane resizes (a zoom, a split): flip the layout when the width
 -- crosses the threshold, otherwise restore the reference's share. Scheduled
 -- so it runs after LazyVim's VimResized `wincmd =`.
 local function relayout()

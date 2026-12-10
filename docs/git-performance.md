@@ -8,7 +8,7 @@ untracked files, which the untracked cache lets git skip. A worktree whose
 cache holds answers in about 0.1s; one whose cache has gone stale walks some
 6,000 directories and takes a second. twin reads them all on every run, so a
 finished worktree costs every run until it is removed (the clean-worktrees
-skill, `tmux/.config/tmux/scripts/worktree-removal.md`).
+skill, `gwt remove`).
 
 ## What keeps it fast
 

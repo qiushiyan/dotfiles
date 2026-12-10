@@ -21,9 +21,6 @@ DESK = MACHINE.empty? || %w[mac mini2].include?(MACHINE)
 tap "hashicorp/tap"
 tap "jandedobbeleer/oh-my-posh"
 tap "qiushiyan/tap"
-# local-only tap (no remote): `scripts/bootstrap.sh local_tap` creates it
-# from docs/tmux-popupfix.rb — see docs/tmux-popup-patch.md
-tap "qiushiyan/local"
 tap "supabase/tap"
 
 # === Shell & terminal ===
@@ -47,13 +44,9 @@ brew "openssh"
 brew "pngpaste"   # nvim's image-aware Ctrl+V reads the pasteboard through it
 brew "ripgrep"
 brew "rsync"
-brew "sesh"
 brew "stow"
 brew "tlrc"
-# stock tmux replaced by qiushiyan/local/tmux-popupfix (3.7c + redraw fixes,
-# see docs/tmux-popup-patch.md); revert to `brew "tmux"` once an upstream
-# release after 3.7c passes that doc's harness
-brew "qiushiyan/local/tmux-popupfix"
+brew "tmux"       # cout's copy replays records in a private tmux server
 brew "trash"
 brew "tree"
 brew "unison"     # twin's reconciler; every machine runs the same version

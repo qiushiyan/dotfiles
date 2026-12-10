@@ -9,8 +9,8 @@ skill's; this doc owns where mods live here and how they reach every account.
 
 What a mod writes into the session the model can read, so a tool that must
 tell the model nothing is not a mod. That is why "what has run in this
-session" is the tmux session board (`prefix S`,
-`tmux/.config/tmux/scripts/steps.md`), which reads transcripts from outside.
+session" is the Rex steps sidecar (`prefix S`, `docs/rex.md` § What the
+lab builds), which reads transcripts from outside.
 
 ## Where a mod lives and how it loads
 
@@ -101,13 +101,12 @@ its dir; a refusal prints the reason on the first line.
 What a headless run cannot show is checked in an interactive session on its
 own tmux server, driven with `send-keys` and `capture-pane`
 (`tmux -L <name> -f /dev/null`): a band or pane as drawn, a toast, and `/cd`,
-which a `claude -p` session does not have. A `claude` started from inside a
-session inherits `TMUX` and `TMUX_PANE`: unset both first.
+which a `claude -p` session does not have.
 
 ## quota
 
-`claude/.claude/mods/quota` says what the tmux context chip cannot
-(`tmux/.config/tmux/scripts/context-chip.md`). The chip draws each window's
+`claude/.claude/mods/quota` says what the Rex chip cannot
+(`docs/claude-statusline.md`). The chip draws each window's
 fill and is stateless; the mod keeps a session's readings, which arrive pushed
 whenever a window moves a whole point.
 

@@ -36,7 +36,7 @@ hide_rate_limit_model_nudge = true
 theme = "vitesse-light-soft"
 vim_mode_default = true
 # Two visual layers: the footer identifies the Git work, context usage, and
-# committed branch diff; the pane border adds a convention-aware path and
+# committed branch diff; the terminal title, which a Rex pane header draws,
 # carries session/runtime health. Codex owns the changing runtime values, so
 # no rollout-log parsing is involved.
 status_line = [

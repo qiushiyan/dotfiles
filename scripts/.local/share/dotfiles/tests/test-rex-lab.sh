@@ -44,7 +44,7 @@ ok() {  # ok <name> <expected> <actual>
 want() { [ ${#ONLY[@]} -eq 0 ] && return 0; case " ${ONLY[*]} " in *" $CASE "*) return 0;; esac; return 1; }
 ONLY=("$@")
 
-CLEAN=(env -u REX_SERVER -u REX_SESSION -u REX_BLOCK -u REX_BIN_DIR -u TMUX -u TMUX_PANE -u CLAUDE_PID -u XDG_STATE_HOME)
+CLEAN=(env -u REX_SERVER -u REX_SESSION -u REX_BLOCK -u REX_BIN_DIR -u CLAUDE_PID -u XDG_STATE_HOME)
 REX=${REX_BIN:-$("${CLEAN[@]}" /bin/sh -c 'command -v rex')}
 if [ -z "$REX" ] || ! command -v jq >/dev/null; then
   echo "rex-lab: skipped, needs rex and jq"; exit 0

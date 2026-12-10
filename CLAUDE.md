@@ -11,7 +11,7 @@ GNU Stow dotfiles mirroring `$HOME` (`zsh/.zshrc` → `~/.zshrc`). **Edits are l
 ## Working here
 
 - **Know which machine this is:** `~/.config/machine` holds `mac`, `mini` (office headless hub), or `mini2` (office desk workstation). Claude Code injects `.claude/machines/<name>.md` at session start (`.claude/hooks/machine-context.sh`); any other agent reads it first. Commits reach another machine only after push and pull.
-- **Rex is the terminal and multiplexer** (`docs/rex.md`): "pane", "tab", key, or clipboard mean Rex unless tmux or Ghostty is named (both are legacy, changed only when named).
+- **Rex is the terminal and multiplexer** (`docs/rex.md`): "pane", "tab", key, or clipboard mean Rex unless Ghostty is named (legacy, changed only when named).
 - **Hybrid session driving:** sessions are driven manually by the User and via autonomous drivers (`claude/.claude/skills/drive-session/SKILL.md` — Claude Code primary, also Grokbot or any agent harness). When changing snippets, skills, hooks, rules, or `docs/session-pipeline.md`, account for both paths.
 - **Stow & Git:** run `make restow` after adding or removing files that need links; `dotadd <path>` brings an unmanaged file under Stow. Commit directly on `main` without asking; push after finishing a milestone.
 - **Docs:** because this repo commits directly on `main` without a PR, run the `update-docs` pass (`~/.agents/skills/update-docs/SKILL.md`) before reporting a change done whenever it alters behaviour or layout `docs/` describes — do not defer docs to a later turn.
@@ -28,4 +28,4 @@ GNU Stow dotfiles mirroring `$HOME` (`zsh/.zshrc` → `~/.zshrc`). **Edits are l
 - **Machines, fleet & recovery:** `docs/twin.md` — what git vs `twin` carries, tool builds, launchd agents; links `qiushi-mini.md`, `qiushi-mini-2.md`, `recovery.md`. Read before adding a repository, carried file, tool, or launchd agent, or clearing `twin status`.
 - **Autonomous session driving:** `claude/.claude/skills/drive-session/SKILL.md` and `~/dev/drive/CLAUDE.md` — spans `drive-session`, `rex-agent`, `grokbot-transcript`, and `~/dev/drive`; skill and engine change together.
 - **Planlab overlay:** `docs/planlab.md` — spans `claude/`, `scripts/`, `zsh/`, `git/`, `twin/`, `codex/`; cuts the team's text without rewriting it, and team hooks go quiet only through their own switches.
-- **Shell, themes & worktrees:** `docs/zsh.md` (startup, modules, slowness); `docs/theming.md` + `.claude/skills/add-theme/SKILL.md` (`/add-theme`); `tmux/.config/tmux/scripts/worktree.md` (`gwt` owns placement, merged verdicts, and removal).
+- **Shell, themes & worktrees:** `docs/zsh.md` (startup, modules, slowness); `docs/theming.md` + `.claude/skills/add-theme/SKILL.md` (`/add-theme`); `docs/worktrees.md` (`gwt` owns placement, merged verdicts, and removal).

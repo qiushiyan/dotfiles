@@ -130,10 +130,6 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash ~/.config/tmux/scripts/tmux-agent-status.sh clear claude"
-          },
-          {
-            "type": "command",
             "command": "[ -z \"$REX_BLOCK\" ] || ~/.local/bin/rex-agent claude"
           }
         ]
@@ -143,10 +139,6 @@
       {
         "matcher": "startup|resume|clear|fork",
         "hooks": [
-          {
-            "type": "command",
-            "command": "bash ~/.config/tmux/scripts/tmux-agent-status.sh activate claude"
-          },
           {
             "type": "command",
             "command": "[ -z \"$REX_BLOCK\" ] || ~/.local/bin/rex-agent claude"

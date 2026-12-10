@@ -18,7 +18,7 @@
 # Each suite runs whole, in an empty directory of its own under a temporary
 # one, never in this checkout (CLAUDE.md, red line 3), longest first by its
 # last recorded time, killed with its process group past the time limit. One
-# run at a time per machine: suites guard live state (clipboard, tmux and Rex
+# run at a time per machine: suites guard live state (the clipboard and Rex
 # servers), and two runs see each other's side effects, so a second run
 # waits. A failed run's directory is kept for a day.
 

@@ -3,7 +3,7 @@
 Reached from the optional Terminal.app step of `SKILL.md`. Terminal.app
 profiles are **static snapshots**, not another live consumer of
 `~/.config/terminal-theme`: create one only when Terminal.app is explicitly in
-scope. `theme-set` still owns the live Ghostty/tmux/Neovim/shell system
+scope. `theme-set` still owns the live Ghostty/Neovim/shell/Rex system
 described in `docs/theming.md`.
 
 ## Create the profile

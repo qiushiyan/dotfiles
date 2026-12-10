@@ -1,14 +1,14 @@
 # shellcheck shell=bash
 # statusline-rex.sh — the Claude statusline's Rex half: in a Rex pane, what
-# this session burns goes to the pane header and the floating chip instead of
-# a tmux border (rex/.local/bin/rex-chip owns both and documents the state
-# file). Sourced by statusline-command.sh after statusline-chip.sh, whose
-# QUOTA_LANE, WEEK_PCT and WEEK_MODEL it reads beside the payload's values;
+# this session burns goes to the pane header and the floating chip
+# (rex/.local/bin/rex-chip owns both and documents the state file). Sourced
+# by statusline-command.sh after statusline-chip.sh, whose QUOTA_LANE,
+# WEEK_PCT and WEEK_MODEL it reads beside the payload's values;
 # sets REX_CHIP when the header carries the chip, so the line leaves the
 # account and the cache countdown to it; prints nothing.
 #
 # The account is the lane's full email (QUOTA_LANE), never the short label the
-# tmux border wears: the header has the room, and an alias has to be learned.
+# line wears: the header has the room, and an alias has to be learned.
 #
 # It runs in the render's process, ~3×/second per pane while a session streams,
 # so the steady state is one builtin read and a string compare. Only a changed
@@ -16,13 +16,11 @@
 # cache travels in whole minutes left, rounded up as the line drew it, so an
 # idle session changes it once a minute (settings.json's refreshInterval).
 #
-# A tmux client inside a Rex pane keeps the tmux border: TMUX_PANE wins.
-#
 # REX_CHIP_CMD is a test lever, not a setting: a path to run in place of the
 # stowed rex-chip, so the chip suite drives the working tree's.
 REX_CHIP=""
 _rex_chip_cmd="${REX_CHIP_CMD:-$HOME/.local/bin/rex-chip}"
-if [ -n "${REX_BLOCK:-}" ] && [ -z "${TMUX_PANE:-}" ] && [ "${SESSION_ID:--}" != "-" ] &&
+if [ -n "${REX_BLOCK:-}" ] && [ "${SESSION_ID:--}" != "-" ] &&
    [ -x "$_rex_chip_cmd" ]; then
     REX_CHIP=1
     _rex_chip_dir="${XDG_STATE_HOME:-$HOME/.local/state}/rex-lab/chip"

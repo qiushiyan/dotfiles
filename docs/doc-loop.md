@@ -86,8 +86,7 @@ For this repository the bindings are:
 - **Paths** are written from the repository root.
 - **The protected set** — echoes a distillation keeps in meaning, not in
   narration: the red-line summaries in the root `CLAUDE.md` (details:
-  `docs/stow-layout.md`, `docs/testing.md`); the cheat sheet in
-  `tmux/.config/tmux/workflow.md`; the dated measurements in
+  `docs/stow-layout.md`, `docs/testing.md`); the dated measurements in
   `docs/ghostty-fonts.md`, the Mac mini status snapshot and workaround probes;
   and the exact commands in migration and recovery runbooks. Rot with a check rather than a restated rule: a suite
   is identified by its responsibility; a feature-disable gate is reflected in

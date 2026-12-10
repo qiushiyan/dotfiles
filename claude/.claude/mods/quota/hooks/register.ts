@@ -1,4 +1,4 @@
-// quota: what the tmux context chip cannot say. The chip shows each window's
+// quota: what the Rex chip cannot say. The chip shows each window's
 // fill; this mod keeps the readings of a session, so it can announce a window
 // crossing a threshold once, say when it will run out at the current pace, and
 // name the account with the most room. /quota prints the same and the board.

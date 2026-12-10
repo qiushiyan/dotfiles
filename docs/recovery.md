@@ -22,9 +22,9 @@ cost, and after a loss to know where each piece comes back from.
   1Password). `vpn-private/` stays in `.gitignore` and out of `PACKAGES` so
   that a copy restored into the checkout can be neither committed to this
   public repo nor stowed.
-- **Rebuildable state:** the tool that writes it — `prefix I` for tmux
-  plugins, `skill-sync` for synced skills, `theme-set` for Ghostty's generated
-  theme, `pnpm install` for `node_modules`.
+- **Rebuildable state:** the tool that writes it — `skill-sync` for synced
+  skills, `theme-set` for Ghostty's generated theme, `pnpm install` for
+  `node_modules`.
 - **Claude session transcripts:** ccclean's mirror on each machine,
   `~/.ccclean/mirror/projects`, copied hourly and never pruned; a transcript
   the store lost is copied back from there (`docs/claude-sessions-store.md`
@@ -34,10 +34,6 @@ cost, and after a loss to know where each piece comes back from.
   history. The tool calls carry the written content, which the mirror keeps
   byte-exact and obelisk's index keeps searchable; the obelisk skill queries
   it.
-- **The tmux workspace:** continuum's snapshot, saved every 15 minutes, holds
-  the windows, layout, each pane's folder and title; Claude's transcripts hold
-  the conversations. Nothing holds the running processes (§ A dead tmux
-  server).
 
 ## Credentials in 1Password
 
@@ -210,101 +206,12 @@ for d in $(snapshot --list); do tmutil deletelocalsnapshots "$d"; done          
    the password manager, and search agent history for files a session wrote.
 5. Resume the reconciler once the carried files are whole on one machine.
 
-## A dead tmux server
+## Finding when and why
 
-**Legacy:** tmux is legacy (`docs/rex.md`). Restarting Rex and bringing a
-pane's Claude session back are in `docs/rex.md` § Restarting.
+What killed a process, such as a Rex pane's program or a server:
 
-The terminal shows the last frame tmux drew, `[server exited unexpectedly]`
-spliced into a pane, and a bare shell prompt below it; `tmux ls` finds no
-server. Every program in every pane died with it: shells, Claude sessions, and
-what those sessions ran in the background, such as `envoy` jobs, which record
-`interrupted` with SIGTERM.
-
-The snapshot brings back windows, layout, folders and pane titles, and the
-transcripts bring back the conversations, but nothing restarts the agents.
-Their link is the pane title: Claude sets it to its session's title, resurrect
-saves it, and the transcript records the same title (an `ai-title` or
-`custom-title` line), so each pane maps to its own session. `claude --continue`
-does not: it opens a folder's newest conversation, which is the wrong one
-wherever panes share a folder or a background `claude -p` run wrote there
-since.
-
-1. **Copy the snapshots aside** before starting a server:
-   `cp -p ~/.local/share/tmux/resurrect/tmux_resurrect_*.txt <a scratch dir>`.
-   A server that restores wrong autosaves the wrong state over `last` within
-   15 minutes.
-2. **Map Claude panes to sessions** from the snapshot, before resumed sessions
-   start writing transcripts again. The block prints
-   `session:window.pane  session-id  how  title`; `how` is `title`, or
-   `newest-in-folder` for an untitled session, which is the guess to check.
-   A pane whose transcript stopped before the server died (compare its
-   modification time with the others) had already exited and stays a shell.
-
-   ```bash
-   python3 -I - "$HOME/.local/share/tmux/resurrect/last" <<'PY'
-   import glob, json, os, re, sys
-   save = sys.argv[1]
-   since = os.path.getmtime(save) - 86400
-   projects = os.path.expanduser("~/.claude/projects")
-   for row in open(save):
-       f = row.rstrip("\n").split("\t")
-       if f[0] != "pane" or not f[10].startswith(":claude"):
-           continue
-       title, cwd = f[6].split(" ", 1)[-1], f[7].lstrip(":")
-       found = []
-       for t in glob.glob(f"{projects}/*/*.jsonl"):
-           if os.path.getmtime(t) < since:
-               continue
-           for line in open(t, errors="replace"):
-               if '-title"' in line:
-                   d = json.loads(line)
-                   if title in (d.get("aiTitle"), d.get("customTitle")) and d.get("cwd", cwd) == cwd:
-                       found.append((os.path.getmtime(t), d["sessionId"], "title"))
-                       break
-       if not found:
-           for t in glob.glob(f"{projects}/{re.sub(r'[^A-Za-z0-9]', '-', cwd)}/*.jsonl"):
-               found.append((os.path.getmtime(t), os.path.basename(t)[:-6], "newest-in-folder"))
-       m, sid, how = max(found) if found else (0, "?", "none")
-       print(f"{f[1]}:{f[2]}.{f[5]}", sid, how, title, sep="\t")
-   PY
-   ```
-
-3. **Start a server.** At the terminal, `tmux` starts one attached, and
-   continuum restores the snapshot about a second later. Detached,
-   `tmux new-session -d` does the same; wait until `tmux ls` lists the
-   restored sessions. The restore removes the unnamed starter session `0`
-   itself; a starter given a name stays, and killing it before the restore
-   lands leaves no session, so the server exits first. An agent starting the
-   server passes only the terminal's environment (`env -i` with `HOME`,
-   `USER`, `SHELL`, `TERM`, `TERMINFO`, `LANG`, `SSH_AUTH_SOCK`, `TMPDIR` and
-   the `GHOSTTY_*` variables): every pane inherits the environment of the
-   process that started the server, and its own `CLAUDE_*` variables would
-   reach every Claude launched there.
-4. **Resume each session in its pane**, through `x` so the folder's effort
-   and the permission flags come back with it:
-   `tmux send-keys -t work:4.2 "x --resume <session-id>" Enter`.
-5. **Re-dispatch background work** the sessions owned: `envoy pending` lists
-   the interrupted jobs.
-
-### Finding when and why
-
-- **The watcher's record comes first.** The `com.qiushi.tmux-exit-watch`
-  agent, on the laptop and mini2, holds every tmux server's pid with the kernel and
-  appends one line per exit to `~/.local/state/tmux-exit/exits.jsonl`: the
-  time to the millisecond, the socket, and `kind` — `clean` (exit 0: the last
-  session closed, `kill-server`, SIGTERM), `error-exit` (a non-zero code;
-  tmux's own `fatal` exits 1) or `signaled` (with the signal) — plus
-  `detail` `memory` when macOS killed it for memory. Any exit but a clean one
-  names a process table saved beside it at that moment, which shows what ran
-  beside the server, and for how long. An `error-exit` from the patched build
-  also carries `fatal`: the reason and backtrace tmux wrote to
-  `~/.local/state/tmux-exit/fatal.log` (`docs/tmux-popup-patch.md` § A
-  fatal's reason in fatal.log). It does not name a signal's sender.
-  `~/Library/Logs/tmux-exit-watch.log` shows which servers it is watching;
-  it picks up a restarted server by itself (`scripts/.local/bin/tmux-exit-watch`).
 - **launchd's log names who sent a signal** to anything it started (apps,
-  launch agents, brew services), which the watcher cannot:
+  launch agents, brew services):
 
   ```bash
   /usr/bin/log show --style compact --start '<time>' --end '<time>' \
@@ -320,30 +227,10 @@ since.
   Claude session). Check a kill's arguments with `pgrep -lf` first.
 - **When, from everything else:** every transcript that was live at the time
   stops at the same second (file modification time); an `envoy` job's
-  `meta.json` records its `terminationRequestedAt` to the millisecond; the
-  snapshot's time bounds it from below. zsh writes a history entry when a
-  command starts, so `~/.zsh_history` shows what was typed in that second.
-- **The client's last line names the kind of exit.** `[server exited]` is a
-  graceful shutdown: `kill-server`, or SIGTERM. `[server exited unexpectedly]`
-  means the connection broke before that: SIGKILL, tmux's own `fatal` (an
-  `exit(1)` whose reason goes only to a `-v` log), a crash, or an IPC failure.
-  SIGHUP does not stop the server.
-- **A crash or a memory kill** usually leaves a report: a `tmux-*.ips` in
-  `~/Library/Logs/DiagnosticReports`, or a `JetsamEvent-*.ips` in
+  `meta.json` records its `terminationRequestedAt` to the millisecond. zsh
+  writes a history entry when a command starts, so `~/.zsh_history` shows
+  what was typed in that second.
+- **A crash or a memory kill** usually leaves a report: a `<process>-*.ips`
+  in `~/Library/Logs/DiagnosticReports`, or a `JetsamEvent-*.ips` in
   `/Library/Logs/DiagnosticReports` whose killed process carries a `reason`.
   No report narrows the cause without excluding a crash.
-- **tmux keeps no log** unless the server was started with `-v` or sent
-  SIGUSR2, which toggles the log on and off (`kill -USR2 <server pid>`;
-  the file is `tmux-server-<pid>.log` in the server's working directory).
-  It is no way to wait for a rare fatal: attached to a busy session it
-  writes about half a megabyte a second, a line per keystroke and redraw,
-  synchronously, which makes typing and scrollback visibly sluggish, and the
-  file holds everything typed. Use it for a bounded reproduction, then
-  delete the file.
-- **A suspected trigger is tested on its own server**, `tmux -L <name>` from a
-  scratch directory with a config that does not load tpm: continuum on a
-  second server autosaves over the real snapshots. Attach a client and
-  confirm it with `tmux -L <name> list-clients`, since a detached server never
-  draws to a terminal, and type the command into an interactive shell there:
-  every command start runs zsh's `preexec` hooks, and cout's calls
-  `tmux set-option` before the command itself runs (`zsh/.config/zsh/cout.zsh`).

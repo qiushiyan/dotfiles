@@ -186,7 +186,7 @@ A pull refuses a dirty or diverged worktree and says why; nothing is changed.
 
 ```bash
 twin repos pull dotfiles
-twin dotfiles apply                   # restow, render the Codex and agy settings, re-read tmux.conf
+twin dotfiles apply                   # restow, render the Codex and agy settings
 twin dotfiles apply --load-agents     # also load this machine's launchd agents not yet loaded
 ```
 

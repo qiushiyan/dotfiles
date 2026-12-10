@@ -33,21 +33,22 @@ along a skill or doc here.
 - **headroom:** picks the account with quota left and launches the vendor
   on it. The `x*` launchers in `zsh/.config/zsh/claude.zsh` and the quota
   mod depend on it (`docs/claude-accounts.md`).
-- **claude-steps:** shows what ran in each Claude Code session. The
-  `prefix S` popup and its label config are here
-  (`tmux/.config/tmux/scripts/steps.md`).
+- **claude-steps:** shows what ran in each Claude Code session. The Rex
+  steps sidecar and its label config are here
+  (`claude-steps/.config/claude-steps/config.toml`; `docs/rex.md`).
 - **ccclean:** keeps the Claude session store's retention and its mirror
   (`docs/claude-sessions-store.md`). `twin tools install ccclean` builds it
   on each machine, and the `com.qiushi.ccclean-mirror` agents run it.
-- **gwt:** places worktrees and decides when one may be removed. The
-  `prefix W` popup, the zsh `gwt` function, the worktree mod and the
-  clean-worktrees skill call it (`tmux/.config/tmux/scripts/worktree.md`).
+- **gwt:** places worktrees and decides when one may be removed. The zsh
+  `gwt` function, the worktree mod and the clean-worktrees skill call it
+  (`docs/worktrees.md`).
 - **twin:** keeps the machines in step. Its manifest and runbook are here
   (`docs/twin.md`).
 - **cout:** records the commands run in panes and copies one together with
-  its output. tmux `prefix o` and the zsh hooks are here.
-- **gopen:** opens the current checkout on GitHub. tmux, zsh and git
-  bindings here call it.
+  its output. The zsh hooks are here, and the Brewfile's tmux, which its
+  copy renders records in.
+- **gopen:** opens the current checkout on GitHub. Rex (`prefix g`), zsh
+  and git bindings here call it.
 - **clikit:** the invocation and help contract every Go CLI under `~/dev`
   builds on, so a change to it reaches each CLI that upgrades. The `go-cli`
   skill here owns how those CLIs are maintained.

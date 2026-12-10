@@ -85,4 +85,5 @@ Write to the user by REPORTING.md. In the chat:
 - Session Driver's machine is Mini 2 (`~/dotfiles/docs/qiushi-mini-2.md`,
   `docs/mini2-pending.md`); the iTELL bot's, the laptop.
 - A process a Shell call starts dies when the call ends: put a long wait in
-  a detached tmux session.
+  a Rex session of its own (`rex new <label> -- <command>`), which the
+  machine's Rex server keeps running.

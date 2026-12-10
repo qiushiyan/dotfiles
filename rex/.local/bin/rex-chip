@@ -23,8 +23,8 @@
 # minutes (yellow) and once it is cold (red). Two fields wear an icon to be
 # found by: the model a blue diamond, the cache an hourglass, which its warning mark
 # replaces. The floating chip (the chip_toggle
-# action: alt+cmd+. or prefix i) is a terminal, so it has the tmux border's
-# colours and the terminal's font.
+# action: alt+cmd+. or prefix i) is a terminal, so it draws in the terminal's
+# palette (muted, calm, warn, alarm) and font.
 #
 # State, in ~/.local/state/rex-lab/chip, one set per block (":" as "_"):
 #   .chip    the statusline's values, one line, fields split by 0x1f:
@@ -35,11 +35,11 @@
 #   .label   the label last set, so an unchanged chip calls nothing
 #   .width   the floating chip's width in columns, which sizes its layer
 #
-# Fields leave a narrow pane lowest priority first, as on the tmux border
-# (tmux/.config/tmux/scripts/context-chip.md): the model's weekly, the 5-hour
-# and 7-day pair, the model and the cache's minutes, the account. Context
-# stays, and so does a quota at its alarm and a cache that warns. The gates are
-# in terminal columns, which is all the statusline knows of the pane's width.
+# Fields leave a narrow pane lowest priority first (docs/claude-statusline.md):
+# the model's weekly, the 5-hour and 7-day pair, the model and the cache's
+# minutes, the account. Context stays, and so does a quota at its alarm and a
+# cache that warns. The gates are in terminal columns, which is all the
+# statusline knows of the pane's width.
 set -u
 export LC_ALL=en_US.UTF-8   # ${#label} counts characters, as Rex's 128 limit does
 
@@ -228,7 +228,7 @@ rename() {
   sync --force "$block"
 }
 
-# The floating chip's line: the tmux border's fields and colours, from the
+# The floating chip's line: the header's fields, in colours from the
 # terminal's palette so it follows the theme. chip_line LEVEL leaves it in
 # LINE, and its text alone in PLAIN; each level drops the next field in the
 # order the header sheds them (1 the weekly, 2 the quota pair, 3 the model,

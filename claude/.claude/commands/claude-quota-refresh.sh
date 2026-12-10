@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # claude-quota-refresh.sh — keep one account lane's model-scoped weekly quota
-# on disk for the tmux Claude chip. Spawned detached by statusline-chip.sh;
+# on disk for the Claude chip. Spawned detached by statusline-chip.sh;
 # never on its render path.
 #
 # Why a file at all. The chip's other fields come free with the render — the
@@ -35,11 +35,11 @@
 #              another's name is a different order of wrong than a duplicate
 #              label.
 #   percent    integer, or "-" when nothing trustworthy was read. Never 0 as a
-#              stand-in — a 0 on the border reads as free headroom.
+#              stand-in — a 0 on the chip reads as free headroom.
 #   model      the scoped model's display name ("Fable"), scrubbed to the same
 #              inert charset as the chip's other values because it rides the
-#              same two hostile paths: a tmux format string and a quoted
-#              set-option.
+#              same paths: this line's own read, the chip state line and the
+#              pane header's label.
 #   observed   when headroom's figures were observed (epoch seconds), or "-".
 #   resets     when the window those figures describe ends, or "-".
 #

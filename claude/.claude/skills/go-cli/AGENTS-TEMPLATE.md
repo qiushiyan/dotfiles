@@ -15,7 +15,7 @@ A finished guide is usually under 3 KB.
 ```markdown
 # Working on <tool>
 
-<What it does and who calls it: a person, agents, a tmux popup, a skill.>
+<What it does and who calls it: a person, agents, a Rex action, a skill.>
 `<design doc>` owns the design; read it before changing behaviour.
 
 - One maintainer's tool: commit on `main`, push at milestones, and keep

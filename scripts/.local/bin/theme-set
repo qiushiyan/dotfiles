@@ -3,18 +3,17 @@
 #
 # Single source of truth: ~/.config/terminal-theme holds one canonical name;
 # each app maps that name to its own hand-tuned palette (zsh ls-colors,
-# oh-my-posh, the Claude statusline, tmux, neovim, ghostty, the Rex app, Pi).
+# oh-my-posh, the Claude statusline, neovim, ghostty, the Rex app, Pi).
 # This command writes the name, then brings the apps on this machine that
-# cannot read the file themselves to it. It is UI-agnostic on purpose — the
-# tmux `prefix t` popup, the CLI, and anything later all call this same script.
+# cannot read the file themselves to it.
 #
 #   theme-set            print the current theme + the valid names
 #   theme-set <name>     write the file and bring this machine's apps to it
 #   theme-set --apply    bring this machine's apps to whatever the file names;
 #                        what the launchd watcher runs, and the repair after
 #                        a push that failed
-#   theme-set --status   the file's theme beside what tmux, the Rex app and Pi
-#                        show; exit 1 when one differs
+#   theme-set --status   the file's theme beside what the Rex app and Pi show;
+#                        exit 1 when one differs
 #
 # This script knows one machine, and the file is its whole interface: any way
 # the file changes — this command, an edit, or a sync tool carrying it from
@@ -25,7 +24,7 @@
 # record. The Rex app's own theme picker changes the app alone; --status
 # shows what that left behind.
 #
-# Reload is not uniform: tmux / neovim / Claude statusline update live, ghostty
+# Reload is not uniform: neovim / Claude statusline update live, ghostty
 # is manual (⌘⇧, — macOS has no external config reload), shells catch up at
 # their next prompt via a precmd hook in theme.zsh, and the Rex app follows
 # through rex-theme.
@@ -35,12 +34,11 @@ set -euo pipefail
 
 STATE="$HOME/.config/terminal-theme"
 GHOSTTY_INCLUDE="$HOME/.config/ghostty/auto/theme.ghostty"   # gitignored runtime file
-TMUX_CONF="$HOME/.config/tmux/tmux.conf"
 DEFAULT=gruber_darker   # what every consumer falls back to with no file
 LOCK="$HOME/.local/state/theme-set/lock"   # one apply at a time (lockf)
 
 # Canonical names. Keep in sync with the per-app maps (theme.zsh,
-# statusline-palette.sh, zen.omp.json, nvim config/theme.lua, tmux.conf).
+# statusline-palette.sh, zen.omp.json, nvim config/theme.lua).
 # A machine applies only a name its checkout lists; another machine's newer
 # name waits for the pull that brings it.
 THEMES=(gruber_darker catppuccin_mocha tailwind_light tokyo_night_moon gruvbox_dark vitesse_light_soft night_owl orng_light forest_night waffle_cat vellum token_meridian_light token_ultra_dark raindrop)
@@ -111,13 +109,8 @@ write_atomic() {
   mv -f "$tmp" "$path"
 }
 
-# The theme a running tmux server loaded: tmux.conf records the name it read
-# as @terminal_theme. Empty with no server.
-tmux_theme() { tmux show -gv @terminal_theme 2>/dev/null || true; }
-tmux_up() { command -v tmux >/dev/null 2>&1 && tmux info >/dev/null 2>&1; }
-
 # Bring this machine's apps that cannot read the file themselves to <name>:
-# the Ghostty include, tmux and the Rex app. Each is compared with what it
+# the Ghostty include, the Rex app and Pi. Each is compared with what it
 # shows now and left alone when it already matches, so running this again is
 # always safe and repairs a push that failed. Prints one indented line per
 # app; exit 1 when one could not be brought to the theme.
@@ -128,28 +121,8 @@ reconcile() {
   [ "$(cat "$GHOSTTY_INCLUDE" 2>/dev/null)" = "$(ghostty_block "$name")" ] \
     || ghostty_block "$name" | write_atomic "$GHOSTTY_INCLUDE"
 
-  # tmux: update the server environment, then re-source the config (identical
-  # to prefix r). The set-environment push is load-bearing: the server
-  # snapshots TERMINAL_THEME at launch and seeds it into every new pane, so
-  # without it new panes keep inheriting the stale value (theme.zsh reads the
-  # file regardless, but this keeps tmux's own env honest for any other
-  # consumer). Existing shells re-read the file from a precmd hook.
-  msg="skipped (no server)"
-  if tmux_up; then
-    if [ "$(tmux_theme)" = "$name" ]; then
-      msg="already $name"
-    else
-      tmux set-environment -g TERMINAL_THEME "$name" 2>/dev/null || true
-      if tmux source-file "$TMUX_CONF" >/dev/null 2>&1 && [ "$(tmux_theme)" = "$name" ]; then
-        msg="reloaded (+env)"
-      else
-        msg="source-file failed"; rc=1
-      fi
-    fi
-  fi
-  printf '  tmux:    %s\n' "$msg"
-
-  # neovim + Claude statusline self-update from the state file — no push.
+  # neovim, the Claude statusline and shells (a precmd hook in theme.zsh)
+  # self-update from the state file — no push.
 
   # Rex (docs/rex.md): rex-theme makes this machine's Rex app paint the
   # Ghostty theme the include names, and exits 1 when it could not.
@@ -188,7 +161,7 @@ apply_file() {
   return $rc
 }
 
-# The file's theme beside what tmux and the Rex app show; exit 1 when one
+# The file's theme beside what the Rex app and Pi show; exit 1 when one
 # differs or the name is one this checkout does not list.
 status_here() {
   local name shown line rc=0
@@ -199,13 +172,6 @@ status_here() {
     printf 'not a theme this checkout knows: pull dotfiles here, which applies it\n'
     return 1
   fi
-  if tmux_up; then
-    line=$(tmux_theme)
-    [ "$line" = "$name" ] || { line="${line:-(none)} (not $name)"; rc=1; }
-  else
-    line="(no server)"
-  fi
-  printf 'tmux:    %s\n' "$line"
   if command -v rex-theme >/dev/null 2>&1; then
     line=$(rex-theme --status "$(rex_name "$name")" 2>&1) || rc=1
   else

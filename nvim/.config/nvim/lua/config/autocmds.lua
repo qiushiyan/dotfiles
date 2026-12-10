@@ -61,47 +61,23 @@ vim.api.nvim_create_autocmd("FileType", {
 -- Live theme switching: follow ~/.config/terminal-theme as theme-set rewrites it.
 require("config.theme").watch()
 
--- tmux `prefix y` / `prefix Y` are Neovim-aware through this block: it
--- publishes the focused file's absolute and cwd-relative paths into the
--- pane-scoped user options @yank_path / @yank_path_rel, and unsets them when
--- the focused buffer isn't a copyable file, so the tmux bindings fall back to
--- the pane cwd. Nvim pushes the resolved answer rather than tmux querying it
--- over RPC because "is this path worth copying" is a buffer-domain question —
--- buftype, .git/ edit files (COMMIT_EDITMSG, rebase-todo), Claude Code's
--- Ctrl+G claude-prompt-*.md are all real files an outside `[ -f ]` check
--- can't reject. Same push pattern as tmux-agent-status.sh's @ options.
--- The explicit -t matters: `tmux set -p` without it falls back to the
--- *client's* active pane when TMUX_PANE is unset (true inside display-popup),
--- silently writing some other pane's options.
--- Inside Rex (an experiment, ~/dotfiles/docs/rex.md) the same answer goes to
--- a file named for the Rex block, which Rex's copy_path action reads: Rex has
--- no per-pane user options.
+-- Rex `prefix y` / `prefix Y` are Neovim-aware through this block: it
+-- publishes the focused file's absolute and cwd-relative paths to a file named
+-- for the Rex block, which Rex's copy_path action reads, and removes it when
+-- the focused buffer isn't a copyable file, so the keys fall back to the pane
+-- cwd. Nvim pushes the resolved answer rather than Rex querying it because
+-- "is this path worth copying" is a buffer-domain question — buftype, .git/
+-- edit files (COMMIT_EDITMSG, rebase-todo), Claude Code's Ctrl+G
+-- claude-prompt-*.md are all real files an outside `[ -f ]` check can't
+-- reject.
 do
-  local pane = vim.env.TMUX_PANE
-  local use_tmux = pane and vim.fn.executable("tmux") == 1
   local rex_file = vim.env.REX_BLOCK
     and (vim.fn.stdpath("state"):gsub("/nvim$", "") .. "/rex-lab/yank/" .. vim.env.REX_BLOCK:gsub(":", "_"))
-  if use_tmux or rex_file then
+  if rex_file then
     local last -- last published "abs\nrel" ("" = unset); nil forces a publish
 
     -- abs nil unsets
-    local function sink(abs, rel)
-      if use_tmux then
-        local cmd
-        if abs then
-          -- one tmux invocation; ";" is tmux's command separator, no shell involved
-          cmd = { "tmux", "set", "-p", "-t", pane, "@yank_path", abs, ";", "set", "-p", "-t", pane, "@yank_path_rel", rel }
-        else
-          cmd = { "tmux", "set", "-pu", "-t", pane, "@yank_path", ";", "set", "-pu", "-t", pane, "@yank_path_rel" }
-        end
-        return vim.system(cmd, {})
-      end
-    end
-
     local function rex_sink(abs, rel)
-      if not rex_file then
-        return
-      end
       if abs then
         vim.fn.mkdir(vim.fs.dirname(rex_file), "p")
         vim.fn.writefile({ abs, rel }, rex_file)
@@ -147,12 +123,11 @@ do
           return
         end
         last = key
-        sink(abs, rel)
         rex_sink(abs, rel)
       end)
     end
 
-    local group = vim.api.nvim_create_augroup("TmuxYankPath", { clear = true })
+    local group = vim.api.nvim_create_augroup("YankPath", { clear = true })
     vim.api.nvim_create_autocmd(
       -- BufWritePost: a freshly created file fails the fs_stat check until its
       -- first :write, so the write must republish
@@ -160,16 +135,11 @@ do
       { group = group, callback = publish }
     )
     -- unset on exit/suspend so a shell in the same pane copies its cwd again;
-    -- VimResume above re-publishes because `last` is reset here. Synchronous
-    -- (short wait), because vim.schedule callbacks and detached children
-    -- aren't guaranteed to survive nvim's exit.
+    -- VimResume above re-publishes because `last` is reset here. Synchronous,
+    -- because vim.schedule callbacks aren't guaranteed to survive nvim's exit.
     vim.api.nvim_create_autocmd({ "VimLeavePre", "VimSuspend" }, {
       group = group,
       callback = function()
-        local job = sink(nil)
-        if job then
-          job:wait(200)
-        end
         rex_sink(nil)
         last = nil
       end,

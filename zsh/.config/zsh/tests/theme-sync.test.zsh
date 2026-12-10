@@ -70,8 +70,7 @@ test_sandbox_holds() {
   eq "$H" "$(probe 'print -r -- $HOME')" "\$HOME inside the probe"
 }
 
-# The file wins over an inherited value — the tmux-server-snapshot bug from
-# docs/theming.md Model 3.
+# The file wins over a stale inherited value (docs/theming.md Model 3).
 test_file_beats_inherited_env() {
   sandbox gruvbox_dark
   eq "gruvbox_dark" "$(probe 'print -r -- $TERMINAL_THEME' catppuccin_mocha)" "startup theme"

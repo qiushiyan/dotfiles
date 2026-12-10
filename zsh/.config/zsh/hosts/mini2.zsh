@@ -3,7 +3,7 @@
 # Only what is about being this machine belongs here; a tool's setup goes in
 # the shared files behind a check for the tool.
 
-# Machine badge: the shared oh-my-posh prompt and tmux status bar read it.
+# Machine badge: the shared oh-my-posh prompt reads it.
 export PROMPT_MACHINE=mini2
 
 # The login ~/.claude holds here; the primary answers to its local part

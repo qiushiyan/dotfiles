@@ -102,9 +102,6 @@ tabtype/.config/tabtype/history.json
 # === Karabiner auto-rotated backups ===
 karabiner/.config/karabiner/automatic_backups/
 
-# === Tmux plugins (managed by tpm; bootstrap re-clones them) ===
-tmux/.config/tmux/plugins/
-
 # === Zed prompt library (binary LMDB; rsync from old Mac if needed) ===
 zed/.config/zed/prompts/
 

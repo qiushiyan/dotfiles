@@ -24,8 +24,8 @@
 # ~/.local/bin/headroom): `headroom launch` validates the account, verifies
 # the shared-sessions topology, and builds the child environment from that
 # decision alone — every inherited CLAUDE_CONFIG_DIR is stripped, exactly
-# one is set for a non-primary — so a polluted shell (a tmux server started
-# inside a Claude Code session) can never re-route a launch. These wrappers
+# one is set for a non-primary — so a polluted shell (a multiplexer server
+# started inside a Claude Code session) can never re-route a launch. These wrappers
 # only add what is personal: the share source, flags and short aliases. The
 # rule behind the split, learned twice: shell functions are frozen at shell
 # init and live for weeks, so nothing that can misroute, mutate, or misparse
@@ -87,7 +87,7 @@ typeset -ga CLAUDE_X_EFFORT=(
 # derives the local part from the logged-in email unless told, and its records
 # name the dir, never the name: the pin keeps `--account <name>` and x-<name>
 # agreeing across a primary logout, and changing it moves nothing. Exported:
-# the launchers, tmux and hooks all inherit it.
+# the launchers and hooks inherit it.
 typeset -g CLAUDE_PRIMARY_NAME="primary"
 export HEADROOM_PRIMARY_NAME="$CLAUDE_PRIMARY_NAME"
 # The board advertises `headroom launch --account <name>` by default; this

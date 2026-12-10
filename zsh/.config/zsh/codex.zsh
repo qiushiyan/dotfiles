@@ -69,17 +69,15 @@ typeset -ga CODEX_CX_RESERVED=(account-add accounts acc)
 # Launch codex through headroom. "" means a bare launch, which headroom places
 # on the least-loaded account. No fallback to bare `codex` when headroom is
 # missing or refuses: a loud failure beats a session on the wrong account.
-# The launch runs inside the tmux pane decoration plain `codex` gets
-# (tmux-utils.zsh), so a managed session looks the same on the border.
 _codex_launch() {
   emulate -L zsh
   local sel="$1"; shift
   _headroom_required codex || return
   _workspace_trust
   if [[ -n "$sel" ]]; then
-    _codex_in_pane 6 headroom launch --vendor codex --account "$sel" -- "$@"
+    headroom launch --vendor codex --account "$sel" -- "$@"
   else
-    _codex_in_pane 4 headroom launch --vendor codex -- "$@"
+    headroom launch --vendor codex -- "$@"
   fi
 }
 

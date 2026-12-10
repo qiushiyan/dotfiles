@@ -14,7 +14,7 @@ vim.api.nvim_create_autocmd("FileType", {
 -- Auto-format a buffer with unsaved edits when focus is lost or I leave it.
 -- Unmodified buffers are skipped: formatting a file I only viewed turns the
 -- visit into a diff, and the formatter run (~100ms) would land on every buffer
--- switch, picker open, and tmux pane switch. Async so leaving never waits on
+-- switch, picker open, and pane switch. Async so leaving never waits on
 -- the formatter; conform drops the result if the buffer changes meanwhile.
 vim.api.nvim_create_autocmd({ "FocusLost", "BufLeave" }, {
   pattern = "*",

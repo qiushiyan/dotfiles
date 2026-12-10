@@ -134,5 +134,4 @@ Worth checking on the old Mac before declaring migration done:
 - **Karabiner-Elements** — `~/.config/karabiner/` *is* in the dotfiles
   repo, but verify the live file matches before trusting it.
 - **Ghostty** — `~/.config/ghostty/` is in the dotfiles repo.
-- **Tmux/sesh sessions** — not migrated; just recreate as needed.
 

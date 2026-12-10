@@ -40,7 +40,7 @@ has put the binary where callers find it.
   that promises to open no connection tests for package `net` itself
   (`~/dev/claude-steps/cmd/claude-steps/stands_test.go`).
 - **Makefile**: `install` builds beside the target and renames into place,
-  because agents and tmux call the binary by path and must never run a
+  because agents and Rex actions call the binary by path and must never run a
   half-written file. `check` runs vet, `go fix -diff` (must print nothing) and
   `go test -race ./...`. `golden` runs only the help-page test with
   `CLIKIT_UPDATE=1`, since the whole suite can take minutes. Copy
@@ -231,7 +231,7 @@ What only 1.27 has, so no model knows it unprompted:
 
 ## Performance traps
 
-A CLI's hot path is often its start: tmux status lines and prompts run these
+A CLI's hot path is often its start: pane headers and prompts run these
 binaries every few seconds.
 
 - **Startup.** Package-level work and every imported package's `init` run on

@@ -145,21 +145,6 @@ step_pre_toolchain() {
     source "$HOME/.cargo/env"
 }
 
-step_local_tap() {
-    say "Local tap qiushiyan/local (tmux-popupfix, docs/tmux-popup-patch.md)"
-    local formula
-    if brew tap | grep -qx qiushiyan/local; then
-        ok "already tapped"
-    else
-        brew tap-new --no-git qiushiyan/local >/dev/null
-        ok "created"
-    fi
-    formula="$(brew --repo qiushiyan/local)/Formula/tmux-popupfix.rb"
-    mkdir -p "$(dirname "$formula")"
-    cp "$REPO_DIR/docs/tmux-popupfix.rb" "$formula"
-    ok "formula copied from docs/tmux-popupfix.rb"
-}
-
 step_trust() {
     say "Trust the Brewfile's third-party formulae"
     # Homebrew loads a formula from a tap outside its own only once trusted
@@ -180,11 +165,10 @@ step_brewfile() {
 }
 
 step_thirdparty() {
-    say "Third-party shell + tmux plugins (git-cloned, not in Brewfile)"
+    say "Third-party shell plugins (git-cloned, not in Brewfile)"
     local clones=(
         "https://github.com/zsh-users/zsh-syntax-highlighting.git|$HOME/zsh-syntax-highlighting"
         "https://github.com/zsh-users/zsh-autosuggestions|$HOME/.oh-my-zsh/custom/plugins/zsh-autosuggestions"
-        "https://github.com/tmux-plugins/tpm|$HOME/.config/tmux/plugins/tpm"
         "https://github.com/yetone/smart-suggestion|$HOME/.config/smart-suggestion"
     )
 
@@ -212,16 +196,6 @@ step_thirdparty() {
     if [[ -d "$ss_dir" && ! -x "$ss_dir/smart-suggestion" ]]; then
         (cd "$ss_dir" && bash build.sh)
         ok "smart-suggestion binary built"
-    fi
-
-    # Trigger tpm to fetch the rest of the tmux plugins declared in tmux.conf
-    # (tmux-resurrect, tmux-continuum, vim-tmux-navigator, catppuccin/tmux,
-    # tmux-fzf-url).
-    # tpm only auto-installs from inside tmux on `prefix + I`; running its
-    # install_plugins script here makes the bootstrap fully non-interactive.
-    if [[ -x "$HOME/.config/tmux/plugins/tpm/bin/install_plugins" ]]; then
-        "$HOME/.config/tmux/plugins/tpm/bin/install_plugins" >/dev/null
-        ok "tpm plugins installed"
     fi
 }
 
@@ -354,7 +328,6 @@ ALL_STEPS=(
     machine
     stow
     pre_toolchain
-    local_tap
     trust
     brewfile
     thirdparty

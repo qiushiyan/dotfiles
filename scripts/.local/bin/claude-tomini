@@ -6,14 +6,14 @@
 #               (no GitHub) and checked out at the same $HOME-relative path;
 #   transcript  the session's .jsonl and its sidecar dir, filed under the
 #               mini's project dir so `claude --resume <id>` finds it there;
-#   notes       the session's claude-steps notes (the prefix S board), merged
+#   notes       the session's claude-steps notes (the steps sidecar), merged
 #               into whatever notes the mini already holds for it.
 # See docs/qiushi-mini.md § Moving a Claude session.
 #
 # Usage: claude-tomini [-n] [--start] [--force] [--cmd CMD] [SESSION]
 #   SESSION   session id or .jsonl path; default: newest session for $PWD
 #   -n        preview: check both ends, change nothing
-#   --start   resume it in a tmux window on the mini (session: worktree name)
+#   --start   resume it in a Rex window on the mini (session: worktree name)
 #   --force   overwrite a transcript the mini already has for this session
 #   --cmd     launcher typed on the mini (default: x, the bypass launcher)
 set -euo pipefail
@@ -223,18 +223,22 @@ resume="$cmd --resume $id --append-system-prompt $(sq "$note")"
 
 if (( start )); then
   name=$(basename "$rtop")
+  # The window joins the Rex session named for the worktree, or starts it.
+  # Never autostart: a server started from ssh lacks the mini's tailnet
+  # address (docs/rex.md § Several machines).
   target=$(ssh "$HOST" "bash -s -- $(printf '%q ' "$name" "$rcwd")" <<'EOF'
 set -euo pipefail
 name=$1 dir=$2
-if tmux has-session -t "=$name" 2>/dev/null; then
-  tmux new-window -P -F '#{pane_id}' -t "=$name:" -c "$dir"
+rex() { command rex --autostart=false "$@"; }
+if rex session inspect "$name" >/dev/null 2>&1; then
+  rex window new -s "$name" --cwd "$dir" --json | jq -r '.block_ids[0]'
 else
-  tmux new-session -d -P -F '#{pane_id}' -s "$name" -c "$dir"
+  rex new "$name" --cwd "$dir" --json | jq -r '.initial_windows[0].block_ids[0]'
 fi
 EOF
   )
-  ssh "$HOST" tmux send-keys -t "$(printf %q "$target")" "$(printf %q "$resume")" Enter
-  say "resumed on $HOST in tmux session '$name' (attach: mini $name)"
+  ssh "$HOST" rex --autostart=false send -b "$(printf %q "$target")" --submit "$(printf %q "$resume")"
+  say "resumed on $HOST in Rex session '$name'"
 else
   say "on the mini:"
   say "  cd $(sq "$rcwd") && $resume"

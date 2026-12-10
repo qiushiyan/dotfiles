@@ -67,9 +67,9 @@ sandbox() {
     PATH=/usr/bin:/bin:/usr/sbin:/sbin)
 }
 
-# A zsh started from an empty environment: no TMUX, SSH_CONNECTION,
-# PROMPT_MACHINE or NVM_DIR leaks in from the shell running the suite (on the
-# mini that shell has PROMPT_MACHINE=mini). Caches land in the sandbox.
+# A zsh started from an empty environment: no SSH_CONNECTION, PROMPT_MACHINE
+# or NVM_DIR leaks in from the shell running the suite (on the mini that shell
+# has PROMPT_MACHINE=mini). Caches land in the sandbox.
 probe() { command "${CLEAN_ENV[@]}" zsh "$@"; }
 
 # An interactive zsh on a pty, as a terminal starts one. Without a terminal,

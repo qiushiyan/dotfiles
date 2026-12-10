@@ -71,7 +71,7 @@ fi
 GIT_DIR=""; GIT_COMMON=""; TOPLEVEL=""
 { read -r GIT_DIR; read -r GIT_COMMON; read -r TOPLEVEL; } <&3; exec 3<&-
 DISPLAY_PATH="$CURRENT_DIR"; DISPLAY_PATH_LINKED=""
-DISPLAY_PATH_LIB="$HOME/.config/tmux/scripts/lib/display-path.sh"
+DISPLAY_PATH_LIB="$HOME/.claude/commands/statusline-path.sh"
 # shellcheck source=/dev/null
 [ -r "$DISPLAY_PATH_LIB" ] && . "$DISPLAY_PATH_LIB" &&
     display_path "$CURRENT_DIR" "$HOME" "$GIT_DIR" "$GIT_COMMON" "$TOPLEVEL"

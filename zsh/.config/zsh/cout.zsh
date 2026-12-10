@@ -1,7 +1,7 @@
 # Command records belong to a shell session; the pane recorder owns output.
 # The `cout` binary on PATH (~/dev/cout, whose README owns the design) is the
 # recorder and the copy command; these hooks mark where each command starts
-# and ends in the pane's output stream. The pane is a tmux pane or a Rex block.
+# and ends in the pane's output stream. The pane is a Rex block.
 
 _cout_mark() {
   # Private OSC frames travel in the same ordered byte stream as program output.
@@ -24,12 +24,11 @@ _cout_preexec() {
   fi
   # cout is standalone; inside a compound command the readiness gate refuses it.
   (( copying )) && return 0
-  (( _cout_rex )) || command tmux set-option -p -t "$TMUX_PANE" @cout-ready 0 2>/dev/null
   if [[ -z $_cout_store ]] && ! _cout_start; then
     _cout_broken=1
     return 0
   fi
-  (( _cout_rex )) && _cout_publish 0
+  _cout_publish 0
   (( ++_cout_sequence ))
   _cout_last="$_cout_session-$_cout_sequence"
   # The command text and the directory it runs from, both in place before the
@@ -55,34 +54,17 @@ _cout_finish() {
 
 _cout_precmd() {
   emulate -L zsh
-  local -a cmds reply
   if (( ! _cout_broken )) && [[ -n $_cout_store ]]; then
     _cout_finish
     # Publish the expected completion ID. Readers wait for that exact record;
     # recorder lag must never make cout silently select the previous command.
-    if (( _cout_rex )); then
-      _cout_publish 1
-    else
-      cmds=(set-option -p -t "$TMUX_PANE" @cout-state "$_cout_session $_cout_last" \;
-        set-option -p -t "$TMUX_PANE" @cout-ready 1)
-    fi
+    _cout_publish 1
   fi
-  # The prompt's other tmux work rides the same round trip, after cout's own
-  # publication (tmux-utils.zsh, the agent status sweep).
-  if (( _cout_carries_sweep )); then
-    _agent_border_sweep_cmds
-    if (( $#reply )); then
-      (( $#cmds )) && cmds+=(\;)
-      cmds+=("${reply[@]}")
-    fi
-  fi
-  (( $#cmds )) && command tmux "${cmds[@]}" 2>/dev/null
   return 0
 }
 
-# A Rex block has no pane options, so the shell's state goes to the store as
-# "<ready> <session> <latest id>", replaced by rename so a copy never reads
-# half of it. zf_mv is zsh/files' mv as a builtin: the prompt forks nothing.
+# The shell's state goes to the store as "<ready> <session> <latest id>",
+# replaced by rename so a copy never reads half of it. zf_mv is zsh/files' mv as a builtin: the prompt forks nothing.
 _cout_publish() {
   print -rn -- "$1 $_cout_session $_cout_last" > "$_cout_store/state.tmp" &&
     zf_mv -f "$_cout_store/state.tmp" "$_cout_store/state"
@@ -99,32 +81,14 @@ _cout_start() {
 _cout_setup() {
   emulate -L zsh
   [[ -o interactive ]] || return 0
-  # Each multiplexer sets TERM_PROGRAM for its own children, so it names the
-  # innermost when a tmux client runs in a Rex block or a Rex server was
-  # started from a tmux pane; cout picks its default pane the same way.
-  local pane rex=0
-  if [[ $TERM_PROGRAM == rex && -n ${REX_BLOCK:-} ]]; then
-    pane=$REX_BLOCK rex=1
-    zmodload -F zsh/files b:zf_mv || return 0
-  elif [[ -n ${TMUX:-} && -n ${TMUX_PANE:-} ]]; then
-    pane=$TMUX_PANE
-  else
-    return 0
-  fi
-  # Initialize on the first real command, keeping setup's process and tmux
-  # round trips out of shell startup.
-  typeset -g _cout_store='' _cout_session='' _cout_pending=0 _cout_pane=$pane _cout_rex=$rex
-  typeset -g _cout_sequence=0 _cout_last=- _cout_broken=0 _cout_carries_sweep=0
-  (( rex )) || command tmux set-option -p -t "$TMUX_PANE" @cout-ready 0 2>/dev/null
+  [[ $TERM_PROGRAM == rex && -n ${REX_BLOCK:-} ]] || return 0
+  zmodload -F zsh/files b:zf_mv || return 0
+  # Initialize on the first real command, keeping setup's process out of
+  # shell startup.
+  typeset -g _cout_store='' _cout_session='' _cout_pending=0 _cout_pane=$REX_BLOCK
+  typeset -g _cout_sequence=0 _cout_last=- _cout_broken=0
   autoload -Uz add-zsh-hook
   add-zsh-hook preexec _cout_preexec
   add-zsh-hook precmd _cout_precmd
   add-zsh-hook zshexit _cout_finish
-  # One tmux round trip per prompt: this hook runs after oh-my-posh's, so it
-  # takes over the agent status sweep (tmux-utils.zsh) and chains it behind
-  # its own publication; the standalone sweep hook would be a second trip.
-  if (( ! rex && $+functions[_agent_border_sweep_cmds] )); then
-    add-zsh-hook -d precmd _agent_border_sweep
-    _cout_carries_sweep=1
-  fi
 }

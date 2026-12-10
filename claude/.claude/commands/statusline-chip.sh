@@ -1,20 +1,18 @@
 # shellcheck shell=bash
-# statusline-chip.sh — the Claude statusline's tmux half: which account lane
+# statusline-chip.sh — the Claude statusline's lane half: which account lane
 # this session burns, that lane's model-scoped weekly off the refresher's
-# cache, the refresher's trigger, and the one compare-and-set that publishes
-# the pane chip (tmux/.config/tmux/scripts/context-chip.md). Sourced by
-# statusline-command.sh after the payload parse and BEFORE the line is drawn,
-# so neither the palette nor the render can keep the chip from publishing.
-# Reads PERCENT_USED SESSION_ID MODEL_ID EFFORT FIVE_HOUR SEVEN_DAY; sets
-# ACCOUNT, which the line draws too; prints nothing. It runs in the render's process, ~3×/second per pane while a
-# session streams: builtins only, beyond one jq read of ~/.claude.json and the
-# one tmux call.
+# cache, and the refresher's trigger (docs/claude-statusline.md). Sourced by
+# statusline-command.sh after the payload parse and before statusline-rex.sh,
+# which reads what it sets. Sets ACCOUNT (the line's label), QUOTA_LANE,
+# WEEK_PCT and WEEK_MODEL; prints nothing. It runs in the render's process,
+# ~3×/second per pane while a session streams: builtins only, beyond one jq
+# read of ~/.claude.json.
 
 # Which account lane this session burns. EVERY lane is labeled, the primary
 # included: "which account is this session spending" is the same question
-# whether or not that account happens to be the default one, so the border
+# whether or not that account happens to be the default one, so the label
 # answers it the same way. (It did not always. The primary was once the
-# deliberately unmarked lane — zero border width spent on the common case —
+# deliberately unmarked lane — zero width spent on the common case —
 # which in practice read as a chip that was broken for the account that runs
 # most, and made the label's absence carry meaning nobody recovers unaided.)
 #
@@ -42,13 +40,13 @@
 # lanes claim the same one: claude.zsh's short-alias policy, followed from the
 # same registry (the dirs, plus the one account that has no dir), because two
 # lanes wearing one label defeats the point of labeling lanes. Everything is
-# scrubbed to the model id's inert charset plus "@" (harmless in both hostile
-# paths — tmux formats only ever trip on # , { } and quotes) because it rides
-# the same two: the tmux format string and the quoted set-option. Uniqueness
-# is judged on the DISPLAYED (scrubbed) form, not the raw dir name: the scrub
-# deletes legal email chars like "+", so alex+work@… and alexwork@… are
-# distinct on disk but identical on the border — labels stay unique up to
-# emails that differ only by scrubbed characters.
+# scrubbed to the model id's inert charset plus "@", because a dir name is
+# attacker-shaped and the value rides where the model id does: the chip state
+# line, split on 0x1f, and the pane header's label. Uniqueness is judged on
+# the DISPLAYED (scrubbed) form, not the raw dir name: the scrub deletes legal
+# email chars like "+", so alex+work@… and alexwork@… are distinct on disk but
+# identical once drawn — labels stay unique up to emails that differ only by
+# scrubbed characters.
 PRIMARY_EMAIL=""
 [ -r "$HOME/.claude.json" ] &&
     PRIMARY_EMAIL=$(jq -r '.oauthAccount.emailAddress // ""' "$HOME/.claude.json" 2>/dev/null)
@@ -166,25 +164,3 @@ if [ -n "$LANE_EMAIL" ] && [ -n "$QUOTA_REFRESH" ] &&
     ( bash "$QUOTA_REFRESH" "$LANE_EMAIL" >/dev/null 2>&1 3<&- 4<&- 5<&- & ) 2>/dev/null
 fi
 
-# Publish the chip to the tmux pane border. tmux-agent-status.sh owns the
-# vocabulary and the gate: sourcing it (a builtin read, no process) yields
-# agent_claude_publish, which builds ONE server-side compare-and-set — accept
-# only when this session is not tombstoned and some value changed, write every
-# field, reconcile the border in the background. Every value gets a gate arm:
-# the percentage, MODEL and EFFORT change mid-session (/model, /effort); the
-# OWNER lets a successor resuming at its predecessor's exact values record its
-# own sid; the ACCOUNT is fixed per session but backfills a pane published
-# before the option existed, a normal state in a stowed live repo; and the
-# QUOTA values can legitimately go EMPTY (a window rolls over, the refresher
-# cannot reach headroom, API billing carries no rate_limits) — empty is a
-# value, which is what lets a stale weekly stop being drawn. At steady state no
-# arm fires and nothing is written; this runs ~3×/sec while streaming.
-# Arguments follow AGENT_CLAUDE_FIELDS (lib/agent-vocab.sh); a count that
-# disagrees with the vocabulary publishes nothing rather than misaligned values.
-AGENT_STATUS_LIB="$HOME/.config/tmux/scripts/tmux-agent-status.sh"
-if [ -n "${TMUX_PANE:-}" ] && [ "${SESSION_ID:--}" != "-" ] && [ -r "$AGENT_STATUS_LIB" ] &&
-   . "$AGENT_STATUS_LIB" &&
-   agent_claude_publish "$TMUX_PANE" "$PERCENT_USED" "$SESSION_ID" "$MODEL_ID" "$EFFORT" \
-       "$ACCOUNT" "$FIVE_HOUR" "$SEVEN_DAY" "$WEEK_PCT" "$WEEK_MODEL"; then
-    tmux if-shell -F -t "$TMUX_PANE" "$AGENT_GATE" "$AGENT_PUBLISH" 2>/dev/null || true
-fi

@@ -112,31 +112,22 @@ vim.keymap.set("n", "<C-u>", function()
 end, { noremap = true, silent = true })
 
 -- run current buffer, supported
--- bash, go
+-- go, python, and anything with a shebang
 vim.keymap.set("n", "<leader>cg", function()
   local file = vim.fn.expand("%") -- Get the current file name
   local first_line = vim.fn.getline(1) -- Get the first line of the file
-  local file_dir = vim.fn.expand("%:p:h") -- Get the directory of the current file
-  if string.match(file, "%.go$") then -- Check if the file is a .go file
-    local command_to_run = "go run ."
-    local cmd = "silent !tmux split-window -h -l 60 'cd "
-      .. file_dir
-      .. ' && echo "'
-      .. command_to_run
-      .. '\\n" && bash -c "'
-      .. command_to_run
-      .. "; echo; echo Press enter to exit...; read _\"'"
-    vim.cmd(cmd)
-  elseif string.match(file, "%.py$") then -- Check if the file is a .py file
-    local command_to_run = "python3 " .. file -- Use absolute path
-    local cmd = "silent !tmux split-window -h -l 60 'cd "
-      .. file_dir
-      .. ' && echo "'
-      .. command_to_run
-      .. '\\n" && bash -c "'
-      .. command_to_run
-      .. "; echo; echo Press enter to exit...; read _\"'"
-    vim.cmd(cmd)
+  -- a terminal split on the right, started in the file's directory
+  local function run_right(command)
+    local dir = vim.fn.expand("%:p:h")
+    vim.cmd("vsplit")
+    vim.cmd.lcd(vim.fn.fnameescape(dir))
+    vim.cmd.terminal(command)
+    vim.cmd("startinsert")
+  end
+  if string.match(file, "%.go$") then
+    run_right("go run .")
+  elseif string.match(file, "%.py$") then
+    run_right("python3 " .. vim.fn.shellescape(vim.fn.expand("%:p")))
   elseif string.match(first_line, "^#!/") then -- If first line contains shebang
     local escaped_file = vim.fn.shellescape(file) -- Properly escape the file name for shell commands
     vim.cmd("!chmod +x " .. escaped_file) -- Make the file executable
@@ -146,7 +137,7 @@ vim.keymap.set("n", "<leader>cg", function()
   else
     vim.cmd("echo 'Not a recognized buffer (Go, Bash, Python)'")
   end
-end, { desc = "Execute current buffer in a right tmux pane" })
+end, { desc = "Execute current buffer in a terminal split" })
 
 -- Function to open current file in Finder or ForkLift
 local function open_in_file_manager()

@@ -5,9 +5,8 @@
 #
 # Isolation: a temp HOME holds ~/.config/terminal-theme (the startup theme and
 # the live-swap watcher's file); XDG config links the working tree's config,
-# XDG state/cache are temp; TMUX/TMUX_PANE are unset so the path-publishing
-# autocmd cannot reach the live tmux server. Plugins are read from the real
-# ~/.local/share/nvim.
+# XDG state/cache are temp, so the path-publishing autocmd writes inside the
+# sandbox. Plugins are read from the real ~/.local/share/nvim.
 
 set -u
 REPO_NVIM=$(cd "$(dirname "$0")/.." && pwd)
@@ -20,7 +19,6 @@ mkdir -p "$T/home/.config" "$T/cfg" "$T/state" "$T/cache"
 ln -s "$REPO_NVIM" "$T/cfg/nvim"
 export HOME="$T/home" XDG_CONFIG_HOME="$T/cfg" XDG_DATA_HOME="$REAL_DATA" \
   XDG_STATE_HOME="$T/state" XDG_CACHE_HOME="$T/cache" TERMINAL_THEME=
-unset TMUX TMUX_PANE
 SOCK="$T/n.sock"
 
 ok() { echo "ok   $1"; }

@@ -70,7 +70,7 @@ session() {
 # probe <script>: claude.zsh sourced as .zshenv does, then <script>, from
 # $SB/start; prints the shell's directory and the script's status after it.
 probe() {
-  env -u TMUX -u TMUX_PANE -u XDG_CACHE_HOME -u CLAUDE_CONFIG_DIR -u REX_BLOCK -u REX_SERVER \
+  env -u XDG_CACHE_HOME -u CLAUDE_CONFIG_DIR -u REX_BLOCK -u REX_SERVER \
       -u TERM_PROGRAM -u CLAUDE_PID -u NO_COLOR \
       HOME="$H" PATH="$SB/bin:/usr/bin:/bin" "$ZSH_BIN" -f -c '
     cd -q -- $2/start || exit 1

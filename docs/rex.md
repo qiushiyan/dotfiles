@@ -5,8 +5,8 @@ every session, and clients (the macOS app, the `rex` CLI, scripts) that
 connect to it, each rendering terminals with libghostty. **Rex is the
 terminal and the multiplexer on every machine**: the desk machines work in
 the Rex app, and the mini's sessions are reached as a Rex host
-(§ Several machines). tmux and the Ghostty app are legacy, and their docs
-say so. The `rex/` package, called the lab after its Lua config, carries the
+(§ Several machines). The Ghostty app is legacy, and its docs say so. The
+`rex/` package, called the lab after its Lua config, carries the
 tmux muscle memory into Rex and builds on what Rex makes possible for agent
 work.
 
@@ -174,10 +174,9 @@ agents; a new integration should reach for them first.
   this Mac a temporary file, in a pane on another host one it uploads there
   first. Since a pane cannot say where you are, the copy tools copy through
   the terminal in every Rex pane, and also onto the pane host's own
-  pasteboard, which is what Neovim's `p` reads there: `toclip`, Neovim's `y`,
-  and tmux's `load-buffer -w` for a tmux client running in a Rex pane. A copy
-  made on one host reaches another host's `p` only through the Mac you look
-  from, by pasting. `docs/qiushi-mini.md` § Clipboard and attach owns the
+  pasteboard, which is what Neovim's `p` reads there: `toclip` and Neovim's
+  `y`. A copy made on one host reaches another host's `p` only through the
+  Mac you look from, by pasting. `docs/qiushi-mini.md` § Clipboard owns the
   routing.
 - **The foreground process and its cwd** come from the OS through the
   `process` block method, right while nvim or Claude runs: tmux's
@@ -578,8 +577,7 @@ there, so nothing essential depends on them:
   sidebar, though rexd's tab numbers, set the same way when a tab opens, do.
   Untested since generated titles were turned off.
 - **The pane header** draws the terminal's title as plain text, with no
-  colour, so a styled status such as the tmux context chip belongs in
-  Claude's own statusline.
+  colour, so a styled status belongs in Claude's own statusline.
 - **Block types of our own** load and work on the server but cannot be drawn
   (§ Block plugins).
 - **The web client** (`session.open_on_web`) sits behind Superlogical's own
@@ -712,8 +710,8 @@ every binding. The shape:
 - **The stray `^b` after a paste in Neovim:** seen sometimes before Ctrl+V
   went to Neovim's own paste there; whether the app's paste or something else
   typed it was never probed.
-- **Copying a command from Rex:** no key copies the latest command as tmux's
-  `prefix o` does (`prefix o` is free). An action would run `cout --print
+- **Copying a command from Rex:** no key copies the latest command
+  (`prefix o` is free). An action would run `cout --print
   --pane <block>` and hand the text to `rexkit.host.copy`; on another host's
   session `host.run_there` trims trailing space, so the text would travel
   base64-encoded.

@@ -32,10 +32,10 @@ The loop is split so that staleness cannot misroute a session:
   `~/.local/bin/brief`.
 
 The shared worktree boundary is `gwt` on PATH (source: `~/dev/gwt`).
-It owns configured paths, branch resolution, and worktree creation for the tmux popup,
+It owns configured paths, branch resolution, and worktree creation for
 `brief start`, sessions and the `/wt` mod (`docs/claude-mods.md`), and it is the one removal engine
-behind the popup, `brief closeout`'s cleanup commands and the clean-worktrees
-skill (`tmux/.config/tmux/scripts/worktree.md`). `make -C ~/dev/gwt install` installs it in `~/.local/bin`.
+behind `brief closeout`'s cleanup commands and the clean-worktrees
+skill (`docs/worktrees.md`). `make -C ~/dev/gwt install` installs it in `~/.local/bin`.
 
 ## The next session's first prompt
 

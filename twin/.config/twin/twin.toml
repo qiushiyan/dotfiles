@@ -18,7 +18,7 @@ ssh = "mini"
 packages = [
   "agents", "claude", "claude-steps", "codex", "ghostty", "git", "gwt",
   "launchd-mini", "lessons", "nvim", "ohmyposh", "rex", "scripts", "tabtype",
-  "tmux", "twin", "zsh",
+  "twin", "zsh",
 ]
 
 # The office workstation: the desk set, as the laptop.

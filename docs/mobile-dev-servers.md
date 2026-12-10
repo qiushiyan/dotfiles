@@ -1,16 +1,13 @@
 # Reaching a dev server from the phone
 
-**Status: dormant**, with its spine. Satellite of
-`docs/mobile-terminal-access.md`. That doc gets you a **terminal**
-on the laptop; this one gets your phone's **browser** to a dev server running
-there. The two are independent channels over the same tailnet — Moshi is not
-involved in this path at all.
+**Status: dormant.** How the phone's **browser**, on the tailnet, reaches a
+dev server running on the laptop.
 
 ## Why `localhost` can't work
 
 `pnpm dev` and friends bind to `127.0.0.1`. On the phone, `http://localhost:3000`
 is **always** the phone itself — `localhost` means "this device," no matter what
-is running in your SSH session. So the server has to become reachable over the
+is running on the laptop. So the server has to become reachable over the
 network, and you visit it at the laptop's Tailscale hostname.
 
 Two approaches. Pick on whether the app needs HTTPS.

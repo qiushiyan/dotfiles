@@ -46,19 +46,8 @@ local function session_from_ancestors()
   end
 end
 
--- Fallback when no ancestor is a claude process: the session id the context
--- chip published on this pane (tmux/.config/tmux/scripts/context-chip.md).
-local function session_from_pane()
-  local pane = vim.env.TMUX_PANE
-  if not pane or vim.fn.executable("tmux") == 0 then
-    return nil
-  end
-  local sid = vim.trim(vim.fn.system({ "tmux", "show-options", "-pqv", "-t", pane, "@claude_ctx_sid" }))
-  return sid ~= "" and sid or nil
-end
-
 function M.find()
-  local sid = session_from_ancestors() or session_from_pane()
+  local sid = session_from_ancestors()
   if not sid then
     return nil, "no Claude session found for this editor"
   end

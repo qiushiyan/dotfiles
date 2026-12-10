@@ -39,7 +39,7 @@ class CoutRexTest(unittest.TestCase):
         cls.addClassCleanup(os.chdir, os.getcwd())
         os.chdir(cls.home)
         env = {k: v for k, v in os.environ.items()
-               if not k.startswith(("REX_", "TMUX")) and k not in ("ZDOTDIR", "HISTFILE", "TERM_PROGRAM")}
+               if not k.startswith("REX_") and k not in ("ZDOTDIR", "HISTFILE", "TERM_PROGRAM")}
         cls.env = dict(env, HOME=str(cls.home), ZDOTDIR=str(cls.home),
                        XDG_CACHE_HOME=str(cls.home / "cache"),
                        XDG_CONFIG_HOME=str(cls.home / ".config"))
@@ -51,7 +51,7 @@ class CoutRexTest(unittest.TestCase):
         clipboard.chmod(0o700)
         # Records where toclip was aimed from: in Rex, the block it runs in.
         toclip = bin_dir / "toclip"
-        toclip.write_text('#!/bin/sh\nprintf "%s|%s|%s" "$REX_BLOCK" "$TMUX" "$TMUX_PANE" > "$HOME/toclip-from"\n'
+        toclip.write_text('#!/bin/sh\nprintf "%s" "$REX_BLOCK" > "$HOME/toclip-from"\n'
                           'exec pbcopy\n')
         toclip.chmod(0o700)
         (bin_dir / "cout").symlink_to(Path(COUT).resolve())
@@ -171,7 +171,7 @@ class CoutRexTest(unittest.TestCase):
         # cout in the block's own shell finds the block without --pane.
         self.execute("cout")
         self.assertEqual((self.home / "clipboard").read_text(), expected)
-        self.assertEqual((self.home / "toclip-from").read_text(), self.block + "||")
+        self.assertEqual((self.home / "toclip-from").read_text(), self.block)
         self.assertEqual(self.capture(), expected)
 
     def test_nested_shell_and_exec_keep_one_recorder(self):

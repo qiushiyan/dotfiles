@@ -1,7 +1,7 @@
 # Terminal theming
 
 How one theme choice reaches every terminal-side tool on every machine —
-shell colors, prompt, Claude statusline, tmux, Neovim, the Rex app, Ghostty, Pi —
+shell colors, prompt, Claude statusline, Neovim, the Rex app, Ghostty, Pi —
 and how switching works.
 
 > Scope: the "scene" you see inside a terminal. GUI apps (Zed, etc.) manage
@@ -16,10 +16,9 @@ and how switching works.
 - Each tool maps that name to its **own hand-tuned palette**. Palettes are
   authored per tool, not generated from a central spec.
 - **`theme-set <name>`** writes the name and brings this machine's tools to
-  it; **`prefix t`** in tmux is the picker that calls it. Another machine
-  follows once **`twin files sync home`** (or twin's hourly run) carries the
+  it. Another machine follows once **`twin files sync home`** (or twin's hourly run) carries the
   file there.
-- **`theme-set --status`** says whether tmux, the Rex app and Pi show the file's
+- **`theme-set --status`** says whether the Rex app and Pi show the file's
   theme; **`theme-set --apply`** brings them to it.
 - The default when no selection exists is `gruber_darker`.
 - The valid names are the `THEMES` array in `theme-set` (`theme-set` with no
@@ -38,7 +37,6 @@ table.
 | zsh `ls`/completion colors | `$TERMINAL_THEME` → a `_THEME_SPEC` row | `zsh/.config/zsh/theme.zsh` |
 | oh-my-posh prompt | palette `template` on `$TERMINAL_THEME` | `ohmyposh/.config/ohmyposh/zen.omp.json` |
 | Claude Code statusline | reads the file each render | `claude/.claude/commands/statusline-palette.sh` |
-| tmux | reads the file when the config loads | `tmux/.config/tmux/tmux.conf` + `tmux/.config/tmux/themes/<theme>_tmux.conf` |
 | Neovim | reads file/env at startup, then watches the file | `nvim/.config/nvim/lua/config/theme.lua`, `colors/`, `lua/plugins/theme.lua` |
 | Rex app | `rex-theme`, given the theme's Ghostty name | the app's own themes, imported from `ghostty/.config/ghostty/themes/` |
 | Ghostty | a generated include file | `ghostty/.config/ghostty/auto/theme.ghostty` (+ `themes/`, `config`) |
@@ -51,14 +49,14 @@ remove that control. Theme additions follow `/add-theme`.
 
 **The theme is one choice for the person, not each machine's.** A Rex app
 shows terminals from every machine in one window and paints each one's
-background and ANSI colours in its own theme; Neovim, the prompt, the
-statusline and tmux inside that terminal take their exact colours from the
+background and ANSI colours in its own theme; Neovim, the prompt and the
+statusline inside that terminal take their exact colours from the
 file on the machine that runs them. A laptop app showing a mini's Neovim
 therefore looks right only when both machines hold the same name.
 
 **`theme-set` knows one machine, and the file is its whole interface.**
 `scripts/.local/bin/theme-set` writes the name and brings the tools that cannot
-read the file themselves (the Ghostty include, tmux, the Rex app) to it. It
+read the file themselves (the Ghostty include, the Rex app, Pi) to it. It
 names no sync tool. twin carries the file (`[home] carry` in
 `twin/.config/twin/twin.toml`) when the person runs `twin files sync home` or
 on the hub's hourly run, and on each machine the launchd agent
@@ -66,15 +64,13 @@ on the hub's hourly run, and on each machine the launchd agent
 the file changes, however it changed. That was the person's design: it beat
 `theme-set` sending the switch to each machine over ssh, and `theme-set`
 running twin's sync itself, which coupled it to twin's output, synced every
-other carried file on each switch, and froze tmux's `prefix t` on a slow
-link. The cost accepted: with the mini (twin's hub) down, a switch stays on
+other carried file on each switch, and blocked the switch on a slow link. The cost accepted: with the mini (twin's hub) down, a switch stays on
 its machine until twin next runs.
 
 What must hold for that to converge:
 
-- **Applying compares each tool with what it shows now** — tmux's
-  `@terminal_theme`, which `tmux.conf` sets to the name it loaded; the Rex
-  app's painted theme; the include's text — and leaves a match alone. So
+- **Applying compares each tool with what it shows now** — the Rex app's
+  painted theme, the include's text — and leaves a match alone. So
   `--apply` is safe to repeat and repairs a push that failed, and nothing
   records "applied" that could drift from the truth. A failed push makes
   the exit 1: `rex-theme` exits 1 whenever Rex.app is installed and could not
@@ -94,14 +90,10 @@ What must hold for that to converge:
 - **The Rex app's own theme picker changes the app alone.** `theme-set
   --status` shows what it left behind; `theme-set --apply` undoes it.
 
-The picker is a native tmux `display-menu` bound to `prefix t` (overrides
-clock-mode) — defined in `tmux.conf`. It opens with the current theme selected;
-the palette loader maps the canonical theme name to `display-menu -C`'s row.
-
 ### Runbook
 
 ```bash
-theme-set <name>            # here: the file, tmux, the Rex app
+theme-set <name>            # here: the file, the Rex app, Pi
 twin files sync home        # the other machines; each applies it as it lands
 theme-set --status          # on any machine: exit 1 names what differs
 theme-set --apply           # bring this machine's tools to the file again
@@ -117,7 +109,6 @@ is the load-bearing mental model:
 
 | Tool | how it reloads | live? |
 |---|---|---|
-| tmux | `theme-set` re-sources the config when `@terminal_theme` differs | ✅ |
 | Neovim | each instance polls the file and re-applies `:colorscheme` | ✅ (instances older than the watcher need a restart) |
 | Claude statusline | re-renders constantly, reads the file each draw | ✅ |
 | Rex app | `rex-theme` switches the running app by the theme's id, importing the theme file first if the app lacks it; a closed app gets the theme in the setting it opens with | ✅ with Remote Control on (Rex Settings > Rex Server); a closed app that lacks the theme waits until it is opened and `--apply` runs |
@@ -131,15 +122,13 @@ Consequences worth internalizing:
 - **The statusline reads the file, not the env, on purpose.** A running Claude
   session inherited a now-stale `$TERMINAL_THEME` from its launching shell;
   reading the file each render lets it track switches anyway.
-- **Inside tmux the file must still win — and it does, two ways.** A tmux
-  server snapshots `TERMINAL_THEME` the first time it launches and seeds it
-  into every pane it spawns, so a shell that trusted the inherited value would
-  pin every pane to the theme active at server start. `theme.zsh` reads
-  `~/.config/terminal-theme` **unconditionally**, and `theme-set` runs
-  `tmux set-environment -g TERMINAL_THEME` so the server's env tracks the
-  switch too; new or renamed themes need no extra work. A
-  `-z "$TERMINAL_THEME"` guard around that read is the bug, and
-  `zsh/.config/zsh/tests/theme-sync.test.zsh` pins the file beating an
+- **The file wins over an inherited value.** A Rex server hands every new
+  terminal the environment it started with, whatever the client that asked
+  for the terminal exports, so a shell that trusted the inherited value would
+  pin every new pane to the theme active at server start. `theme.zsh` reads
+  `~/.config/terminal-theme` **unconditionally**; new or renamed themes need
+  no extra work. A `-z "$TERMINAL_THEME"` guard around that read is the bug,
+  and `zsh/.config/zsh/tests/theme-sync.test.zsh` pins the file beating an
   inherited value.
 - **Ghostty can't be driven on macOS.** `theme-set` makes the *content* correct
   immediately; the *reload* is a manual keystroke. This is accepted, not a bug.
@@ -183,10 +172,7 @@ light backgrounds need deeper ink. A literal colour reaches default-foreground
 bold text; `bright` alone only affects text carrying ANSI colours.
 
 **Literal `bold-color` can override an explicit text colour equal to the default
-foreground.** On light themes that includes tmux's `@thm_crust`. Avoid `bold`
-on crust/foreground text over coloured selections; use `@thm_mode_bg` for a
-selection colour with enough contrast. The palette loader resets that slot on
-switching, so a theme-specific selection cannot leak into another theme.
+foreground.**
 
 ## Comparing terminal colours
 
@@ -198,10 +184,6 @@ switching Ghostty between P3 and sRGB alone barely changes this dark background.
 Convert the profile's tagged colours into a common space before comparing them.
 [Apple colour spaces](https://developer.apple.com/documentation/appkit/nscolorspace/genericrgb),
 [Ghostty colour space](https://ghostty.org/docs/config/reference#window-colorspace).
-
-Tab and divider styling belongs to each theme's tmux palette file
-(`@thm_window_*` slots, divider geometry reset on each switch), not to shared
-accents; keep the selected tab distinct in brightness as well as hue.
 
 ## Codex CLI syntax colors
 
@@ -233,7 +215,7 @@ from `~/.config/ghostty/themes/<name>`, and runs Pi's own
 to `~/.pi/agent/themes/terminal.json` while ensuring `~/.pi/agent/settings.json`
 sets `"theme": "terminal"`. Because Pi watches `~/.pi/agent/themes/` for
 changes to the active custom theme, replacing `terminal.json` by atomic rename
-updates every running Pi session live — inside tmux, Rex, or Ghostty, across
+updates every running Pi session live — inside Rex or Ghostty, across
 both dark/light and dark/dark switches — with no per-theme Pi JSON files to
 maintain when adding a new theme via `/add-theme`. Changing Pi's theme manually
 via `/settings` leaves drift that `theme-set --status` reports and

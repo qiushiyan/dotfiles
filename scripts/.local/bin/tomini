@@ -3,7 +3,7 @@
 # pasteboard, or another machine's named by MINI_HOST. Claude Code there then
 # pastes it with Ctrl+V. An image also stays there as a file (path printed;
 # kept 7 days) for tools that take a path. Rex's ctrl+v runs this for a pane on
-# another host (rexkit.host). See docs/qiushi-mini.md § Clipboard and attach.
+# another host (rexkit.host). See docs/qiushi-mini.md § Clipboard.
 set -euo pipefail
 
 HOST=${MINI_HOST:-qiushi-mini}

@@ -19,58 +19,36 @@ bindkey -M vicmd 'v' edit-command-line
 bindkey -M viins '^L' clear-screen
 bindkey -M vicmd '^L' clear-screen
 
-# ── Ctrl+D guard ────────────────────────────────────────────────────────────
-# An accidental Ctrl+D must never silently close the last pane of a tmux window
-# (losing e.g. a Claude Code session): prefix-x confirms before killing a
-# window, and a bare Ctrl+D would not. Two layers, robust against keymap and
-# plugin load order:
-#
-#   Floor — `setopt ignore_eof`: an option, not a binding, so no keymap switch
-#     or plugin can clobber it. An empty-line EOF cannot exit zsh on its own;
-#     if the widget is bypassed, the worst case is zsh's "use 'exit' to exit".
-#   UX — a widget on ^D that, on an empty line in the SOLE pane of a tmux
-#     window, refuses to exit and shows how to close deliberately (`exit` or
-#     prefix-x); everywhere else (multi-pane, no tmux) it exits as usual. No
-#     single keystroke closes the last pane, so a stray or double Ctrl+D can't.
-#     No in-widget y/n `read` either: its prompt paints a keystroke late and the
-#     answer leaks onto the command line.
-#
-# Verify in a fresh shell: `bindkey '^D'` prints `"^D" _guard_ctrl_d`.
-setopt ignore_eof
-
-_guard_ctrl_d() {
-  if [[ -n $BUFFER ]]; then            # non-empty line: normal delete/list
+# ── Ctrl+D ──────────────────────────────────────────────────────────────────
+# One widget for both forms of Ctrl+D: the raw C0 byte and the CSI-u form a
+# TUI leaves behind when it exits without popping the Kitty keyboard protocol,
+# which zsh 5.9 cannot decode and so has no EOF meaning of its own. On a
+# non-empty line it deletes or lists; on an empty one it exits.
+_ctrl_d() {
+  if [[ -n $BUFFER ]]; then
     zle delete-char-or-list
-    return
+  else
+    exit
   fi
-  if [[ -n $TMUX && "$(tmux display -p '#{window_panes}')" == 1 ]]; then
-    # Last pane: refuse the bare Ctrl+D so the window survives. No read; the
-    # message just paints (it's the next redraw) and we return.
-    zle -M "Last pane in this tmux window — type 'exit' or prefix-x to close it."
-    return
-  fi
-  exit                                 # multi-pane or no tmux: exit normally
 }
-zle -N _guard_ctrl_d
+zle -N _ctrl_d
 
 # Bind once, from a one-shot precmd hook, so the binding lands after every
 # plugin: oh-my-zsh runs `bindkey -e` when sourced (below), making emacs the
 # active keymap despite `set -o vi` above, so a ^D bound at this point in
-# viins/vicmd would sit in an inactive keymap. Bind in every keymap, for both
-# the raw C0 byte (Ghostty's usual Ctrl+D) and the CSI-u form (sent after a
-# TUI exits without popping the Kitty keyboard protocol). The CSI-u
-# Ctrl+C/Ctrl+L binds below share the keymap trap; if they misbehave in emacs
-# mode, bind them here.
-_guard_ctrl_d_bind() {
+# viins/vicmd would sit in an inactive keymap. The CSI-u Ctrl+C/Ctrl+L binds
+# below share the keymap trap; if they misbehave in emacs mode, bind them
+# here. Verify in a fresh shell: `bindkey '^D'` prints `"^D" _ctrl_d`.
+_ctrl_d_bind() {
   local m
   for m in emacs viins vicmd; do
-    bindkey -M $m '^D'        _guard_ctrl_d
-    bindkey -M $m '\e[100;5u' _guard_ctrl_d
+    bindkey -M $m '^D'        _ctrl_d
+    bindkey -M $m '\e[100;5u' _ctrl_d
   done
-  add-zsh-hook -d precmd _guard_ctrl_d_bind   # one-shot
+  add-zsh-hook -d precmd _ctrl_d_bind   # one-shot
 }
 autoload -Uz add-zsh-hook
-add-zsh-hook precmd _guard_ctrl_d_bind
+add-zsh-hook precmd _ctrl_d_bind
 # ────────────────────────────────────────────────────────────────────────────
 
 # Handle CSI u (Kitty Keyboard Protocol) encoded Ctrl keys.
@@ -82,7 +60,7 @@ bindkey -M viins '\e[99;5u'  send-break     # Ctrl+C (CSI u)
 bindkey -M vicmd '\e[99;5u'  send-break     # Ctrl+C (CSI u)
 bindkey -M viins '\e[108;5u' clear-screen   # Ctrl+L (CSI u)
 bindkey -M vicmd '\e[108;5u' clear-screen   # Ctrl+L (CSI u)
-# (Ctrl+D is handled by the guard block above, bound from a precmd hook.)
+# (Ctrl+D is bound in the block above, from a precmd hook.)
 
 # Reduce vi mode key timeout (default 400ms eats characters after Esc/Ctrl sequences)
 KEYTIMEOUT=10

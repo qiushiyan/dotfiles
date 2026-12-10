@@ -11,7 +11,7 @@
 #
 # Pi 1.x watches ~/.pi/agent/themes/ and hot-reloads the active custom theme
 # when its file changes, so an atomic rename of terminal.json updates every
-# running Pi session live — inside tmux, Rex, or Ghostty, across dark/light
+# running Pi session live — inside Rex or Ghostty, across dark/light
 # and dark/dark switches — without relying on terminal OSC queries.
 #
 # Colors are generated with Pi's own generateSystemThemeColors() from the

@@ -9,10 +9,10 @@
 # Rex hands to the app showing the pane, and land on this machine's
 # pasteboard too, for what reads it, as nvim's p does (K15, K17); a copy too
 # large for the terminal is refused outright, since the viewer may be
-# elsewhere (K16). toclip's tmux routing is legacy and untested here.
+# elsewhere (K16).
 #
 # ISOLATION. pbcopy, open and rex are stubs on PATH that record what they
-# were given, and TMUX, SSH and REX variables are unset. A Rex case runs
+# were given, and SSH and REX variables are unset. A Rex case runs
 # toclip under script(1), whose pty stands in for the pane's terminal and
 # keeps what was sent to it, so a misrouted copy lands in the sandbox rather
 # than in the terminal running the suite. K8 asserts the real pasteboard
@@ -60,12 +60,12 @@ shift; printf '%s\n' "\$*" >> "$SANDBOX/rex-open.out"
 EOF
 chmod +x "$SANDBOX/bin/pbcopy" "$SANDBOX/bin/open" "$SANDBOX/bin/rex"
 export PATH="$SANDBOX/bin:$PATH"
-unset TMUX TMUX_PANE SSH_CONNECTION SSH_TTY REX_BLOCK LANG LC_ALL
+unset SSH_CONNECTION SSH_TTY REX_BLOCK LANG LC_ALL
 
 # Every payload a case copies; K8 checks the real pasteboard holds none.
 PAYLOADS=()
 fresh() { rm -f "$SANDBOX"/pbcopy.* "$SANDBOX"/open.out "$SANDBOX"/rex-open.out "$SANDBOX"/ts.*; }
-# tmux-free terminal writes: ESC ] 52 ; c ; data
+# what the terminal is sent: ESC ] 52 ; c ; data
 osc52_in() { grep -ac "$(printf '\033')]52;[a-z]*;$(printf %s "$2" | base64)" "$SANDBOX/ts.$1" 2>/dev/null || true; }
 pbcopied() { cat "$SANDBOX/pbcopy.out" 2>/dev/null; }
 opened() { cat "$SANDBOX/open.out" 2>/dev/null; }

@@ -68,7 +68,6 @@ and the laptop's. What Homebrew alone does not set up:
 
 | tool | version | how | update |
 |---|---|---|---|
-| tmux | 3.7c | `qiushiyan/local/tmux-popupfix`, as on the laptop: a `brew tap-new --no-git` tap holding `docs/tmux-popupfix.rb`; stock `tmux` stays installed, unlinked | `docs/tmux-popup-patch.md` § Upgrading and activating |
 | nvm | 0.40.8 | upstream `install.sh` (nvm rejects Homebrew installs) → `~/.nvm` | re-run installer with the new tag |
 | node | v24.21.0 (`default` → `24`) | `nvm install 24` | planlab production's major (`infra/common/ansible/roles/nodejs/files/node-runtime.env` there), not `lts/*`: `nvm install <major> && nvm alias default <major>`, then reinstall Portless's service |
 | pnpm | 11.29.0 | `get.pnpm.io/install.sh` → `~/Library/pnpm` | planlab's `packageManager` pin: `(cd ~ && pnpm self-update <pin>)`. Any pnpm 11 runs the pinned one for planlab; at the pin it skips that second process (planlab's `local-dev.md`) |
@@ -100,7 +99,7 @@ watching.
 
 ## Shell
 
-The `zsh`, `tmux` and `ohmyposh` packages are stowed as on the laptop
+The `zsh` and `ohmyposh` packages are stowed as on the laptop
 (`docs/zsh.md` § Machines). What is about being the mini lives in the tracked
 `zsh/.config/zsh/hosts/mini.zsh`. The traps particular to the mini:
 
@@ -113,26 +112,12 @@ The `zsh`, `tmux` and `ohmyposh` packages are stowed as on the laptop
   default flow redirects to a localhost listener on the mini that a laptop
   browser can't reach. Over SSH, `BROWSER` sends the URL to the laptop
   clipboard.
-- **Locale on reattach:** the laptop's ssh sends no `LANG`, and tmux decides
-  per client, when it attaches, whether the client is UTF-8. A client attached
-  from a shell without a UTF-8 locale draws every non-ASCII glyph
-  (status-bar separators, icons) as `_` until it detaches and attaches again.
 - **Plugins are clones:** oh-my-zsh, zsh-autosuggestions and
-  zsh-syntax-highlighting are shallow clones at the laptop's paths, and the
-  tmux plugins are gitignored clones in `tmux/.config/tmux/plugins/`, each
-  machine's own. After a plugin update on one machine, run `prefix I`/`prefix U`
-  on the other too.
-- **tmux bindings:** `prefix T` (sesh) and `prefix b` (terminal-browser) call
-  laptop-only tools and fail here. `prefix t` switches this machine's theme
-  alone (`docs/theming.md`); `prefix y`/`Y` and `cout` copy through
-  `toclip`, so over SSH they reach the laptop clipboard (§ Clipboard and
-  attach).
+  zsh-syntax-highlighting are shallow clones at the laptop's paths, each
+  machine's own.
 
 **Machine badge:** `PROMPT_MACHINE=mini`, from `hosts/mini.zsh`, marks the
-prompt, the tmux status bar and the Ghostty window title (`mini · <session>:…`);
-the laptop leaves it unset and stays unmarked. The tmux server takes the
-variable from the shell that started it, so a server started any other way has
-no badge until the variable is set in it.
+prompt; the laptop leaves it unset and stays unmarked.
 
 **Git:** the `git` package is stowed, so the identity, the global ignore
 file and the per-folder `includeIf` blocks are the laptop's;
@@ -145,92 +130,58 @@ from `lazy-lock.json`, and Mason installs LSPs on first open.
 
 ## Terminal over SSH
 
-**Legacy:** this is the tmux path. The desk machines reach the mini's sessions
-as a Rex host (`docs/rex.md` § Several machines).
-
-The laptop's Ghostty → ssh → mini tmux chain (§ Clipboard and attach says
-why the laptop tmux stays out of it) needs these on top of a default mini:
+The desk machines reach the mini's sessions as a Rex host (`docs/rex.md`
+§ Several machines). A plain ssh shell from the laptop's Ghostty needs these
+on top of a default mini:
 
 - **terminfo**: `xterm-ghostty` was pushed with
   `infocmp -x xterm-ghostty | ssh qiushi-mini -- tic -x -` (into
-  `~/.terminfo`). Without it, tmux and nvim reject the TERM Ghostty sends.
-- **Clipboard (OSC 52)**: every tmux between a pane and Ghostty must run
-  `set-clipboard on`, because `external` drops OSC 52 sent from panes; the
-  shared `tmux.conf` sets it. tmux forwards it only to a client that is
-  showing the pane. Over SSH, and in any Rex pane, nvim's `y` copies to both
-  the screen you are at (OSC 52) and the mini's pasteboard, and `p` reads what
-  mini tools copied, such as `brief start`'s pointer, without an OSC 52 read
-  prompt (`options.lua`, pinned by `nvim/.config/nvim/tests/test-clipboard.sh`).
-- **Links**: open them with **Cmd+Shift+click**. Ghostty opens OSC 8 links
-  on Cmd-click, and Shift bypasses tmux's mouse capture. sshd doesn't forward
-  `TERM_PROGRAM`, so `hosts/mini.zsh` sets `FORCE_HYPERLINK=1` for SSH sessions;
-  without it Claude Code prints plain-text URLs. The shells Claude Code runs
-  its tools in drop it again (`docs/zsh.md` § Lessons learned).
+  `~/.terminfo`). Without it, nvim rejects the TERM Ghostty sends.
+- **Clipboard (OSC 52)**: over SSH, and in any Rex pane, nvim's `y` copies to
+  both the screen you are at (OSC 52) and the mini's pasteboard, and `p` reads
+  what mini tools copied, such as `brief start`'s pointer, without an OSC 52
+  read prompt (`options.lua`, pinned by
+  `nvim/.config/nvim/tests/test-clipboard.sh`).
+- **Links**: Ghostty opens OSC 8 links on Cmd-click. sshd doesn't forward
+  `TERM_PROGRAM`, so `hosts/mini.zsh` sets `FORCE_HYPERLINK=1` for SSH
+  sessions; without it Claude Code prints plain-text URLs. The shells Claude
+  Code runs its tools in drop it again (`docs/zsh.md` § Lessons learned).
 - **Ctrl-click in Claude Code** is its own click handler, which runs
   `$BROWSER` (else `open`) on the host, the mini, as `gh --web` and `gopen`
   do. `hosts/mini.zsh` sets `BROWSER=~/.local/bin/browser-clip` in every
-  shell, and the shim asks `toclip` per URL: when the pane's session was last
-  typed at over ssh the URL goes to the laptop clipboard instead of the mini's
-  Safari, otherwise it opens on the mini (§ Clipboard and attach); in a Rex
-  pane it is Rex's `rex open`, which opens it on the Mac you look from
-  (`docs/rex.md` § Several machines). A check at
-  shell start goes stale: a pane keeps the environment it was created with,
-  and tmux gives new panes the environment of the shell that started the
-  server, so after a server started over ssh every pane would send URLs away
-  even at the desk.
+  shell, and the shim decides per URL: in a Rex pane it is Rex's `rex open`,
+  which opens it on the Mac you look from (`docs/rex.md` § Several machines);
+  in an ssh shell the URL goes to the laptop clipboard through `toclip`
+  instead of the mini's Safari; at the mini's own screen it opens there.
 
-## Clipboard and attach
-
-**The `mini` attach is the legacy tmux path;** in Rex the mini is a host in
-the app's sidebar, and the table's Rex rows apply.
-
-The laptop reaches the mini from its own Ghostty window, never from inside
-the laptop tmux: both tmux configs use the same prefixes, so a nested mini
-would lose every prefix key to the laptop. In that window, **`mini`** attaches
-the most recently active session, including one the Screen Sharing Ghostty
-is also showing; `mini <name>` attaches or creates `<name>`. Bare
-`tmux attach` is not the same: it prefers an unattached session.
-
-When the mini's tmux server dies, `docs/recovery.md` § A dead tmux server
-brings the sessions and their Claude conversations back.
+## Clipboard
 
 Nothing is forwarded automatically. Copies travel only when you copy on
 purpose:
 
 | command | runs on | moves |
 |---|---|---|
-| terminal copy (Claude's `c`, nvim `y`, tmux copy mode) | mini | to the laptop clipboard over OSC 52, and into the mini tmux's buffers; nvim also writes the mini's pasteboard |
+| terminal copy (Claude's `c`, nvim `y`) | mini | to the clipboard of the screen you are at, over OSC 52; nvim also writes the mini's pasteboard |
 | `<cmd> \| toclip`, `toclip <text>` | either | to the clipboard of the machine you are sitting at |
-| `cout`, `prefix o` | either | a command and its output, through `toclip` |
-| `prefix y` / `prefix Y` | either | the pane's path, through `toclip` |
+| `cout` | either | a command and its output, through `toclip` |
+| `prefix y` / `prefix Y` in a Rex pane | the app | the file nvim shows in the pane, else the pane's directory → the clipboard of the Mac you look from |
 | `cpwd` | either | the shell's working directory, through `toclip` |
-| `frommini` | laptop | the mini tmux's newest buffer → laptop clipboard |
-| `frommini -g` | laptop | the mini's GUI pasteboard, text or image → laptop clipboard |
+| `frommini` | laptop | the mini's GUI pasteboard, text or image → laptop clipboard |
 | `tomini` | laptop | the laptop clipboard, text or image → the mini's pasteboard, or `MINI_HOST`'s |
 | Cmd+V or Ctrl+V in a Rex pane on another host | the app | the app's clipboard pasted there; an image or file uploaded to the pane's host and its path typed |
 | ⌘-click, ⌘Y or `prefix u` in a Rex pane on another host | the app, `prefix u` the pane's host | a URL or a copy of a file from the pane → opened on the app's machine |
 
 - **OSC 52 is fire-and-forget.** A terminal that ignores it, such as macOS
-  Terminal.app, drops the copy without an error. The text still sits in the
-  mini tmux's newest buffer, so `frommini` recovers it.
-- **`toclip` follows the keypress.** A session can be on both screens at once,
-  the laptop's ssh client and the mini's own Ghostty, so the session's most
-  recently active client decides: an ssh client, or a tmux client running in a
-  Rex pane, gets the copy over OSC 52, a local one means the mini's
-  pasteboard. The keypress that asks for a copy is that client's newest input.
-  An attached ssh client alone decides nothing, because the laptop's stays
-  attached, idle, while I work at the desk, and it would take every copy made
-  there. A copy no keypress asked for, such as a URL an agent opens on its
-  own, goes to the screen last typed at. An oversize payload stays in the tmux
-  buffer for `frommini` (`scripts/.local/bin/toclip`).
-- **In a Rex pane, `toclip` always copies through the terminal.** Rex hands
-  OSC 52 to the app showing the session, on whichever machine it runs, and
-  nothing in Rex says which screen that is (`docs/rex.md`). It also copies
-  onto the pane host's own pasteboard, which nvim's `p` there reads; a copy
-  reaches another host only through the screen you are at. Rex keeps no buffer for
-  `frommini`, so a copy too large for OSC 52 is refused with its cause rather
-  than landing only on the mini's pasteboard, which may not be the screen you
-  are at.
+  Terminal.app, drops the copy without an error.
+- **`toclip` copies through the terminal in an ssh session and in every Rex
+  pane,** and is pbcopy at a machine's own screen (`scripts/.local/bin/toclip`).
+  Rex hands OSC 52 to the app showing the session, on whichever machine it
+  runs, and nothing in Rex says which screen that is (`docs/rex.md`). In a Rex
+  pane it also copies onto the pane host's own pasteboard, which nvim's `p`
+  there reads; a copy reaches another host only through the screen you are
+  at. A copy too large for OSC 52 is refused with its cause rather than
+  landing only on the mini's pasteboard, which may not be the screen you are
+  at.
 - **Images:** in a Rex pane on another host, the app's paste uploads a
   screenshot there and types its path (`docs/rex.md` § Several machines).
   Over an ssh window, `tomini`
@@ -251,15 +202,19 @@ laptop keeps running on the mini after the laptop leaves:
 
 ```bash
 claude-tomini -n            # newest session for $PWD; check both ends, change nothing
-claude-tomini --start <id>  # move it and resume it in mini tmux session <worktree name>
+claude-tomini --start <id>  # move it and resume it in the mini's Rex session <worktree name>
 ```
 
 It moves the **code** (the worktree's branch, pushed straight into the mini's
 clone and checked out at the same `$HOME`-relative path) and the
 **transcript**; the mini resumes with `x --resume <id>`, keeping the session
-id and the whole history. The session's **notes** from the `prefix S` board
-(`tmux/.config/tmux/scripts/steps.md`) go with it, merged into any notes the
-mini already holds for that id, so a repeated move doubles nothing.
+id and the whole history. The steps sidecar's **notes** (claude-steps) go
+with it, merged into any notes the mini already holds for that id, so a
+repeated move doubles nothing. Without `--start` it prints the command to
+run on the mini; `--start` types it into a shell in the mini's Rex session
+named for the worktree, in a new window when that session already exists, and
+the Rex app shows it in its sidebar under the mini (`docs/rex.md` § Several
+machines).
 
 - **Preconditions it enforces:** the session is closed on the laptop, the
   worktree is clean, and the session's cwd is under `$HOME`. The home dirs
@@ -283,10 +238,8 @@ mini already holds for that id, so a repeated move doubles nothing.
 
 From the mini, the laptop is `ssh qiushi-mac` (or `ssh mac`): tailnet node
 `qiushis-macbook-pro`, user `qiushi`, with Remote Login on. The alias lives in
-the mini's own `~/.ssh/config`, which is untracked. `mac` is the
-mirror image of `mini`: it attaches the laptop's most recently active tmux
-session. It is the same script, which picks the host by the name it runs as.
-Copies go over the same alias: `scp mac:~/path .`, `rsync -a mac:~/dir/ dir/`.
+the mini's own `~/.ssh/config`, which is untracked. Copies go over the same
+alias: `scp mac:~/path .`, `rsync -a mac:~/dir/ dir/`.
 
 **Git on the laptop, driven from here, needs gh's token in a file.** `twin`
 runs the laptop's pulls and fetches over `ssh mac` (`pp`,
@@ -341,11 +294,9 @@ agents and skills link into this repository's clone. Codex reads the same
 skills through `~/.agents/skills`. The `lessons` and `tabtype` packages are
 stowed for what those sessions read: the reference material skills cite under
 `~/.config/lessons`, and the snippet definitions `claude-steps` matches
-prompts against for the session board (`prefix S`,
-`tmux/.config/tmux/scripts/steps.md`). The `claude-steps` package carries the
-board's labels.
-- The hooks and the statusline call `~/.config/tmux/scripts/*`, which the
-  stowed `tmux` package provides (§ Shell). Those scripts no-op outside tmux.
+prompts against for the steps sidecar (Rex `prefix shift+s`, `docs/rex.md`
+§ What the lab builds). The `claude-steps` package carries the sidecar's
+labels.
 - A setting changed on the mini (`/config`, the `/model` default) writes
   through the link into the clone, where it is an uncommitted edit to
   `claude/.claude/settings.json`: commit and push it, or discard it.
@@ -420,8 +371,7 @@ among them (`~/dev/slackkit/docs/digest/operations.md` § Where it runs,
 - **The hourly `twin tick`, which syncs every carried file as the hub, the
   daily snapshot and planlab's git upkeep** (`docs/twin.md` § The hourly
   tick; `docs/recovery.md` § Local snapshots; `docs/git-performance.md`). The
-  daily snapshot is the mini's only backup. No tmux server runs here, so the
-  tmux exit watcher the other machines run does not.
+  daily snapshot is the mini's only backup.
 - **gazette** (`~/dev/gazette`, run from its clone here;
   `~/dev/gazette/docs/operations.md` has the rest). PlanLab's site,
   `com.qiushi.gazette-planlab-site`, keeps serving the editions already

@@ -89,7 +89,7 @@ if [[ -o interactive && -n $REX_BLOCK ]]; then
     emulate -L zsh
     local word=${${(z)1}[1]}
     case $word in
-      n|nvim|vim|vi|view|claude|codex|ssh|mosh|lazygit|lg|less|more|man|htop|btop|top|yazi|tig|fzf|tmux|rex|watch|exec)
+      n|nvim|vim|vi|view|claude|codex|ssh|mosh|lazygit|lg|less|more|man|htop|btop|top|yazi|tig|fzf|rex|watch|exec)
         word='' ;;
     esac
     # The Claude launchers (x and its per-account siblings, claude.zsh).

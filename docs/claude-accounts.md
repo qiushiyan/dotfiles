@@ -92,10 +92,11 @@ Everything derives from that tree:
   args go to headroom like any other launch's. What it changes, the rest of
   my Planlab setup, and what it does not reach: `docs/planlab.md`.
 - **Which lane is a running session on, and how much is left in it?** Its
-  tmux context chip leads with the account, then the model and the lane's
-  5-hour and 7-day usage (`yan opus-5[1m]:high 5h:23 7d:41 ✳ 37%`); `x-acc`
-  is the complete board. The
-  chip's rendering and quota sources: `tmux/.config/tmux/scripts/context-chip.md`.
+  Rex pane header shows the lane's email, then the model and the lane's
+  5-hour and 7-day usage (`yan@planlab.ai · 💠 opus-5[1m]:high · 5h 23% ·
+  7d 41% · …`); outside Rex the statusline carries the account. `x-acc` is
+  the complete board. The chip's rendering and quota sources:
+  `docs/claude-statusline.md`.
 - **Where sessions go**: bare `x` places each session on the least-loaded
   account; `x-<name>` starts one session on that account. Nothing records a
   default: the board (`x-acc`) shows quota and the account `x` would take
@@ -235,11 +236,6 @@ Everything derives from that tree:
   steward reaching this home's headless tokens through `HEADROOM_HOME`);
   under one, wrapper degradations are loud or absent, never a silent
   misroute, because headroom revalidates every name a wrapper passes.
-- tmux strips `CLAUDE_CONFIG_DIR` from the server's global environment at
-  start (`tmux.conf`): a server started from inside a Claude Code session
-  would otherwise hand every pane that session's account. Managed launches
-  neutralize the variable regardless — this line protects everything
-  *outside* them that still reads it.
 - Bypass-everything, if ever wanted, belongs in `settings.json`
   (`"permissions": { "defaultMode": "bypassPermissions" }`), not in wrappers
   around `claude`. Hooks and `permissions.deny` rules still apply in bypass

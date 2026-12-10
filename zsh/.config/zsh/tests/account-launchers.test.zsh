@@ -1,6 +1,6 @@
 #!/usr/bin/env zsh
 # Which account each x-*/cx-* launcher hands headroom, and what a launch carries: effort, --fast, overlay args; workspace-trust runs first and never blocks.
-# covers: zsh/.config/zsh/claude.zsh zsh/.config/zsh/codex.zsh zsh/.config/zsh/tmux-utils.zsh
+# covers: zsh/.config/zsh/claude.zsh zsh/.config/zsh/codex.zsh
 #
 # A short alias that pointed at the wrong account would start a
 # bypass-permissions session there. Each probe is a `zsh -f` sourcing the
@@ -54,15 +54,14 @@ EOS
 
 # probe <script>: the launcher modules, sourced as .zshenv does, then
 # <script>, in which `route <fn>...` prints "<fn> => <headroom argv>" or
-# "<fn> => absent". Outside tmux and non-interactive, so cx runs headroom
-# directly rather than through the pane decoration. It runs in $AL_CWD, or the
-# sandbox, never where the suite was started: a launch reads the directory it
-# is in, and the memo of covered directories lands under the sandbox $HOME.
+# "<fn> => absent". It runs in $AL_CWD, or the sandbox, never where the suite
+# was started: a launch reads the directory it is in, and the memo of covered
+# directories lands under the sandbox $HOME.
 probe() {
-  env -u TMUX -u TMUX_PANE -u XDG_CACHE_HOME HOME="$H" PATH="$SB/bin:/usr/bin:/bin" "$ZSH_BIN" -f -c '
+  env -u XDG_CACHE_HOME HOME="$H" PATH="$SB/bin:/usr/bin:/bin" "$ZSH_BIN" -f -c '
     cd -q -- $3 || exit 1
     log=$2/headroom.log
-    for f in "$1"/{claude,codex,tmux-utils}.zsh; do source "$f"; done
+    for f in "$1"/{claude,codex}.zsh; do source "$f"; done
     route() {
       local fn
       for fn; do

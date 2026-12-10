@@ -8,8 +8,7 @@
 # process, and RPC keystrokes. Runs whole.
 #
 # Isolation: CLAUDE_CONFIG_DIR, XDG state/cache and the prompt file live in a
-# temp dir; TMUX/TMUX_PANE are unset so neither the pane fallback nor the
-# path-publishing autocmd can reach the live tmux server. Plugins are read
+# temp dir, so the path-publishing autocmd writes inside it. Plugins are read
 # from the real ~/.local/share/nvim.
 
 set -u
@@ -40,7 +39,6 @@ cat >"$T/ccd/projects/-proj/sid-1.jsonl" <<'EOF'
 EOF
 
 export CLAUDE_CONFIG_DIR="$T/ccd" XDG_CONFIG_HOME="$T/cfg" XDG_STATE_HOME="$T/state" XDG_CACHE_HOME="$T/cache"
-unset TMUX TMUX_PANE
 SOCK="$T/n.sock"
 
 ok() { echo "ok   $1"; }

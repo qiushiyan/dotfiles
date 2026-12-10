@@ -2,13 +2,13 @@
 #
 # Claude Code statusline. One process per render, four files:
 #   statusline-command.sh   this file: the payload, then the line itself
-#   statusline-chip.sh      the account lane and the tmux pane chip, published
-#                           before the line is drawn so nothing below can stop it
-#   statusline-rex.sh       the same chip for a Rex pane: its header and the
-#                           floating chip (rex/.local/bin/rex-chip)
+#   statusline-chip.sh      the account lane and the model weekly, sourced first
+#   statusline-rex.sh       what the session burns, for a Rex pane: its header
+#                           and the floating chip (rex/.local/bin/rex-chip)
+#   statusline-path.sh      the compact workspace path, shared with agy-statusline
 #   statusline-palette.sh   the colours, one arm per theme (docs/theming.md)
-# The other three are sourced, not run: a fork here costs every pane on every
-# render.
+# The others are sourced, not run: a fork here costs every pane on every
+# render. docs/claude-statusline.md maps the subsystem.
 
 case "${BASH_SOURCE[0]}" in
     */*) STATUSLINE_DIR="${BASH_SOURCE[0]%/*}" ;;
@@ -21,24 +21,24 @@ IFS= read -r -d '' input
 # on whitespace and only the final variable swallows the remainder, so a path
 # with spaces survives intact (dir-first shifted the numbers and corrupted the
 # percentage). session_id (a uuid, no spaces) identifies this Claude session
-# to the tmux chip's tombstone check (statusline-chip.sh).
+# in the Rex chip's state (statusline-rex.sh).
 #
-# model.id reaches the tmux chip near-verbatim: the only edit is dropping the
-# "claude-" vendor prefix every id carries, which is width on a pane border and
+# model.id reaches the chip near-verbatim: the only edit is dropping the
+# "claude-" vendor prefix every id carries, which is width in a pane header and
 # says nothing ("claude-opus-5[1m]" → "opus-5[1m]"). No other prettifying — the
 # family, the version and the "[1m]" 1M-context tag are the raw id's.
 # jq strips everything outside [A-Za-z0-9._[]-] first, which does two jobs at
 # once: it guarantees a single whitespace-free token (so the read above keeps
-# its field alignment) and it keeps quotes, commas and braces — which would
-# break the tmux format string and the chip's single-quoted set-option — out of
-# a value that travels into both. Absent/empty yields "-" only to hold the
-# field's place for read; the lines below turn it back into the empty string,
-# so the border format needs ONE presence test (a length check) rather than a
+# its field alignment) and it keeps control bytes — the chip state's 0x1f
+# separator, escape sequences — out of a value that travels into the chip
+# state line and the pane header's label. Absent/empty yields "-" only to hold
+# the field's place for read; the lines below turn it back into the empty
+# string, so a reader needs ONE presence test (a length check) rather than a
 # length check plus a sentinel comparison.
 #
 # effort.level is the reasoning effort in force ("high", "xhigh"), present only
 # while the model takes one. It gets the model id's scrub and the same "-"
-# placeholder, and the border draws it as a suffix of the model
+# placeholder, and the chip draws it as a suffix of the model
 # ("opus-5[1m]:high"), never as a field of its own.
 #
 # rate_limits.five_hour and rate_limits.seven_day are the vendor's own figures
@@ -49,7 +49,7 @@ IFS= read -r -d '' input
 # Either window may be absent on its own (the vendor drops one once it resets).
 # used_percentage is documented as a float and observed as an integer, so it is
 # rounded; a value that survives that and still is not a plain integer is
-# treated as absent below rather than pushed at a tmux format.
+# treated as absent below rather than drawn.
 #
 # prompt_cache.expires_at is when the main conversation's cached prefix leaves
 # its TTL (1h here), in epoch seconds; every request that reads the cache moves
@@ -126,16 +126,16 @@ if ! . "$STATUSLINE_DIR/statusline-palette.sh"; then
 fi
 RESET=$'\033[0m'
 
-# Display path: the convention the Codex pane border shares, defined once in
-# lib/display-path.sh (a linked worktree shows its main checkout, ~/dev is
+# Display path: the convention agy-statusline shares, defined once in
+# statusline-path.sh (a linked worktree shows its main checkout, ~/dev is
 # implicit, the rest of home is ~). Here a linked worktree also wears
 # nf-fa-clone (U+F24D), the "linked copy" glyph at full cell size; every
 # configured terminal font is a Nerd Font. It is spelled as UTF-8 bytes
 # because an editor once saved the literal private-use character as nothing.
 GIT_DIR=""; GIT_COMMON=""; TOPLEVEL=""
 { read -r GIT_DIR; read -r GIT_COMMON; read -r TOPLEVEL; } <&3; exec 3<&-
-DISPLAY_PATH="$CURRENT_DIR"; DISPLAY_PATH_LINKED=""   # the raw path, without the tmux package
-. "$HOME/.config/tmux/scripts/lib/display-path.sh" 2>/dev/null &&
+DISPLAY_PATH="$CURRENT_DIR"; DISPLAY_PATH_LINKED=""   # the raw path, if the helper fails
+. "$STATUSLINE_DIR/statusline-path.sh" 2>/dev/null &&
     display_path "$CURRENT_DIR" "$HOME" "$GIT_DIR" "$GIT_COMMON" "$TOPLEVEL"
 DISPLAY_DIR="$DISPLAY_PATH"
 [ -n "$DISPLAY_PATH_LINKED" ] && DISPLAY_DIR=$'\xef\x89\x8d '"$DISPLAY_PATH"
@@ -210,9 +210,9 @@ exec 4<&- 5<&-
 # work (path, branch, context, diff), the second what it spends (account,
 # cache, billing), so a long worktree path or branch never pushes the second
 # row off the pane. Claude Code draws each printed line as a row.
-# ACCOUNT is the lane label statusline-chip.sh worked out for the tmux border;
-# the line draws it too, because in a bare terminal nothing else says which
-# account the session burns.
+# ACCOUNT is the lane label statusline-chip.sh worked out; the line draws it,
+# because in a bare terminal nothing else says which account the session
+# burns.
 # In a Rex pane the header carries the account and the cache countdown
 # (statusline-rex.sh), so there the line is the first row alone, with the
 # billing mark at its end.

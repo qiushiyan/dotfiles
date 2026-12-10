@@ -16,7 +16,7 @@
 # a copy leaks to the real pbcopy). Each nvim runs with a UI on a pty under
 # script(1), whose typescript keeps what it sent to the terminal. A temp HOME
 # holds ~/.config/terminal-theme; XDG config links the working tree's config,
-# XDG state/cache are temp; TMUX/TMUX_PANE are unset. Plugins are read from the
+# XDG state/cache are temp. Plugins are read from the
 # real ~/.local/share/nvim. img-clip's image probe (pngpaste) is a stub that
 # finds no image, and its directory, purged at load, is IMG_CLIP_DIR in the
 # sandbox.
@@ -46,7 +46,6 @@ chmod +x "$T/bin/pbcopy" "$T/bin/pbpaste" "$T/bin/pngpaste"
 export HOME="$T/home" XDG_CONFIG_HOME="$T/cfg" XDG_DATA_HOME="$REAL_DATA" \
   XDG_STATE_HOME="$T/state" XDG_CACHE_HOME="$T/cache" TERMINAL_THEME= \
   IMG_CLIP_DIR="$T/img-clip" PATH="$T/bin:$PATH"
-unset TMUX TMUX_PANE
 SOCK="$T/n.sock"
 
 ok() { echo "ok   $1"; }

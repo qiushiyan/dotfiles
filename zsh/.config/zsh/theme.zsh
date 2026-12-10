@@ -7,18 +7,18 @@
 # 16-color palette (set by Ghostty's theme), so one row per theme is enough.
 
 # The state file is the single source of truth — read it unconditionally so an
-# inherited value can never win. This matters inside tmux: the server captures
-# TERMINAL_THEME into its environment the first time it launches and hands that
-# (now stale) value to every new pane, so guarding the read on `-z` would pin
-# panes to whatever theme was active when the server started — the prompt then
-# renders the old palette inside tmux while new shells outside tmux track the
-# file. Fall back to an inherited value, then the default, only when the file is
-# unreadable.
+# inherited value can never win. A Rex server hands every new terminal the
+# environment it started with, so a TERMINAL_THEME exported when the server
+# launched reaches every pane after it, stale once the theme switches; guarding
+# the read on `-z` would pin new panes to whatever theme was active when the
+# server started. Fall back to an inherited value, then the default, only when
+# the file is unreadable.
 #
 # Everything the theme owns is applied by _theme_apply so it can run twice: once
 # here at startup, and again from the _theme_sync precmd below whenever the file
-# changes under a running shell (theme-set from another pane, or from the tmux
-# prefix-t menu while a long-running command such as claude held this shell).
+# changes under a running shell (theme-set from another pane, or the watcher
+# carrying another machine's switch, while a long-running command such as
+# claude held this shell).
 # Without the re-run, the first prompt after that command exits renders in the
 # old palette until `exec zsh`.
 
