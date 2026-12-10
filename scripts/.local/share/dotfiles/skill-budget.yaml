@@ -258,7 +258,7 @@ skills:
   # required reading so strategic-review, write-spec, consult, and tabtype route through SKILL.md (+21)
   codebase-design: {body: 110, total: 110}
   delegate: {body: 748, total: 1438}
-  audit-claude-config: {body: 903, total: 1539}
+  audit-claude-config: {body: 903, total: 1471}
 # Every lesson file at its word count, under the same ratchet: the consult and
 # review voices read these each round. Dot-directories (the pinned upstream
 # copies) are skipped; skill-sync records a new file and drops a removed one.
