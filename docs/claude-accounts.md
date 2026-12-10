@@ -112,9 +112,13 @@ Everything derives from that tree:
   checkpoints), unless that account is near a limit or gone: then headroom
   places it on the least-loaded other account and *re-homes it* there
   (recorded in headroom's `state.json`). `x-<name> --resume <id>` continues
-  it on the account named, which drives it from then on. `x -c` and a bare
-  `x --resume` name no session headroom can see, so they are placed like any
-  bare launch.
+  it on the account named, which drives it from then on. Claude Code
+  2.1.339 began asking before a conversation continues on another account,
+  and offers to continue in a copy, under a new id headroom does not track;
+  `CLAUDE_CODE_DISABLE_ACCOUNT_DIALOG=1` in the shared settings' `env` turns
+  that question off, since every account shares the session store on
+  purpose. `x -c` and a bare `x --resume` name no session headroom can see,
+  so they are placed like any bare launch.
 - **Reorder the board**: edit `~/.claude-accounts/.order`. The primary is
   always first; a new account needs no entry (it appends alphabetically
   until promoted).

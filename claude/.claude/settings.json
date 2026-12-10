@@ -8,7 +8,8 @@
     "CLAUDE_CODE_PLUGIN_DIRS": "~/.claude/mods/quota:~/.claude/mods/worktree:~/.claude/mods/themes:~/.claude/mods/jump",
     "PLANLAB_BENCH_REMINDERS": "off",
     "PLANLAB_CORPUS_REMINDERS": "off",
-    "CLAUDE_CODE_DISABLE_SHIP": "1"
+    "CLAUDE_CODE_DISABLE_SHIP": "1",
+    "CLAUDE_CODE_DISABLE_ACCOUNT_DIALOG": "1"
   },
   "permissions": {
     "allow": [
@@ -29,7 +30,10 @@
       "CronCreate",
       "CronDelete",
       "CronList",
-      "Agent(Plan)"
+      "Agent(Plan)",
+      "Agent(claude)",
+      "SendToProject",
+      "SendToProjectContext"
     ],
     "defaultMode": "auto",
     "additionalDirectories": [
@@ -227,7 +231,6 @@
       }
     ]
   },
-  "disableRemoteControl": false,
   "disableWorkflows": true,
   "statusLine": {
     "type": "command",
@@ -241,7 +244,8 @@
     "swift-lsp@claude-plugins-official": true,
     "codex@openai-codex": false,
     "impeccable@impeccable": false,
-    "posthog@posthog": false
+    "posthog@posthog": false,
+    "claude-platform@builtin": false
   },
   "extraKnownMarketplaces": {
     "impeccable": {
@@ -286,7 +290,6 @@
   "theme": "custom:themes:vitesse-light-soft",
   "editorMode": "vim",
   "verbose": true,
-  "autoCompactEnabled": true,
   "idleCompaction": false,
   "switchModelsOnFlag": false
 }

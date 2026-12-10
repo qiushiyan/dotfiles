@@ -55,16 +55,23 @@ global settings also cut what this setup never uses:
   `disableWorkflows` removes `Workflow` (about 23K characters) with every
   workflow command, and `feedbackDrafts: "off"` removes `SendFeedback`.
   `ListAgents` is denied beside `SendMessage`, since it only finds sessions
-  to message. `Agent(<type>)` in the deny list drops that agent type from the
-  listing (`Agent(Plan)`, with plan mode's tools denied too).
+  to message, and `SendToProject` with `SendToProjectContext`, since no
+  work here goes to a claude.ai project. `Agent(<type>)` in the deny list
+  drops that agent type from the listing (`Agent(Plan)`, with plan mode's
+  tools denied too, and the catch-all `Agent(claude)`).
+- **Built-in plugins:** `enabledPlugins` turns one off by its `@builtin` id.
+  `claude-platform@builtin` is off: it adds a Claude API docs server whose
+  instructions send Claude to it whenever Claude or Anthropic comes up.
 - **Kept on purpose:** `ScheduleWakeup` is the fallback heartbeat while
   background agents run; denying it left sessions inventing their own waits
   (`lessons/.config/lessons/agent-tooling/usage-lessons.md`). Artifacts and
-  Remote Control stay on. Since early December, artifacts arrive as the
-  `claude-artifacts` MCP server rather than one `Artifact` tool: seven of its
-  tools ride on every request (about 19K characters, the largest share) with
-  about 3K characters of server instructions, and the rest are deferred
-  names. `enableArtifact: false` removes the whole server. The `statusline-setup` agent stays
+  Remote Control stay on. Artifacts are the largest per-request item, in
+  one of two forms depending on how the session started: a plain terminal
+  `claude` gets one `Artifact` tool (about 39K characters), while sessions
+  started another way, and headless `claude -p`, get the `claude-artifacts`
+  MCP server (seven tools on every request, about 19K characters, plus about
+  3K of server instructions; the rest are deferred names).
+  `enableArtifact: false` removes either. The `statusline-setup` agent stays
   because `/statusline` works by starting it: an agent type has no
   user-only mode, and denying it breaks the command. The built-in easel
   mod's chart tool stays too; `/config` turns automatic charts off.

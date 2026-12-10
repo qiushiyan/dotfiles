@@ -4,7 +4,7 @@ The audit reads this first and updates it last.
 
 ## Last audit
 
-2.1.336 on 2026-12-03 (mac session `4b7fd43f`).
+2.1.341 on 2026-12-10 (mini2 session `8ac18888`).
 
 ## Kept on purpose
 
