@@ -32,7 +32,7 @@ color = "yellow"
 [[label]]
 name = "consult"
 skills = ["consult"]
-snippets = ["consult-design", "consult-then-build"]
+snippets = ["consult-design", "consult-then-build", "consult-docs"]
 jobs = ["consult-"]
 color = "blue"
 
@@ -76,7 +76,7 @@ color = "cyan"
 [[label]]
 name = "docs"
 skills = ["update-docs", "pl-loopy-update-docs", "handoff", "pl-loopy-handoff", "pl-loopy-infra-handoff", "pl-loopy-handoff-distill", "pl-closeout"]
-snippets = ["land-pr", "next-milestone"]
+snippets = ["land-pr", "next-milestone", "consult-docs"]
 count_commits = true
 color = "green"
 

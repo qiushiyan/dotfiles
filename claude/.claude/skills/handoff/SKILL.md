@@ -12,9 +12,9 @@ the work stopped, the dead ends and the next move live only in this session.
 Write them into a brief under `~/dev/.handoffs/`, filed by project and named
 for where the work goes next.
 
-The brief is a prompt, not a report. The next session reads it whole as its
-first input, in a fresh worktree or, in review posture, in this one. Every
-line is an instruction to that agent.
+The brief is the next session's opening prompt, read whole in a fresh
+worktree (or this one, in review posture), not a report. Every line is an
+instruction to that agent.
 
 **Defer to the project first.** If the repo ships its own handoff skill for
 this work (look in `.claude/skills/`), run it. Add only what it lacks: if it
@@ -23,9 +23,8 @@ too.
 
 ## 1 — Gate: does this session earn a brief?
 
-A brief nobody planned sends the next session down a road nobody chose. The
-invocation's arguments may already name the next goal, which settles this
-gate. Otherwise classify the ending:
+If the arguments name the next goal, the gate is settled; otherwise classify
+the ending (an unplanned brief sends the next session down an unchosen road):
 
 - **Thread continues:** the work is unfinished, or a next milestone is known.
   Run steps 2–5.
@@ -51,9 +50,8 @@ it for a review session?*
 
 ## 2 — Doc pass
 
-The docs are the durable memory; the brief only bridges sessions. If the
-branch changed anything doc-worthy, run the project's update-docs skill or
-its `documentation-standards.md`, else the global `/update-docs`. Skip it
+If the branch changed anything doc-worthy, run the project's update-docs
+skill or its `documentation-standards.md`, else the global `/update-docs`. Skip it
 when a doc pass already ran this session or the diff is implementation-level.
 
 The doc pass needs only the diff, but the brief needs this session's memory.
@@ -127,7 +125,7 @@ its cold-read test. A same-named file is an earlier brief for the same goal,
 so overwrite it with `--force`. Two live briefs colliding means one slug is
 too vague; sharpen it.
 
-**The head.** Each rule below is the residue of a real failure.
+**The head.**
 
 - `goal:` is the next session's goal in a phrase, with its two or three
   strands. Every folder listing shows it before anyone opens the file, so
@@ -194,9 +192,12 @@ too vague; sharpen it.
 
 Point rather than pre-chew. Carry the goal, the constraints and the evidence
 this session paid for, and leave the shape of the fix to the session that
-will own it. A sketched fix is marked as a sketch, with what it has not
-answered: written as a requirement, it spends the next session's judgment
-before it starts, and the least-able session writes it most confidently.
+will own it. For a design-heavy track, carry the philosophy and tradeoffs behind the
+current framing — pointing to durable docs where they already live — so the
+receiver can challenge the thinking as the code moves. A sketched fix is
+marked as a sketch, with what it has not answered: written as a requirement, it
+spends the next session's judgment before it starts, and the least-able session
+writes it most confidently.
 Cite what an artifact already holds (the docs just updated, specs, issues,
 commits) instead of restating it. Redact secrets: keys, tokens, and log lines
 carrying them. Keep the body before `## At pickup` near 150 lines.
@@ -248,8 +249,7 @@ brief start <slug>
 ```
 
 It places the worktree (or re-enters this one in review posture) and hands
-the session its opening pointer. Handed off means one command starts the next
-session.
+over the opening pointer — one command starts the next session.
 
 ## Continuation mode — the brief between two sessions on one branch
 

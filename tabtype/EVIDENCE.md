@@ -1055,3 +1055,23 @@ pass's.
 - Planlab `~/dev/planlab/main/.tabtype.toml` (PR #13684): added `go-to-bed` override (93 words) with `merge and release`, Planlab workspace/cutover/release-gate rules, and tightened Backstage 24h `prepare` + `/approve` batching.
 - iTELL `mac:~/dev/itell/.tabtype.local.toml`: added `go-to-bed` override (87 words) with `merge to main, staging deploy, and signed-in staging checks`, `release.yml`/prod DB & CMS/learner reply/target-story gates, and overnight `pnpm verify down`.
 - `drive-session/SKILL.md` and `docs/session-pipeline.md`: aligned `go-to-bed` phrasing (`to their finish`) and listed `go-to-bed` under shadowed global keys.
+
+## 2026-12-10 — `consult-docs` added for cold future-readiness review of docs and handoffs
+
+Session `mini2:antigravity-cli:84291c7e`.
+
+**Corpus.** Obelisk across `mini2`, `mac`, and `mini` (human user turns, excluding sidechains, subagents, envoy voices, continuations, interrupts, and pasted snippets, matching the future-readiness / philosophy-and-thinking / no-dictation family). Raw index hits: `mini2` 34 turns / 28 sessions (11-04 → 12-10), `mac` 69 / 47 (06-30 → 12-09), `mini` 24 / 19 (09-28 → 11-02).
+
+**Found.** Reading the matches yields ~40 direct turns across ~35 sessions since late September (Planlab, iTELL, dotfiles, Gazette, personal wiki), splitting into two moments that repeat the same five criteria (clear goal/mental model, philosophy and layers of thinking over bare conclusions, grounded hard-won facts/insights, revisable proposals without dictation under drift, concise single home):
+- **Cold-eyes review of finished docs, handoffs, briefs, or proposals (~18 turns, 16 sessions):** e.g. `mini2:5474d6f0` (12-10), `mini2:973e0f6e` (12-10), `mini2:antigravity-cli:6537fec6` (12-06), `mini2:df245f1f/145b52c3` (11-12), `mac:00fc82c5/3abba4c5` (11-08), `mini:4b3e8b77/9c0a219a` (11-02), `mini:49eba4bf/205c77f7` (10-28), `mini:65fcbc18/a8996a33` (10-27), `mini:e592d379/78195476` (10-12), `mini:0199fa00/b3d4cbfa` (10-12), `mac:3173aad4/06d554e6` (10-09). Sixteen of 18 dispatch an independent voice (`fable`, `astra`, `neon`, or a peer session).
+- **Authoring-time nudges on design-heavy artifacts (~22 turns, 20+ sessions):** e.g. `mac:antigravity-cli:3957864f` (12-09, wiki), `mini2:e3a48515` (12-08/09), `mini2:f47bb4b6/ca4105d2` (12-01), `mini2:6f3a128c/b61d506c` (11-29), `mini2:0c23b52a/dc006949` (11-22), `mini2:00f5ba49/5948aa1e` (11-20), `mini2:c13a9d07/2156312c` (11-04), `mac:ca04ce13/35dd03c6` (10-04).
+
+**Changed.**
+- Global `tabtype/.config/tabtype/config.toml`: added `consult-docs` (no model hardcoded — defers to `/consult`'s default or a voice named at `$0`; criteria written as prose rather than a bulleted checklist).
+- `claude-steps/.config/claude-steps/config.toml`: added `consult-docs` under both `consult` and `docs`.
+- `claude/.claude/skills/handoff/SKILL.md`: added one sentence under "Point rather than pre-chew" for design-heavy tracks to carry philosophy and tradeoffs (pointing to durable docs where they already live), paired with filler trims so the skill stays at its 2,413-word budget.
+- `docs/documentation-standards.md`: left untouched so routine reference-doc syncs do not grow.
+
+**Cold-read check** (one read-only subagent on two scenarios: a multi-file initiative + two handoffs with no `$0`, and a design proposal with `with neon and fable` at `$0`). Five findings folded in before shipping: explicitly bypass `BRIEF.md`'s cause-and-approach template for a tailored review brief; switch singular `"the voice"` to `"each voice"` for fan-outs; replace `"against the source"` with `"against the code, data and artifacts themselves"`; gate external publish (`no push, PR or brief sync until I ask`); and add `"pointing to durable docs where they already live"` with concrete `"philosophy and tradeoffs"` in `handoff/SKILL.md` so briefs do not duplicate durable docs.
+
+**Next pass compares** `consult-docs` expansions against hand-typed asks to cold-review docs/handoffs for future-readiness (~18 turns over ~2 months before). Revise or drop if the key sits unused while those review asks are still typed by hand.
