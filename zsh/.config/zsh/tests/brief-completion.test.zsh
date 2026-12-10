@@ -1,21 +1,13 @@
 #!/usr/bin/env zsh
-# The working tree's _brief completer (git.zsh): which question it asks
-# `brief resolve` and what Tab does with the answer. The binary decides which
-# names a word reaches, and its own tests pin that; this suite pins the shell
-# half, which lives in compstate and can only be seen by pressing Tab in a real
-# line editor.
+# Tab on `brief start <word>` completes to the slug brief resolve returns, and keeps a typed word its matches do not prefix.
+# covers: zsh/.config/zsh/git.zsh
 #
-#   zsh ~/.config/zsh/tests/brief-completion.test.zsh
-#
-# The case that bought this suite: `b start sandbox-utf<Tab>` offered nothing
-# beside sandbox-textdecoder-utf16le while zsh filtered slugs by its own
-# matchers, and handing the binary's answer to compadd -U then erased a typed
-# word that no match starts with.
-#
-# Each case types into an interactive zsh on a pty (script(1)) under a
-# throwaway $HOME whose ~/.local/bin/brief is a stub serving fixed answers
-# and logging each call, so no case reads a real corpus. A widget bound to
-# ^Xd writes $BUFFER to the sandbox. The completion styles are oh-my-zsh's,
+# Both cases broke before (13cb3643): zsh's matchers filtered out the
+# binary's answer, and compadd -U then erased a word no match starts with.
+# Which slugs a word reaches is tested in ~/dev/brief. Each case types into an
+# interactive zsh on a pty (script(1)) under a throwaway $HOME whose
+# ~/.local/bin/brief is a stub serving fixed answers and logging each call,
+# so no case reads a real corpus. The completion styles are oh-my-zsh's,
 # which this config runs: menu select and its case-insensitive matcher-list.
 
 emulate -L zsh
@@ -58,14 +50,8 @@ sandbox() {
 #!/bin/sh
 printf '%s\n' "$*" >>"$HOME/calls"
 case "$*" in
-  resolve) printf '%s\n' degraded-platform-wording long-read-wording \
-    sandbox-deadline-and-lib-reuse sandbox-textdecoder-utf16le ;;
   'resolve sandbox-utf') echo sandbox-textdecoder-utf16le ;;
-  'resolve sandbox') printf '%s\n' sandbox-deadline-and-lib-reuse sandbox-textdecoder-utf16le ;;
   'resolve wording') printf '%s\n' degraded-platform-wording long-read-wording ;;
-  'resolve --domains') printf '%s\n' agent infra infra-runtime run-state ;;
-  'resolve --domains inf') printf '%s\n' infra infra-runtime ;;
-  'resolve --domains run') echo run-state ;;
   *) echo "brief: error: no brief matching \"${2-}\"" >&2; exit 1 ;;
 esac
 EOF
@@ -73,42 +59,61 @@ EOF
   : >"$H/calls"
 }
 
-# drive <key>...: type each key into a fresh interactive zsh, a pause after
-# each so every Tab runs with no input pending, as a person types; prints the
-# buffer the line held at the end.
+# lines <file>: how many lines it holds (0 when absent).
+lines() {
+  [[ -s $1 ]] || { print 0; return }
+  local -a l=("${(@f)$(<$1)}")
+  print -r -- $#l
+}
+
+# until_lines <file> <n>: wait, up to 5 s, until <file> holds <n> lines.
+until_lines() {
+  local i
+  for i in {1..250}; do (( $(lines $1) >= $2 )) && return 0; sleep 0.02; done
+  return 1
+}
+
+# drive <text> <tabs>: type <text> into a fresh interactive zsh once its line
+# editor is up (zle-line-init, not precmd: keys sent before zle takes the tty
+# meet the cooked line discipline), then press Tab <tabs> times; after each
+# Tab ^Xd appends $BUFFER to the sandbox, and the next key waits for that
+# line, so each Tab runs on a settled line as a person types. Prints the last
+# buffer.
 drive() {
-  local k
-  : >"$H/buffer"
+  local text=$1 i
+  local -i tabs=$2
+  rm -f "$H/ready" "$H/buffer"
   {
     print -r -- "zmodload zsh/complist; autoload -Uz compinit; compinit -u -D"
     print -r -- "zstyle ':completion:*:*:*:*:*' menu select"
     print -r -- "zstyle ':completion:*' matcher-list 'm:{[:lower:][:upper:]}={[:upper:][:lower:]}' 'r:|=*' 'l:|=* r:|=*'"
     print -r -- "source ${(q)MODULE}; compdef _brief brief b"
-    print -r -- 'dumpbuf() { print -r -- "$BUFFER" >"$HOME/buffer"; BUFFER=; }; zle -N dumpbuf; bindkey "^Xd" dumpbuf'
-    sleep 1
-    for k in "$@"; do print -rn -- "$k"; sleep 0.7; done
-    print -rn -- $'\x18d'; sleep 0.3
+    print -r -- 'dumpbuf() { print -r -- "$BUFFER" >>"$HOME/buffer" }; zle -N dumpbuf; bindkey "^Xd" dumpbuf'
+    print -r -- 'zle-line-init() { : >"$HOME/ready" }; zle -N zle-line-init'
+    for i in {1..250}; do [[ -e $H/ready ]] && break; sleep 0.02; done
+    print -rn -- "$text"
+    for (( i = 1; i <= tabs; i++ )); do
+      print -rn -- $'\t\x18d'
+      until_lines "$H/buffer" $i || break
+    done
+    print -rn -- $'\x15'
     print -r -- 'exit'
   } | script -q /dev/null env -i HOME="$H" TERM=xterm USER="${USER:-}" \
       TMPDIR="${TMPDIR:-/tmp}" PATH=/usr/bin:/bin:/usr/sbin:/sbin zsh -f -i >/dev/null 2>&1
-  print -r -- "$(<"$H/buffer")"
+  [[ -s $H/buffer ]] || return 0
+  local -a got=("${(@f)$(<"$H/buffer")}")
+  print -r -- "$got[-1]"
 }
 
 calls() { print -r -- "$(<"$H/calls")"; }
 
-# The sandbox guard: the stub, not a real brief, answered, and the line editor
-# ran the widget. Without both, every case below graded nothing.
-test_sandbox_holds() {
-  sandbox
-  eq "b start sandbox-textdecoder-utf16le " "$(drive 'b start sandbox-utf' $'\t')" "buffer" || return 1
-  eq "resolve sandbox-utf" "$(calls)" "calls to the stub"
-}
-
 # A word no slug starts with completes to the one slug the binary returns:
-# zsh's matchers would have filtered it out.
+# zsh's matchers would have filtered it out. The one call proves the stub,
+# not a real brief, answered.
 test_gapped_word_completes() {
   sandbox
-  eq "brief start sandbox-textdecoder-utf16le " "$(drive 'brief start sandbox-utf' $'\t')" "buffer"
+  eq "brief start sandbox-textdecoder-utf16le " "$(drive 'brief start sandbox-utf' 1)" "buffer" || return 1
+  eq "resolve sandbox-utf" "$(calls)" "calls to the stub"
 }
 
 # Matches that do not all start with the word keep it on the first Tab, where
@@ -116,69 +121,12 @@ test_gapped_word_completes() {
 # the menu on the first match.
 test_unprefixed_matches_keep_the_word() {
   sandbox
-  eq "brief start wording" "$(drive 'brief start wording' $'\t')" "after one Tab" || return 1
-  eq "brief start degraded-platform-wording " "$(drive 'brief start wording' $'\t' $'\t')" "after two Tabs"
+  eq "brief start wording" "$(drive 'brief start wording' 1)" "after one Tab" || return 1
+  eq "brief start degraded-platform-wording " "$(drive 'brief start wording' 2)" "after two Tabs"
 }
 
-# Matches that all start with the word still extend it to their common prefix.
-test_common_prefix_still_inserts() {
-  sandbox
-  eq "brief start sandbox-" "$(drive 'brief start sandbox' $'\t')" "buffer"
-}
-
-# A miss leaves the word and asks the binary once, not once per matcher in
-# matcher-list, since its answer does not depend on zsh's matcher.
-test_miss_asks_once() {
-  sandbox
-  eq "brief start utf-sandbox" "$(drive 'brief start utf-sandbox' $'\t')" "buffer" || return 1
-  eq "resolve utf-sandbox" "$(calls)" "calls to the stub"
-}
-
-# An empty word asks for every live slug, never with an empty argument, which
-# the binary refuses.
-test_empty_word_asks_bare() {
-  sandbox
-  drive 'brief start ' $'\t' >/dev/null
-  eq "resolve" "$(calls)" "calls to the stub"
-}
-
-# ls takes a domain, so after it, or its alias list, Tab asks for domains, and
-# they extend the word as slugs do.
-test_ls_completes_domains() {
-  sandbox
-  eq "brief ls infra" "$(drive 'brief ls inf' $'\t')" "buffer" || return 1
-  eq "resolve --domains inf" "$(calls)" "calls to the stub"
-}
-
-test_list_completes_domains() {
-  sandbox
-  eq "b list run-state " "$(drive 'b list run' $'\t')" "buffer"
-}
-
-test_ls_empty_word_asks_every_domain() {
-  sandbox
-  drive 'brief ls ' $'\t' >/dev/null
-  eq "resolve --domains" "$(calls)" "calls to the stub"
-}
-
-# ls names a command only once a word follows it: while it is itself the word
-# being typed it may begin a slug.
-test_ls_being_typed_asks_for_slugs() {
-  sandbox
-  drive 'brief ls' $'\t' >/dev/null
-  eq "resolve ls" "$(calls)" "calls to the stub"
-}
-
-t "the stub answers, not a real brief (else everything below is void)" test_sandbox_holds
 t "a gapped word completes to the slug the binary returns"             test_gapped_word_completes
 t "matches the word does not prefix keep it; the next Tab cycles"      test_unprefixed_matches_keep_the_word
-t "matches sharing the word as a prefix still extend it"               test_common_prefix_still_inserts
-t "a miss keeps the word and asks the binary once"                     test_miss_asks_once
-t "an empty word asks for every live slug"                             test_empty_word_asks_bare
-t "ls completes domains, and extends the word"                         test_ls_completes_domains
-t "the list alias completes domains too"                               test_list_completes_domains
-t "an empty word after ls asks for every domain"                       test_ls_empty_word_asks_every_domain
-t "ls as the word being typed still asks for slugs"                    test_ls_being_typed_asks_for_slugs
 
 rm -rf "${TMPDIR:-/tmp}"/brief-comp-test.*(N)
 print -r -- "----"

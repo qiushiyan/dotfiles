@@ -53,7 +53,7 @@ THEME=""
 [ -r "$HOME/.config/terminal-theme" ] && read -r THEME < "$HOME/.config/terminal-theme"
 THEME="${THEME:-${TERMINAL_THEME:-gruber_darker}}"
 
-PALETTE="${AGY_STATUSLINE_PALETTE:-$HOME/.claude/commands/statusline-palette.sh}"
+PALETTE="$HOME/.claude/commands/statusline-palette.sh"
 CYAN=""; GREEN=""; YELLOW=""; RED=""; PINK=""; LAVENDER=""; RESET=""
 if [ -r "$PALETTE" ]; then
     # shellcheck source=/dev/null
@@ -71,7 +71,7 @@ fi
 GIT_DIR=""; GIT_COMMON=""; TOPLEVEL=""
 { read -r GIT_DIR; read -r GIT_COMMON; read -r TOPLEVEL; } <&3; exec 3<&-
 DISPLAY_PATH="$CURRENT_DIR"; DISPLAY_PATH_LINKED=""
-DISPLAY_PATH_LIB="${AGY_STATUSLINE_DISPLAY_PATH:-$HOME/.config/tmux/scripts/lib/display-path.sh}"
+DISPLAY_PATH_LIB="$HOME/.config/tmux/scripts/lib/display-path.sh"
 # shellcheck source=/dev/null
 [ -r "$DISPLAY_PATH_LIB" ] && . "$DISPLAY_PATH_LIB" &&
     display_path "$CURRENT_DIR" "$HOME" "$GIT_DIR" "$GIT_COMMON" "$TOPLEVEL"

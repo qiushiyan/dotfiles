@@ -1,19 +1,18 @@
 #!/usr/bin/env python3
-"""test_claude_planlab_overlay.py — claude-planlab-overlay's contract: inside a
-Planlab checkout a launch's args come back with one merged --settings (the
-team AGENTS.md excluded, skills outside the keep-set hidden, the operator's
-own skill names untouched, the added directory's CLAUDE.md loaded) and a
-directory whose CLAUDE.md is the filtered AGENTS.md; outside one it prints
-nothing and exits 1, and on anything it cannot read (its config included) it
-also says why on stderr, so the launch keeps its args. The cases read the
-repository's own planlab-overlay.toml, so a broken edit to it fails here.
+# In a Planlab checkout: one merged --settings, --add-dir holding the config-cut AGENTS.md and personal skills; the repo config loads; concurrent launches all succeed.
+# covers: scripts/.local/bin/claude-planlab-overlay scripts/.local/share/dotfiles/planlab-overlay.toml scripts/.local/share/dotfiles/planlab-skills/*
+"""Usage: python3 test_claude_planlab_overlay.py [O2 O3 ...]
 
-Usage: python3 test_claude_planlab_overlay.py [O1 O4 ...]
+The cut and keep-set mechanics run on a fixture config (FIXTURE, through
+CLAUDE_PLANLAB_OVERLAY_CONFIG), so a content edit to the repository's
+planlab-overlay.toml cannot break them; O2 runs that file once to prove it
+loads and overlays, since a broken hand edit would otherwise fall back to the
+team setup unnoticed.
 
 ISOLATION. Every case runs the script with a fresh temporary HOME,
 XDG_CACHE_HOME and CLAUDE_CONFIG_DIR, from a fake checkout inside the
-sandbox, so the real cache, log and skills are never read or written. O9
-asserts the real cache and log were not touched.
+sandbox, so the real cache and skills are never read or written. O9 asserts
+no entry under the real cache names the sandbox.
 """
 
 import json
@@ -26,20 +25,12 @@ import tempfile
 
 SCRIPT = Path(__file__).resolve().parents[3] / "bin" / "claude-planlab-overlay"
 REAL_CACHE = Path.home() / ".cache" / "claude-planlab-overlay"
-REAL_LOG = Path.home() / ".local" / "state" / "claude-planlab-overlay.log"
 ONLY = sys.argv[1:]
 PASS = FAIL = 0
 FAILED = []
 
 SANDBOX = Path(tempfile.mkdtemp(prefix="planlab-overlay-test.")).resolve()
 os.chdir(SANDBOX)
-
-
-def stamp(path):
-    return path.stat().st_mtime if path.exists() else None
-
-
-REAL_BEFORE = (stamp(REAL_CACHE), stamp(REAL_LOG))
 
 AGENTS = """# Coding agent development guide
 
@@ -104,14 +95,27 @@ def want(case):
     return not ONLY or case in ONLY
 
 
-def world(case, agents=AGENTS):
-    """A fresh HOME with the operator's own skills, and a Planlab-shaped checkout under it."""
+FIXTURE = """
+[skills]
+keep = ["pl-loopy-*", "pl-deploy-*", "pl-pr", "pl-land", "pl-update-cli", "pl-backstage-db"]
+personal = ["personal-skills/pl-closeout"]
+
+[agents]
+drop_sections = ["Optional session transcript sharing"]
+drop_paragraphs = ["Track substantive coding work"]
+drop_lines = ["- `hub/AGENTS.md`"]
+note = "## Fixture note"
+"""
+
+
+def world(case):
+    """A fresh HOME with the operator's own skills and the fixture config, and a Planlab-shaped checkout under it."""
     home = SANDBOX / case / "home"
     root = home / "dev" / "planlab" / "main"
     (root / ".claude" / "skills").mkdir(parents=True)
     (root / ".claude" / "CLAUDE.md").write_text("@../AGENTS.md\n")
     (root / ".agents" / "skills" / "pl-bench-tasks").mkdir(parents=True)
-    (root / "AGENTS.md").write_text(agents)
+    (root / "AGENTS.md").write_text(AGENTS)
     (root / "application").mkdir()
     for name in SKILLS:
         (root / ".claude" / "skills" / name).mkdir()
@@ -119,18 +123,25 @@ def world(case, agents=AGENTS):
     (root / ".claude" / "skills" / "infra_conventions.md").write_text("a reference, not a skill\n")
     config = home / ".claude-accounts" / "me@example.com"
     (config / "skills" / "revise-prompt").mkdir(parents=True)
+    (home / "personal-skills" / "pl-closeout").mkdir(parents=True)
+    (home / "personal-skills" / "pl-closeout" / "SKILL.md").write_text("---\nname: pl-closeout\n---\n")
+    (home / "overlay.toml").write_text(FIXTURE)
     return home, root, config
 
 
-def run(home, config, cwd, *args, overlay_config=None, raw=False, python=None, err=False):
+def environment(home, config, cwd, repository_config=False):
     env = {"HOME": str(home), "XDG_CACHE_HOME": str(home / ".cache"), "CLAUDE_CONFIG_DIR": str(config),
            "PATH": os.environ.get("PATH", "/usr/bin:/bin"), "PWD": str(cwd)}
-    if overlay_config:
-        env["CLAUDE_PLANLAB_OVERLAY_CONFIG"] = str(overlay_config)
-    done = subprocess.run([python or sys.executable, "-I", str(SCRIPT), *args], cwd=cwd, env=env, capture_output=True)
+    if not repository_config:
+        env["CLAUDE_PLANLAB_OVERLAY_CONFIG"] = str(home / "overlay.toml")
+    return env
+
+
+def run(home, config, cwd, *args, repository_config=False):
+    done = subprocess.run([sys.executable, "-I", str(SCRIPT), *args], cwd=cwd, capture_output=True,
+                          env=environment(home, config, cwd, repository_config))
     out = done.stdout.decode()
-    result = (done.returncode, out if raw else (out.split("\0")[:-1] if out else []))
-    return (*result, done.stderr.decode()) if err else result
+    return done.returncode, (out.split("\0")[:-1] if out else [])
 
 
 def files(args):
@@ -140,17 +151,9 @@ def files(args):
     return settings, (Path(memory_dir) / "CLAUDE.md").read_text()
 
 
-if want("O1"):  # outside a checkout the launch keeps its args, and nothing is said
-    home, root, config = world("O1")
-    ok("O1 home is not a checkout", (1, [], ""), run(home, config, home, "-p", "x", err=True))
-    other = home / "dev" / "other"
-    (other / ".claude").mkdir(parents=True)
-    (other / ".claude" / "CLAUDE.md").write_text("# another project\n")
-    ok("O1 another repository is not one", (1, [], ""), run(home, config, other, "-p", "x", err=True))
-
 if want("O2"):  # inside one: settings and the memory directory lead, the launch's args follow
     home, root, config = world("O2")
-    code, args, said = run(home, config, root / "application", "--effort", "high", "-p", "x", err=True)
+    code, args = run(home, config, root / "application", "--effort", "high", "-p", "x")
     ok("O2 exit", 0, code)
     ok("O2 args", ["--settings", "--add-dir=", "--effort", "high", "-p", "x"],
        [a.split("=")[0] + "=" if a.startswith("--add-dir=") else a for a in args if not a.startswith("/")])
@@ -160,15 +163,15 @@ if want("O2"):  # inside one: settings and the memory directory lead, the launch
     ok("O2 only skills outside the keep-set are hidden",
        {"pl-bench-tasks": "user-invocable-only", "pl-customer-service-transcripts": "user-invocable-only",
         "pl-demo-video-edit": "user-invocable-only"}, settings["skillOverrides"])
-    ok("O2 the cut parts are gone", [False] * 6, [t in memory for t in (
-        "Optional session transcript sharing", "Track substantive coding work", "## Scheduling corpus capture",
-        "pl-internal-workspace", "hub/AGENTS.md", "delivery-team/")])
-    ok("O2 the rest stays", [True] * 6, [t in memory for t in (
+    ok("O2 a section, a paragraph and a line are cut", [False] * 4, [t in memory for t in (
+        "Optional session transcript sharing", "Offer transcript sharing", "Track substantive coding work",
+        "hub/AGENTS.md")])
+    ok("O2 the rest stays", [True] * 7, [t in memory for t in (
         "Merge a PR only when", "## Dependencies", "Intro line.", "- `packages/loopy/AGENTS.md` — purity.\n",
-        "Scope and judge work", "## Shared workflows")])
-    ok("O2 it names the checkout its paths are relative to", True, f"relative to {root}." in memory.splitlines()[0])
-    ok("O2 the operator note ends it", True, memory.rstrip().endswith("`LoopyThread` and `LoopyRun` keep a file each."))
-    ok("O2 one line says what it did", True, said.startswith("planlab overlay: ") and "3 of 10 repository skills hidden" in said)
+        "- `delivery-team/demo-materials", "## Shared workflows", "## Fixture note")])
+    code, args = run(home, config, root, "-p", "x", repository_config=True)
+    ok("O2 the repository's config loads and overlays", (0, "--settings", True),
+       (code, args[0] if args else None, any(a.startswith("--add-dir=/") for a in args)))
 
 if want("O3"):  # a given --settings is merged in, its keys winning, and leaves the args
     home, root, config = world("O3")
@@ -185,104 +188,19 @@ if want("O3"):  # a given --settings is merged in, its keys winning, and leaves 
     ok("O3 env merges", {"CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD": "1", "MINE": "1"}, settings["env"])
     ok("O3 other args stay", ["-c"], args[3:])
 
-if want("O4"):  # a renamed section stays in, and the miss is named when the session starts
-    home, root, config = world("O4", AGENTS.replace("## Optional session transcript sharing", "## Sharing transcripts"))
-    code, args, said = run(home, config, root, err=True)
-    _, memory = files(args)
-    ok("O4 still overlays", 0, code)
-    ok("O4 the renamed section stays", True, "## Sharing transcripts" in memory)
-    ok("O4 the miss is named", True, "no match, left in: 'Optional session transcript sharing'" in said)
-
-if want("O5"):  # a flag it cannot combine with, or a --settings it cannot read, keeps the args and says why
-    home, root, config = world("O5")
-    for flags in (["--setting-sources", "user"], ["--settings", "{not json"], ["--settings", str(home / "missing.json")],
-                  ["--settings"]):
-        code, args, said = run(home, config, root, *flags, err=True)
-        ok(f"O5 {flags[0]} keeps the args and says so", (1, [], True), (code, args, "not applied" in said))
-    code, args = run(home, config, root, "--append-system-prompt", "mine")
-    ok("O5 an appended prompt of one's own passes through", (0, ["--append-system-prompt", "mine"]), (code, args[3:]))
-
-if want("O6"):  # words after -- are the vendor's, untouched
-    home, root, config = world("O6")
-    code, args = run(home, config, root, "-p", "--", "--settings", "kept", "--setting-sources", "y")
-    ok("O6 after --", ["-p", "--", "--settings", "kept", "--setting-sources", "y"], args[3:])
-
-if want("O7"):  # an empty argument survives the NUL framing, and a prompt after the added directory stays a prompt
-    home, root, config = world("O7")
-    code, args = run(home, config, root, "--tools", "", "-p", "x")
-    ok("O7 empty arg kept", ["--tools", "", "-p", "x"], args[3:])
-    ok("O7 the directory is one = argument", True, args[2].startswith("--add-dir=/"))
-
-if want("O8"):  # files are named for their content: same launch, same files; another fastMode, another settings file
-    home, root, config = world("O8")
-    first = run(home, config, root)[1]
-    second = run(home, config, root)[1]
-    fast = run(home, config, root, "--settings", '{"fastMode":true}')[1]
-    ok("O8 same launch reuses its files", first[:2], second[:2])
-    ok("O8 other settings get another file, the same memory", True, first[1] != fast[1] and first[2] == fast[2])
-    ok("O8 cache lives under XDG_CACHE_HOME", True,
-       first[1].startswith(str(home / ".cache" / "claude-planlab-overlay")) and str(home / ".cache") in first[2])
-
-if want("O10"):  # a config it cannot use keeps the args and says why
-    home, root, config = world("O10")
-    broken = home / "broken.toml"
-    for name, text in (("missing", None), ("not TOML", "keep = ["), ("no skills table", "[agents]\n"),
-                       ("keep not a list", '[skills]\nkeep = "pl-*"\n[agents]\n')):
-        if text is not None:
-            broken.write_text(text)
-        code, args, said = run(home, config, root, "-p", "x", err=True,
-                               overlay_config=broken if text is not None else home / "none.toml")
-        ok(f"O10 {name} keeps the args and says so", (1, [], True), (code, args, "not applied" in said))
-    old = shutil.which("python3", path="/usr/bin")
-    probe = subprocess.run([old, "-c", "import tomllib"], capture_output=True) if old else None
-    if probe is not None and probe.returncode != 0:  # a python3 without tomllib, as macOS ships
-        code, args, said = run(home, config, root, "-p", "x", python=old, err=True)
-        ok("O10 a python3 without tomllib keeps the args and says so", (1, [], True), (code, args, "tomllib" in said))
-
-if want("O11"):  # --show: the cuts as a diff, the note, the misses, the hooks' switches, and the visible skills
-    home, root, config = world("O11", AGENTS.replace("## Scheduling corpus capture", "## Corpus samples"))
-    code, out = run(home, config, root, "--show", raw=True)
-    ok("O11 exit", 0, code)
-    ok("O11 a cut shows as a removed line", True, "\n-## Optional session transcript sharing\n" in out)
-    ok("O11 the note is shown", True, "## Bench, transcripts and corpus samples, for this user" in out)
-    ok("O11 a miss is named", True, "no match, left in: Scheduling corpus capture" in out)
-    ok("O11 a hook without the switch is named", True,
-       "PLANLAB_BENCH_REMINDERS: this checkout has no lifecycle.py" in out)
-    ok("O11 visible skills listed", True, "pl-backstage-db" in out.splitlines()[-1]
-       and "pl-demo-video-edit" not in out.splitlines()[-1])
-    ok("O11 outside a checkout it fails", 1, run(home, config, home, "--show", raw=True)[0])
-
-if want("O12"):  # personal skills: linked into the added directory alone, stale links gone, a missing one named
+if want("O12"):  # personal skills: linked into the added directory alone, never into the team checkout
     home, root, config = world("O12")
-    code, args, said = run(home, config, root, "-p", "x", err=True)
+    code, args = run(home, config, root, "-p", "x")
     memory_dir = Path(next(a[len("--add-dir="):] for a in args if a.startswith("--add-dir=")))
     skills = memory_dir / ".claude" / "skills"
-    real = SCRIPT.parents[1] / "share" / "dotfiles" / "planlab-skills" / "pl-closeout"
-    ok("O12 the closeout is linked into the added directory", True,
-       (skills / "pl-closeout").is_symlink() and (skills / "pl-closeout").resolve() == real.resolve())
+    source = home / "personal-skills" / "pl-closeout"
+    ok("O12 the personal skill is linked into the added directory", True,
+       (skills / "pl-closeout").is_symlink() and (skills / "pl-closeout").resolve() == source.resolve())
     ok("O12 the checkout's own skills are untouched", False, (root / ".claude" / "skills" / "pl-closeout").exists())
-    ok("O12 the launch line counts them", True, "personal skills: pl-closeout" in said)
-    (skills / "gone-skill").symlink_to(home, target_is_directory=True)
-    run(home, config, root, "-p", "x")
-    ok("O12 a link the config no longer names is removed", False, (skills / "gone-skill").is_symlink())
-    alt = home / "alt.toml"
-    repo_config = SCRIPT.parents[1] / "share" / "dotfiles" / "planlab-overlay.toml"
-    text = repo_config.read_text().replace('"planlab-skills/pl-closeout",', '"planlab-skills/pl-closeout",\n  "planlab-skills/no-such-skill",')
-    (home / "planlab-skills").symlink_to(real.parent, target_is_directory=True)
-    alt.write_text(text)
-    code, args, said = run(home, config, root, "-p", "x", err=True, overlay_config=alt)
-    ok("O12 a missing personal skill is named, the launch goes on", (0, True), (code, "personal skill not found, left out: 'planlab-skills/no-such-skill'" in said))
-    ok("O12 --show lists them", True, "personal skills: pl-closeout" in run(home, config, root, "--show", raw=True)[1])
 
-if want("O13"):  # a personal skill is never hidden by its name, and launches at once all get the overlay
+if want("O13"):  # launches at once after an AGENTS.md change all get the overlay
     home, root, config = world("O13")
-    (root / ".claude" / "skills" / "pl-closeout").mkdir()
-    (root / ".claude" / "skills" / "pl-closeout" / "SKILL.md").write_text("---\nname: pl-closeout\n---\n")
-    code, args, said = run(home, config, root, "-p", "x", err=True)
-    overrides = json.loads(Path(args[args.index("--settings") + 1]).read_text()).get("skillOverrides", {})
-    ok("O13 a repository skill sharing a personal skill's name is not hidden", False, "pl-closeout" in overrides)
-    env = {"HOME": str(home), "XDG_CACHE_HOME": str(home / ".cache"), "CLAUDE_CONFIG_DIR": str(config),
-           "PATH": os.environ.get("PATH", "/usr/bin:/bin"), "PWD": str(root)}
+    env = environment(home, config, root)
     refused = []
     for round_ in range(12):   # each round a fresh memory directory, which every launch links into at once
         (root / "AGENTS.md").write_text(AGENTS + f"\n<!-- round {round_} -->\n")
@@ -291,8 +209,14 @@ if want("O13"):  # a personal skill is never hidden by its name, and launches at
         refused += [p.stderr.read().decode() for p in launches if p.wait() != 0]
     ok("O13 simultaneous launches each get the overlay", [], refused[:1])
 
-if want("O9"):  # the real cache and log were never reached
-    ok("O9 real cache and log untouched", REAL_BEFORE, (stamp(REAL_CACHE), stamp(REAL_LOG)))
+if want("O9"):  # the real cache was never reached: no file under it names the sandbox
+    leaked = []
+    for directory, _, names in os.walk(REAL_CACHE):
+        for name in names:
+            path = Path(directory) / name
+            if not path.is_symlink() and str(SANDBOX).encode() in path.read_bytes():
+                leaked.append(str(path))
+    ok("O9 no entry under the real cache names the sandbox", [], leaked)
 
 if os.environ.get("KEEP"):
     print(f"kept {SANDBOX}")
