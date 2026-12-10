@@ -119,7 +119,8 @@ invocation enabled; a manual-only override would prevent Claude from following
 the automatic documentation route.
 
 Canonical plain-Markdown global rules live in `agents/.agents/rules/`
-(`context7.md`, `docs.md`, `scoping.md`, `stops.md`, `worktrees.md`);
+(`context7.md`, `docs.md`, `scoping.md`, `snippets.md`, `stops.md`,
+`worktrees.md`);
 Planlab-only personal rules live separately in
 `scripts/.local/share/dotfiles/planlab-rules/` (`stops.md`). `skill-sync`
 projects both from `scripts/.local/share/dotfiles/rules.yaml`:
@@ -134,9 +135,9 @@ projects both from `scripts/.local/share/dotfiles/rules.yaml`:
   `zsh/.config/zsh/agy.zsh` attaches via `--add-dir` only in Planlab checkouts.
 - **Codex:** rendered into the marked `<!-- BEGIN/END skill-sync generated rules -->`
   block at the top of `codex/.codex/AGENTS.md` (`context7`, `docs`, `scoping`),
-  preserving its Codex-only Planlab tail below; interactive rules (`stops.md`,
-  `worktrees.md`) are omitted because Codex runs mainly as headless envoy
-  voices.
+  preserving its Codex-only Planlab tail below; interactive rules
+  (`snippets.md`, `stops.md`, `worktrees.md`) are omitted because Codex runs
+  mainly as headless envoy voices.
 
 Edit the canonical file in `agents/.agents/rules/`, then run `skill-sync` and
 `skill-sync --check`.
