@@ -2,7 +2,7 @@
 """Check the staged docs of a change against documentation-standards.md
 § Checks.
 
-usage: doc-check [--grew 'PATH=KIND: why'] [--allow NAME] [LIVE_PATHSPEC ...]
+usage: doc-check [--since REF] [--allow NAME] [--ledger PATHSPEC] [LIVE_PATHSPEC ...]
        doc-check --stale [--base REF] [LIVE_PATHSPEC ...]
 
 Run from inside the repository after staging the docs the change touched
@@ -10,17 +10,25 @@ Run from inside the repository after staging the docs the change touched
 own argument; the default is docs/**/*.md, CLAUDE.md and AGENTS.md.
 
 Fails (exit 1) on what a reader would be misled by:
-  growth     a live doc gained words with no --grew naming the obligation it
-             carries; KIND is boundary, invariant, decision, route or new-doc.
-             Each --grew prints a Doc-Change: trailer for the commit message.
+  history    an added live-doc line that tells history ("no longer", "used
+             to", "was replaced") or cites a PR (#123) or a dated event; a
+             sequence line's "merged, #N", an owed-read marker and the
+             --ledger files, whose entries cite their records, are exempt
+  code-name  an added live-doc line with a backticked code identifier that
+             no removed line of the same doc named: say the rule in words; a
+             file path routes a reader where one must start
   dead-path  an added backticked repo path that does not exist
   dead-name  an added backticked code identifier found nowhere outside the
-             docs (--allow NAME for an external API's name)
+             docs (--allow NAME for an external API's name; --allow does not
+             quiet code-name)
   broken-§   an added `doc.md` § Heading that matches no heading there
   inbound    a heading or doc this change removes that a file outside the
              docs still cites
-Prints candidates without failing: the standard's wording checks, and a line
-that reads code aloud; each is a candidate to weigh, not a verdict.
+--since REF checks, and measures growth from, the merge-base with REF, so doc
+edits committed earlier on the branch count; without it, the staged edit alone.
+Prints candidates without failing: the standard's other wording checks;
+each is a candidate to weigh, not a verdict. Growth in words is printed, never
+failed.
 
 --stale lists live-doc lines that name a path or identifier the change
 removed, committed or not (the working tree against the merge-base with REF,
@@ -38,7 +46,6 @@ import sys
 from pathlib import Path
 
 DEFAULT_LIVE = [":(glob)docs/**/*.md", "CLAUDE.md", "AGENTS.md"]
-KINDS = ("boundary", "invariant", "decision", "route", "new-doc")
 # The patterns are the standard's check block; keep the two in step.
 CHECKS = [
     ("cardinal", re.compile(r"\b(two|three|four|five|six|seven) [a-z]+")),
@@ -230,11 +237,11 @@ def stale(args, live):
 
 def main():
     ap = argparse.ArgumentParser(add_help=True)
-    ap.add_argument("--grew", action="append", default=[])
     ap.add_argument("--allow", action="append", default=[])
+    ap.add_argument("--ledger", action="append", default=[])
     ap.add_argument("--stale", action="store_true")
     ap.add_argument("--base", default="origin/HEAD")
-    ap.add_argument("--since", help="measure growth from the merge-base with this ref, so doc edits committed earlier on the branch count")
+    ap.add_argument("--since", help="the printed growth and the checked lines start at the merge-base with this ref, so doc edits committed earlier on the branch count")
     ap.add_argument("live", nargs="*")
     args = ap.parse_args()
     live = args.live or DEFAULT_LIVE
@@ -251,13 +258,6 @@ def main():
         git("diff", "--cached", "--name-only", "--diff-filter=A", "--", *live).split())
 
     since = git("merge-base", "HEAD", args.since).strip() if args.since else "HEAD"
-    reasons = {}
-    for g in args.grew:
-        path, _, why = g.partition("=")
-        kind = why.split(":", 1)[0].strip()
-        if kind not in KINDS:
-            sys.exit(f"doc-check: --grew '{g}': the kind is one of {', '.join(KINDS)}")
-        reasons[path.strip()] = why.strip()
 
     fails, hits = [], []
     # Words, not lines: a rewrapped paragraph changes every line and no words.
@@ -266,12 +266,7 @@ def main():
     for path in staged:
         before, after = words(f"{since}:" + path), words(":" + path)
         total += after - before
-        note = ""
-        if after > before and path in live_set:
-            note = f"   ({reasons[path]})" if path in reasons else "   (grew: rerun with --grew)"
-            if path not in reasons:
-                fails.append(("growth", path, 0, f"+{after - before} words with no --grew '{path}=<kind>: <why>'"))
-        print(f"  {path}: {before} -> {after} ({after - before:+d}){note}")
+        print(f"  {path}: {before} -> {after} ({after - before:+d})")
     print(f"  total {total:+d}")
 
     staged_text = {}
@@ -286,11 +281,22 @@ def main():
         nxt = lines[n].strip() if n < len(lines) else ""
         return text + " " + re.sub(r"^[>*#\s-]+", "", nxt)
 
-    added = diff_lines(["--cached"], staged, "+")
+    spec = ["--cached", since] if args.since else ["--cached"]
+    added = diff_lines(spec, staged, "+")
+    removed_names = {}
+    for path, _, text in diff_lines(spec, staged, "-"):
+        removed_names.setdefault(path, set()).update(t.rstrip("()") for t in TICKED.findall(text))
+    ledgers = set(git("ls-files", "--", *args.ledger).split()) if args.ledger else set()
+    HISTORY = dict(CHECKS)["changelog"]
+    REFS = dict(CHECKS)["pr-or-date"]
     for path, n, text in added:
+        exempt = OWED_MARKER.search(text) or re.search(r"merged, #", text)
         for name, pattern in CHECKS:
-            if pattern.search(text):
+            if pattern.search(text) and not (path in live_set and path not in ledgers and name in ("changelog", "pr-or-date")):
                 hits.append((name, path, n, text))
+        if path in live_set and path not in ledgers and not exempt and (HISTORY.search(text) or REFS.search(text)):
+            m = (HISTORY.search(text) or REFS.search(text)).group(0)
+            fails.append(("history", path, n, f'"{m}": write the present design as if it had always been so; git and the PR carry when'))
         if OWED.search(text) and not OWED_MARKER.search(text):
             hits.append(("owed-marker", path, n, text))
         if path not in live_set:
@@ -302,8 +308,9 @@ def main():
                 shown = " ".join(after.split()[:6])
                 fails.append(("broken-§", path, n, f"`{cited}` § {shown}… matches no heading there"))
         ticked = TICKED.findall(text)
-        if sum(1 for t in ticked if IDENT.match(t)) >= 3:
-            hits.append(("read-aloud", path, n, text))
+        for t in ticked:
+            if IDENT.match(t) and t.rstrip("()") not in removed_names.get(path, set()):
+                fails.append(("code-name", path, n, f"`{t}`: say what the rule is about in words; the code holds its names"))
         for t in ticked:
             if PATHLIKE.match(t) and FILE_EXT.search(t.rstrip("/")) and path_state(root, path, t) is False:
                 fails.append(("dead-path", path, n, f"`{t}` does not exist"))
@@ -341,8 +348,6 @@ def main():
         print(f"  {name}: {path}:{n}: {text.strip()[:200]}")
     if not fails:
         print("  none")
-    for path, why in reasons.items():
-        print(f"Doc-Change: {path} — {why}")
     return 1 if fails else 0
 
 

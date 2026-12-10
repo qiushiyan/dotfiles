@@ -26,9 +26,7 @@ report.
    `~/.agents/skills/update-docs/scripts/doc-check --since <default branch>`
    from the repository, with the bindings' live-doc pathspecs as separate
    arguments, then any check the bindings add. Fix each failure, and fix each
-   candidate or say why it stands. A new doc gets a route from the index. A
-   doc that grew reruns with `--grew '<doc>=<kind>: <why>'`, and its
-   `Doc-Change:` line goes in the commit message.
+   candidate or say why it stands. A new doc gets a route from the index.
 
 Asked to reshape the docs, the scope is the docs named. Make the reshapes the
 work calls for (fold a shipped spec into its doc, create, merge or split a
@@ -36,4 +34,4 @@ doc, add or drop an instruction-file line) and report each; ask first where
 docs and code disagree on the design itself, or where the bindings say to.
 
 **Report:** what was recorded and where, or "no doc change" and why; what was
-cut; each `Doc-Change:` reason; the reshapes.
+cut; the reshapes.

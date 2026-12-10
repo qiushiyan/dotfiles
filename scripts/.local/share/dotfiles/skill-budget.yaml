@@ -220,7 +220,7 @@ skills:
   tailwind-best-practices: {body: 699, total: 699}
   test-audit: {body: 1129, total: 1974}
   thermo-nuclear-code-quality-review: {body: 1883, total: 1883}
-  update-docs: {body: 325, total: 325}
+  update-docs: {body: 304, total: 304}
   wiki: {body: 324, total: 324}
   # raised 2026-11-16: the spec bar reads the steering lesson and gains the view of the
   # next change with its lines in the Design example, which the user had typed by hand at design in 5 sessions (strategic-review

@@ -1,5 +1,5 @@
 #!/bin/bash
-# doc-check's failing checks: nothing staged, live-doc growth and --grew, --since, broken §, dead name and path, inbound, --stale.
+# doc-check's failing checks: nothing staged, history, code-name, --ledger, --since, broken §, dead name and path, inbound, --stale.
 # covers: claude/.claude/skills/update-docs/scripts/doc-check
 # Never touches the caller's repository: everything runs inside its own mktemp
 # directory.
@@ -19,11 +19,12 @@ git add -A && git commit -qm base
 out=$("$SCRIPT" 2>&1); code=$?
 check "nothing staged is refused" '[[ $code -eq 2 ]]'
 
-printf 'See `docs/design.md` § The hot path and `docs/design.md` § Missing heading.\n' >> docs/design.md
-printf '# Notes\n\nIt is now fast.\n' > notes.md
+printf 'See `docs/design.md` § The hot path and `docs/design.md` § Missing heading.\n\nThe path was previously slow (#4321).\n' >> docs/design.md
+printf '# Notes\n\nIt is now fast (#4321).\n' > notes.md
 git add -A
 out=$("$SCRIPT" 2>&1); code=$?
-check "unexplained growth in a live doc fails; a non-live doc may grow" '[[ $code -eq 1 && $out == *"growth: docs/design.md"* && $out != *"growth: notes.md"* ]]'
+check "growth is printed, never failed" '[[ $out == *"docs/design.md: "*"->"* && $out != *"growth: docs/design.md"* ]]'
+check "history fails in a live doc, not in a non-live one" '[[ $code -eq 1 && $out == *"history: docs/design.md"*"previously"* && $out != *"history: notes.md"* ]]'
 check "broken § fails, only for the missing heading" '[[ $(grep -c "broken-§" <<<"$out") -eq 1 && $out == *"broken-§"*"Missing heading"* ]]'
 
 git reset -q && git checkout -q -- docs/design.md && rm -f notes.md
@@ -34,11 +35,22 @@ printf '# Skill\n\nSee `docs/notes.md` § Doomed.\n' > .agents/skills/x/SKILL.md
 git add -A && git commit -qm code
 printf 'Uses `liveName`, `goneName` and `src/a.ts`, `src/missing.ts`.\n' >> docs/design.md
 git add -A
-out=$("$SCRIPT" --grew 'docs/design.md=invariant: names the live constant' 2>&1); code=$?
-check "--grew clears growth and prints the trailer" '[[ $out != *"growth: docs/design.md"* && $out == *"Doc-Change: docs/design.md"* ]]'
+out=$("$SCRIPT" 2>&1); code=$?
+check "code-name fails for a code name new to the doc" '[[ $code -eq 1 && $out == *"code-name: docs/design.md"*"liveName"* ]]'
 check "dead-name fails for an identifier nowhere in code" '[[ $code -eq 1 && $out == *"dead-name"*"goneName"* && $out != *"dead-name"*"liveName"* ]]'
 check "dead-path fails for a missing file" '[[ $out == *"dead-path"*"src/missing.ts"* && $out != *"dead-path"*"src/a.ts"* ]]'
 git reset -q && git checkout -q -- docs/design.md
+printf 'Holds `liveName` steady.\n' >> docs/design.md && git commit -qam named
+sed -i.bak 's/Holds `liveName` steady\./Keeps `liveName` steady./' docs/design.md && rm docs/design.md.bak && git add -A
+out=$("$SCRIPT" 2>&1); code=$?
+check "a name the replaced line already held is not code-name" '[[ $out != *"code-name"* ]]'
+git reset -q && git checkout -q -- docs/design.md
+printf '# Ledger\n\n- A guard bought by #4321.\n' > docs/ledger.md && git add -A
+out=$("$SCRIPT" --ledger docs/ledger.md 2>&1); code=$?
+check "--ledger exempts a ledger's record citations from history" '[[ $out != *"history: docs/ledger.md"* && $out == *"pr-or-date: docs/ledger.md"* ]]'
+out=$("$SCRIPT" 2>&1); code=$?
+check "without --ledger the same citation fails" '[[ $code -eq 1 && $out == *"history: docs/ledger.md"* ]]'
+git reset -q && rm -f docs/ledger.md
 printf '# Notes\n\n## Kept\n' > docs/notes.md && git add -A
 out=$("$SCRIPT" 2>&1); code=$?
 check "inbound fails when code or a skill cites a removed heading" '[[ $code -eq 1 && $out == *"inbound"*"Doomed"*"src/b.ts"* && $out == *"inbound"*".agents/skills/x/SKILL.md"* ]]'
@@ -48,12 +60,12 @@ git branch -q base && printf 'Calls `oldHelper` here.\n' >> docs/design.md && gi
 printf 'export const liveName = 1;\n' > src/a.ts && git commit -qam drop
 out=$("$SCRIPT" --stale --base base 2>&1)
 check "--stale lists a doc line naming a removed identifier" '[[ $out == *"docs/design.md:"*"oldHelper"* ]]'
-# Staged now: a same-length edit, so only the growth committed above can fail.
+# Staged now: a plain edit, so only the line committed on the branch above can fail.
 sed -i.bak 's/One line\./One row./' docs/design.md && rm docs/design.md.bak && git add -A
 out=$("$SCRIPT" --since base 2>&1); code=$?
-check "--since counts growth committed earlier on the branch" '[[ $code -eq 1 && $out == *"growth: docs/design.md"* ]]'
-out=$("$SCRIPT" 2>&1)
-check "without --since the same-length edit is not growth" '[[ $out != *"growth: docs/design.md"* ]]'
+check "--since checks lines committed earlier on the branch" '[[ $code -eq 1 && $out == *"code-name: docs/design.md"*"oldHelper"* ]]'
+out=$("$SCRIPT" 2>&1); code=$?
+check "without --since only the staged edit is checked" '[[ $code -eq 0 ]]'
 
 echo "PASS $pass  FAIL $fail"
 [[ $fail -eq 0 ]]

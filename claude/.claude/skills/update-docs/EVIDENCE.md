@@ -267,3 +267,13 @@ decisions (the retirements, the package move); the revised skill ranks first
 there and left no narrator mention in any run. Where it still loses (#12695,
 0/3): a small fix gets a dated issue record carrying its owed read, which
 the judges read as history and mechanism.
+
+**Shipped** (owner's go, same day): the standard's three edits, update-docs
+step 3 without `--grew`, and `doc-check` as drafted (growth printed only;
+`history` and `code-name` fail on live docs; `--ledger`; `--since` now also
+sets the lines checked), its suite rewritten to 14 checks, all passing. The
+copies in tabtype, brief and envoy were committed there; planlab's goes with
+its `pl-loopy-handoff` PR. Next pass compares the open comparisons above
+against syncs run after this commit, and counts `code-name` failures a
+writer could only clear by dropping a term the README must define (more than
+one a week means the rule needs an escape).
