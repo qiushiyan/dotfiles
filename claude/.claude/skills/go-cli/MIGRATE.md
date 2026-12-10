@@ -1,6 +1,6 @@
 # Moving an existing CLI onto clikit
 
-The tool already has callers: shell wrappers, Rex lab actions, skills, other
+The tool already has callers: shell wrappers, Rex actions, skills, other
 tools. The migration is done when, for every invocation those callers use, the
 old and new binaries print the same bytes and exit with the same codes, except
 for changes you have listed and the user has approved, and every help page is
