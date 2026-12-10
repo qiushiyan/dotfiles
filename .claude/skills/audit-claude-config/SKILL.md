@@ -48,9 +48,9 @@ counts it in the binary.
 
 ```bash
 S=<this session's scratchpad>/audit; mkdir -p "$S"
-python3 -I .claude/skills/audit-claude-config/scripts/inventory.py "$S" <session-id> > "$S/inventory.md"
+python3 -I .claude/skills/audit-claude-config/scripts/inventory.py "$S" <session-id> > "$S/inventory.txt"
 .claude/skills/audit-claude-config/scripts/usage.sh <session-id> > "$S/usage.json"
-diff .claude/skills/audit-claude-config/inventory.md "$S/inventory.md"
+diff .claude/skills/audit-claude-config/inventory.txt "$S/inventory.txt"
 ```
 
 `<session-id>` is `$CLAUDE_CODE_SESSION_ID`: this interactive session's
@@ -111,10 +111,12 @@ something used in the window only with its usage stated beside it.
   what it began with. Re-run `inventory.py` with a fresh probe directory; its
   probe diff shows tools, skills and plugins, and an interactive-only item
   needs a new interactive session's id. Save that output as
-  `.claude/skills/audit-claude-config/inventory.md`, the next audit's baseline.
+  `.claude/skills/audit-claude-config/inventory.txt`, the next audit's baseline.
 - In `LEDGER.md`, set the last audit to the installed version, today, and
   `<machine>` plus this session's id prefix; add each proposal the user
-  declined to the kept table with their reason.
+  declined to the kept table with their reason. A new row grows this skill
+  past its record in `scripts/.local/share/dotfiles/skill-budget.yaml`; raise
+  the record there by hand, with a comment naming the row.
 - Run the docs pass (`~/.agents/skills/update-docs/SKILL.md`):
   `docs/bundled-skills.md` owns the policy the changes touch.
 - Commit on `main` and push. Tell the user that the other machines take the

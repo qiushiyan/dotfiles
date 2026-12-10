@@ -114,9 +114,11 @@ type -a agent-browser
 ## Shared procedures, global rules, and composed skills
 
 `find-docs` is the upstream source of truth for documentation lookup;
-`agents/.agents/rules/context7.md` holds only a pointer to it. Keep its default
-invocation enabled; a manual-only override would prevent Claude from following
-the automatic documentation route.
+`agents/.agents/rules/context7.md` holds only a pointer to it, by file path.
+The rule alone routes library questions to the skill, so a global
+`user-invocable-only` override keeps its 131-word description out of every
+request: in a December 2026 spike, sessions with the skill hidden read it
+through the rule on every library question, as sessions with it listed did.
 
 Canonical plain-Markdown global rules live in `agents/.agents/rules/`
 (`context7.md`, `docs.md`, `scoping.md`, `snippets.md`, `stops.md`,

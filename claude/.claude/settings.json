@@ -99,7 +99,8 @@
     "grilling": "user-invocable-only",
     "domain-modeling": "user-invocable-only",
     "terminal-browser": "off",
-    "claude-approvals": "off"
+    "claude-approvals": "off",
+    "find-docs": "user-invocable-only"
   },
   "disableBundledSkills": false,
   "hooks": {
