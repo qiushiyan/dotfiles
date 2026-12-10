@@ -227,7 +227,7 @@ skills:
   # EVIDENCE.md, 2026-11-16)
   # 11-16, later: the Read-first trigger names its three cases (+20)
   write-spec: {body: 1197, total: 6174}
-  add-theme: {body: 1432, total: 2030}
+  add-theme: {body: 1226, total: 1824}
   rex: {body: 65, total: 65}
   # raised 2026-11-06: routes for work with no prototype (2 of 7 uses) and the closing
   # prep-for-prod pass (asked for by hand in 4 of 7); planlab specifics moved to the README
@@ -257,6 +257,7 @@ skills:
   # raised 2026-12-09 on the user's call: promote composition.md beside steering.md as
   # required reading so strategic-review, write-spec, consult, and tabtype route through SKILL.md (+21)
   codebase-design: {body: 110, total: 110}
+  delegate: {body: 748, total: 1438}
 # Every lesson file at its word count, under the same ratchet: the consult and
 # review voices read these each round. Dot-directories (the pinned upstream
 # copies) are skipped; skill-sync records a new file and drops a removed one.
