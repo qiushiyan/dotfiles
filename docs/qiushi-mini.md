@@ -294,7 +294,7 @@ agents and skills link into this repository's clone. Codex reads the same
 skills through `~/.agents/skills`. The `lessons` and `tabtype` packages are
 stowed for what those sessions read: the reference material skills cite under
 `~/.config/lessons`, and the snippet definitions `claude-steps` matches
-prompts against for the steps sidecar (Rex `prefix shift+s`, `docs/rex.md`
+prompts against for the steps sidecar (Rex `prefix S`, `docs/rex.md`
 § What the lab builds). The `claude-steps` package carries the sidecar's
 labels.
 - A setting changed on the mini (`/config`, the `/model` default) writes

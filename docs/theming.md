@@ -16,8 +16,8 @@ and how switching works.
 - Each tool maps that name to its **own hand-tuned palette**. Palettes are
   authored per tool, not generated from a central spec.
 - **`theme-set <name>`** writes the name and brings this machine's tools to
-  it. Another machine follows once **`twin files sync home`** (or twin's hourly run) carries the
-  file there.
+  it. Another machine follows once **`twin files sync home`** (or twin's
+  hourly run) carries the file there.
 - **`theme-set --status`** says whether the Rex app and Pi show the file's
   theme; **`theme-set --apply`** brings them to it.
 - The default when no selection exists is `gruber_darker`.
@@ -64,8 +64,9 @@ on the hub's hourly run, and on each machine the launchd agent
 the file changes, however it changed. That was the person's design: it beat
 `theme-set` sending the switch to each machine over ssh, and `theme-set`
 running twin's sync itself, which coupled it to twin's output, synced every
-other carried file on each switch, and blocked the switch on a slow link. The cost accepted: with the mini (twin's hub) down, a switch stays on
-its machine until twin next runs.
+other carried file on each switch, and blocked the switch on a slow link.
+The cost accepted: with the mini (twin's hub) down, a switch stays on its
+machine until twin next runs.
 
 What must hold for that to converge:
 
@@ -169,10 +170,8 @@ when another theme appears to retain the same background.
 Font selection belongs to the base config → `docs/ghostty-fonts.md`.
 `bold-color` belongs to each theme: dark backgrounds need brighter emphasis,
 light backgrounds need deeper ink. A literal colour reaches default-foreground
-bold text; `bright` alone only affects text carrying ANSI colours.
-
-**Literal `bold-color` can override an explicit text colour equal to the default
-foreground.**
+bold text, and overrides an explicit text colour equal to the default
+foreground; `bright` alone only affects text carrying ANSI colours.
 
 ## Comparing terminal colours
 

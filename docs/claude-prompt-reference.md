@@ -49,7 +49,7 @@ typed, and that is all Claude receives.
 - **Setup runs from `lua/custom/init.lua`, not the VeryLazy autocmds file,**
   which would miss the startup buffer.
 - **Prompt-buffer recognition lives only in `claude-prompt.is_prompt_file`.**
-  Skill completion, this window, and the yank-path exclusion in
+  Skill completion, this window, and the Rex path-copy exclusion in
   `config/autocmds.lua` all call it. The check is anchored on the
   `claude-<uid>/` parent directory, so a project file named
   `claude-prompt-notes.md` doesn't count.

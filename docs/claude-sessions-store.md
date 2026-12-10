@@ -173,7 +173,5 @@ collision rule.
 headroom owns and tests the topology, retention and launch environment
 (`~/dev/headroom`, `internal/accounts` and `internal/check`).
 `zsh/.config/zsh/tests/account-launchers.test.zsh` covers what `claude.zsh`'s
-launchers add on top: which account each name routes to, workspace effort,
-`--fast` and the overlay's args. The session list and where a
-pick resumes are `zsh/.config/zsh/tests/x-sessions.test.zsh` and
+launchers add on top. The session list and where a pick resumes are `zsh/.config/zsh/tests/x-sessions.test.zsh` and
 `scripts/.local/share/dotfiles/tests/test_claude_sessions.py`.

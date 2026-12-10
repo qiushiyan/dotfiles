@@ -88,8 +88,8 @@ machine from `~/.config/machine`, which the first one writes.
 The machine's name picks its stow list, the Brewfile's sections and its power
 settings. Bootstrap also trusts the Brewfile's third-party formulae,
 installs Python, the Claude Code and Codex CLIs and `twin`, git-clones the
-shell dependencies Homebrew does not carry, and turns natural scrolling off. What each step does is in
-`scripts/bootstrap.sh`.
+shell dependencies Homebrew does not carry, and turns natural scrolling off.
+What each step does is in `scripts/bootstrap.sh`.
 
 ### Things that will interrupt you
 

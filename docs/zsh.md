@@ -164,9 +164,8 @@ checks that an inherited `FPATH` changes nothing and does not leak.
 `cout [N]`, in a Rex block, copies a completed command and its terminal
 output to the clipboard of the machine whose app shows the block, through
 `toclip` when it is installed (`docs/qiushi-mini.md` § Clipboard), else
-`pbcopy`; `cout --print N` writes the same text to stdout for agents, and
-`--pane` takes a block (`block:<uuid>`). Usage belongs to `cout --help`; Rex
-has no copy key yet (`docs/rex.md` § Open questions).
+`pbcopy`. Usage belongs to `cout --help`; Rex has no copy key yet
+(`docs/rex.md` § Open questions).
 
 The engine is the `cout` CLI (`~/dev/cout`, built into `~/.local/bin` on each
 machine). Its README owns the block's recorder (a detached recorder on Rex's
@@ -177,11 +176,11 @@ and its limits, and replay.
 `preexec` saves the exact command text and the working directory, then marks
 the start, `precmd`/`zshexit` mark the end, and `zsh/.zshrc` registers these
 hooks after Oh My Posh consumes the exit status. Standalone copies and empty
-or cancelled prompts create no record. The hooks record only in a Rex block:
+or cancelled prompts create no record. The hooks record only where
 `TERM_PROGRAM` is `rex`, which Rex sets for its own children, so a
-`REX_BLOCK` inherited elsewhere records nothing. A shell publishes whether it is at
-a prompt, and its latest command, as the store's `state` file, renamed into
-place with zsh/files' `zf_mv` (loaded alone, so the user's `mv` stays the
+`REX_BLOCK` inherited elsewhere records nothing. A shell publishes whether it
+is at a prompt, and its latest command, as the store's `state` file, renamed
+into place with zsh/files' `zf_mv` (loaded alone, so the user's `mv` stays the
 command).
 
 Every active execution receives output, so a parent `zsh` or `ssh` record
@@ -189,18 +188,12 @@ contains the nested interaction; a local child shell has its own index, and
 `exec zsh` starts a new one. Shared history and prompt themes do not determine
 boundaries.
 
-Copying renders an immutable record in a temporary, isolated tmux server without
-rerunning the command, so clearing or resizing the live pane leaves completed
-records intact; replay uses the dimensions at command start. Full-screen output,
-a lost replay boundary, and oversized or incomplete records are refused with the
-clipboard unchanged.
-
 Recordings live under `${XDG_CACHE_HOME:-~/.cache}/cout` (700/600); oldest
 records expire first. Leave cleanup to the recorder: deleting an active cache
 interrupts recording and prompts for a reload.
 
-`zshreload` picks up changed shell hooks but reuses the pane's live recorder,
-so a new `cout` build or changed retention needs a new pane or block. After a
+`zshreload` picks up changed shell hooks but reuses the block's live
+recorder, so a new `cout` build or changed retention needs a new block. After a
 recorder failure, reload the shell and run a new command to resume capture;
 earlier output is gone. The isolated suite is
 `scripts/.local/share/dotfiles/tests/test-cout-rex.py`.

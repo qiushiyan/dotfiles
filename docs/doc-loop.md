@@ -88,9 +88,9 @@ For this repository the bindings are:
   narration: the red-line summaries in the root `CLAUDE.md` (details:
   `docs/stow-layout.md`, `docs/testing.md`); the dated measurements in
   `docs/ghostty-fonts.md`, the Mac mini status snapshot and workaround probes;
-  and the exact commands in migration and recovery runbooks. Rot with a check rather than a restated rule: a suite
-  is identified by its responsibility; a feature-disable gate is reflected in
-  its workflow and design doc.
+  and the exact commands in migration and recovery runbooks. Rot with a check
+  rather than a restated rule: a suite is identified by its responsibility; a
+  feature-disable gate is reflected in its workflow and design doc.
 
 ## The periodic passes — `/distill-docs` and `/distill-handoffs`
 

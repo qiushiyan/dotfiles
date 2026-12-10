@@ -7,38 +7,30 @@ suites the changes since `origin/main` reach (`scripts/test.sh`):
 make test                 # the suites the changes reach; names the changed files no suite covers
 make test ALL=1           # every suite: before a push, and after a tool upgrade (Rex, Claude Code)
 make test T="rex zsh"     # the suites whose path holds a word
-scripts/test.sh -l [-a]   # what would run, and why
-scripts/test.sh -b HEAD   # only uncommitted changes
 ```
 
+`scripts/test.sh --help` lists the rest; its header owns how suites are found,
+ordered, timed out and kept to one run per machine.
+
 By hand, from a scratch directory, never this checkout: `cd "$(mktemp -d)" &&
-bash ~/dotfiles/<suite> [case ids]`. Most bash suites take case ids.
+bash ~/dotfiles/<test-*.sh> [case ids]` (`zsh` or `python3` for the others).
+Most bash suites take case ids.
 
 ## A suite's header is its entry
 
-A suite is a tracked file named `*.test.zsh`, `test-*.sh`, `test_*.py` or
-`test-*.py`, or a mod's `tests/*.test.ts(x)`. `scripts/test.sh` finds it by
-name, so no list of suites is kept anywhere. Its first comment lines say what
-it guards and what should run it:
+`scripts/test.sh` finds a suite by its file name, so no list of suites is
+kept anywhere. Its first comment lines say what it guards and what should run
+it:
 
 ```bash
 # Rex shell command reports: working, done or error with status, one line Rex keeps.
 # covers: zsh/.config/zsh/rex.zsh
 ```
 
-`covers:` takes shell patterns against repo-relative paths, `*` crossing `/`;
-the suite's own file always runs it. List what the suite really exercises,
-including config it loads whole (`nvim/.config/nvim/*`), and nothing it never
-reads. The runner refuses a suite without a `covers:` line, and a change to
-`scripts/test.sh` or the `Makefile` runs every suite. Read the suite for its
-cases; this doc does not list them.
-
-The runner starts the longest suites first by their last recorded time
-(`~/.local/state/dotfiles-test/times`), runs each in a new session with no
-controlling terminal, kills a suite and its process group after 300 seconds,
-and lets one run at a time per machine: a second waits, because suites that
-guard live state see each other's side effects. A failed run's directory is
-kept for a day.
+`covers:` lists what the suite really exercises, including config it loads
+whole (`nvim/.config/nvim/*`), and nothing it never reads: a path left out
+lets a change that breaks the suite skip it. Read the suite for its cases;
+this doc does not list them.
 
 ## What earns a test
 
@@ -54,7 +46,7 @@ So there are no cases for:
 - an old implementation, name or flag being absent;
 - edges nobody hits, except a safety bypass;
 - wording, colours or layout that no program or model parses;
-- legacy tools: Ghostty (docs/rex.md);
+- Ghostty, which is legacy (`docs/rex.md`);
 - an external binary's own behaviour. That belongs in the binary's repo;
   this repo's suites test only its wiring.
 

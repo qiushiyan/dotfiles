@@ -31,11 +31,9 @@ The loop is split so that staleness cannot misroute a session:
   prints a quoted `cd` command. Everything else is a straight exec of
   `~/.local/bin/brief`.
 
-The shared worktree boundary is `gwt` on PATH (source: `~/dev/gwt`).
-It owns configured paths, branch resolution, and worktree creation for
-`brief start`, sessions and the `/wt` mod (`docs/claude-mods.md`), and it is the one removal engine
-behind `brief closeout`'s cleanup commands and the clean-worktrees
-skill (`docs/worktrees.md`). `make -C ~/dev/gwt install` installs it in `~/.local/bin`.
+`gwt`, the shared worktree boundary, creates the worktree `brief start`
+places and removes it for `brief closeout`'s cleanup commands
+(`docs/worktrees.md`).
 
 ## The next session's first prompt
 

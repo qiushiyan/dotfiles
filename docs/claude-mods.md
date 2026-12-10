@@ -100,8 +100,10 @@ its dir; a refusal prints the reason on the first line.
 
 What a headless run cannot show is checked in an interactive session on its
 own tmux server, driven with `send-keys` and `capture-pane`
-(`tmux -L <name> -f /dev/null`): a band or pane as drawn, a toast, and `/cd`,
-which a `claude -p` session does not have.
+(`env -u REX_BLOCK -u REX_SERVER -u TERM_PROGRAM tmux -L <name> -f /dev/null`,
+so the session's hooks and statusline cannot reach the Rex pane it started
+from): a band or pane as drawn, a toast, and `/cd`, which a `claude -p`
+session does not have.
 
 ## quota
 

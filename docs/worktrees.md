@@ -8,12 +8,9 @@ verdicts, removal and its recovery refs.
 
 ## gwt owns placement; callers add only their interface
 
-`gwt` owns branch resolution, worktree creation, ignored-file seeding,
-listing, the trunk, every merged verdict, and removal. Worktrees land at
-`~/dev/.worktrees/<repo>/<branch>`, `<repo>` being the main checkout's
-basename. The binary prints only the new path on stdout, sends diagnostics to
-stderr and never changes the caller's directory; its `--help` owns its
-contract.
+Worktrees land at `~/dev/.worktrees/<repo>/<branch>`, `<repo>` being the main
+checkout's basename. The binary never changes the caller's directory; its
+`--help` owns its contract.
 
 ```text
 resolution, creation, seeding        → gwt binary
@@ -59,9 +56,5 @@ copy-on-write checkouts make a gwt-made worktree cheaper than Claude Code's.
 
 ## Verification
 
-```text
-placement, verdicts, removal: make -C ~/dev/gwt check
-the zsh wrapper:              zsh/.config/zsh/tests/gwt.test.zsh
-```
-
-Rebuild the binary with `make -C ~/dev/gwt install`.
+`make -C ~/dev/gwt check` tests placement, verdicts and removal;
+`make -C ~/dev/gwt install` rebuilds the binary.
