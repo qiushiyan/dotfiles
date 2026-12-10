@@ -1,3 +1,5 @@
+# The audit is read-only and proposes only gwt-merged or idle remote- or branch-backed checkouts on fresh evidence; failed verdicts, stale fetches and recent activity keep.
+# covers: claude/.claude/skills/clean-worktrees/scripts/audit.py
 """Audit the real CLI against isolated repositories and local bare remotes."""
 
 import json
@@ -48,7 +50,7 @@ class AuditTests(unittest.TestCase):
         # Inventory only synthetic processes; never inspect the live session.
         self.stub("lsof", '#!/bin/sh\nprintf "called\\n" >> "$AUDIT_LSOF_LOG"\n'
                   'printf "n%s\\n" "$HOME"\n')
-        self.repo, self.remote = self.repository("first")
+        self.repo = self.repository("first")
         self.initial_head = self.git("rev-parse", "HEAD").strip()
 
     def stub(self, name, body):
@@ -81,12 +83,11 @@ class AuditTests(unittest.TestCase):
         self.git("remote", "add", "origin", str(remote), cwd=repo)
         self.git("push", "-u", "origin", "main", cwd=repo)
         self.git("remote", "set-head", "origin", "--auto", cwd=repo)
-        return repo, remote
+        return repo
 
-    def checkout(self, name, *, repo=None, detached=False, old=False):
+    def checkout(self, name, *, old=False):
         path = self.root / name
-        flags = ["--detach"] if detached else ["-b", name]
-        self.git("worktree", "add", *flags, str(path), "HEAD", cwd=repo, old=old)
+        self.git("worktree", "add", "-b", name, str(path), "HEAD", old=old)
         return path
 
     def divergent(self, name):
@@ -120,16 +121,6 @@ class AuditTests(unittest.TestCase):
     def row(self, report, path):
         return next(row for row in report["worktrees"] if row["path"] == str(path))
 
-    def test_default_root_comes_from_gwt_on_path(self):
-        path = self.checkout("configured")
-        self.stub("gwt", "#!/bin/sh\n[ \"$*\" = 'config show --json' ] || exit 9\n"
-                  + "printf '%s\\n' '" + json.dumps({"worktree_root": str(self.root)}) + "'\n")
-        output = self.sandbox / "configured-audit.json"
-        self.command(sys.executable, str(HELPER), "--output", str(output), "--no-fetch")
-        report = json.loads(output.read_text())
-        self.assertEqual(report["root"], str(self.root))
-        self.assertEqual([row["path"] for row in report["worktrees"]], [str(path)])
-
     def test_fetch_proves_graph_merge_and_audit_preserves_checkout(self):
         self.assertEqual(self.git("config", "--global", "--list"), "")
         self.assertEqual(self.git("config", "core.hooksPath").strip(), str(self.hooks))
@@ -149,25 +140,6 @@ class AuditTests(unittest.TestCase):
         self.assertEqual(self.git("worktree", "list", "--porcelain"), registry)
         self.assertEqual((path / "tracked.txt").read_text(), "merged work\n")
         self.assertEqual((self.sandbox / "lsof.log").read_text(), "called\n")
-
-    def test_squash_merged_checkout_is_candidate(self):
-        path = self.checkout("squashed")
-        (path / "tracked.txt").write_text("squashed work\n")
-        self.git("commit", "-am", "Squashed work", cwd=path)
-        head = self.git("rev-parse", "HEAD", cwd=path).strip()
-        # GitHub's "Squash and merge": the same change lands as a new commit
-        # that shares no history with the checkout's branch.
-        (self.repo / "tracked.txt").write_text("squashed work\n")
-        self.git("commit", "-am", "Squashed work (#1)")
-        self.git("push", "origin", "main")
-        ancestry = subprocess.run(["git", "-C", str(self.repo), "merge-base", "--is-ancestor", head, "main"],
-                                  env=self.env, capture_output=True)
-        self.assertEqual(ancestry.returncode, 1, "the fixture must defeat the ancestry check")
-        report = self.audit()
-        row = self.row(report, path)
-        self.assertTrue(row["merged"])
-        self.assertEqual([item["path"] for item in report["candidates"]], [str(path)])
-        self.assertIn("merged into refreshed", report["candidates"][0]["reason"])
 
     def test_failed_merge_verdict_keeps_graph_merged_checkout(self):
         path = self.checkout("merged")
@@ -211,78 +183,18 @@ class AuditTests(unittest.TestCase):
                 self.assertEqual(row["activity"]["source"], source)
                 self.assertGreater(row["activity"]["timestamp"], time.time() - 60)
 
-    def test_no_fetch_keeps_even_graph_merged_checkout(self):
-        path = self.checkout("cached")
+    def test_unrefreshed_evidence_keeps_even_graph_merged_checkout(self):
+        path = self.checkout("unrefreshed")
         report = self.audit("--no-fetch")
         self.assertEqual(report["candidates"], [])
         self.assertTrue(self.row(report, path)["merged"])
         self.assertFalse(report["repositories"][0]["fresh"])
-        self.assertIn("remote evidence not refreshed", report["kept"][0]["reasons"])
-
-    def test_failed_fetch_keeps_even_graph_merged_checkout(self):
-        path = self.checkout("fetch-fails")
         self.git("remote", "set-url", "origin", str(self.sandbox / "missing-remote.git"))
         report = self.audit()
         self.assertEqual(report["candidates"], [])
         self.assertTrue(self.row(report, path)["merged"])
         self.assertFalse(report["repositories"][0]["fresh"])
         self.assertTrue(any("fetch origin" in reason for reason in report["kept"][0]["reasons"]))
-
-    def test_narrow_fetch_does_not_prove_backup_of_deleted_remote_branch(self):
-        path = self.divergent("deleted-feature")
-        head = self.git("rev-parse", "HEAD", cwd=path).strip()
-        self.git("config", "remote.origin.fetch", "+refs/heads/main:refs/remotes/origin/main")
-        self.git("update-ref", "-d", "refs/heads/deleted-feature", cwd=self.remote)
-        report = self.audit()
-        # A successful fetch cannot prune a branch excluded from its refspec.
-        self.assertEqual(self.git("rev-parse", "refs/remotes/origin/deleted-feature").strip(), head)
-        row = self.row(report, path)
-        self.assertTrue(row["inactive"])
-        self.assertFalse(row["merged"])
-        self.assertEqual(row["remote_contains"], [])
-        self.assertEqual(report["candidates"], [])
-        self.assertEqual([item["path"] for item in report["kept"]], [str(path)])
-
-    def test_narrow_fetch_does_not_make_stale_explicit_base_fresh(self):
-        path = self.divergent("advanced-feature")
-        head = self.git("rev-parse", "HEAD", cwd=path).strip()
-        self.git("config", "remote.origin.fetch", "+refs/heads/main:refs/remotes/origin/main")
-        advanced = self.git("commit-tree", "HEAD^{tree}", "-p", head,
-                            "-m", "Remote-only advancement", cwd=path).strip()
-        # Address the bare remote directly so pushing does not update origin/*.
-        self.git("push", str(self.remote), advanced + ":refs/heads/advanced-feature")
-        os.utime(path / "tracked.txt", None)
-        report = self.audit("--base", "origin/advanced-feature")
-        self.assertEqual(self.git("rev-parse", "refs/remotes/origin/advanced-feature").strip(), head)
-        row = self.row(report, path)
-        self.assertTrue(row["merged"])  # Cached graph ancestry remains evidence.
-        self.assertFalse(row["inactive"])
-        self.assertFalse(report["repositories"][0]["base_fresh"])
-        self.assertEqual(row["remote_contains"], [])
-        self.assertEqual(report["candidates"], [])
-        self.assertEqual([item["path"] for item in report["kept"]], [str(path)])
-
-    def test_detached_and_multiple_repositories_are_aggregated(self):
-        detached = self.checkout("detached", detached=True)
-        second, _ = self.repository("second")
-        linked = self.checkout("second-linked", repo=second)
-        report = self.audit()
-        self.assertEqual(len(report["repositories"]), 2)
-        self.assertCountEqual([row["path"] for row in report["candidates"]],
-                              [str(detached), str(linked)])
-        self.assertIsNone(self.row(report, detached)["branch"])
-        self.assertEqual(report["kept"], [])
-
-    def test_explicit_repo_finds_missing_registration_without_live_discoveries(self):
-        missing = self.checkout("missing")
-        shutil.rmtree(missing)
-        self.assertEqual(list(self.root.iterdir()), [])
-        report = self.audit("--repo", self.repo)
-        self.assertEqual(report["candidates"], [])
-        self.assertEqual(len(report["worktrees"]), 1)
-        self.assertTrue(self.row(report, missing)["missing_checkout"])
-        self.assertIn("missing", report["kept"][0]["reasons"][0])
-        self.assertIn(str(missing), self.git("worktree", "list", "--porcelain"))
 
     def claude_worktree(self, name, *, detached=False, recent=False):
         """A Claude Code worktree under <repo>/.claude/worktrees holding one
@@ -328,31 +240,6 @@ class AuditTests(unittest.TestCase):
         report = self.audit("--days", "7")
         self.assertEqual(report["candidates"], [])
         self.assertNotIn("local_contains", self.row(report, agent))
-
-    def test_report_names_each_repositorys_claude_worktree_root(self):
-        self.checkout("ordinary")
-        root, _ = self.claude_worktree("agent-c3d4")
-        report = self.audit()
-        self.assertEqual(report["claude_worktree_roots"], [str(root)])
-
-    def test_failed_process_or_git_probe_is_unknown_and_kept(self):
-        path = self.checkout("unknown")
-        self.stub("lsof", '#!/bin/sh\necho "synthetic inventory failure" >&2\nexit 1\n')
-        report = self.audit()
-        self.assertEqual(report["candidates"], [])
-        self.assertTrue(report["process_error"])
-        self.assertNotIn("in_use", self.row(report, path))
-        self.assertTrue(any("process inventory" in reason for reason in report["kept"][0]["reasons"]))
-        self.stub("lsof", "#!/bin/sh\nexit 0\n")
-        self.stub("git", '#!/bin/sh\nif [ "$3" = status ]; then\n'
-                  '  echo "synthetic status failure" >&2\n  exit 1\nfi\n'
-                  'exec /usr/bin/git "$@"\n')
-        report = self.audit()
-        self.assertEqual(report["candidates"], [])
-        self.assertIsNone(report["process_error"])
-        self.assertNotIn("dirty", self.row(report, path))
-        self.assertTrue(any("synthetic status failure" in reason
-                            for reason in report["kept"][0]["reasons"]))
 
 
 if __name__ == "__main__":

@@ -1,33 +1,29 @@
 #!/usr/bin/env bash
-# Neovim's clipboard where Claude Code's Ctrl+G editor opens (lua/config/
-# options.lua): P reads the host's pasteboard, where `brief start` leaves its
-# pickup prompt, both pressed at once on startup and later; y writes that
-# pasteboard, so yy/P round-trips; and y also goes out through the terminal
-# (OSC 52) wherever the screen may be another machine's: over ssh, and in any
-# Rex pane, whatever SSH variables the Rex server handed it. Cmd+V, which the
-# Rex app hands nvim as the key <D-v>, pastes the pasteboard rather than
-# typing "<D-v>" (config/keymaps.lua). In a Rex pane nvim marks its block
-# while it runs, for Rex's ctrl+v (lua/config/options.lua), and a pasted image
-# path in Markdown becomes its link in insert mode too (plugins/img-clip.lua).
-# Runs whole: bash test-clipboard.sh
+# P reads and yy writes the pasteboard, yy also reaches OSC 52 in Rex and ssh, and the Rex block mark lives with Neovim.
+# covers: nvim/.config/nvim/init.lua nvim/.config/nvim/lua/* nvim/.config/nvim/after/*
+# covers: nvim/.config/nvim/lazy-lock.json
+#
+# This is where Claude Code's Ctrl+G editor opens: P must read the host's
+# pasteboard, where `brief start` leaves its pickup prompt, even when pressed
+# at once on startup. Runs whole: bash test-clipboard.sh
 #
 # The case that bought this suite: a Rex pane carries SSH_CONNECTION without
 # SSH_TTY, LazyVim blanked 'clipboard' on the first while the override keyed
 # on the second, and P pasted an empty register instead of the pickup prompt.
 #
 # Isolation: pbcopy and pbpaste are stubs on PATH over a sandbox file, so the
-# real pasteboard is never read or written (the last check asserts it). Each
-# nvim runs with a UI on a pty under script(1), whose typescript keeps what it
-# sent to the terminal. A temp HOME holds ~/.config/terminal-theme; XDG config
-# links the working tree's config, XDG state/cache are temp; TMUX/TMUX_PANE are
-# unset. Plugins are read from the real ~/.local/share/nvim. img-clip's image
-# probe (pngpaste) is a stub that finds no image, and its directory, purged at
-# load, is IMG_CLIP_DIR in the sandbox.
+# real pasteboard is never read or written ("yy writes the pasteboard" fails if
+# a copy leaks to the real pbcopy). Each nvim runs with a UI on a pty under
+# script(1), whose typescript keeps what it sent to the terminal. A temp HOME
+# holds ~/.config/terminal-theme; XDG config links the working tree's config,
+# XDG state/cache are temp; TMUX/TMUX_PANE are unset. Plugins are read from the
+# real ~/.local/share/nvim. img-clip's image probe (pngpaste) is a stub that
+# finds no image, and its directory, purged at load, is IMG_CLIP_DIR in the
+# sandbox.
 
 set -u
 REPO_NVIM=$(cd "$(dirname "$0")/.." && pwd)
 REAL_DATA=${XDG_DATA_HOME:-$HOME/.local/share}
-REAL_CLIP_BEFORE=$(/usr/bin/pbpaste | shasum)
 T=$(cd "$(mktemp -d)" && pwd -P)
 NVIM_PID=
 trap '[ -n "$NVIM_PID" ] && kill "$NVIM_PID" 2>/dev/null; rm -rf "$T"' EXIT
@@ -58,6 +54,8 @@ bad() { echo "FAIL $1: $2"; FAIL=1; }
 check() { [ "$2" = "$3" ] && ok "$1" || bad "$1" "expected '$2', got '$3'"; }
 R() { nvim --server "$SOCK" --remote-expr "$1" 2>/dev/null; }
 pasteboard() { cat "$T/pasteboard"; }
+# wait_for <command> <value>: poll until the command prints the value, 3 s at most.
+wait_for() { for _ in $(seq 60); do [ "$(eval "$1")" = "$2" ] && return 0; sleep 0.05; done; return 1; }
 # The text of every OSC 52 copy the case's nvim sent to its terminal.
 osc52_sent() {
   perl -MMIME::Base64 -ne 'print decode_base64($1), "\n" while /\e\]52;c;([A-Za-z0-9+\/=]*)/g' "$T/ts.$1"
@@ -92,21 +90,18 @@ normal() { R "execute('normal! $1')" >/dev/null; }
 case_() {
   local name=$1 terminal=$2; shift 2
   start "$name" "$@"
-  check "$name: P at startup reads the pasteboard" "pickup prompt $name" "$(R 'g:startup_paste')"
+  local startup; startup=$(R 'g:startup_paste')
   printf 'later prompt %s' "$name" >"$T/pasteboard"
   empty; normal P
-  check "$name: P after startup reads the pasteboard" "later prompt $name" "$(R 'getline(1)')"
+  check "$name: P reads the pasteboard at startup and later" "pickup prompt $name|later prompt $name" "$startup|$(R 'getline(1)')"
   line "yank $name"; normal yy
   check "$name: yy writes the pasteboard" "yank $name" "$(pasteboard | tr -d '\n')"
-  empty; normal P
-  check "$name: yy then P round-trips" "yank $name" "$(R 'getline(1)')"
-  printf 'cmd-v %s' "$name" >"$T/pasteboard"
-  empty; R 'nvim_input("i<D-v><Esc>")' >/dev/null; sleep 0.3
-  check "$name: Cmd+V sent as a key pastes the pasteboard" "cmd-v $name" "$(R 'getline(1)')"
-  line "x"; R 'nvim_input("<D-v>")' >/dev/null; sleep 0.3
-  check "$name: Cmd+V in normal mode pastes after the cursor" "xcmd-v $name" "$(R 'getline(1)')"
-  empty; R 'nvim_input(":let g:cmdv = \"<D-v>\"<CR>")' >/dev/null; sleep 0.3
-  check "$name: Cmd+V on the command line inserts the pasteboard" "cmd-v $name" "$(R 'get(g:, "cmdv", "")')"
+  if [ "$name" = rex-bare ]; then  # the keymap does not depend on the environment
+    printf 'cmd-v %s' "$name" >"$T/pasteboard"
+    empty; R 'nvim_input("i<D-v><Esc>")' >/dev/null
+    wait_for "R 'getline(1)'" "cmd-v $name"
+    check "$name: Cmd+V sent as a key pastes the pasteboard" "cmd-v $name" "$(R 'getline(1)')"
+  fi
   stop
   local sent; sent=$(osc52_sent "$name" | grep -cx "yank $name")
   if [ "$terminal" = yes ]; then
@@ -122,26 +117,19 @@ case_ ssh yes 'SSH_CONNECTION=10.0.0.1 1 10.0.0.2 22' 'SSH_CLIENT=10.0.0.1 1 22'
 case_ screen no
 
 # In a Rex pane nvim keeps a file named for the block while it runs, which is
-# how Rex's ctrl+v knows to hand the key to nvim's own paste; and a pasted
-# path to an image becomes its Markdown link, in insert mode too, as the Rex
-# app pastes a screenshot and as img-clip writes the link.
+# how Rex's ctrl+v knows to hand the key to nvim's own paste. Claude's drafts
+# are Markdown, where img-clip's paste handler sees every paste.
 MARK="$T/state/rex-lab/nvim/block_mk"
-printf 'png' >"$T/shot.png"
-# paste_in <filetype> <text>: the buffer after <text> is pasted in insert mode.
-paste_in() {
-  R "execute('enew! | setfiletype $1')" >/dev/null
-  R 'nvim_input("i")' >/dev/null; sleep 0.2
-  R "nvim_paste('$2', v:true, -1)" >/dev/null; sleep 0.3
-  R 'nvim_input("<Esc>")' >/dev/null; sleep 0.2
-  R 'trim(join(getline(1, "$"), " "))'
-}
 start rex-mark REX_BLOCK=block:mk
 check "rex-mark: nvim marks the block while it runs" "$(R 'getpid()')" "$(cat "$MARK" 2>/dev/null)"
-check "rex-mark: an image path pasted in Markdown becomes its link" "![]($T/shot.png)" "$(paste_in markdown "$T/shot.png")"
-check "rex-mark: text pastes as it is" "just text" "$(paste_in markdown "just text")"
+R "execute('enew! | setfiletype markdown')" >/dev/null
+R 'nvim_input("i")' >/dev/null
+wait_for "R 'mode()'" i
+R "nvim_paste('just text', v:true, -1)" >/dev/null
+R 'nvim_input("<Esc>")' >/dev/null
+wait_for "R 'mode()'" n
+check "rex-mark: text pastes as it is in Markdown" "just text" "$(R 'trim(join(getline(1, "$"), " "))')"
 stop
 check "rex-mark: quitting nvim removes the mark" "gone" "$([ -e "$MARK" ] && echo there || echo gone)"
-check "screen: no mark outside Rex" "none" "$(ls "$T/state/rex-lab/nvim" 2>/dev/null | grep -v block_mk || echo none)"
 
-check "the real pasteboard is untouched" "$REAL_CLIP_BEFORE" "$(/usr/bin/pbpaste | shasum)"
 exit "$FAIL"

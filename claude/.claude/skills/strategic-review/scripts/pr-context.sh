@@ -23,10 +23,10 @@ out_dir=${2:-$(mktemp -d)}
 mkdir -p "$out_dir" || exit 1
 
 max_ci_logs=${PR_CONTEXT_MAX_CI_LOGS:-10}
-ci_log_lines=${PR_CONTEXT_CI_LOG_LINES:-80}
-ci_log_bytes=${PR_CONTEXT_CI_LOG_BYTES:-8192}
-max_thread_chars=${PR_CONTEXT_MAX_THREAD_COMMENT_CHARS:-8000}
-max_comment_chars=${PR_CONTEXT_MAX_COMMENT_CHARS:-4000}
+ci_log_lines=80
+ci_log_bytes=8192
+max_thread_chars=8000
+max_comment_chars=4000
 
 tmp_dir=$(mktemp -d)
 cleanup() { rm -rf "$tmp_dir"; }

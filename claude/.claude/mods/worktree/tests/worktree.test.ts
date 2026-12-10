@@ -1,3 +1,5 @@
+// /wt plans a branch and moves the session into gwt's new worktree; a worktree created in a turn is followed, anything else moves nothing.
+// covers: claude/.claude/mods/worktree/*
 import { describe, expect, mock, test } from 'claude-code/testing'
 
 import { createdText, parsePlan, typed } from '../hooks/plan'

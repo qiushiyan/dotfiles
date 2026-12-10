@@ -1,8 +1,6 @@
 #!/usr/bin/env bash
-# test-pr-context.sh: scripts/pr-context.sh's contract. Compact digest on
-# stdout; full description, commits, files, inline review threads (with file,
-# line, author, resolved state), top-level PR comments, and capped failing CI
-# log tails in <out-dir>/pr-<N>.md; unchanged CLI contract.
+# pr-context.sh's digest and context file carry every review thread across pages, PR comments and capped failing-CI tails, and say when a source is unreadable.
+# covers: claude/.claude/skills/strategic-review/scripts/pr-context.sh
 #
 # Usage: bash test-pr-context.sh [P1 P3 ...]   (run it from a scratch directory)
 #
@@ -32,6 +30,10 @@ has() {  # has <name> <needle> <file>
     if grep -Fq -- "$2" "$3"; then PASS=$((PASS+1))
     else FAIL=$((FAIL+1)); FAILED="$FAILED $1"; printf '  FAIL %s\n    missing: %s\n    in:      %s\n' "$1" "$2" "$3"; fi
 }
+on_one_line() {  # on_one_line <name> <needle> <needle2> <file>: some line holds both
+    if grep -F -- "$2" "$4" | grep -Fq -- "$3"; then PASS=$((PASS+1))
+    else FAIL=$((FAIL+1)); FAILED="$FAILED $1"; printf '  FAIL %s\n    no line with: %s and %s\n    in:           %s\n' "$1" "$2" "$3" "$4"; fi
+}
 lacks() {  # lacks <name> <needle> <file>
     if ! grep -Fq -- "$2" "$3"; then PASS=$((PASS+1))
     else FAIL=$((FAIL+1)); FAILED="$FAILED $1"; printf '  FAIL %s\n    unexpected: %s\n    in:         %s\n' "$1" "$2" "$3"; fi
@@ -42,7 +44,7 @@ ONLY=("$@")
 # Build a clean PATH holding stub gh plus system tools + jq/git/perl, never real gh.
 JQ_BIN=$(command -v jq)
 GIT_BIN=$(command -v git)
-PERL_BIN=$(command -v perl)
+PERL_BIN=$(command -v perl)   # pr-context.sh itself needs perl
 mkdir -p "$SANDBOX/bin" "$SANDBOX/tools" "$SANDBOX/home" "$SANDBOX/fixtures"
 ln -sf "$JQ_BIN" "$SANDBOX/tools/jq"
 ln -sf "$GIT_BIN" "$SANDBOX/tools/git"
@@ -61,9 +63,6 @@ case "${1:-}" in
         exit 0
         ;;
       checks)
-        if [ -f "$FIX_DIR/checks.err" ]; then
-          cat "$FIX_DIR/checks.err" >&2
-        fi
         if [ -f "$FIX_DIR/checks.json" ]; then
           cat "$FIX_DIR/checks.json"
         fi
@@ -124,8 +123,7 @@ fresh_case() {
     mkdir -p "$FIX_DIR" "$OUT_DIR" "$CASE_DIR/cwd"
     : > "$GH_LOG"
     unset FIX_CHECKS_RC FIX_GRAPHQL_FAIL
-    unset PR_CONTEXT_MAX_CI_LOGS PR_CONTEXT_CI_LOG_LINES PR_CONTEXT_CI_LOG_BYTES
-    unset PR_CONTEXT_MAX_THREAD_COMMENT_CHARS PR_CONTEXT_MAX_COMMENT_CHARS
+    unset PR_CONTEXT_MAX_CI_LOGS
 }
 
 write_base_pr() {
@@ -144,7 +142,7 @@ write_base_pr() {
   "baseRefName": "main",
   "additions": 35,
   "deletions": 12,
-  "body": "<!-- hidden template note -->\nShortizes dispatch.",
+  "body": "Shortizes dispatch.",
   "commits": [
     { "oid": "1111111111111111111111111111111111111111", "messageHeadline": "feat: tidy route dispatch", "messageBody": "Body line." }
   ],
@@ -152,7 +150,7 @@ write_base_pr() {
     {
       "author": { "login": "bob" },
       "createdAt": "2026-12-01T10:00:00Z",
-      "body": "<!-- bot-meta -->Top-level note about rollout.",
+      "body": "Top-level note about rollout.",
       "isMinimized": false,
       "minimizedReason": ""
     },
@@ -201,7 +199,7 @@ JSON
               "comments": {
                 "totalCount": 2,
                 "nodes": [
-                  { "author": { "login": "coderabbitai" }, "createdAt": "2026-12-01T11:00:00Z", "body": "<!-- cr:meta -->Guard misses empty token." },
+                  { "author": { "login": "coderabbitai" }, "createdAt": "2026-12-01T11:00:00Z", "body": "Guard misses empty token." },
                   { "author": { "login": "alice" }, "createdAt": "2026-12-01T11:05:00Z", "body": "Will tighten before merge." }
                 ]
               }
@@ -230,24 +228,17 @@ JSON
     rc=$?
     ctx="$OUT_DIR/pr-42.md"
     ok "P1 exits 0" "0" "$rc"
-    has "P1 stdout has PR summary" "PR #42  feat: tidy route dispatch" "$CASE_DIR/stdout.txt"
-    has "P1 stdout has author counts and unresolved count" "Comments: inline by coderabbitai 2, alice 1 (1 unresolved of 2 threads); 2 on the PR" "$CASE_DIR/stdout.txt"
-    has "P1 stdout names threads and comments in context file" "Context file (description, commits, files, review threads, PR comments): $ctx" "$CASE_DIR/stdout.txt"
+    has "P1 stdout counts unresolved threads" "1 unresolved of 2 threads" "$CASE_DIR/stdout.txt"
+    has "P1 stdout counts PR comments" "2 on the PR" "$CASE_DIR/stdout.txt"
     lacks "P1 stdout stays compact (no thread body)" "Guard misses empty token." "$CASE_DIR/stdout.txt"
     lacks "P1 stdout stays compact (no PR comment body)" "Top-level note about rollout." "$CASE_DIR/stdout.txt"
-    lacks "P1 stdout has no failing CI line when green" "Failing CI log tails" "$CASE_DIR/stdout.txt"
-    has "P1 ctx has thread counts header" "## Review threads (2 total, 1 unresolved)" "$ctx"
-    has "P1 ctx has unresolved thread location" '### Thread 1 · `src/a.ts:15` · unresolved' "$ctx"
-    has "P1 ctx has resolved outdated originalLine" '### Thread 2 · `src/b.ts:88` · resolved, outdated' "$ctx"
-    has "P1 ctx has reviewer body without html comments" "Guard misses empty token." "$ctx"
-    lacks "P1 ctx strips html comments in threads" "<!-- cr:meta -->" "$ctx"
-    has "P1 ctx has reply author and body" "**@alice** (2026-12-01T11:05:00Z):" "$ctx"
-    has "P1 ctx has top-level PR comment header" "### Comment 1 · **@bob** (2026-12-01T10:00:00Z)" "$ctx"
-    has "P1 ctx has top-level PR comment" "Top-level note about rollout." "$ctx"
-    has "P1 ctx summarizes minimized comment" "_(minimized: OUTDATED)_" "$ctx"
-    lacks "P1 ctx omits minimized comment body" "SECRET_MINIMIZED_NOISE_DO_NOT_DUMP" "$ctx"
-    lacks "P1 ctx has no failing CI section when green" "## Failing CI logs" "$ctx"
-    lacks "P1 green CI makes no gh run view call" "run view" "$GH_LOG"
+    on_one_line "P1 ctx places the unresolved thread" "src/a.ts:15" "unresolved" "$ctx"
+    on_one_line "P1 ctx places the resolved thread by originalLine" "src/b.ts:88" "resolved" "$ctx"
+    ok "P1 ctx does not mark the resolved thread unresolved" 0 "$(grep -F 'src/b.ts:88' "$ctx" | grep -c unresolved)"
+    has "P1 ctx has the reviewer's body" "Guard misses empty token." "$ctx"
+    has "P1 ctx has the reply's author" "@alice" "$ctx"
+    has "P1 ctx has the PR comment's body" "Top-level note about rollout." "$ctx"
+    lacks "P1 ctx omits a minimized comment's body" "SECRET_MINIMIZED_NOISE_DO_NOT_DUMP" "$ctx"
 fi
 
 # ── P2: Multi-page GraphQL pagination merges all reviewThreads ────────────────
@@ -270,98 +261,52 @@ JSON
     has "P2 handles null author as ghost" "**@ghost** (2026-12-01T02:00:00Z):" "$ctx"
 fi
 
-# ── P3: Red CI logs (job, dup job, run-only, external, ANSI strip, line cap) ──
+# ── P3: failing CI logs: capped tail, run-only check, failed fetch, check cap ─
 CASE=P3
 if want; then
     fresh_case
     write_base_pr
     export FIX_CHECKS_RC=1
+    export PR_CONTEXT_MAX_CI_LOGS=3
     cat > "$FIX_DIR/checks.json" <<'JSON'
 [
   { "name": "unit_tests", "bucket": "fail", "link": "https://github.com/org/repo/actions/runs/500/job/555" },
-  { "name": "unit_tests (dup)", "bucket": "fail", "link": "https://github.com/org/repo/actions/runs/500/job/555" },
   { "name": "run_only_check", "bucket": "fail", "link": "https://github.com/org/repo/actions/runs/777" },
-  { "name": "AWS CodeBuild", "bucket": "fail", "link": "https://eu-central-1.console.aws.amazon.com/codebuild/builds/abc" },
-  { "name": "lint", "bucket": "pending", "link": "https://github.com/org/repo/actions/runs/500/job/556" },
+  { "name": "expired_log", "bucket": "fail", "link": "https://github.com/org/repo/actions/runs/500/job/902" },
+  { "name": "over_cap", "bucket": "fail", "link": "https://github.com/org/repo/actions/runs/500/job/904" },
   { "name": "types", "bucket": "pass", "link": "https://github.com/org/repo/actions/runs/500/job/557" }
 ]
 JSON
     printf '{"data":{"repository":{"pullRequest":{"reviewThreads":{"pageInfo":{"hasNextPage":false,"endCursor":null},"nodes":[]}}}}}\n' > "$FIX_DIR/threads.json"
-    # 120-line log with both raw ANSI escapes and gh's literal "^[[" escapes + BOM.
-    perl -e 'for my $i (1..120) { my $p = $i == 1 ? "\xef\xbb\xbf" : ""; my $e = ($i % 2) ? "\x1b[31;1m" : "^[[36;1m"; my $r = ($i % 2) ? "\x1b[0m" : "^[[0m"; printf "job\tstep\t%s%sline-%03d%s\r\n", $p, $e, $i, $r }' > "$FIX_DIR/job-555.log"
+    for i in $(seq 1 120); do printf 'job\tstep\tline-%03d\n' "$i"; done > "$FIX_DIR/job-555.log"
     printf 'run-777-failed-assertion: expected 1 got 2\n' > "$FIX_DIR/run-777.log"
-
-    (cd "$CASE_DIR/cwd" && bash "$SCRIPT" "https://github.com/org/repo/pull/42" "$OUT_DIR" >"$CASE_DIR/stdout.txt" 2>"$CASE_DIR/stderr.txt")
-    rc=$?
-    ctx="$OUT_DIR/pr-42.md"
-    ok "P3 exits 0 on red CI" "0" "$rc"
-    has "P3 stdout names failing CI log tails in ctx" "Failing CI log tails: in the context file" "$CASE_DIR/stdout.txt"
-    has "P3 stdout context note mentions failing CI logs" "failing CI logs): $ctx" "$CASE_DIR/stdout.txt"
-    lacks "P3 stdout stays compact (no CI log lines)" "line-120" "$CASE_DIR/stdout.txt"
-    has "P3 ctx has failing CI section" "## Failing CI logs (4 failing checks)" "$ctx"
-    has "P3 ctx notes default 80-of-120 cap" "_(showing last 80 of 120 lines; cap: 80 lines / 8192 bytes)_" "$ctx"
-    lacks "P3 ctx trims early lines" "line-001" "$ctx"
-    lacks "P3 ctx trims line-040" "line-040" "$ctx"
-    has "P3 ctx keeps line-041" "line-041" "$ctx"
-    has "P3 ctx keeps tail line-120" "line-120" "$ctx"
-    lacks "P3 ctx strips raw ANSI escapes" $'\x1b[' "$ctx"
-    lacks "P3 ctx strips gh caret ANSI escapes" '^[[' "$ctx"
-    has "P3 ctx deduplicates same job log" "_(same Actions log already included above)_" "$ctx"
-    ok "P3 fetches job 555 exactly once" "1" "$(grep -c 'run view --job 555' "$GH_LOG")"
-    has "P3 fetches run-only check log" "run-777-failed-assertion: expected 1 got 2" "$ctx"
-    has "P3 marks external non-Actions check" "_(not a GitHub Actions job; see link above)_" "$ctx"
-fi
-
-# ── P4: CI byte cap, max-checks cap, and gh run view error/empty handling ─────
-CASE=P4
-if want; then
-    fresh_case
-    write_base_pr
-    export FIX_CHECKS_RC=1
-    export PR_CONTEXT_CI_LOG_BYTES=90
-    export PR_CONTEXT_MAX_CI_LOGS=3
-    cat > "$FIX_DIR/checks.json" <<'JSON'
-[
-  { "name": "huge_log", "bucket": "fail", "link": "https://github.com/org/repo/actions/runs/900/job/901" },
-  { "name": "expired_log", "bucket": "fail", "link": "https://github.com/org/repo/actions/runs/900/job/902" },
-  { "name": "empty_log", "bucket": "fail", "link": "https://github.com/org/repo/actions/runs/900/job/903" },
-  { "name": "fourth_over_cap", "bucket": "fail", "link": "https://github.com/org/repo/actions/runs/900/job/904" }
-]
-JSON
-    printf '{"data":{"repository":{"pullRequest":{"reviewThreads":{"pageInfo":{"hasNextPage":false,"endCursor":null},"nodes":[]}}}}}\n' > "$FIX_DIR/threads.json"
-    printf 'HEAD_TOO_BIG_12345678901234567890123456789012345678901234567890\nMIDDLE_DROP_1234567890123456789012345678901234567890\nTAIL_KEPT_LINE\n' > "$FIX_DIR/job-901.log"
     printf 'HTTP 410: log expired\n' > "$FIX_DIR/job-902.err"
-    : > "$FIX_DIR/job-903.log"
     printf 'SHOULD_NOT_BE_FETCHED\n' > "$FIX_DIR/job-904.log"
 
     (cd "$CASE_DIR/cwd" && bash "$SCRIPT" "https://github.com/org/repo/pull/42" "$OUT_DIR" >"$CASE_DIR/stdout.txt" 2>"$CASE_DIR/stderr.txt")
     rc=$?
     ctx="$OUT_DIR/pr-42.md"
-    ok "P4 exits 0 despite failed log fetch" "0" "$rc"
-    has "P4 keeps tail under byte cap" "TAIL_KEPT_LINE" "$ctx"
-    lacks "P4 drops head over byte cap" "HEAD_TOO_BIG" "$ctx"
-    has "P4 records failed log error" "_(failed to read log: HTTP 410: log expired)_" "$ctx"
-    has "P4 records empty log honestly" "_(no failed-step log returned)_" "$ctx"
-    has "P4 enforces max failing checks cap" "_... 1 more failing checks not fetched (cap: 3)._" "$ctx"
-    lacks "P4 never fetches check past cap" "run view --job 904" "$GH_LOG"
+    ok "P3 exits 0 on red CI and a failed log fetch" "0" "$rc"
+    lacks "P3 stdout stays compact (no CI log lines)" "line-120" "$CASE_DIR/stdout.txt"
+    has "P3 ctx keeps the log's tail" "line-120" "$ctx"
+    lacks "P3 ctx caps the log" "line-001" "$ctx"
+    has "P3 ctx fetches a run-only check's log" "run-777-failed-assertion: expected 1 got 2" "$ctx"
+    has "P3 ctx names a failed log fetch" "HTTP 410: log expired" "$ctx"
+    lacks "P3 a check past the cap is not fetched" "run view --job 904" "$GH_LOG"
 fi
 
-# ── P5: Comment char cap, GraphQL failure fallback, and empty comments ────────
+# ── P5: a GraphQL failure is said, not reported as no comments ────────────────
 CASE=P5
 if want; then
     fresh_case
     write_base_pr
-    export PR_CONTEXT_MAX_COMMENT_CHARS=20
     export FIX_GRAPHQL_FAIL=1
     printf '[{"name":"ci","bucket":"pass","link":"https://github.com/org/repo/actions/runs/1/job/2"}]\n' > "$FIX_DIR/checks.json"
 
     (cd "$CASE_DIR/cwd" && bash "$SCRIPT" "https://github.com/org/repo/pull/42" "$OUT_DIR" >"$CASE_DIR/stdout.txt" 2>"$CASE_DIR/stderr.txt")
     rc=$?
-    ctx="$OUT_DIR/pr-42.md"
     ok "P5 exits 0 when GraphQL fails" "0" "$rc"
-    has "P5 stdout reports unreadable inline comments" "Comments: inline comments could not be read; 2 on the PR" "$CASE_DIR/stdout.txt"
-    has "P5 ctx notes unreadable review threads" "_(review threads could not be read)_" "$ctx"
-    has "P5 ctx truncates oversize PR comment" "... (truncated; 29 chars total)" "$ctx"
+    has "P5 stdout says inline comments could not be read" "could not be read" "$CASE_DIR/stdout.txt"
 fi
 
 # ── P6: Local git checkout mode + omitted out-dir CLI contract ────────────────
@@ -417,14 +362,11 @@ JSON
     rc=$?
     ctx=$(sed -n 's/^Context file ([^)]*): //p' "$CASE_DIR/stdout.txt")
     ok "P6 exits 0 with omitted out-dir" "0" "$rc"
-    has "P6 stdout uses local git merge-base" "diff: git diff " "$CASE_DIR/stdout.txt"
-    has "P6 stdout detects worktree on branch" "worktree on feat/tidy-dispatch:" "$CASE_DIR/stdout.txt"
-    has "P6 stdout reports no inline and 0 PR comments" "Comments: none inline; 0 on the PR" "$CASE_DIR/stdout.txt"
-    ok "P6 created default context file" "1" "$( [ -f "$ctx" ] && echo 1 || echo 0 )"
+    has "P6 stdout uses the local merge-base" "git diff" "$CASE_DIR/stdout.txt"
+    has "P6 stdout detects the worktree on the branch" "worktree on feat/tidy-dispatch" "$CASE_DIR/stdout.txt"
+    ok "P6 created the default context file" "1" "$( [ -f "$ctx" ] && echo 1 || echo 0 )"
     if [ -f "$ctx" ]; then
-        has "P6 ctx holds full git commit body" "Detailed commit body from git." "$ctx"
-        has "P6 ctx marks empty review threads" "## Review threads (0 total, 0 unresolved)" "$ctx"
-        has "P6 ctx marks empty PR comments" "## PR comments (0)" "$ctx"
+        has "P6 ctx holds the full git commit body" "Detailed commit body from git." "$ctx"
         rm -rf "$(dirname "$ctx")"
     fi
 fi

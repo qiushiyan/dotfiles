@@ -1,3 +1,5 @@
+// Quota readings announce each threshold once per window, pace only a window that fills early, and alert with the roomiest Claude lane.
+// covers: claude/.claude/mods/quota/*
 import { describe, expect, mock, test } from 'claude-code/testing'
 
 import { alertText, pace, record, roomiest, span } from '../hooks/pace'

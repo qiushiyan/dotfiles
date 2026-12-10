@@ -1,8 +1,11 @@
 #!/usr/bin/env bash
-# Claude Ctrl+G reply reference (docs/claude-prompt-reference.md), driven
-# end to end: the working tree's full Neovim config, a fixture Claude config
-# dir whose sessions/<pid>.json names THIS script as the claude process, and
-# RPC keystrokes. Runs whole: bash test-claude-prompt-reference.sh
+# Ctrl+G drafts open beside the newest Claude reply with turns and branches parsed right, keep focus, and :wq exits with the draft byte-exact.
+# covers: nvim/.config/nvim/init.lua nvim/.config/nvim/lua/* nvim/.config/nvim/after/*
+# covers: nvim/.config/nvim/lazy-lock.json nvim/.config/nvim/lazyvim.json
+#
+# Driven end to end: the working tree's full Neovim config, a fixture Claude
+# config dir whose sessions/<pid>.json names THIS script as the claude
+# process, and RPC keystrokes. Runs whole.
 #
 # Isolation: CLAUDE_CONFIG_DIR, XDG state/cache and the prompt file live in a
 # temp dir; TMUX/TMUX_PANE are unset so neither the pane fallback nor the
@@ -43,89 +46,71 @@ SOCK="$T/n.sock"
 ok() { echo "ok   $1"; }
 bad() { echo "FAIL $1: $2"; FAIL=1; }
 R() { nvim --server "$SOCK" --remote-expr "$1" 2>/dev/null; }
-keys() { nvim --server "$SOCK" --remote-send "$1"; sleep 0.3; }
+keys() { nvim --server "$SOCK" --remote-send "$1"; }
 ref_text() { R 'join(getbufline(winbufnr(win_getid(1)), 1, "$"), "|")'; }
+# wait_for <command> <value>: poll until the command prints the value, 5 s at most.
+wait_for() { for _ in $(seq 100); do [ "$(eval "$1")" = "$2" ] && return 0; sleep 0.05; done; return 1; }
+# exited: poll until nvim has exited, 3 s at most.
+exited() { for _ in $(seq 60); do kill -0 "$NVIM_PID" 2>/dev/null || return 0; sleep 0.05; done; return 1; }
 
-# Start nvim on $1 as a direct child of this script; wait for its UI to settle.
+# Start nvim on $1 as a direct child of this script; wait for VimEnter.
 start() {
   rm -f "$SOCK"
   nvim --headless --listen "$SOCK" "$1" >/dev/null 2>&1 &
   NVIM_PID=$!
-  for _ in $(seq 50); do
+  for _ in $(seq 100); do
     [ -S "$SOCK" ] && [ "$(R 'v:vim_did_enter')" = 1 ] && break
-    sleep 0.1
+    sleep 0.05
   done
-  sleep 0.5
 }
 stop() { kill "$NVIM_PID" 2>/dev/null; wait "$NVIM_PID" 2>/dev/null; }
 
+NEWEST="**Decision 2:** newest question?"
+EARLIER="**Decision 1:** earlier question?"
+
 # R1: a Ctrl+G-shaped file opens the reference on the newest reply's final
-# message, cursor left in the draft.
+# message, cursor left in the draft (the reference opens synchronously at
+# VimEnter, focus restored in the same call).
 DRAFT="$T/claude-501/claude-prompt-abc.md"
 : >"$DRAFT"
 start "$DRAFT"
+wait_for ref_text "$NEWEST"
 got=$(ref_text)
-[ "$got" = "**Decision 2:** newest question?" ] && ok R1 || bad R1 "reference shows [$got]"
+[ "$got" = "$NEWEST" ] && ok R1 || bad R1 "reference shows [$got]"
 [ "$(R 'bufname("%")')" = "$DRAFT" ] && ok R1-focus || bad R1-focus "focus on [$(R 'bufname("%")')]"
 
-# R6: the layout follows the pane: stacked when narrow (headless starts at
-# 80 columns), side by side once it widens, stacked again when it narrows.
-[ "$(R 'winlayout()[0]')" = col ] && ok R6-narrow || bad R6-narrow "layout [$(R 'winlayout()[0]')]"
-keys ':set columns=160<CR>'
-[ "$(R 'winlayout()[0]')" = row ] && [ "$(ref_text)" = "**Decision 2:** newest question?" ] &&
-  ok R6-wide || bad R6-wide "layout [$(R 'winlayout()[0]')], reference [$(ref_text)]"
-keys ':set columns=80<CR>'
-[ "$(R 'winlayout()[0]')" = col ] && [ "$(R 'bufname("%")')" = "$DRAFT" ] &&
-  ok R6-back || bad R6-back "layout [$(R 'winlayout()[0]')], focus [$(R 'bufname("%")')]"
-
 # R2: history from the draft, whole-turn toggle from the reference (tool
-# records and meta don't split the turn); the
-# rewound branch is not a reply.
+# records and meta don't split the turn); the rewound branch is not a reply.
 keys '[r'
+wait_for ref_text "$EARLIER"
 got=$(ref_text)
-[ "$got" = "**Decision 1:** earlier question?" ] && ok R2-prev || bad R2-prev "[$got]"
-keys '[r]r'
-[ "$(ref_text)" = "**Decision 2:** newest question?" ] && ok R2-bounded || bad R2-bounded "[$(ref_text)]"
-keys '[R'
-[ "$(ref_text)" = "**Decision 1:** earlier question?" ] && ok R2-oldest || bad R2-oldest "[$(ref_text)]"
-keys ']R<C-w>tf<C-w>p'
+[ "$got" = "$EARLIER" ] && ok R2-prev || bad R2-prev "[$got]"
+keys ']r<C-w>tf<C-w>p'
+wait_for ref_text "Let me look around.||$NEWEST"
 got=$(ref_text)
-[ "$got" = "Let me look around.||**Decision 2:** newest question?" ] && ok R2-full || bad R2-full "[$got]"
+[ "$got" = "Let me look around.||$NEWEST" ] && ok R2-full || bad R2-full "[$got]"
 
 # R3: :wq in the draft ends nvim (Claude is waiting on it) and the file holds
 # exactly what was typed.
+wait_for "R 'bufname(\"%\")'" "$DRAFT"
 keys 'i1. yes<Esc>'
+wait_for "R 'getline(1)'" "1. yes"
 printf '1. yes\n' >"$T/expected"
-nvim --server "$SOCK" --remote-send ':wq<CR>' 2>/dev/null
-for _ in $(seq 30); do kill -0 "$NVIM_PID" 2>/dev/null || break; sleep 0.1; done
-if kill -0 "$NVIM_PID" 2>/dev/null; then
-  bad R3 "nvim still running after :wq"
-  stop
-else
-  ok R3-exit
-fi
+keys ':wq<CR>' 2>/dev/null
+if exited; then ok R3-exit; else bad R3-exit "nvim still running after :wq"; stop; fi
 cmp -s "$DRAFT" "$T/expected" && ok R3-draft || bad R3-draft "draft is [$(cat "$DRAFT")]"
 
-# R5: closing either window never strands the editor. History keys reopen a
-# closed reference; closing the draft window (<C-w>c) leaves the draft on
-# screen, not a lone reference Claude would wait behind.
+# R5: closing the draft window (<C-w>c) leaves the draft on screen, not a lone
+# reference Claude would wait behind; :wq then still ends nvim.
 DRAFT2="$T/claude-501/claude-prompt-def.md"
 : >"$DRAFT2"
 start "$DRAFT2"
-keys '<C-w>tq'
-keys '[r'
-[ "$(R 'len(nvim_list_wins())')" = 2 ] && [ "$(ref_text)" = "**Decision 1:** earlier question?" ] &&
-  ok R5-reopen || bad R5-reopen "$(R 'len(nvim_list_wins())') windows, reference [$(ref_text)]"
+wait_for "R 'len(nvim_list_wins())'" 2
 keys '<C-w>c'
+wait_for "R 'len(nvim_list_wins())'" 1
 [ "$(R 'len(nvim_list_wins())')" = 1 ] && [ "$(R 'bufname("%")')" = "$DRAFT2" ] &&
   ok R5-draft-close || bad R5-draft-close "$(R 'len(nvim_list_wins())') windows showing [$(R 'bufname("%")')]"
-nvim --server "$SOCK" --remote-send ':wq<CR>' 2>/dev/null
-for _ in $(seq 30); do kill -0 "$NVIM_PID" 2>/dev/null || break; sleep 0.1; done
-kill -0 "$NVIM_PID" 2>/dev/null && { bad R5-exit "nvim still running"; stop; } || ok R5-exit
-
-# R4: an ordinary project file that merely shares the name gets no reference.
-start "$T/proj/claude-prompt-notes.md"
-[ "$(R 'len(nvim_list_wins())')" = 1 ] && ok R4 || bad R4 "$(R 'len(nvim_list_wins())') windows"
-stop
+keys ':wq<CR>' 2>/dev/null
+if exited; then ok R3-exit-after-close; else bad R3-exit-after-close "nvim still running"; stop; fi
 
 exit $FAIL

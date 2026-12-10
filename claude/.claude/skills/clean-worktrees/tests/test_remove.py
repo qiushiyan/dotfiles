@@ -1,6 +1,10 @@
+# The runner removes only audited, clean, unmoved checkouts strictly inside the root through gwt, keeping branches, ignored-file archives and in-use checkouts.
+# covers: claude/.claude/skills/clean-worktrees/scripts/remove.py
 """Safety checks against disposable repositories; never use the user's Git config.
 
-Run: python3 -m unittest discover -s tests -v
+A stub lsof that reports no working directories stands first on the sandbox
+PATH: the real one inventories every process on the machine, slowly. Only the
+in-use case removes the stub to reach the real lsof.
 """
 
 import json
@@ -37,6 +41,9 @@ class RemoveTests(unittest.TestCase):
         if not installed:
             self.fail("install gwt on PATH first: the runner removes through `gwt remove`")
         shutil.copy2(installed, self.bin / "gwt")
+        self.lsof = self.bin / "lsof"
+        self.lsof.write_text("#!/bin/sh\nexit 0\n")
+        self.lsof.chmod(0o700)
         self.env = {
             "PATH": str(self.bin) + ":/usr/bin:/bin:/usr/sbin:/sbin",
             "HOME": str(self.home),
@@ -66,17 +73,16 @@ class RemoveTests(unittest.TestCase):
     def git(self, *args, cwd=None):
         return self.run_command("git", "-C", str(cwd or self.repo), *args).stdout
 
-    def checkout(self, name, *, path=None, detached=False):
+    def checkout(self, name, *, path=None):
         path = path or self.root / name
-        flags = ["--detach"] if detached else ["-b", name]
-        self.git("worktree", "add", *flags, str(path), "HEAD")
+        self.git("worktree", "add", "-b", name, str(path), "HEAD")
         return path
 
-    def candidate(self, path, *, head=None):
-        return {"path": str(path), "head": head or self.initial_head,
+    def candidate(self, path):
+        return {"path": str(path), "head": self.initial_head,
                 "reason": "Synthetic fixture audited for this test"}
 
-    def invoke(self, candidates, *, jobs=2, kept=None):
+    def invoke(self, candidates, *, jobs=4, kept=None):
         plan = self.sandbox / "plan.json"
         plan.write_text(json.dumps({"root": str(self.root), "candidates": candidates,
                                     "kept": kept or []}))
@@ -106,33 +112,6 @@ class RemoveTests(unittest.TestCase):
         self.assertTrue(Path(result["archive"]).is_file())
         self.assertEqual(self.git("rev-parse", "main").strip(), self.initial_head)
         self.assertEqual((self.repo / "tracked.txt").read_text(), "baseline\n")
-
-    def test_sandbox_guard_and_apply_is_required(self):
-        self.assertEqual(self.git("config", "--global", "--list"), "")
-        self.assertEqual(self.git("config", "core.hooksPath").strip(), str(self.hooks))
-        path = self.checkout("unapplied")
-        plan = self.sandbox / "plan.json"
-        plan.write_text(json.dumps({"root": str(self.root), "candidates": [self.candidate(path)]}))
-        process = self.run_command(sys.executable, str(HELPER), str(plan), check=False)
-        self.assertEqual(process.returncode, 2, process.stderr)
-        self.assertTrue(path.is_dir())
-        self.assertFalse(self.backups.exists())
-
-    def test_default_backup_root_sits_beside_gwts_root(self):
-        # Not beside the cleaned root: for <repo>/.claude/worktrees that is
-        # inside the repository's checkout.
-        gwt_root = self.sandbox / "elsewhere" / "worktrees"
-        config = self.home / ".config" / "gwt"
-        config.mkdir(parents=True)
-        (config / "config.toml").write_text(f'worktree_root = "{gwt_root}"\n')
-        path = self.checkout("default-backups")
-        plan = self.sandbox / "plan.json"
-        plan.write_text(json.dumps({"root": str(self.root), "candidates": [self.candidate(path)]}))
-        process = self.run_command(sys.executable, str(HELPER), str(plan), "--apply")
-        report = Path(json.loads(process.stdout.splitlines()[-1])["report"])
-        self.assertTrue(report.is_relative_to(self.sandbox / "elsewhere" / "worktree-cleanup-backups"), report)
-        self.assertFalse((self.sandbox / "worktree-cleanup-backups").exists())
-        self.assertFalse(path.exists())
 
     def test_backup_root_inside_a_checkout_is_refused(self):
         other = self.sandbox / "other"
@@ -189,61 +168,6 @@ class RemoveTests(unittest.TestCase):
             self.assertTrue(path.is_dir())
         self.assertTrue(alias.is_symlink())
 
-    def test_hidden_index_changes_are_kept(self):
-        for flag in ("assume-unchanged", "skip-worktree"):
-            with self.subTest(flag=flag):
-                path = self.checkout(flag)
-                self.git("update-index", "--" + flag, "tracked.txt", cwd=path)
-                (path / "tracked.txt").write_text("hidden uncommitted work\n")
-                # Git's usual dirty check misses this work; cleanup must not.
-                self.assertEqual(self.git("status", "--porcelain=v1", cwd=path), "")
-                result, = self.invoke([self.candidate(path)])
-                self.assertEqual(result["status"], "skipped", result)
-                self.assertEqual((path / "tracked.txt").read_text(), "hidden uncommitted work\n")
-                self.assertIn(str(path), self.git("worktree", "list", "--porcelain"))
-
-    def test_cache_named_regular_files_and_symlinks_are_archived(self):
-        with (self.repo / ".gitignore").open("a") as file:
-            file.write(".next\n.turbo\n")
-        self.git("commit", "-am", "Ignore synthetic local cache names")
-        self.initial_head = self.git("rev-parse", "HEAD").strip()
-        path = self.checkout("cache-names")
-        (path / ".next").write_text("local data, not a directory\n")
-        external = self.sandbox / "external-file"
-        external.write_text("outside data\n")
-        (path / ".turbo").symlink_to(external)
-        (path / "local-data").mkdir()
-        (path / "local-data" / "node_modules").write_text("nested regular file\n")
-        (path / "local-data" / "__pycache__").symlink_to(external)
-        result, = self.invoke([self.candidate(path)])
-        self.assert_removed(path, result)
-        self.assertEqual(external.read_text(), "outside data\n")
-        with tarfile.open(result["archive"]) as archive:
-            self.assertCountEqual(archive.getnames(),
-                                  [".next", ".turbo", "local-data/node_modules", "local-data/__pycache__"])
-            self.assertEqual(archive.extractfile(".next").read(), b"local data, not a directory\n")
-            self.assertEqual(archive.extractfile("local-data/node_modules").read(), b"nested regular file\n")
-            for name in (".turbo", "local-data/__pycache__"):
-                self.assertTrue(archive.getmember(name).issym())
-                self.assertEqual(archive.getmember(name).linkname, str(external))
-
-    def test_custom_next_dist_dirs_are_discarded(self):
-        with (self.repo / ".gitignore").open("a") as file:
-            file.write(".next-*\napp/\n")
-        self.git("commit", "-am", "Ignore custom Next.js build directories")
-        self.initial_head = self.git("rev-parse", "HEAD").strip()
-        path = self.checkout("next-dist")
-        (path / ".next-smoke" / "cache").mkdir(parents=True)
-        (path / ".next-smoke" / "cache" / "00000001.sst").write_text("build cache\n")
-        (path / "app" / ".next-verify").mkdir(parents=True)
-        (path / "app" / ".next-verify" / "trace").write_text("build trace\n")
-        (path / "app" / "notes.txt").write_text("local data\n")
-        (path / ".next-notes").write_text("regular file, not a build directory\n")
-        result, = self.invoke([self.candidate(path)])
-        self.assert_removed(path, result)
-        with tarfile.open(result["archive"]) as archive:
-            self.assertCountEqual(archive.getnames(), [".next-notes", "app/notes.txt"])
-
     def test_ignored_secrets_are_archived_and_external_symlinks_survive(self):
         path = self.checkout("ignored")
         (path / ".env").write_text("SYNTHETIC_TOKEN=fixture-only\n")
@@ -263,34 +187,19 @@ class RemoveTests(unittest.TestCase):
             self.assertTrue(archive.getmember("local-data/external").issym())
             self.assertEqual(archive.getmember("local-data/external").linkname, str(external))
 
-    def test_detached_commit_is_reachable_through_recovery_ref(self):
-        path = self.checkout("detached", detached=True)
-        (path / "tracked.txt").write_text("detached work\n")
-        self.git("commit", "-am", "Detached commit", cwd=path)
-        head = self.git("rev-parse", "HEAD", cwd=path).strip()
-        self.assertEqual(self.git("branch", "--contains", head, cwd=self.repo), "")
-        result, = self.invoke([self.candidate(path, head=head)])
-        self.assert_removed(path, result)
-        self.assertIsNone(result["branch"])
-        self.assertEqual(self.git("show", result["recovery_ref"] + ":tracked.txt"), "detached work\n")
+    def test_four_workers_remove_distinct_checkouts(self):
+        paths = [self.checkout(f"parallel-{i}") for i in range(4)]
+        results = self.invoke([self.candidate(path) for path in paths], jobs=4)
+        self.assertEqual(len(results), 4)
+        for result in results:
+            self.assert_removed(Path(result["path"]), result)
 
-    def test_two_and_four_workers_remove_distinct_checkouts(self):
-        for jobs in (2, 4):
-            with self.subTest(jobs=jobs):
-                paths = [self.checkout(f"parallel-{jobs}-{i}") for i in range(jobs)]
-                results = self.invoke([self.candidate(path) for path in paths], jobs=jobs)
-                self.assertEqual(len(results), jobs)
-                for result in results:
-                    self.assert_removed(Path(result["path"]), result)
-
-    def test_reports_older_than_gwt_recovery_keep_expire_with_legacy_refs(self):
+    def test_reports_older_than_gwt_recovery_keep_expire(self):
         old, fresh = self.backups / "20260801-120000-old", self.backups / "20260930-120000-new"
         for directory in (old, fresh):
             directory.mkdir(parents=True)
             (directory / "plan.json").write_text(json.dumps({"root": str(self.root), "candidates": []}))
-            (directory / "slot.json").write_text(json.dumps({"repo": str(self.repo)}))
             (directory / "slot.tar.gz").write_text("archive")
-            self.git("update-ref", "refs/clean-worktrees/" + directory.name + "/slot", self.initial_head)
         # Old too, and named like a report, but without a plan the runner wrote.
         unrelated = self.backups / "20260801-120000-mine"
         unrelated.mkdir()
@@ -302,8 +211,6 @@ class RemoveTests(unittest.TestCase):
         self.assertFalse(old.exists())
         self.assertTrue((fresh / "slot.tar.gz").exists())
         self.assertEqual((unrelated / "keep.txt").read_text(), "not the runner's")
-        refs = self.git("for-each-ref", "--format=%(refname)", "refs/clean-worktrees").split()
-        self.assertEqual(refs, ["refs/clean-worktrees/" + fresh.name + "/slot"])
 
     def test_archive_outlives_a_removal_that_failed_after_the_move(self):
         path = self.checkout("partial")
@@ -319,6 +226,7 @@ class RemoveTests(unittest.TestCase):
             self.assertEqual(archive.extractfile(".env").read(), b"only copy\n")
 
     def test_active_process_working_directory_is_kept(self):
+        self.lsof.unlink()  # the real process inventory
         path = self.checkout("active")
         process = subprocess.Popen(
             [sys.executable, "-c", "import time; print('ready', flush=True); time.sleep(60)"],

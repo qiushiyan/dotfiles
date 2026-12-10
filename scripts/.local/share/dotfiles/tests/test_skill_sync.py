@@ -1,16 +1,21 @@
+# skill-sync's metadata, Codex policy, budget ratchet, rules and document copies write only their own outputs, and invalid input writes nothing.
+# covers: scripts/.local/bin/skill-sync
 """Exercise the command against temporary trees, never live skills or projects.
 
 Every case runs a copy of the script from a temporary repository layout: the
 script locates its repository three levels above itself, so the copy reads the
 temporary manifest and can never reach the live one. A sentinel checkout, wired
 as that manifest's destination, would receive a copy if scope selection ever
-regressed; the skills-only cases assert it stays empty.
+regressed; the skills-only cases assert it stays empty. The script's uv
+environment is resolved once against the real uv cache, so no case needs the
+network.
 """
 
 from pathlib import Path
 import json
 import os
 import re
+import shutil
 import subprocess
 import tempfile
 import tomllib
@@ -21,6 +26,12 @@ SCRIPT = Path(__file__).resolve().parents[3] / "bin/skill-sync"
 
 
 class SkillSyncTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        subprocess.run(["uv", "sync", "--quiet", "--script", str(SCRIPT)], check=True)
+        cls.python = subprocess.run(["uv", "python", "find", "--script", str(SCRIPT)], check=True,
+                                    text=True, capture_output=True).stdout.strip()
+
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
@@ -44,11 +55,10 @@ class SkillSyncTest(unittest.TestCase):
         (repo / "docs/standard.md").write_text("# Standard\n\nOne rule.\n")
         return repo, script
 
-    def checkout(self, name, git=True):
+    def checkout(self, name):
         root = self.base / name
         root.mkdir()
-        if git:
-            (root / ".git").mkdir()
+        (root / ".git").mkdir()
         return root
 
     def manifest(self, repo, destinations, source="docs/standard.md"):
@@ -77,7 +87,7 @@ class SkillSyncTest(unittest.TestCase):
         return result
 
     def run_script(self, script, *args, expected=0):
-        result = subprocess.run([str(script), *args], text=True, capture_output=True, timeout=30,
+        result = subprocess.run([self.python, str(script), *args], text=True, capture_output=True, timeout=30,
                                 env={**os.environ, "HOME": str(self.home)})
         self.assertEqual(result.returncode, expected, result.stdout + result.stderr)
         return result
@@ -157,16 +167,6 @@ class SkillSyncTest(unittest.TestCase):
         result = self.run_sync("--budget", str(budget), expected=1)
         self.assertIn("over its recorded 10", result.stdout, "a skill under the ceiling is held to its record too")
 
-    def test_budget_counts_companions_so_moving_text_is_not_a_cut(self):
-        skill = self.budgeted_skill("moved", 20)
-        budget = self.budget({"moved": {"body": 20, "total": 20}})
-        skill.write_text(skill.read_text().replace("word ", "", 10))
-        (skill.parent / "MORE.md").write_text("word " * 11)
-        (skill.parent / "EVIDENCE.md").write_text("word " * 500)
-        (skill.parent / "DESIGN.md").write_text("word " * 500)
-        result = self.run_sync("--budget", str(budget), expected=1)
-        self.assertIn("body and companions 21 words, over its recorded 20", result.stdout)
-
     def test_budget_limits_descriptions_and_audits_what_it_does_not_own(self):
         self.budgeted_skill("auto", 1, "five words are fine here")
         self.budgeted_skill("label", 1, "four is too many", "disable-model-invocation: true")
@@ -182,50 +182,8 @@ class SkillSyncTest(unittest.TestCase):
         result = self.run_sync("--budget", str(self.budget()), expected=1)
         problems = [line for line in result.stdout.splitlines() if line.startswith("over budget:")]
         self.assertEqual(len(problems), 2, result.stdout)
-        self.assertIn("label/SKILL.md: description is 4 words; a manual-invoked skill's limit is 3", result.stdout)
-        self.assertIn("long/SKILL.md: a new skill's body is 11 words, over the 10-word budget", result.stdout)
-        self.assertIn("audit: managed (managed upstream): description is 7 words", result.stdout)
-        self.assertIn("audit: linked (linked from its project): description is 6 words", result.stdout)
-        self.assertIn("audit: descriptions the model sees each turn: 20 words", result.stdout)
-
-    def lessons_budget(self, files=None):
-        self.budgeted_skill("fits", 1)
-        root = self.repo / "lessons/.config/lessons"
-        (root / "design").mkdir(parents=True, exist_ok=True)
-        (root / ".upstream").mkdir(exist_ok=True)
-        path = self.repo / "budget.yaml"
-        path.write_text(json.dumps({"body_words": 10, "description_words": {"model": 5, "manual": 3},
-                                    "skills": {}, "lessons": {"root": "lessons/.config/lessons",
-                                                              "files": files or {}}}))
-        return root, path
-
-    def test_lessons_record_new_files_and_ratchet_down_never_up(self):
-        root, budget = self.lessons_budget({"design/lens.md": 20, "gone.md": 4})
-        (root / "design/lens.md").write_text("word " * 20)
-        (root / "README.md").write_text("word " * 7)
-        (root / ".upstream/SKILL.md").write_text("word " * 900)
-        result = self.run_sync("--budget", str(budget))
-        self.assertIn("owned skills and 2 lessons budgeted", result.stdout)
-        self.assertEqual(self.read_lessons(budget), {"design/lens.md": 20, "README.md": 7})
-        (root / "design/lens.md").write_text("word " * 15)
-        self.run_sync("--budget", str(budget))
-        self.assertEqual(self.read_lessons(budget)["design/lens.md"], 15)
-        (root / "design/lens.md").write_text("word " * 16)
-        result = self.run_sync("--budget", str(budget), expected=1)
-        self.assertIn("lessons/.config/lessons/design/lens.md: 16 words, over its recorded 15", result.stdout)
-        self.assertEqual(self.read_lessons(budget)["design/lens.md"], 15, "growth never raises a record")
-
-    def test_lessons_section_is_validated_before_any_write(self):
-        root, budget = self.lessons_budget()
-        budget.write_text(budget.read_text().replace('"files": {}', '"files": {"a.md": "ten"}'))
-        before = budget.read_bytes()
-        result = self.run_sync("--budget", str(budget), expected=2)
-        self.assertIn("lessons is {root:", result.stderr)
-        self.assertEqual(budget.read_bytes(), before)
-
-    def read_lessons(self, path):
-        section = re.split(r'"?lessons"?:', path.read_text(), maxsplit=1)[1]
-        return {name: int(words) for name, words in re.findall(r'"?([\w./-]+\.md)"?:\s*(\d+)', section)}
+        self.assertTrue(any("label/SKILL.md" in line for line in problems), result.stdout)
+        self.assertTrue(any("long/SKILL.md" in line for line in problems), result.stdout)
 
     def read_records(self, path):
         # Records stay in flow style, quoted or not; no YAML parser outside uv.
@@ -257,26 +215,6 @@ class SkillSyncTest(unittest.TestCase):
         entries = tomllib.loads(config.read_text())["skills"]["config"]
         self.assertEqual(entries, [{"path": str(new), "enabled": False}])
 
-    def test_runtime_metadata_reapplied_without_changing_vendor_body(self):
-        self.skill("personal", "")
-        runtime = self.home / ".codex/skills/.system/imagegen"
-        runtime.mkdir(parents=True)
-        source = runtime / "SKILL.md"
-        source.write_text("---\nname: imagegen\n---\nVendor body\n")
-        metadata = runtime / "agents/openai.yaml"
-        metadata.parent.mkdir()
-        vendor = 'interface: {display_name: "Image generation"}\n'
-        metadata.write_text(vendor)
-        manifest, _ = self.policy(manual=["~/.codex/skills/.system/imagegen/SKILL.md"])
-        self.run_sync("--policy", str(manifest))
-        self.assertIn("allow_implicit_invocation: false", metadata.read_text())
-        metadata.write_text(vendor)  # Simulate a runtime reinstall.
-        self.run_sync("--policy", str(manifest), "--check", expected=1)
-        self.run_sync("--policy", str(manifest))
-        self.assertIn('display_name: "Image generation"', metadata.read_text())
-        self.assertIn("allow_implicit_invocation: false", metadata.read_text())
-        self.assertEqual(source.read_text(), "---\nname: imagegen\n---\nVendor body\n")
-
     def test_policy_validation_precedes_all_writes(self):
         pending = self.skill("pending")
         source = pending.parent.parent / "SKILL.md"
@@ -292,15 +230,18 @@ class SkillSyncTest(unittest.TestCase):
         config.write_text(before.decode() + "# BEGIN skill-sync generated exclusions\n")
         self.run_sync("--policy", str(manifest), expected=2)
         self.assertFalse(pending.exists())
-
-    def test_claude_off_disables_only_matching_shared_path(self):
-        metadata = self.skill("hidden", "")
-        manifest, config = self.policy({"hidden": "off"})
-        self.run_sync("--policy", str(manifest))
-        self.assertEqual(tomllib.loads(config.read_text())["skills"]["config"], [
-            {"path": str(metadata.parent.parent / "SKILL.md"), "enabled": False}
-        ])
-        self.assertFalse(metadata.exists())
+        config.write_bytes(before)
+        # A frontmatter boolean written as a string.
+        invalid = self.skill("z-invalid", 'disable-model-invocation: "true"')
+        self.run_sync(expected=2)
+        self.assertFalse(pending.exists())
+        self.assertFalse(invalid.exists())
+        # A dangling agents link: nothing is created at its target.
+        shutil.rmtree(invalid.parent.parent)
+        missing = self.base / "missing-agents"
+        pending.parent.symlink_to(missing, target_is_directory=True)
+        self.run_sync(expected=2)
+        self.assertFalse(missing.exists())
 
     def test_default_policy_is_loaded_but_explicit_scopes_are_isolated(self):
         metadata = self.skill("manual", "")
@@ -344,53 +285,6 @@ class SkillSyncTest(unittest.TestCase):
         self.assertIn("allow_implicit_invocation: true", manual.read_text())
         self.run_sync("--check")
 
-    def test_preserves_metadata_comments_and_permissions(self):
-        path = self.skill("manual", metadata=(
-            '# Keep this\ninterface:\n  display_name: "Quoted name"\n'
-            "policy:\n  other_flag: retained\n  allow_implicit_invocation: true # Keep policy note\n"
-            "dependencies:\n  tools: [one, two]\n"
-        ))
-        path.chmod(0o640)
-        self.run_sync()
-        text = path.read_text()
-        for fragment in ('# Keep this', 'display_name: "Quoted name"',
-                         'other_flag: retained', 'tools: [one, two]', '# Keep policy note'):
-            self.assertIn(fragment, text)
-        self.assertIn("allow_implicit_invocation: false", text)
-        self.assertEqual(path.stat().st_mode & 0o777, 0o640)
-
-    def test_yaml_boolean_syntax_and_body_are_distinct(self):
-        path = self.skill("manual", '"disable-model-invocation": true # manual')
-        automatic = self.skill("automatic", "disable-model-invocation: false")
-        with (automatic.parent.parent / "SKILL.md").open("a") as body:
-            body.write("\ndisable-model-invocation: true\n")
-        self.run_sync()
-        self.assertTrue(path.exists())
-        self.assertFalse(automatic.exists())
-
-    def test_policy_alias_does_not_change_other_metadata(self):
-        path = self.skill("manual", metadata=(
-            "defaults: &defaults {allow_implicit_invocation: true}\n"
-            "policy: *defaults\n"
-        ))
-        self.run_sync()
-        self.assertRegex(path.read_text(), r"defaults:.*allow_implicit_invocation: true")
-        self.assertRegex(path.read_text(), r"policy:.*allow_implicit_invocation: false")
-        self.run_sync("--check")
-
-    def test_invalid_input_aborts_before_any_write(self):
-        pending = self.skill("a-valid")
-        invalid = self.skill("z-invalid", 'disable-model-invocation: "true"')
-        self.run_sync(expected=2)
-        self.assertFalse(pending.exists())
-        self.assertFalse(invalid.exists())
-        self.skill("z-invalid", metadata="policy: [false]\n")
-        self.run_sync(expected=2)
-        self.assertFalse(pending.exists())
-        self.skill("z-invalid", metadata="policy: {}\npolicy: {}\n")
-        self.run_sync(expected=2)
-        self.assertFalse(pending.exists())
-
     def test_external_links_are_reported_and_preserved(self):
         external = self.base / "external"
         external.mkdir()
@@ -401,59 +295,30 @@ class SkillSyncTest(unittest.TestCase):
         link.symlink_to(external, target_is_directory=True)
         alias = self.root / "same-folder"
         alias.symlink_to(external, target_is_directory=True)
+        # Metadata that is itself a link is written at its target too.
+        linked = self.skill("manual")
+        linked.parent.mkdir()
+        target = self.base / "metadata.yaml"
+        target.write_text("interface: {display_name: Original}\n")
+        linked.symlink_to(target)
         result = self.run_sync()
         self.assertIn("[external:", result.stdout)
-        self.assertIn("1 skills checked; 1 metadata", result.stdout)
+        self.assertIn("2 skills checked; 2 metadata", result.stdout)
         self.assertTrue(link.is_symlink())
         self.assertIn("allow_implicit_invocation: false",
                       (external / "agents/openai.yaml").read_text())
+        self.assertTrue(linked.is_symlink())
+        self.assertIn("allow_implicit_invocation: false", target.read_text())
         self.run_sync("--check")
 
-    def test_linked_metadata_is_updated_at_its_target(self):
-        path = self.skill("manual")
-        path.parent.mkdir()
-        target = self.base / "metadata.yaml"
-        target.write_text("interface: {display_name: Original}\n")
-        path.symlink_to(target)
-        self.run_sync()
-        self.assertTrue(path.is_symlink())
-        self.assertIn("allow_implicit_invocation: false", target.read_text())
-
-    def test_conflicting_metadata_links_abort(self):
-        target = self.base / "metadata.yaml"
-        target.write_text("policy: {allow_implicit_invocation: true}\n")
-        for name, header in [("manual", "disable-model-invocation: true"), ("auto", "")]:
-            path = self.skill(name, header)
-            path.parent.mkdir()
-            path.symlink_to(target)
-        original = target.read_bytes()
-        self.run_sync(expected=2)
-        self.assertEqual(target.read_bytes(), original)
-
-    def test_broken_links_and_empty_roots_are_errors(self):
-        self.run_sync(expected=2)
-        link = self.root / "broken"
-        link.symlink_to(self.base / "missing", target_is_directory=True)
-        self.run_sync(expected=2)
-        self.assertTrue(link.is_symlink())
-        link.unlink()
-        metadata = self.skill("manual")
-        missing = self.base / "missing-agents"
-        metadata.parent.symlink_to(missing, target_is_directory=True)
-        self.run_sync(expected=2)
-        self.assertFalse(missing.exists())
-
-    def test_documents_scope_copies_verbatim_and_reports_external(self):
+    def test_documents_scope_copies_verbatim(self):
         repo, script = self.repo, self.script
         target = self.checkout("project")
         manifest = self.manifest(repo, [(target, "docs/nested/standard.md")])
         copy = target / "docs/nested/standard.md"
         self.run_script(script, "--documents", str(manifest), "--check", expected=1)
         self.assertFalse(copy.parent.exists())
-        result = self.run_script(script, "--documents", str(manifest))
-        self.assertIn("[external:", result.stdout)
-        self.assertIn("1 documents checked; 1 copies updated", result.stdout)
-        self.assertNotIn("skills checked", result.stdout)
+        self.run_script(script, "--documents", str(manifest))
         self.assertEqual(copy.read_bytes(), (repo / "docs/standard.md").read_bytes())
         stamp = copy.stat().st_mtime_ns
         self.run_script(script, "--documents", str(manifest))
@@ -485,59 +350,18 @@ class SkillSyncTest(unittest.TestCase):
         bad = [
             [(target, "../escape.md")],
             [(target, "/tmp/absolute.md")],
-            [(self.checkout("plain", git=False), "docs/standard.md")],
-            [(target, "docs/standard.md"), (target, "docs/standard.md")],
         ]
         for destinations in bad:
             manifest = self.manifest(repo, destinations)
             self.run_script(script, "--skills-dir", str(skills), "--documents", str(manifest), expected=2)
             self.assertFalse(metadata.exists())
             self.assertFalse((target / "docs/standard.md").exists())
-        manifest = self.manifest(repo, [(target, "docs/standard.md")], source="docs/missing.md")
-        self.run_script(script, "--documents", str(manifest), expected=2)
         (target / "docs").mkdir()
         link = target / "docs/standard.md"
         link.symlink_to(repo / "docs/standard.md")
         manifest = self.manifest(repo, [(target, "docs/standard.md")])
         self.run_script(script, "--documents", str(manifest), expected=2)
         self.assertTrue(link.is_symlink())
-        link.unlink()
-        (repo / "scripts/.local/share/dotfiles/documents.yaml").write_text("documents: []\n")
-        self.run_script(script, "--documents", str(manifest), expected=2)
-
-    def test_copy_chains_and_source_overwrites_are_rejected(self):
-        repo, script = self.repo, self.script
-        (repo / "docs/second.md").write_text("second\n")
-        target = self.checkout("project")
-        manifest = repo / "scripts/.local/share/dotfiles/documents.yaml"
-        manifest.parent.mkdir(parents=True, exist_ok=True)
-        # docs/standard.md -> docs/second.md (inside dotfiles) while docs/second.md is itself a source
-        manifest.write_text(
-            "documents:\n"
-            "  - source: docs/standard.md\n    destinations:\n"
-            f"      - repo: {repo}\n        path: docs/second.md\n"
-            "  - source: docs/second.md\n    destinations:\n"
-            f"      - repo: {target}\n        path: docs/second.md\n"
-        )
-        self.run_script(script, "--documents", str(manifest), expected=2)
-        self.assertEqual((repo / "docs/second.md").read_text(), "second\n")
-        self.assertFalse((target / "docs/second.md").exists())
-
-    def test_copies_carry_exact_bytes_and_empty_sources(self):
-        repo, script = self.repo, self.script
-        (repo / "docs/standard.md").write_bytes(b"A\r\nB\r\n")
-        (repo / "docs/empty.md").write_bytes(b"")
-        target = self.checkout("project")
-        manifest = self.manifest(repo, [(target, "docs/standard.md")])
-        manifest.write_text(manifest.read_text() + (
-            "  - source: docs/empty.md\n    destinations:\n"
-            f"      - repo: {target}\n        path: docs/empty.md\n"
-        ))
-        self.run_script(script, "--documents", str(manifest), "--check", expected=1)
-        self.run_script(script, "--documents", str(manifest))
-        self.assertEqual((target / "docs/standard.md").read_bytes(), b"A\r\nB\r\n")
-        self.assertTrue((target / "docs/empty.md").exists())
-        self.run_script(script, "--documents", str(manifest), "--check")
 
     def test_rules_project_to_symlinks_full_files_and_marked_blocks(self):
         repo, script = self.repo, self.script

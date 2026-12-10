@@ -1,3 +1,5 @@
+// The prompt jump list holds only the person's prompts, filters by every word, and its keys walk, narrow and close it.
+// covers: claude/.claude/mods/jump/*
 import { describe, expect, test } from 'claude-code/testing'
 
 import { label, matching, opened, press, promptsFrom, readAttachments, refreshed, windowStart } from '../hooks/prompts'
