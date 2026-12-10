@@ -17,12 +17,10 @@
 # with duti by rex-edit-install). Can also be invoked directly from a shell.
 set -euo pipefail
 
-if [ -z "${REX_EDIT_KEEP_PATH:-}" ]; then
-  export PATH="$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:$PATH:/usr/bin:/bin:/usr/sbin:/sbin"
-fi
+export PATH="$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:$PATH:/usr/bin:/bin:/usr/sbin:/sbin"
 
-REX_APP=${REX_APP:-/Applications/Rex.app}
-GHOSTTY_APP=${GHOSTTY_APP:-/Applications/Ghostty.app}
+REX_APP=/Applications/Rex.app
+GHOSTTY_APP=/Applications/Ghostty.app
 STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/rex-lab"
 
 die() { printf 'rex-edit: %s\n' "$*" >&2; exit 1; }

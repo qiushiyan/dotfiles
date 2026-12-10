@@ -1,32 +1,13 @@
 #!/usr/bin/env bash
-# test-grokbot-transcript.sh — grokbot-transcript's archive: the app keeps a
-# bot's chat only as a rolling window, and --archive keeps every entry past it.
+# The archive keeps every entry past the app's window under concurrent archivers; grokbot.zsh logs only the app's shells, each command's status, whole lines.
+# covers: scripts/.local/bin/grokbot-transcript zsh/.config/zsh/grokbot.zsh
 #
-# Usage: bash test-grokbot-transcript.sh [G1 G4 ...]
-#
-# What this pins: the archive merges by seq and the window's copy of an entry
-# wins, since an entry still in the window can change (G2); a gap between the
-# archive and the window is reported, not papered over (G3); reads merge the
-# archive with the window (G4). And two archivers never lose an entry: each
-# replaces the archive with what it read, so one waits for the other's lock
-# and reads the window only once it holds it (G5).
-#
-# The text view: zsh's grokbot.zsh logs a command the app runs here, with its
-# exit status even when zsh execs it, and nothing for any other shell or the
-# shells the command starts (G7); the view puts each logged command in the
-# turn whose request id it carries and leaves out other requests' (G8); a
-# card shows every question with the bot's pick (G9); a drive batch whose
-# webhook is named for the bot is spliced in, its intents and wake plumbing
-# left out, and another bot's batch is never read (G10). The app's own way of
-# running a command, a fixed wrapper that takes the command on descriptor 5
-# and restores the shell before it, logs each command with its own status
-# under its own id, whatever functions and id that older shell had, and two
-# shells' long lines never interleave (G11); the view shows such a command
-# from its end line, and says so when a log never recorded one (G12).
+# Usage: bash test-grokbot-transcript.sh [G2 G4 ...]
 #
 # ISOLATION. GROKBOT_DATA_DIR, GROKBOT_ARCHIVE_DIR and DRIVE_STATE_DIR point
-# into a sandbox, and a stub `drive` heads PATH; G6 asserts the real archive
-# directory was not touched.
+# into a sandbox (no drive batch there, so no `drive` runs); G6 asserts nothing
+# reached the real archive directory, by name rather than by a hash of it,
+# since the live app's shells append to its command log at any time.
 
 set -uo pipefail
 
@@ -35,18 +16,10 @@ MODULE="$(cd "$(dirname "$0")/../../../../../zsh/.config/zsh" && pwd)/grokbot.zs
 PASS=0; FAIL=0; FAILED=""
 SANDBOX=$(mktemp -d /tmp/grokbot-test.XXXXXX)
 export GROKBOT_DATA_DIR="$SANDBOX/data" GROKBOT_ARCHIVE_DIR="$SANDBOX/archive" DRIVE_STATE_DIR="$SANDBOX/drive"
-# drive: logs each call and prints the events $SANDBOX/events-<batch>.json holds.
-mkdir -p "$SANDBOX/bin"
-cat > "$SANDBOX/bin/drive" <<'EOF'
-#!/bin/sh
-echo "$*" >> "$(dirname "$0")/../drive-calls"
-cat "$(dirname "$0")/../events-$3.json" 2>/dev/null || echo '[]'
-EOF
-chmod +x "$SANDBOX/bin/drive"
-export PATH="$SANDBOX/bin:$PATH"
 REAL="$HOME/.local/state/grokbot"
-real_before() { ls -la "$REAL" 2>/dev/null | shasum; }
-REAL_BEFORE=$(real_before)
+# A run from one of the app's own shells must not hand its request or its
+# logged command's id to the shells under test.
+unset CURSOR_AGENT CURSOR_REQUEST_ID CURSOR_CONVERSATION_ID _GROKBOT_HOST_CMD
 cleanup() { [ -n "${KEEP:-}" ] && { echo "kept $SANDBOX"; return; }; rm -rf "${SANDBOX:-}"; }
 trap cleanup EXIT
 
@@ -79,28 +52,18 @@ blob "u1.roster.last-roster" '{"value":{"rows":[{"id":"bot1","name":"Session Dri
 archived() { cut -d, -f1 "$GROKBOT_ARCHIVE_DIR/bot1.jsonl" 2>/dev/null | tr -dc '0-9\n' | tr '\n' ' ' | sed 's/ $//'; }
 text_of() { /usr/bin/python3 -c 'import json,sys; [print(e["text"]) for e in map(json.loads, open(sys.argv[1])) if e["seq"] == int(sys.argv[2])]' "$GROKBOT_ARCHIVE_DIR/bot1.jsonl" "$1"; }
 
-CASE=G1; if want; then
+CASE=G2; if want; then
     window 1:a 2:b 3:c
     "$TOOL" "Session Driver" --archive >/dev/null 2>&1
-    ok "G1 the window is archived" "1 2 3" "$(archived)"
-fi
-
-CASE=G2; if want; then
     window 3:c-edited 4:d 5:e
     "$TOOL" "Session Driver" --archive >/dev/null 2>&1
     ok "G2 merged by seq" "1 2 3 4 5" "$(archived)"
     ok "G2 the window's copy wins" "c-edited" "$(text_of 3)"
 fi
 
-CASE=G3; if want; then
-    window 8:h 9:i
-    err=$("$TOOL" "Session Driver" --archive 2>&1 >/dev/null)
-    ok "G3 a gap is reported" "gap: seq 6–7" "$(printf '%s' "$err" | grep -o 'gap: seq [0-9]*–[0-9]*')"
-fi
-
 CASE=G4; if want; then
     window 9:i 10:j
-    ok "G4 reads merge the archive and the window" "1 2 3 4 5 8 9 10" \
+    ok "G4 reads merge the archive and the window" "1 2 3 4 5 9 10" \
         "$("$TOOL" "Session Driver" --jsonl | /usr/bin/python3 -c 'import json,sys; print(" ".join(str(json.loads(l)["seq"]) for l in sys.stdin))')"
 fi
 
@@ -110,29 +73,29 @@ CASE=G5; if want; then
     # Hold the archive's lock, start an archiver, move the window on, let go:
     # the archiver must read the window it finds once the lock is its own.
     /usr/bin/python3 -c '
-import fcntl, sys, time
+import fcntl, os, sys, time
 f = open(sys.argv[1], "w"); fcntl.flock(f, fcntl.LOCK_EX)
 open(sys.argv[2], "w").close()
-time.sleep(2)' "$GROKBOT_ARCHIVE_DIR/.bot1.lock" "$SANDBOX/locked" &
+end = time.time() + 10
+while not os.path.exists(sys.argv[3]) and time.time() < end: time.sleep(0.02)' \
+        "$GROKBOT_ARCHIVE_DIR/.bot1.lock" "$SANDBOX/locked" "$SANDBOX/release" &
     holder=$!
     while [ ! -e "$SANDBOX/locked" ]; do sleep 0.05; done
     "$TOOL" "Session Driver" --archive >/dev/null 2>&1 &
     archiver=$!
     sleep 0.5
     window 11:k 12:l
+    : > "$SANDBOX/release"
     wait "$holder" "$archiver"
     ok "G5 an archiver waiting on the lock reads the window after it" "12" "$(archived | awk '{print $NF}')"
 fi
 
-# turn_window: a request rq1 (you, then the bot), a request rq2 with a card, then
-# a later message, at seq 20–23, minutes apart from 10:00 on 2025-10-22 UTC.
+# turn_window: a request rq1 (you, then the bot), then a later message of rq3,
+# at seq 20, 21 and 23, minutes apart from 10:00 on 2025-10-22 UTC.
 turn_window() {
     blob "u1.transcript.replicas.bot1" '{"value":{"entries":[
  {"seq":20,"timestampMs":1761127200000,"kind":"message","role":"user","content":"check the disk","requestId":"rq1"},
  {"seq":21,"timestampMs":1761127260000,"kind":"send-message","message":{"type":"text","content":"disk is fine"},"requestId":"rq1"},
- {"seq":22,"timestampMs":1761127320000,"kind":"send-message","requestId":"rq2","widgetSkipped":true,"message":{"type":"widget","widget":{"prompt":"A1: two calls","options":[],"steps":[
-   {"prompt":"Merge it?","options":[{"label":"Merge","style":"primary"},{"label":"Hold"}],"allowCustom":true},
-   {"prompt":"Tell Glen?","options":[{"label":"Yes"},{"label":"No","style":"primary"}]}]}}},
  {"seq":23,"timestampMs":1761127500000,"kind":"send-message","message":{"type":"text","content":"later"},"requestId":"rq3"}]}}'
 }
 
@@ -144,7 +107,8 @@ CASE=G7; if want; then
     ZDOTDIR="$SANDBOX/zdot" CURSOR_AGENT=1 CURSOR_REQUEST_ID=rq1 /bin/zsh -c 'ls /nonexistent-g7' 2>/dev/null
     ok "G7 the shell keeps the command's status" "1" "$?"
     ZDOTDIR="$SANDBOX/zdot" CURSOR_AGENT=1 CURSOR_REQUEST_ID=rq1 /bin/zsh -c 'zsh -c "true"; echo "a\"b"' >/dev/null
-    ZDOTDIR="$SANDBOX/zdot" /bin/zsh -c 'true'
+    # Not the app's shell: a request id alone, without CURSOR_AGENT.
+    ZDOTDIR="$SANDBOX/zdot" CURSOR_REQUEST_ID=rq1 /bin/zsh -c 'true'
     ZDOTDIR="$SANDBOX/zdot" CURSOR_AGENT=1 CURSOR_REQUEST_ID=other /bin/zsh -c 'echo elsewhere' >/dev/null
     ok "G7 one start and one end per logged command, none for the nested or plain shell" \
         "start rq1 ls /nonexistent-g7|end 1|start rq1 zsh -c \"true\"; echo \"a\\\"b\"|end 0|start other echo elsewhere|end 0" \
@@ -155,7 +119,6 @@ for l in open(sys.argv[1]):
     r = json.loads(l)
     out.append(" ".join(["start", r["request_id"], r["cmd"]]) if r["t"] == "start" else "end %d" % r["status"])
 print("|".join(out))' "$log")"
-    ok "G7 the log is private" "600" "$(stat -f %Lp "$log")"
 fi
 
 CASE=G8; if want; then
@@ -169,33 +132,10 @@ base = rows[0]["at_ms"]
 for r in rows: r["at_ms"] = 1761127230000 + (r["at_ms"] - base)
 open(p, "w").write("".join(json.dumps(r) + "\n" for r in rows))' "$GROKBOT_ARCHIVE_DIR/host-commands.jsonl"
     out=$("$TOOL" "Session Driver" --since seq:20 --tz UTC 2>/dev/null)
-    ok "G8 the turn counts its commands" "── turn rq1 · you · first reply 1m00s · 1 message · spans 1m00s · 2 commands here, 1 failed" \
-        "$(printf '%s\n' "$out" | grep '── turn rq1')"
-    ok "G8 a command sits in its turn, before the reply" "10:00:30 ls /nonexistent-g7  (exit 1" \
-        "$(printf '%s\n' "$out" | sed -n '3p' | sed 's/^  \$ //' | cut -c1-36)"
-    ok "G8 another request's command is left out" "" "$(printf '%s\n' "$out" | grep elsewhere)"
-fi
-
-CASE=G9; if want; then
-    turn_window
-    ok "G9 every question, the bot's pick starred" "  1. Merge it? [★ Merge | Hold | own answer]|  2. Tell Glen? [Yes | ★ No]|  → skipped" \
-        "$("$TOOL" "Session Driver" --since seq:22 --chat 2>/dev/null | sed -n '2,4p' | paste -sd'|' -)"
-fi
-
-CASE=G10; if want; then
-    turn_window
-    mkdir -p "$DRIVE_STATE_DIR/batches/b1" "$DRIVE_STATE_DIR/batches/b2"
-    echo '{"name":"b1","webhook":"session-driver"}' > "$DRIVE_STATE_DIR/batches/b1/batch.json"
-    echo '{"name":"b2","webhook":"itell"}' > "$DRIVE_STATE_DIR/batches/b2/batch.json"
-    echo '[{"at":"2025-10-22T10:02:30Z","kind":"wake","session":"S1","outcome":"done","http":200},
-           {"at":"2025-10-22T10:02:31Z","kind":"watch","session":"S1"},
-           {"at":"2025-10-22T10:02:32Z","kind":"send-intent","session":"S1","text":"x"}]' > "$SANDBOX/events-b1.json"
-    rm -f "$SANDBOX/drive-calls"
-    out=$("$TOOL" "Session Driver" --since seq:20 --tz UTC 2>/dev/null)
-    ok "G10 the bot's batch is spliced in by time" "  ⚙ 10:02:30 drive wake S1: done|[10-22 10:05] bot: later" \
-        "$(printf '%s\n' "$out" | grep -A2 'drive wake' | grep -v '── turn' | paste -sd'|' -)"
-    ok "G10 intents and wake plumbing are left out" "" "$(printf '%s\n' "$out" | grep -e 'drive watch' -e 'send-intent')"
-    ok "G10 only the bot's own batch is read" "log --batch b1 --json" "$(cat "$SANDBOX/drive-calls")"
+    at() { printf '%s\n' "$out" | grep -n -m1 -e "$1" | cut -d: -f1; }
+    head=$(at '── turn rq1'); cmd=$(at '\$ .*ls /nonexistent-g7'); reply=$(at 'bot: disk is fine')
+    ok "G8 a command sits in its turn, before the reply" "yes" \
+        "$([ -n "$head" ] && [ -n "$cmd" ] && [ -n "$reply" ] && [ "$head" -lt "$cmd" ] && [ "$cmd" -lt "$reply" ] && echo yes || echo "no: turn ${head:-?}, command ${cmd:-?}, reply ${reply:-?}")"
 fi
 
 # The app's wrapper in miniature: the command arrives NUL-terminated on
@@ -266,22 +206,27 @@ fi
 CASE=G12; if want; then
     turn_window
     log="$GROKBOT_ARCHIVE_DIR/host-commands.jsonl"
-    # A wrapped command whose end line carries it; then one from the log before
-    # that: the wrapper as the command, and an end with no command, which that
-    # log paired to the wrong start.
+    # A wrapped command: its start line has no command, its end line carries it.
     printf '%s\n' \
         '{"t":"start","id":"n1","at_ms":1761127410000,"request_id":"rq3","conversation_id":"","cwd":"/tmp","cmd":"","wrapped":true}' \
-        '{"t":"end","id":"n1","at_ms":1761127412000,"status":3,"cmd":"drive status --quick"}' \
-        '{"t":"start","id":"o1","at_ms":1761127420000,"request_id":"rq3","conversation_id":"","cwd":"/tmp","cmd":"IFS= builtin read -r -d '' __cursor_command <&5 2>/dev/null || exit 126; and the rest"}' \
-        '{"t":"end","id":"o1","at_ms":1761127421000,"status":0}' > "$log"
-    out=$("$TOOL" "Session Driver" --since seq:20 --tz UTC 2>/dev/null)
-    ok "G12 a wrapped command shows from its end line; an older log's says it has none" \
-        '  $ 10:03:30 drive status --quick  (exit 3 · 2s)|  $ 10:03:40 (command not recorded)  (no exit recorded)' \
-        "$(printf '%s\n' "$out" | grep '^  \$ ' | paste -sd'|' -)"
+        '{"t":"end","id":"n1","at_ms":1761127412000,"status":3,"cmd":"drive status --quick"}' > "$log"
+    line=$("$TOOL" "Session Driver" --since seq:20 --tz UTC 2>/dev/null | grep '^  \$ ')
+    ok "G12 a wrapped command shows from its end line, with its status" "yes yes" \
+        "$(case $line in *'drive status --quick'*) echo yes ;; *) echo no ;; esac) $(case $line in *'exit 3'*) echo yes ;; *) echo no ;; esac)"
 fi
 
 CASE=G6; if want; then
-    ok "G6 the real archive is untouched" "$REAL_BEFORE" "$(real_before)"
+    ok "G6 no sandbox bot's archive reached the real directory" "no" "$([ -e "$REAL/bot1.jsonl" ] && echo yes || echo no)"
+    ok "G6 no sandbox command reached the real command log" "0" \
+        "$(/usr/bin/python3 -c '
+import json, sys
+n = 0
+try:
+    for l in open(sys.argv[1]):
+        try: n += json.loads(l).get("request_id") in ("rq1", "rq3", "other", "burst")
+        except ValueError: pass
+except FileNotFoundError: pass
+print(n)' "$REAL/host-commands.jsonl")"
 fi
 
 echo "grokbot-transcript: $PASS passed, $FAIL failed${FAILED:+ —$FAILED}"

@@ -14,14 +14,12 @@
 #   rex-edit-install --status    verify Neovim.app and all extension defaults
 set -euo pipefail
 
-if [ -z "${REX_EDIT_KEEP_PATH:-}" ]; then
-  export PATH="$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:$PATH:/usr/bin:/bin:/usr/sbin:/sbin"
-fi
+export PATH="$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:$PATH:/usr/bin:/bin:/usr/sbin:/sbin"
 
 BUNDLE_ID=com.qiushi.neovim-open
-APP=${REX_EDIT_APP:-"$HOME/Applications/Neovim.app"}
-LAUNCHER=${REX_EDIT_LAUNCHER:-"$HOME/.local/bin/rex-edit"}
-LSREGISTER=${REX_EDIT_LSREGISTER:-/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister}
+APP="$HOME/Applications/Neovim.app"
+LAUNCHER="$HOME/.local/bin/rex-edit"
+LSREGISTER=/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister
 
 UTIS=(
   public.plain-text
@@ -119,9 +117,8 @@ final class OpenDelegate: NSObject, NSApplicationDelegate {
     private var quitWorkItem: DispatchWorkItem?
 
     override init() {
-        self.launcher = ProcessInfo.processInfo.environment["REX_EDIT_LAUNCHER"]
-            ?? FileManager.default.homeDirectoryForCurrentUser
-                .appendingPathComponent(".local/bin/rex-edit").path
+        self.launcher = FileManager.default.homeDirectoryForCurrentUser
+            .appendingPathComponent(".local/bin/rex-edit").path
         super.init()
     }
 
@@ -277,12 +274,6 @@ codesign --force --sign - "$stage" >/dev/null 2>&1 || die "codesign failed for $
 
 rm -rf "$APP"
 mv "$stage" "$APP"
-
-# Clean up any legacy RexEdit.app bundle when installing to the default path.
-if [ -z "${REX_EDIT_APP:-}" ] && [ -d "$HOME/Applications/RexEdit.app" ]; then
-  [ -x "$LSREGISTER" ] && "$LSREGISTER" -u "$HOME/Applications/RexEdit.app" >/dev/null 2>&1 || true
-  rm -rf "$HOME/Applications/RexEdit.app"
-fi
 
 if [ -x "$LSREGISTER" ]; then
   "$LSREGISTER" -f "$APP" >/dev/null 2>&1 || true

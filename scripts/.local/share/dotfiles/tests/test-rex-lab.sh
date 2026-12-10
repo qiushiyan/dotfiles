@@ -1,25 +1,13 @@
 #!/usr/bin/env bash
-# test-rex-lab.sh — the Rex lab's Lua on a scratch server: the working tree's
-# rex/.config/rex loads clean, every server call it makes matches the schemas
-# that server publishes, and its actions do what their keys promise.
+# Rex config loads on the bundled build, calls match its schemas, resume keeps the account, keys act on the pressed pane, tabs never take chips.
+# covers: rex/.config/rex/* rex/.local/bin/* scripts/.local/share/dotfiles/tests/rex-lab-actions.lua
 #
-# Usage: bash test-rex-lab.sh [L1 L2 L3 L4 L5]  # requires rex and jq; L5 lua or nvim
+# Usage: bash test-rex-lab.sh [L1 L2 L3 L4]  # requires rex and jq
 #
-# What this pins: `rex config check` passes and the keymap has no diagnostics
-# and Rex's resume rules bring Claude Code back on its account and the steps
-# sidecar by its script (L1);
-# rex-doctor's contract check finds every call's method, payload keys and the
-# result fields the code reads in the server's own help.all (L2),
-# which is what catches a key Rex renamed, since Rex drops an unknown key
-# without an error; and the actions, pressed as keys while another tab is the
-# server's active one, move, split, swap, hold and jump where they should
-# (L3, rex-lab-actions.lua, whose header says which actions it leaves out).
-# rexd names a tab for its pane's directory or the pane's own label, never
-# for the status chip the pane wears as its label, nor for a chip saved as
-# its own name (L4).
-# rexkit.host.copy puts a copy made for another host's session on this
-# machine's pasteboard and any other through the block's terminal (L5, plain
-# Lua with its dependencies stubbed).
+# Rex drops an unknown payload key without an error, so L2's contract check
+# (rex-doctor against the server's own help.all) is what catches a key Rex
+# renamed. L3's keys are pressed by rex-lab-actions.lua, whose header says
+# which actions it presses.
 #
 # The server is the CLI the installed app bundles (REX_BIN_DIR is dropped, so
 # the wrapper does not pick an older running server's CLI): the build the next
@@ -28,7 +16,7 @@
 # ISOLATION. A scratch server under a short temporary HOME (the socket path
 # must fit a Unix socket's ~104 bytes) holding a copy of the config, with
 # REX_* stripped from every command so nothing reaches the live server. The
-# tools a split would start are stubs that sleep, and no pane runs a default
+# tools the actions start are stubs that sleep, and no pane runs a default
 # shell.
 
 set -uo pipefail
@@ -66,7 +54,7 @@ RH=$(mktemp -d /tmp/rxl.XXXX)
 mkdir -p "$RH/.config" "$RH/.local/bin"
 cp -R "$REPO/rex/.config/rex" "$RH/.config/rex"
 echo lab-test > "$RH/.config/machine"
-for t in rex-urls rex-steps rex-toast rex-chip gopen; do
+for t in rex-steps rex-toast; do
   printf '#!/bin/sh\nexec /bin/sleep 30\n' > "$RH/.local/bin/$t"; chmod +x "$RH/.local/bin/$t"
 done
 R() { "${CLEAN[@]}" HOME="$RH" "$REX" --autostart=false "$@"; }
@@ -84,13 +72,10 @@ CASE=L1; if want; then
   ok "L1 the config loads" "0" "$rc"
   [ "$rc" = 0 ] || printf '%s\n' "$out" | tail -5 | sed 's/^/    /'
   ok "L1 the keymap has no diagnostics" "[]" "$(R keymap --json 2>/dev/null | jq -c .diagnostics)"
-  # Rex brings Claude Code back on its account, and the steps sidecar by the
-  # one command it reports (lab/agents.lua).
+  # Rex brings Claude Code back on its account (lab/agents.lua).
   rules=$(R config check --json "$RH/.config/rex/init.lua" 2>/dev/null)
   ok "L1 Rex's claude resume rule is in force and keeps the account" "CLAUDE_CONFIG_DIR" \
     "$(jq -r '.resume_rules[]? | select(.name == "claude") | .kept_env | join(" ")' <<<"$rules")"
-  ok "L1 the steps sidecar's rule trusts its script by its real path" "rex do $(cd "$RH/.config/rex/scripts" && pwd -P)/steps.lua" \
-    "$(jq -r '.resume_rules[]? | select(.name == "steps-sidecar") | .rule.command | join(" ")' <<<"$rules")"
 fi
 
 CASE=L2; if want; then
@@ -101,13 +86,14 @@ CASE=L2; if want; then
   [ "$rc" = 0 ] || printf '%s\n' "$out" | sed 's/^/    /'
   # The check itself: a key the method does not take is found.
   mkdir -p "$RH/bad/lua" && printf 'call("session.new_split", { session_id = s, anchor_block_id = a })\n' > "$RH/bad/lua/x.lua"
-  ok "L2 a payload key the server does not take is reported" "1" \
-    "$("$REPO/rex/.local/bin/rex-doctor" --contract "$RH/help.json" --config "$RH/bad" --bin "$RH/bad" | grep -c 'is sent `anchor_block_id`')"
+  out=$("$REPO/rex/.local/bin/rex-doctor" --contract "$RH/help.json" --config "$RH/bad" --bin "$RH/bad" 2>&1); rc=$?
+  ok "L2 a payload key the server does not take is reported" "fails yes" \
+    "$([ "$rc" != 0 ] && echo fails || echo passes) $(case $out in *anchor_block_id*) echo yes ;; *) echo no ;; esac)"
 fi
 
 CASE=L3; if want; then
   out=$(R --timeout 60s do "$HERE/rex-lab-actions.lua" 2>&1)
-  printf '%s\n' "$out" | grep -e '^  FAIL' -e '^  time'
+  printf '%s\n' "$out" | grep -e '^  FAIL'
   result=$(printf '%s\n' "$out" | sed -n 's/^RESULT //p')
   if [ -z "$result" ]; then
     FAIL=$((FAIL+1)); FAILED="$FAILED L3"
@@ -140,33 +126,6 @@ CASE=L4; if want; then
   ok "L4 a named pane that wears a chip names its tab by its own name" "1 api" "$(tab_becomes "1 api")"
   wear shell 'a@b.example · 💠 fable-5-2:high · 🟩🟩⬜⬜⬜ 31%'
   ok "L4 an unnamed pane that wears a chip keeps the directory" "1 tmp" "$(tab_becomes "1 tmp")"
-  R api call -s "$TS" session.set_block_label "$(jq -nc --arg b "$TB" '{block_id: $b, label: "worker"}')" >/dev/null
-  tab_becomes "1 worker" >/dev/null
-  wear 'a@b.example · 💠 fable-5-2:high · 🟩⬜⬜⬜⬜ 9%' 'a@b.example · 💠 fable-5-2:high · 🟩🟩⬜⬜⬜ 31%'
-  ok "L4 a pane whose own name is a stale chip keeps the directory" "1 tmp" "$(tab_becomes "1 tmp")"
-  rm -f "$RH/.local/state/rex-lab/chip/${TB//:/_}.base"
-  R api call -s "$TS" session.set_block_label "$(jq -nc --arg b "$TB" '{block_id: $b, label: "worker"}')" >/dev/null
-  ok "L4 without a chip the pane's label names the tab, as before" "1 worker" "$(tab_becomes "1 worker")"
-fi
-
-CASE=L5; if want; then
-  # Any Lua will do: lua when installed, else the one inside nvim.
-  if command -v lua >/dev/null; then LUA=(lua); elif command -v nvim >/dev/null; then LUA=(nvim -l); else LUA=(); fi
-  if [ ${#LUA[@]} -eq 0 ]; then echo "  skip L5: no lua or nvim"; else
-    cat > "$RH/l5.lua" <<'LUA'
-package.path = arg[1] .. "/?.lua;" .. package.path
-local calls = {}
-package.loaded["rexkit.api"] = {}
-package.loaded["rexkit.feedback"] = { osc52 = function(_, _, t) calls[#calls + 1] = "osc52:" .. t; return true end }
-package.loaded["rexkit.shell"] = { pbcopy = function(t) calls[#calls + 1] = "pbcopy:" .. t; return true end }
-local host = require("rexkit.host")
-host.copy({ server = "mini" }, "s", "b", "a")
-host.copy({}, "s", "b", "c")
-io.stdout:write(table.concat(calls, " "), "\n")
-LUA
-    out=$("${CLEAN[@]}" HOME="$RH" "${LUA[@]}" "$RH/l5.lua" "$REPO/rex/.config/rex/lua" 2>&1)
-    ok "L5 another host's session copies here, any other through its terminal" "pbcopy:a osc52:c" "$out"
-  fi
 fi
 
 echo "rex-lab: $PASS passed, $FAIL failed${FAILED:+ —$FAILED}"

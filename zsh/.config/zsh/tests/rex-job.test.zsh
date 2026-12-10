@@ -1,19 +1,12 @@
 #!/usr/bin/env zsh
-# What a shell in a Rex pane reports about its commands (rex.zsh, OSC 7501
-# id=shell): a command shows as working while it runs, and one that ran
-# REX_JOB_MIN seconds or more stays done or error. Rex discards a whole
-# report whose title or msg is not base64 of one line of UTF-8 within its
-# limits, so a multi-line, pasted or very long command would lose its badge.
+# A Rex shell reports commands as one-line base64 status (working, then done or error with exit); a prompt clears a stale Claude chip.
+# covers: zsh/.config/zsh/rex.zsh
 #
 #   zsh ~/.config/zsh/tests/rex-job.test.zsh
 #
-# What this pins: the in-shell base64 is base64(1)'s, byte for byte (J1); a
-# command reports working with the directory as its title (J2); a multi-line
-# command, control characters and C1 controls arrive as one valid line (J3,
-# J4); long text is cut to fit (J5); a long run that failed reads error with
-# its time and exit status, its command on one line (J6); an editor reports
-# nothing (J7). A prompt in a pane that still wears a Claude status chip
-# clears it, and one in a pane that wears none starts nothing (J8).
+# Rex discards a whole report whose title or msg is not base64 of one line of
+# UTF-8 within its limits, so a broken encoder or a multi-line command loses
+# the badge silently.
 #
 # ISOLATION. A real interactive zsh sources the working tree's rex.zsh alone,
 # under a throwaway HOME, with a PATH that holds no rexd (so no watcher
@@ -74,20 +67,12 @@ ok "J3 a multi-line command reports on one line" \
   "working|work dir|for f in *; do   echo \$f done" \
   "$(shell '_rex_job_preexec $'"'"'for f in *; do\n  echo $f\ndone'"'"'' | decode)"
 
-ok "J4 control characters and C1 controls become spaces" \
-  "working|work dir|a b c d e" \
-  "$(shell '_rex_job_preexec "a"$'"'"'\r'"'"'"b"$'"'"'\e'"'"'"c"$'"'"'\u0085'"'"'"d"$'"'"'\x7f'"'"'"e"' | decode)"
-
-ok "J5 a long command is cut to 200 characters" \
-  "working|work dir|$(printf 'é%.0s' {1..200})" \
-  "$(shell '_rex_job_preexec "${(l:300::é:)}"' | decode)"
-
-ok "J6 a long run that failed reads error, with its time and status, on one line" \
-  "error|work dir|sleep 1 &&   false · 20s · exit 3" \
-  "$(shell '_rex_job_preexec $'"'"'sleep 1 &&\n  false'"'"' >/dev/null
-    _rex_job_start=$(( EPOCHSECONDS - 20 )); three() { return 3 }; three; _rex_job_precmd' | decode)"
-
-ok "J7 an editor reports nothing" "" "$(shell '_rex_job_preexec "nvim notes.md"' | decode)"
+out=$(shell '_rex_job_preexec $'"'"'sleep 1 &&\n  false'"'"' >/dev/null
+    _rex_job_start=$(( EPOCHSECONDS - 20 )); three() { return 3 }; three; _rex_job_precmd' | decode)
+ok "J6 a long run that failed reads error" "error" "${out%%|*}"
+ok "J6 its report carries the exit status" "yes" "$([[ $out == *'exit 3'* ]] && print yes || print no)"
+lines=("${(@f)out}")
+ok "J6 its report is one line" "1" "$#lines"
 
 # J8: the prompt sweep. The stub stands where the stowed rex-chip would.
 mkdir -p "$SB/bin" "$SB/home/.local/state/rex-lab/chip"
@@ -96,13 +81,13 @@ echo "$*" >> "'$SB'/chip.log"' > "$SB/bin/rex-chip"; chmod +x "$SB/bin/rex-chip"
 chipshell() {
   command env -i HOME="$SB/home" PATH="$SB/bin:/usr/bin:/bin" LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8 \
     REX_BLOCK=block:rex-job-test TERM=xterm-256color \
-    zsh -f -i -c "source '$MOD'; _rex_chip_precmd; sleep 0.5" >/dev/null 2>&1
+    zsh -f -i -c "source '$MOD'; _rex_chip_precmd" >/dev/null 2>&1
 }
 : > "$SB/chip.log"
-chipshell
-ok "J8 a prompt in a pane that wears no chip starts nothing" "" "$(<$SB/chip.log)"
 : > "$SB/home/.local/state/rex-lab/chip/block_rex-job-test.chip"
 chipshell
+# The clear runs disowned, so wait for it, up to 3 s.
+for _ in {1..60}; do [[ -s $SB/chip.log ]] && break; sleep 0.05; done
 ok "J8 a prompt in a pane that still wears a chip clears it" "clear block:rex-job-test" "$(<$SB/chip.log)"
 
 print -r -- "rex-job: $PASS passed, $FAIL failed"

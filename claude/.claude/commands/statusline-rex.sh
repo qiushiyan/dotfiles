@@ -18,13 +18,12 @@
 #
 # A tmux client inside a Rex pane keeps the tmux border: TMUX_PANE wins.
 #
-# REX_CHIP_CMD is a test lever, not a setting, in the shape of
-# CLAUDE_CTX_REFRESH_CMD: UNSET (production) means the stowed rex-chip;
-# set-but-EMPTY publishes nothing; set to a path substitutes that.
+# REX_CHIP_CMD is a test lever, not a setting: a path to run in place of the
+# stowed rex-chip, so the chip suite drives the working tree's.
 REX_CHIP=""
-_rex_chip_cmd="${REX_CHIP_CMD-$HOME/.local/bin/rex-chip}"
+_rex_chip_cmd="${REX_CHIP_CMD:-$HOME/.local/bin/rex-chip}"
 if [ -n "${REX_BLOCK:-}" ] && [ -z "${TMUX_PANE:-}" ] && [ "${SESSION_ID:--}" != "-" ] &&
-   [ -n "$_rex_chip_cmd" ] && [ -x "$_rex_chip_cmd" ]; then
+   [ -x "$_rex_chip_cmd" ]; then
     REX_CHIP=1
     _rex_chip_dir="${XDG_STATE_HOME:-$HOME/.local/state}/rex-lab/chip"
     _rex_chip_file="$_rex_chip_dir/${REX_BLOCK//:/_}.chip"
