@@ -155,7 +155,7 @@ fi
 print -r -- "pid $$ in ${PWD/#$HOME/~} since $(strftime %H:%M:%S $EPOCHSECONDS)" >$lock.who
 
 tmp=${TMPDIR:-/tmp}; tmp=${tmp%/}
-for d in $tmp/dotfiles-test.*(N/m+1); do rm -rf -- $d; done
+for d in $tmp/dotfiles-test.*(N/mh+24); do rm -rf -- $d; done
 root=$(mktemp -d $tmp/dotfiles-test.XXXXXX) || exit 1
 t0=$EPOCHREALTIME
 n=0
