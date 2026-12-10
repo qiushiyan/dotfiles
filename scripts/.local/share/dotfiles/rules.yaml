@@ -15,6 +15,7 @@ targets:
       - context7.md
       - docs.md
       - scoping.md
+      - snippets.md
       - stops.md
       - worktrees.md
   agy:
@@ -23,6 +24,7 @@ targets:
       - context7.md
       - docs.md
       - scoping.md
+      - snippets.md
       - stops.md
       - worktrees.md
   codex:

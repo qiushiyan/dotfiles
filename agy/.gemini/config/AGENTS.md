@@ -40,6 +40,11 @@ with it, so a retired switch leaves code that reads as if it was never there;
 compatibility stays only for what users hold (stored data, a public API, a
 release in flight), and the report names what was kept.
 
+When I name a workflow snippet to follow (such as `review-verify`, `land-pr`,
+or `closeout`), run `drive snippet <key>` (pass the repo or worktree path if
+your working directory is elsewhere) to expand it (`.tabtype.local.toml` and
+`.tabtype.toml` over `~/.config/tabtype/config.toml`) and follow its output.
+
 When a turn ends on something I must decide or do, close with what waits for
 me — self-contained, with nothing after that list: for each decision, options,
 tradeoffs, and your recommendation; for an action, what to do and what it
