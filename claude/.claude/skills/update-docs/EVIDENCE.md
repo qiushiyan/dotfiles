@@ -238,3 +238,32 @@ bytes per day against 54 KB/day; share of syncs ending "no doc change";
 the E2 cases replayed against the adopted brief (expect ≥ slim's 8/10 and
 no retirement residue); an E1 rerun on a later freeze if docs are cut to
 decision records.
+
+### 2026-12-10, later — the revised sync replayed
+
+Drafted from E2 (copies in the ledger's `rev/`): `pl-loopy-handoff` § Sync
+rewritten around decisions and invariants with their guards, cutting what a
+branch made false and leaving no trace of a retired feature; the standard
+and BINDINGS stop asking for symbols; `doc-check` loses the growth gate and
+fails history wording, PR/date references and newly introduced code names on
+live docs, with `--ledger` exempting the ledgers whose entries cite their
+records. A fresh reader's ten findings were folded into draft 2 (the guard
+back in an invariant, a reason asked never inferred, the Close's
+`Doc-Change:` clause gone, the ledgers exempted). Replayed as
+`/pl-loopy-handoff sync the docs` on the five E2 PRs, 3 runs each:
+
+| arm | pass | nothing false | live words added (median) | min | $ |
+|---|---|---|---|---|---|
+| current | 3/10 | 8/10 | 304 | 6.9 | 2.18 |
+| revised (draft 1) | 7/15 | 13/15 | 258 | 5.5 | 1.87 |
+| revised (draft 2) | 6/15 | 15/15 | 266 | 5.8 | 1.78 |
+| slim brief alone | 8/10 | 10/10 | 229 | 4.1 | 1.40 |
+
+Blind ranking of every arm's diff with the real merged diffs (Opus / Neon,
+1 best): draft 2 0.61/0.61, draft 1 0.61/0.55, slimlint 0.51/0.54, real
+0.41/0.47, current 0.39/0.38, slim 0.32/0.38. The slim brief passes the
+narrow checks by writing little and ranks last where a branch settled
+decisions (the retirements, the package move); the revised skill ranks first
+there and left no narrator mention in any run. Where it still loses (#12695,
+0/3): a small fix gets a dated issue record carrying its owed read, which
+the judges read as history and mechanism.
