@@ -155,3 +155,86 @@ standard itself. Bring one back if a project without that binding regrows it.
 of update-docs runs ending "no doc change"; `Doc-Change:` trailers read by
 kind; and doc-check false positives the user had to `--allow` (more than one
 per run means the identifier rule is too eager).
+
+## 2026-12-10 — doc forms and the doc process, by controlled experiment (assessment, no text changed)
+
+Session `8bd20bdb` (mini2), at the owner's ask: test leaner doc regimes, a
+slimmer sync and comment policies on planlab's Loopy tree. One Neon consult
+reshaped the design. Ledger, scripts, cards and distilled docs:
+`~/dev/skill-evals/runs/doc-experiments-2026-12-10/`; runs `doc-forms-e1`
+(+`-neon`, `-medium`) and `doc-process-e2` beside it; cases
+`cases/doc-forms/`, `cases/doc-process/`.
+
+**The November promises, measured.** Live-doc bytes (bindings pathspecs):
+8.14 MB (11-15) → 7.16 (11-17, the trim) → 8.40 (12-10), about 54 KB/day,
+faster than before. Since 11-17, top-level design docs grew only +2.8k net
+lines; non-live specs/records/issues +58k and initiative folders +25k. The
+growth gate passed every time: 180 commits carried `Doc-Change:` trailers.
+60 hunks added since 11-17, judged by Opus and Neon: 37–39% of words
+mechanism, inventory or history (November: 72%), 30–34/60 refactor-fragile.
+Reads, 515 planlab sessions on mini2 since 11-17: non-live files 8,897,
+top-level 5,500, subfolder live docs 6,508, `documentation-standards.md`
+484. 50 random live-doc paragraphs checked against code at the freeze
+commit: 25 true, 14 uncheckable, 11 wrong (6 stale, 5 partly), most of
+the wrong ones in dated specs and records; 21 recoverable from code in
+minutes. The owner retyped "simplify / untangle / concise / short and
+clear" in 6+ of ~30 sync requests since 11-25.
+
+**E1, readers.** Planlab at `1b621a5f92` (11-25), orphan single-commit
+fixtures (no history leak). 7 tasks from Loopy PRs merged in the next
+fortnight (5 plans, 2 implementations; real opening goals where found,
+one real brief), checks written from what each PR shipped and review
+corrected. Arms: `asis` (docs/loopy 30 MB), `pruned` (non-live deleted,
+3 MB), `decisions` (pruned + each live doc distilled by Opus into a decision
+record, 1.2 MB), `map` (one 44-line code map, onboarding routes pointing at
+it, 16 KB). Opus 5.5 high, 18–19 runs per arm, judged by Opus (Neon agreed on
+18 of 20 sampled verdicts). Check-pass share, paired by task, vs `asis`
+(0.66): `decisions` +0.02 [−0.10, +0.11], `map` +0.05 [−0.03, +0.13],
+`pruned` −0.00 [−0.09, +0.06]. `decisions` 0.8 min faster
+[−1.4, −0.3]; doc files read 12.7 → 7.7 → 4.2 (map). Neon high (7 per arm):
+0.72 / 0.72 / 0.70. Opus medium (7 per arm, asis vs map): 0.60 vs 0.62. A
+doc stating the design that caused #12942's bug did not lower `asis`. One
+task (#12641, follow an existing pattern) was bimodal in every arm.
+
+**E2, writers.** Five merged PRs at their finished state, code applied and
+doc edits held back, the building session's turns and reports as
+`~/notes.md`: a small feature, two retirements, a package move with its
+spec, a fix. Arms: `/pl-loopy-handoff sync the docs` as it stood; `slim` (a
+173-word brief: decisions and invariants only, cut what the branch made
+false, no mechanism or history); `slimlint` (slim + a lint failing
+identifiers, history words, PR/date refs, entries over 90 words). Opus
+high, 2 runs each. Judge pass 3/10, 8/10, 5/8; "nothing added is false"
+8/10, 10/10, 8/8; minutes 6.9, 4.1, 5.1; agent $ 2.18, 1.40, 1.76. On the
+narrator retirement (#13113) `current` left the narrator described (13 and
+1 mentions, a banner narrating its removal); both slim arms left none. Blind
+ranking of the doc diffs with the real merged diff among them (Opus, Neon,
+two orders each; 1 best): slimlint 0.61/0.59, slim 0.54/0.49, current
+0.47/0.43, real 0.32/0.53. The lint's scope was too wide: on #12548 it made
+the agent rewrite the branch's own spec (349 → ~40 lines), and on #13082 one
+agent left a stale line rather than re-add its identifiers. Every arm
+recorded "the switch was retired" as a decision on #13082, which the
+owner's "as if there was never a flag" forbids.
+
+**E3, comments.** 60 comment blocks (≥3 lines) in Loopy source, two judges:
+why 33–35, contract 14–18, what 7–9; stale 2/60. History patterns over
+96,624 comments in Loopy-owned code, 12 sampled per pattern, judges
+agreeing: "used to" 12/12 history (178 hits), PR refs 12/12 (177),
+"formerly/previously" 10/12 (45), "is now" 8/12, dates 5–6/12, "was
+removed" 4–5/12, "no longer" 2/12. 569 comments cite `specs/`, `records/`,
+`issues/` or `research/` paths.
+
+**Reading.** On real Loopy tasks the doc tree's size did not move the
+outcome in either direction at high or medium effort, so its cost (writing
+time, rot, reads) buys little; the November trim did not hold because the
+sync adds by design and the gate accepts any reason. A slim brief wrote
+truer, leaner docs for less, and cut retirements the current sync left.
+Comments are the low-rot layer and carry the why; only history wording in
+them earns a lint. Limits: planning-heavy tasks, one checkout date, judge
+graded; long-horizon effects (re-proposing a rejected design over months)
+not measured.
+
+**Open comparisons** (run after any change this pass leads to): live-doc
+bytes per day against 54 KB/day; share of syncs ending "no doc change";
+the E2 cases replayed against the adopted brief (expect ≥ slim's 8/10 and
+no retirement residue); an E1 rerun on a later freeze if docs are cut to
+decision records.
