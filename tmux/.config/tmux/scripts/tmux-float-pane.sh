@@ -307,11 +307,6 @@ float_pane() {
 
     reconcile_borders
 
-    # Testing seam: stop with the float staged but never presented — the state a
-    # container that died on the spot would leave, which is what the recovery
-    # paths exist for and cannot otherwise be observed.
-    [ -n "${FLOAT_SKIP_CONTAINER:-}" ] && return 0
-
     open_container "$holder" "$pane" "$client"
 
     # Presentation can fail — a bad @float_border, no client to draw on — and a
@@ -542,7 +537,7 @@ clear_state() {
 # The grace window covers the gap between break-pane and the container's
 # attach, where a holder legitimately has no clients yet and an unrelated
 # client attaching could otherwise undo an in-flight float.
-FLOAT_GRACE_SECS="${FLOAT_GRACE_SECS:-5}"
+FLOAT_GRACE_SECS=5
 
 # GOTCHA: no `=` prefix on a show-option target (drop_holder, the @fl_pane read
 # below). `=name` is the exact-match form for a target-SESSION (has-session,
