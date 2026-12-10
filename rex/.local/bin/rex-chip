@@ -182,11 +182,10 @@ sync() {
     if [ ! -e "$f.base" ]; then
       session_of "$block" || return 1
       base=$(current_label "$block") || return 1
-      is_chip "$base" && base=shell
       printf '%s\n' "$base" > "$f.base"
     fi
     base=""; IFS= read -r base < "$f.base"
-    # A chip saved as the name before is_chip guarded it: repaired here.
+    # A chip is never the name under it, whether read now or saved before.
     is_chip "$base" && { base=shell; printf '%s\n' "$base" > "$f.base"; }
     compose "$base"
     last=""; [ -r "$f.label" ] && IFS= read -r last < "$f.label"

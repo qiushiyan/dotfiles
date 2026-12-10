@@ -339,10 +339,7 @@ that carry agent work). Program status starts empty.
   keeps and `CLAUDE_CONFIG_DIR`, so on the conversation's account: every
   account shares `~/.claude/projects`, and without the variable the
   conversation would resume on whatever account `~/.claude` is logged in to.
-  Only preview.27 and later keep it, and a record saved by an older server
-  carries none, so `lab/agents.lua` names the variable: a server that cannot
-  keep it leaves the whole claude rule out, and its Claude panes come back as
-  shells. This replaced the lab's own resume, by the rule this doc opens with; `rex
+  This replaced the lab's own resume, by the rule this doc opens with; `rex
   block call -b <block> program_resume_records` shows what a restart would
   run, and `rex server logs` what it did.
 - **What does not come back:** a program its person quit (Rex drops its

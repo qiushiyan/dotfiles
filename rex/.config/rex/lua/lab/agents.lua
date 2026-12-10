@@ -15,16 +15,12 @@ local define = action.group("Agents")
 -- Rex's built-in claude rule, with its flags and CLAUDE_CONFIG_DIR, so on its
 -- own account: every account shares ~/.claude/projects, and without that
 -- variable the conversation would resume on whatever account ~/.claude is
--- logged in to. The built-in rule keeps it from preview.27 on; naming it here
--- makes a server that cannot (preview.25, 26) leave the whole claude rule
--- out, so it resumes no Claude Code rather than the wrong account. A server
--- older than preview.25 has no rex.set, and calling it there leaves init.lua
--- unloaded with no key bound.
+-- logged in to (test-rex-lab.sh L1). A server older than preview.25 has no
+-- rex.set, and calling it there leaves init.lua unloaded with no key bound.
 --
 -- The steps sidecar reports `rex do <steps.lua>` when it starts
 -- (rexkit.resume), and this rule trusts that one command, word for word.
 if rex.set then
-  rex.set("resume.trust.claude.env.CLAUDE_CONFIG_DIR", "keep")
   local steps = require("rexkit.resume").script("steps.lua")
   if steps then rex.set("resume.trust.steps-sidecar", { command = { "rex", "do", steps } }) end
 end
