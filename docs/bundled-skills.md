@@ -59,10 +59,12 @@ global settings also cut what this setup never uses:
   listing (`Agent(Plan)`, with plan mode's tools denied too).
 - **Kept on purpose:** `ScheduleWakeup` is the fallback heartbeat while
   background agents run; denying it left sessions inventing their own waits
-  (`lessons/.config/lessons/agent-tooling/usage-lessons.md`). The Artifact
-  tool and Remote Control stay on, though the Artifact tool is the largest
-  definition a request carries (about 39K characters); a bare deny or
-  `enableArtifact: false` removes it. The `statusline-setup` agent stays
+  (`lessons/.config/lessons/agent-tooling/usage-lessons.md`). Artifacts and
+  Remote Control stay on. Since early December, artifacts arrive as the
+  `claude-artifacts` MCP server rather than one `Artifact` tool: seven of its
+  tools ride on every request (about 19K characters, the largest share) with
+  about 3K characters of server instructions, and the rest are deferred
+  names. `enableArtifact: false` removes the whole server. The `statusline-setup` agent stays
   because `/statusline` works by starting it: an agent type has no
   user-only mode, and denying it breaks the command. The built-in easel
   mod's chart tool stays too; `/config` turns automatic charts off.
@@ -79,25 +81,15 @@ global settings also cut what this setup never uses:
 Keep bundled skill names out of the personal skill directory: a personal copy
 shadows the native one.
 
-After a Claude Code upgrade, compare a fresh session's inventory with the
-stock one, from a scratch directory, and set new unwanted bundled names to
-`off` in the global settings:
-
-```bash
-CLAUDE_CODE_ARTIFACT=1 claude -p --output-format stream-json --verbose ok </dev/null > ours.jsonl
-CLAUDE_CODE_ARTIFACT=1 claude -p --setting-sources project --output-format stream-json --verbose ok </dev/null > stock.jsonl
-```
-
-Each file's `"subtype":"init"` line lists `tools`, `skills` and
-`slash_commands`. Those lists omit model-only skills such as artifact-design
-and include slash-only ones, so what the model sees comes from the session's
-transcript (`<session_id>.jsonl` under the account's `projects/`): its
-`skill_listing` attachment, and its `api-request-shape` record, which holds
-every tool definition and so its size. Skills that need an interactive
-workspace, such as `/ship` and `/steward`, are absent from a `-p` session's
-lists; check those in an interactive one.
-`~/.claude/cache/changelog.md` names new tools and the setting that turns
-each off. Overrides for names an upgrade stopped shipping stay: they cost
+After a Claude Code upgrade, run `/audit-claude-config` in this repository
+(`.claude/skills/audit-claude-config/`). It reads the changelog since the last
+audit, measures what a session carries against a stock one and what sessions
+on every machine used, checks keys against the docs, and proposes changes for
+the user to decide; its `LEDGER.md` keeps the last audited version and what
+the user chose to keep. Headless probes miss interactive-only tools, plugins
+and skills such as `/ship`, so the audit also sizes an interactive session's
+transcript.
+Overrides for names an upgrade stopped shipping stay: they cost
 nothing and hold if the name returns. Unlisted names default to `on`; there
 is no supported bundled-only wildcard or allowlist. The `/skills`
 menu saves overrides to project-local settings, so use the global file for

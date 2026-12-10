@@ -23,7 +23,7 @@ Credentials, OAuth tokens, and session histories stay per-machine and outside Gi
 - **Auto-compaction:** `docs/claude-autocompact.md` — window-based threshold and why the `env` block does not reach it.
 - **Ctrl+G prompt helpers:** `docs/claude-prompt-completion.md` (slash completion) and `docs/claude-prompt-reference.md` (reply reference).
 - **Statusline / Rex chip:** `docs/claude-statusline.md` — the statusline scripts and the Rex pane chip they feed.
-- **Bundled skill visibility:** `docs/bundled-skills.md` — which built-in Claude and Codex skills stay hidden.
+- **Bundled skill visibility:** `docs/bundled-skills.md` — which built-in Claude and Codex skills stay hidden; after an upgrade, `/audit-claude-config` checks the whole global configuration against the changelog, the docs and session usage.
 
 ### Other CLIs
 

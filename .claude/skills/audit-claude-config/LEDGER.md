@@ -1,0 +1,24 @@
+# Audit ledger
+
+The audit reads this first and updates it last.
+
+## Last audit
+
+2.1.336 on 2026-12-03 (mac session `4b7fd43f`).
+
+## Kept on purpose
+
+Unused or rarely used, but the user chose to keep them. Raise one again only
+when its per-request cost grew or what it depends on changed.
+
+| Item | Why | Decided |
+|---|---|---|
+| `grill-with-docs`, `improve-codebase-architecture`, `refactoring`, `show-me`, `tailwind-best-practices`, `vitest`, `test-audit`, `teach` | wanted on hand; user-invoked or manual-only, so they cost no context | 2026-12-04 |
+| `spike`, `codebase-design` | reached by file path from other skills and briefs, which obelisk does not count as a use | 2026-12-04 |
+| `socratic-tutor` | new skill, not yet in use | 2026-12-04 |
+| `add-theme` | rare by nature: runs when a theme is ported | 2026-12-04 |
+| `delegate` | the steward's implement step reads it (restored in `3178d084`) | 2026-12-04 |
+| `claude-accounts` | reference for the account launchers and the status line | 2026-12-03 |
+| easel chart tool | wanted for charts; one deferred name | 2026-12-04 |
+| `statusline-setup` agent | `/statusline` starts it; denying it breaks the command | 2026-12-04 |
+| `ScheduleWakeup`, Artifacts, Remote Control | `docs/bundled-skills.md` § Tools and claude.ai skills | standing |
