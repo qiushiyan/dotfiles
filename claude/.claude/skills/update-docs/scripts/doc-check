@@ -10,8 +10,8 @@ Run from inside the repository after staging the docs the change touched
 own argument; the default is docs/**/*.md, CLAUDE.md and AGENTS.md.
 
 Fails (exit 1) on what a reader would be misled by:
-  history    an added live-doc line that tells history ("no longer", "used
-             to", "was replaced") or cites a PR (#123) or a dated event; a
+  history    an added live-doc line that tells history ("previously",
+             "formerly", "was replaced") or cites a PR (#123) or a dated event; a
              sequence line's "merged, #N", an owed-read marker and the
              --ledger files, whose entries cite their records, are exempt
   code-name  an added live-doc line with a backticked code identifier that
@@ -26,7 +26,8 @@ Fails (exit 1) on what a reader would be misled by:
              docs still cites
 --since REF checks, and measures growth from, the merge-base with REF, so doc
 edits committed earlier on the branch count; without it, the staged edit alone.
-Prints candidates without failing: the standard's other wording checks;
+Prints candidates without failing: the standard's other wording checks,
+"no longer", "used to" and "is now" among them;
 each is a candidate to weigh, not a verdict. Growth in words is printed, never
 failed.
 
@@ -287,12 +288,15 @@ def main():
     for path, _, text in diff_lines(spec, staged, "-"):
         removed_names.setdefault(path, set()).update(t.rstrip("()") for t in TICKED.findall(text))
     ledgers = set(git("ls-files", "--", *args.ledger).split()) if args.ledger else set()
-    HISTORY = dict(CHECKS)["changelog"]
+    # Only the wordings that read as history nearly every time fail; "no longer",
+    # "used to" and "is now" also describe runtime state and stay candidates.
+    HISTORY = re.compile(r"\b(previously|formerly|was replaced|before this (change|PR|branch))\b", re.I)
     REFS = dict(CHECKS)["pr-or-date"]
     for path, n, text in added:
-        exempt = OWED_MARKER.search(text) or re.search(r"merged, #", text)
+        exempt = OWED_MARKER.search(text) or re.search(r"merged, #", text, re.I)
         for name, pattern in CHECKS:
-            if pattern.search(text) and not (path in live_set and path not in ledgers and name in ("changelog", "pr-or-date")):
+            if pattern.search(text) and not (path in live_set and path not in ledgers and not exempt
+                                             and (name == "pr-or-date" or (name == "changelog" and HISTORY.search(text)))):
                 hits.append((name, path, n, text))
         if path in live_set and path not in ledgers and not exempt and (HISTORY.search(text) or REFS.search(text)):
             m = (HISTORY.search(text) or REFS.search(text)).group(0)

@@ -51,6 +51,10 @@ check "--ledger exempts a ledger's record citations from history" '[[ $out != *"
 out=$("$SCRIPT" 2>&1); code=$?
 check "without --ledger the same citation fails" '[[ $code -eq 1 && $out == *"history: docs/ledger.md"* ]]'
 git reset -q && rm -f docs/ledger.md
+printf '\nA row no longer matches once edited; the fused top ten is used to rank.\n\n- Merged, #4321.\n' >> docs/design.md && git add -A
+out=$("$SCRIPT" 2>&1); code=$?
+check "runtime wording and a capitalised sequence line are not history" '[[ $out != *"history: docs/design.md"* ]]'
+git reset -q && git checkout -q -- docs/design.md
 printf '# Notes\n\n## Kept\n' > docs/notes.md && git add -A
 out=$("$SCRIPT" 2>&1); code=$?
 check "inbound fails when code or a skill cites a removed heading" '[[ $code -eq 1 && $out == *"inbound"*"Doomed"*"src/b.ts"* && $out == *"inbound"*".agents/skills/x/SKILL.md"* ]]'
