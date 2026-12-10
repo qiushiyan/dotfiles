@@ -40,8 +40,8 @@ brew: ## Install Homebrew packages from Brewfile
 brew-dump: ## Update Brewfile with current Homebrew packages
 	brew bundle dump --file=Brewfile --force
 
-test: ## Run every suite, in scratch directories (T="zsh rex" narrows by path)
-	@scripts/test.sh $(T)
+test: ## Run the suites the changes since origin/main reach (ALL=1 every suite; T="zsh rex" by path)
+	@scripts/test.sh $(if $(ALL),-a) $(T)
 
 list: ## List all stow packages
 	@echo $(PACKAGES)
