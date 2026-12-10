@@ -3,8 +3,10 @@
 # covers: zsh/.config/zsh/cout.zsh
 """cout.zsh's Rex wiring, with real Zsh in Rex blocks on a private Rex server.
 
-The binary is $COUT_BIN, else the installed `cout` on PATH; its own behaviour
-(parsing, indexing, limits, Rex's data stream) is tested in ~/dev/cout. One
+The binary is $COUT_BIN, else the installed `cout` on PATH; its parsing,
+indexing and limits are tested in ~/dev/cout, against a stand-in for Rex: no
+suite reads a real server's data stream, so a Rex upgrade that changes it
+shows first as a recording that breaks here. One
 server per run, under a short temporary HOME (the server's socket lives there
 and must fit a Unix socket path), so nothing reaches the live server; each
 case gets a session and shell of its own. Every rex call runs with REX_SERVER,
