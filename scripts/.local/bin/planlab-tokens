@@ -60,6 +60,8 @@ WALL_SECRET_ID=infra-dashboard-loopy-status-token
 
 usage() { sed -n '2,44p' "$0" | sed 's/^# \{0,1\}//'; }
 die() { printf 'planlab-tokens: %s\n' "$*" >&2; exit 1; }
+# ~ for $HOME. The ~ comes from a variable: bash 5.2+ expands a literal one back to $HOME, and bash 3.2 keeps a backslash before an escaped one.
+tilde() { local t="~"; printf %s "${1/#$HOME/$t}"; }
 log() { printf '%s %s\n' "$(date '+%F %T')" "$*"; }
 
 # value <file> <key>: the key's value in a KEY=value file, with an `export `
@@ -154,7 +156,7 @@ dm() {
 check() {
   local notify=$1 raw now out code body rows label exp last wall due="" n=0
   raw=$(value "$ENV_FILE" PLANLAB_BACKSTAGE_TOKEN)
-  [[ -n $raw ]] || die "no PLANLAB_BACKSTAGE_TOKEN in ${ENV_FILE/#$HOME/~}"
+  [[ -n $raw ]] || die "no PLANLAB_BACKSTAGE_TOKEN in $(tilde "$ENV_FILE")"
   split "$raw"
   now=$(date +%s)
   mkdir -p "$STATE_DIR"

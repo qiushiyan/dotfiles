@@ -24,6 +24,8 @@ MANIFEST=${TWIN_MANIFEST:-$HOME/.config/twin/twin.toml}
 START_SECONDS=60   # how long a machine may take to print its code
 
 die() { printf 'planlab-login-all: %s\n' "$1" >&2; exit 2; }
+# ~ for $HOME. The ~ comes from a variable: bash 5.2+ expands a literal one back to $HOME, and bash 3.2 keeps a backslash before an escaped one.
+tilde() { local t="~"; printf %s "${1/#$HOME/$t}"; }
 usage() { sed -n '2,20p' "$0" | sed 's/^# \{0,1\}//'; }
 
 # One "<name><TAB><ssh alias>" line per [machines.<name>] table; the alias is
@@ -52,9 +54,9 @@ while (( $# )); do
   shift
 done
 
-[[ -r $MANIFEST ]] || die "no twin manifest at ${MANIFEST/#$HOME/~}"
+[[ -r $MANIFEST ]] || die "no twin manifest at $(tilde "$MANIFEST")"
 all=$(machines_in "$MANIFEST")
-[[ -n $all ]] || die "${MANIFEST/#$HOME/~} lists no [machines.<name>]"
+[[ -n $all ]] || die "$(tilde "$MANIFEST") lists no [machines.<name>]"
 me=""
 [[ -r $HOME/.config/machine ]] && me=$(tr -d '[:space:]' < "$HOME/.config/machine")
 
@@ -63,7 +65,7 @@ names=() hosts=()
 if (( ${#wanted[@]} )); then
   for w in "${wanted[@]}"; do
     line=$(printf '%s\n' "$all" | awk -F'\t' -v w="$w" '$1 == w')
-    [[ -n $line ]] || die "$w is not a machine in ${MANIFEST/#$HOME/~} ($(printf '%s\n' "$all" | cut -f1 | paste -sd' ' -))"
+    [[ -n $line ]] || die "$w is not a machine in $(tilde "$MANIFEST") ($(printf '%s\n' "$all" | cut -f1 | paste -sd' ' -))"
     names+=("$w"); hosts+=("${line#*$'\t'}")
   done
 else
