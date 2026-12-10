@@ -1039,3 +1039,19 @@ pass's.
    the 11-28 batch). `be-ambitious`: sessions that paste it, and what follows
    its reply. A key at zero after a month while its phrase is still typed has
    the wrong wording or the wrong home.
+
+
+## 2026-12-10 — splitting `go-to-bed` into global, planlab, and itell overrides
+
+**Corpus.** Obelisk across `mini2`, `mac`, and `mini` (user bedtime turns since 2026-11-01 and all `/drive-session` cwds on `mini2`), plus drive batch event logs on `mini2` (`2026-12-07`, `2026-12-08-search`, `2026-12-09-scaling`) and `mac` (`itell-2026-10-29b/c`, `10-30`, `11-01`).
+
+**Found.**
+- All 11 recent Planlab terminal driver sessions ran from `~/dev/planlab/main`, including both live `go-to-bed` sends (`mini2:f7d62ba1` on 12-09 00:11 UTC; `mini2:d1b9d632` on 12-09 23:06 UTC); iTELL sessions run under `~/dev/itell/apps/platform` (covered by `~/dev/itell/.tabtype.local.toml`).
+- The single global `go-to-bed` snippet (115 words) mixed three projects: Planlab's `merge and release`, `demo workspace writes`, `paused releases/cutovers`, and 48-word Backstage `approvals init/add/prepare` instruction; iTELL's `iTELL production deploys`; and global overnight gates. In `2026-12-09-scaling`, the Planlab driver manually stripped `iTELL production deploys` when recording the grant.
+- Real overnight stops matched each project's own finish and gates: Planlab (`d30cd489`, `f6172ffd`, `4ed10daa`, `f7d62ba1`, `d1b9d632`) drove through merge and production release while holding customer/visual design checks (`A23`, `A25`), `next-milestone` (`A24`, M15), break-glass infra (`#13454`+`#13470`), rig spend (`A22`), and Backstage clicks; iTELL (`itell-2026-10-29c`, `10-30`, `11-01`) merged to `main` and staging with Browser Test signed-in checks while holding `release.yml` production deploys, prod DB/CMS writes (`G4`), privacy/schema calls (`A1`), UI prototype picks (`hl-1`), and unfixed failed/blocked target verification stories (plus tearing down parked lanes via `pnpm verify down`).
+
+**Changed.**
+- Global `tabtype/.config/tabtype/config.toml`: shrunk `go-to-bed` to 63 words — drives sessions `to their finish` and removes Planlab- and iTELL-only clauses.
+- Planlab `~/dev/planlab/main/.tabtype.toml` (PR #13684): added `go-to-bed` override (93 words) with `merge and release`, Planlab workspace/cutover/release-gate rules, and tightened Backstage 24h `prepare` + `/approve` batching.
+- iTELL `mac:~/dev/itell/.tabtype.local.toml`: added `go-to-bed` override (87 words) with `merge to main, staging deploy, and signed-in staging checks`, `release.yml`/prod DB & CMS/learner reply/target-story gates, and overnight `pnpm verify down`.
+- `drive-session/SKILL.md` and `docs/session-pipeline.md`: aligned `go-to-bed` phrasing (`to their finish`) and listed `go-to-bed` under shadowed global keys.

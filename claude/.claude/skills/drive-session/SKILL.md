@@ -153,8 +153,8 @@ replies, `git`, and `gh pr view`), and `--queue`/`--account` are refused.
 **Overnight grant (`go-to-bed`):** When the user sends `go-to-bed`, record
 it (`drive record grant`), clear open non-critical design asks (`drive
 record answer <ID> --took recommended --source 'go-to-bed grant'`), and
-drive those sessions through merge and release on their recommendations.
-Every other `session-pipeline.md` § Who decides gate stays intact.
+drive those sessions to their finish on their recommendations. Other § Who
+decides and project gates stay intact.
 
 **Headroom Fable refusal:** if `drive open` ends `Fable has room again on
 <account> <when>: …` or `nothing says when Fable has room again: …`, do not

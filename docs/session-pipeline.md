@@ -247,12 +247,13 @@ the user comes back to everything else done.
   release below.
 
 Before stepping away overnight, the user may explicitly send the
-`go-to-bed` snippet to lift merge holds on non-critical recommended design
-questions while keeping critical questions (above) and every other gate
-(questions without a recommendation, UI prototype picks, demo workspace
-writes, unplanned live production data mutations, paused releases/cutovers,
-iTELL production deploys, `next-milestone` picks, and out-of-reach limits)
-intact.
+`go-to-bed` snippet (shadowed by Planlab's `.tabtype.toml` and iTELL's
+`.tabtype.local.toml` for each project's finish and gates) to lift merge
+holds on non-critical recommended design questions while keeping critical
+questions (above) and every other gate (questions without a recommendation,
+UI prototype picks, demo workspace writes, unplanned live production data
+mutations, paused releases/cutovers, iTELL production deploys,
+`next-milestone` picks, and out-of-reach limits) intact.
 
 **Handled without asking**, and reported: anything reversible that reaches
 no customer, such as the test account accepting the terms of service on
@@ -330,6 +331,7 @@ a new key      → planlab's verify (the verification alone, through pl-verify),
                  (planlab: merge, release and confirm; itell: merge and follow it to staging)
 a global key   → planlab's review-verify (the verification through pl-verify),
                  planlab's and itell's consult-then-build (each one's spike rig),
+                 planlab's and itell's go-to-bed (each one's finish and overnight gates),
                  review-then-closeout (ends at a ready PR; planlab's verifies beside the review)
                  and closeout (the post-merge closeout);
                  TabType's closeout and review-then-closeout (a release)
