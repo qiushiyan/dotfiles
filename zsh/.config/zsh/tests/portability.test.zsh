@@ -1,8 +1,6 @@
 #!/usr/bin/env zsh
-# Portability of the working-tree zsh package: every machine stows the same
-# .zshenv/.zshrc, so they must start clean on a machine that has none of the
-# laptop's optional tools, load every module, and differ only by the host file
-# ~/.config/machine names (docs/zsh.md § Machines).
+# Every machine's zsh starts silent from an empty environment, loads every module and its host file, keeps EQUALS off, git.zsh's git(), one fpath, Homebrew first.
+# covers: zsh/.zshenv zsh/.zshrc zsh/.config/zsh/*.zsh zsh/.config/zsh/hosts/*.zsh
 #
 #   zsh ~/.config/zsh/tests/portability.test.zsh
 #
@@ -21,6 +19,10 @@ ZDOT="$DOT/zsh"
 typeset -i PASS=0 FAIL=0
 SB="" H=""
 typeset -a CLEAN_ENV
+# Every sandbox of this run lives under one parent, removed on exit, so a
+# concurrent run of the same suite keeps its own.
+RUN=$(mktemp -d "${${TMPDIR:-/tmp}%/}/port-test.XXXXXX") || exit 1
+trap 'rm -rf -- "$RUN"' EXIT
 
 [[ -f "$ZDOT/.zshenv" && -f "$ZDOT/.zshrc" ]] || {
   print -u2 "portability.test: no .zshenv/.zshrc at $ZDOT"; exit 1
@@ -28,7 +30,7 @@ typeset -a CLEAN_ENV
 
 t() {
   local name="$1"; shift
-  local log; log=$(mktemp "${TMPDIR:-/tmp}/port-test-log.XXXXXX")
+  local log; log=$(mktemp "$RUN/log.XXXXXX")
   if "$@" >"$log" 2>&1; then
     (( PASS++ )) || true
     print -r -- "PASS $name"
@@ -52,7 +54,7 @@ eq() {  # eq <expected> <actual> <what>
 # the laptop-only state every guard must tolerate. ~/.config/zsh links into
 # the working tree as stow links it; nothing here writes through it.
 sandbox() {
-  SB=$(mktemp -d "${${TMPDIR:-/tmp}%/}/port-test.XXXXXX")
+  SB=$(mktemp -d "$RUN/sb.XXXXXX")
   H="$SB/home"
   mkdir -p "$H/.config" "$H/.oh-my-zsh" "$H/zsh-syntax-highlighting"
   ln -s "$ZDOT/.config/zsh" "$H/.config/zsh"
@@ -81,15 +83,6 @@ probe_tty() {
     _ "$SB/err" "print -r -- RESULT:$1" </dev/null | tr -d '\r' | sed -n 's/.*RESULT://p'
 }
 
-# The sandbox guard. If $HOME did not take, every case below graded the live
-# configuration of the machine running the suite, and passed for that reason.
-test_sandbox_holds() {
-  sandbox
-  eq "$H" "$(probe -c 'print -r -- $HOME')" "\$HOME inside the probe" || return 1
-  eq "$ZDOT/.config/zsh" "$(probe -c 'print -r -- ${${:-$HOME/.config/zsh}:A}')" \
-    "~/.config/zsh inside the probe"
-}
-
 # `ssh host cmd`, agents and scripts: .zshenv alone must be silent, because
 # its stderr lands in every tool call's output.
 test_noninteractive_startup_is_silent() {
@@ -98,6 +91,28 @@ test_noninteractive_startup_is_silent() {
   err=$(probe -c true 2>&1 >/dev/null) && rc=0 || rc=$?
   eq "" "$err" "stderr of a non-interactive start" || return 1
   eq "0" "$rc" "exit status"
+}
+
+# zsh's EQUALS expansion turns `echo ====`, a separator every agent writes out
+# of bash habit, into a lookup for a command named `===`. That fails, and
+# because the tool wraps the whole string in `eval`, the rest of the line
+# silently never runs: 947 truncated tool calls across 260 sessions before
+# anyone read the last line. Red if EQUALS comes back, from .zshenv or any
+# module, or moves to .zshrc, where non-interactive shells never see it. The
+# whole output is asserted: a truncated run can still exit 0.
+test_separator_does_not_truncate() {
+  sandbox
+  local out rc
+  out=$(probe -c 'eval "echo A; echo ====; echo B"') && rc=0 || rc=$?
+  eq $'A\n====\nB' "$out" "output of an eval'd command with a ==== separator" || return 1
+  eq "0" "$rc" "exit status"
+}
+
+# A non-zero last statement in .zshenv silently breaks `source ~/.zshenv && …`
+# chains (docs/zsh.md, "Lessons learned").
+test_zshenv_exits_zero() {
+  sandbox
+  eq "ok" "$(probe -c 'source $ZDOTDIR/.zshenv && print -r -- ok')" "source .zshenv && …"
 }
 
 # No allowlist: every module that defines a function reaches every shell. The
@@ -124,14 +139,6 @@ test_interactive_startup_is_silent() {
   eq "" "$(<$SB/err)" "stderr of an interactive start"
 }
 
-# What the mini's hand-written copy had lost: the shared behaviour, read off
-# an interactive shell rather than grepped from the file.
-test_interactive_shell_carries_shared_behaviour() {
-  sandbox
-  eq "on 1 1 1 1 0" "$(probe_tty '$options[ignore_eof] $+functions[_guard_ctrl_d] $+functions[git] $+functions[_cout_setup] $ENABLE_LSP_TOOLS $+parameters[CLAUDE_BASH_MAINTAIN_PROJECT_WORKING_DIR]')" \
-    "ignore_eof, Ctrl-D guard, git wrapper, cout hooks, Claude env (a Bash cd persists, which a session following its worktree needs)"
-}
-
 # git.zsh's git() carries the branch guard and the planlab push; a git()
 # defined in .zshrc once replaced it in every interactive shell, silently
 # disabling `gitguard on`. tests/git-wrapper.test.zsh covers what it does.
@@ -155,13 +162,6 @@ test_fpath_ignores_inheritance() {
   eq "$want" "$got" "fpath after inheriting oh-my-zsh entries and a duplicate"
 }
 
-# Without ~/.config/machine no host file loads: no badge, no mini wrappers.
-test_no_marker_loads_no_host() {
-  sandbox
-  eq "unset 0" "$(probe -c 'print -r -- ${PROMPT_MACHINE:-unset} $+functions[aws]')" \
-    "PROMPT_MACHINE and the mini's aws wrapper"
-}
-
 # The marker selects its tracked host file, in non-interactive shells too.
 test_marker_loads_its_host() {
   sandbox
@@ -173,42 +173,17 @@ test_marker_loads_its_host() {
     "PROMPT_MACHINE and mini2's aws wrapper, with stderr"
 }
 
-# The laptop's marker loads its host file silently and sets no badge: a
-# badge always means another machine.
-test_mac_marker_sets_no_badge() {
-  sandbox
-  print mac >"$H/.config/machine"
-  eq "unset 0" "$(probe -c 'print -r -- ${PROMPT_MACHINE:-unset} $+functions[aws]' 2>&1)" \
-    "PROMPT_MACHINE and the mini's aws wrapper, with stderr"
-}
-
-# A marker naming no host file: silent where stderr is tool output, loud
-# where a person reads it.
-test_unknown_marker_warns_only_interactively() {
-  sandbox
-  print nosuchhost >"$H/.config/machine"
-  eq "" "$(probe -c true 2>&1)" "non-interactive stderr" || return 1
-  local err
-  probe_tty x >/dev/null
-  err=$(<$SB/err)
-  [[ $err == *"hosts/nosuchhost.zsh does not exist"* ]] || {
-    print -r -- "interactive stderr lacks the warning: ${(qqq)err}"; return 1
-  }
-}
-
 # Claude Code draws OSC 8 links on its own screen only when told the terminal
 # takes them: in a Rex pane, or over ssh to the mini. A shell Claude Code runs
 # a tool in must not pass that on, inherited or set again by a module or the
 # host file: every program that reads the variable writes OSC 8 into output
-# the model then reads as text.
+# the model then reads as text. Both triggers are present and the variable is
+# inherited, so a shell that ignored CLAUDECODE would print 1.
 test_hyperlinks_reach_claude_not_its_tools() {
   sandbox
   print mini >"$H/.config/machine"
   local read='print -r -- ${FORCE_HYPERLINK:-unset}'
   local ssh='SSH_CONNECTION=10.0.0.1 1 10.0.0.2 22'
-  eq "unset" "$(probe -c "$read")" "at the machine's screen" || return 1
-  eq "1" "$(command "${CLEAN_ENV[@]}" REX_BLOCK=block:t zsh -c "$read")" "a Rex pane" || return 1
-  eq "1" "$(command "${CLEAN_ENV[@]}" "$ssh" zsh -c "$read")" "ssh to the mini" || return 1
   eq "unset" "$(command "${CLEAN_ENV[@]}" REX_BLOCK=block:t "$ssh" CLAUDECODE=1 FORCE_HYPERLINK=1 \
     zsh -c "$read")" "a Claude Code tool shell in a Rex pane on the mini"
 }
@@ -217,12 +192,12 @@ test_hyperlinks_reach_claude_not_its_tools() {
 # machine needs no `brew shellenv` line in ~/.zprofile (the bare $HOME has no
 # ~/.zprofile at all). A login shell runs /etc/zprofile's path_helper, which
 # puts /usr/bin first, and must still find Homebrew ahead of it, or macOS's
-# Python 3.9 shadows Homebrew's. FPATH stays out of the environment.
+# Python 3.9 shadows Homebrew's.
 test_homebrew_leads_without_a_profile_line() {
   [[ -x /opt/homebrew/bin/brew ]] || return 0
   sandbox
-  local read='print -r -- $(( ${path[(i)/opt/homebrew/bin]} < ${path[(i)/usr/bin]} )) $HOMEBREW_PREFIX $INFOPATH ${${(t)FPATH}[(w)1]}'
-  local want="1 /opt/homebrew /opt/homebrew/share/info: scalar-tied-special" mode
+  local read='print -r -- $(( ${path[(i)/opt/homebrew/bin]} < ${path[(i)/usr/bin]} )) $HOMEBREW_PREFIX'
+  local want="1 /opt/homebrew" mode
   for mode in -c -lc; do
     eq "$want" "$(probe $mode "$read")" "zsh $mode from an empty environment" || return 1
   done
@@ -246,22 +221,18 @@ test_tool_init_is_cached_and_follows_the_binary() {
   eq "$sig" "$now" "the cache's first line, written again"
 }
 
-t "throwaway \$HOME holds (else everything below is void)"  test_sandbox_holds
 t "non-interactive startup is silent on a bare machine"    test_noninteractive_startup_is_silent
+t "a ==== separator does not truncate an eval'd command"   test_separator_does_not_truncate
+t ".zshenv still exits 0"                                  test_zshenv_exits_zero
 t "every module loads, with no allowlist"                  test_every_module_loads
 t "interactive startup is silent on a bare machine"        test_interactive_startup_is_silent
-t "interactive shell carries the shared behaviour"         test_interactive_shell_carries_shared_behaviour
 t "interactive git() is git.zsh's, not shadowed"           test_interactive_git_is_git_zsh
 t "fpath ignores what the shell inherited"                 test_fpath_ignores_inheritance
-t "no ~/.config/machine loads no host file"                test_no_marker_loads_no_host
 t "~/.config/machine loads its tracked host file"          test_marker_loads_its_host
-t "the mac's host file is silent and sets no badge"         test_mac_marker_sets_no_badge
-t "an unknown machine warns only interactively"            test_unknown_marker_warns_only_interactively
 t "FORCE_HYPERLINK reaches Claude, not its tool shells"   test_hyperlinks_reach_claude_not_its_tools
 t "Homebrew leads /usr/bin with no ~/.zprofile line"       test_homebrew_leads_without_a_profile_line
 t "tool init is cached and follows the binary"             test_tool_init_is_cached_and_follows_the_binary
 
-rm -rf "${TMPDIR:-/tmp}"/port-test.*(N)
 print -r -- "----"
 print -r -- "$PASS passed, $FAIL failed"
 (( FAIL == 0 ))

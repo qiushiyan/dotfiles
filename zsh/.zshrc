@@ -36,7 +36,6 @@ bindkey -M vicmd '^L' clear-screen
 #     answer leaks onto the command line.
 #
 # Verify in a fresh shell: `bindkey '^D'` prints `"^D" _guard_ctrl_d`.
-# ~/.config/zsh/tests/portability.test.zsh pins that the option and widget load.
 setopt ignore_eof
 
 _guard_ctrl_d() {

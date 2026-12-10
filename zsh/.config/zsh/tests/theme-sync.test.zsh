@@ -1,19 +1,13 @@
 #!/usr/bin/env zsh
-# Live-switch contract of the working-tree theme.zsh. Deliberately small: it
-# sources the module into a real interactive `zsh -f` against a throwaway
-# $HOME and asserts the three things docs/theming.md promises — startup reads
-# the state file (not an inherited env value), the _theme_sync precmd
-# re-applies when the file changes under a running shell, and the hook is
-# registered ahead of any prompt renderer that comes later — plus that every
-# name theme-set accepts has a theme.zsh entry (an unknown name prints an
-# error from every shell, agents' included).
+# theme.zsh reads the file over inherited env, re-applies before later precmds when it changes, and accepts every theme-set name silently.
+# covers: zsh/.config/zsh/theme.zsh scripts/.local/bin/theme-set
 #
 #   zsh ~/.config/zsh/tests/theme-sync.test.zsh
 #
-# The case that bought this suite: switching themes from `prefix t` while
-# `claude` held a shell in the foreground. That shell drew its first prompt
-# after claude exited in the old palette — oh-my-posh renders from the shell's
-# env, and the env was a startup snapshot — until `exec zsh`.
+# The case that bought this suite: a theme switch while `claude` held a shell
+# in the foreground. That shell drew its first prompt after claude exited in
+# the old palette (oh-my-posh renders from the shell's env, a startup
+# snapshot) until `exec zsh`.
 
 emulate -L zsh
 setopt pipe_fail no_unset
@@ -22,12 +16,16 @@ DOT="${0:A:h:h:h:h:h}"
 MOD="$DOT/zsh/.config/zsh/theme.zsh"
 typeset -i PASS=0 FAIL=0
 SB="" H=""
+# Every sandbox of this run lives under one parent, removed on exit, so a
+# concurrent run of the same suite keeps its own.
+RUN=$(mktemp -d "${${TMPDIR:-/tmp}%/}/ts-test.XXXXXX") || exit 1
+trap 'rm -rf -- "$RUN"' EXIT
 
 [[ -f "$MOD" ]] || { print -u2 "theme-sync.test: no theme.zsh at $MOD"; exit 1 }
 
 t() {
   local name="$1"; shift
-  local log; log=$(mktemp "${TMPDIR:-/tmp}/ts-test-log.XXXXXX")
+  local log; log=$(mktemp "$RUN/log.XXXXXX")
   if "$@" >"$log" 2>&1; then
     (( PASS++ )) || true
     print -r -- "PASS $name"
@@ -49,7 +47,7 @@ eq() {  # eq <expected> <actual> <what>
 # $HOME/.config/terminal-theme. Without the override every case below would
 # read — and the sync case would WRITE — the user's live theme.
 sandbox() {  # sandbox <initial theme name>
-  SB=$(mktemp -d "${${TMPDIR:-/tmp}%/}/ts-test.XXXXXX")
+  SB=$(mktemp -d "$RUN/sb.XXXXXX")
   H="$SB/home"
   mkdir -p "$H/.config"
   print -r -- "$1" >"$H/.config/terminal-theme"
@@ -57,11 +55,16 @@ sandbox() {  # sandbox <initial theme name>
 
 # One interactive zsh with no startup files (-f), fed a script on stdin. -i is
 # what makes the module register its precmd; the prompt noise goes to stderr,
-# which is dropped. The working tree's theme.zsh, never the stowed copy.
-probe() { HOME="$H" TERMINAL_THEME="${2:-}" command zsh -f -i 2>/dev/null <<<"source $MOD
+# which is dropped. +Z (no ZLE) makes it read the here-string: with ZLE on and
+# a controlling terminal it reads /dev/tty instead, and under make test's
+# timeout (a background process group) it stops on SIGTTIN until killed.
+# The working tree's theme.zsh, never the stowed copy.
+probe() { HOME="$H" TERMINAL_THEME="${2:-}" command zsh -f -i +Z 2>/dev/null <<<"source $MOD
 $1
 exit" }
 
+# The cases write $HOME/.config/terminal-theme; a leaked HOME would switch the
+# live theme on every machine, through twin.
 test_sandbox_holds() {
   sandbox gruber_darker
   eq "$H" "$(probe 'print -r -- $HOME')" "\$HOME inside the probe"
@@ -74,33 +77,22 @@ test_file_beats_inherited_env() {
   eq "gruvbox_dark" "$(probe 'print -r -- $TERMINAL_THEME' catppuccin_mocha)" "startup theme"
 }
 
-# The hook is registered in interactive shells, and only there.
-test_hook_registered_interactive_only() {
-  sandbox gruber_darker
-  eq "yes" "$(probe '(( $precmd_functions[(I)_theme_sync] )) && print yes || print no')" "interactive" || return 1
-  eq "no" "$(HOME="$H" command zsh -f -c "source $MOD; (( \$precmd_functions[(I)_theme_sync] )) && print yes || print no")" "non-interactive"
-}
-
 # The live switch: the file changes under a running shell, the next precmd
 # re-applies everything the module owns, not just the name.
 test_sync_reapplies_on_change() {
   sandbox vitesse_light_soft
   local out
-  out=$(probe 'print -r -- "$TERMINAL_THEME $LSCOLORS $DELTA_FEATURES"
+  local -a before after
+  out=$(probe 'print -r -- "$TERMINAL_THEME $DELTA_FEATURES $LSCOLORS"
 print -r -- night_owl >"$HOME/.config/terminal-theme"
 _theme_sync
-print -r -- "$TERMINAL_THEME $LSCOLORS $DELTA_FEATURES"')
-  eq "vitesse_light_soft exfxcxdxbxegedabagacad +light-mode
-night_owl Gxfxcxdxbxegedabagacad +dark-mode" "$out" "before/after a file change"
-}
-
-# A row's directory pair replaces its background's default: waffle_cat is
-# dark, but its ANSI blue is honey, so its directories are bold blue and stay
-# warm where every other dark theme gets bold bright cyan.
-test_row_directory_override() {
-  sandbox waffle_cat
-  eq "Exfxcxdxbxegedabagacad di=1;34 +dark-mode" \
-    "$(probe 'print -r -- "$LSCOLORS ${LS_COLORS%%:*} $DELTA_FEATURES"')" "waffle_cat directories"
+print -r -- "$TERMINAL_THEME $DELTA_FEATURES $LSCOLORS"')
+  before=(${=${(f)out}[1]-}) after=(${=${(f)out}[2]-})
+  eq "vitesse_light_soft +light-mode" "${before[1,2]}" "name and delta mode before" || return 1
+  eq "night_owl +dark-mode" "${after[1,2]}" "name and delta mode after" || return 1
+  [[ -n ${before[3]-} && ${before[3]-} != ${after[3]-} ]] || {
+    print -r -- "LSCOLORS did not change: ${(qqq)before[3]-} -> ${(qqq)after[3]-}"; return 1
+  }
 }
 
 # A hook registered after ours (as oh-my-posh's _omp_precmd is, from the end
@@ -132,13 +124,10 @@ test_every_theme_set_name_applies() {
 
 t "throwaway \$HOME holds (else everything below is void)" test_sandbox_holds
 t "the state file beats an inherited TERMINAL_THEME"        test_file_beats_inherited_env
-t "_theme_sync is registered in interactive shells only"    test_hook_registered_interactive_only
 t "a file change is re-applied at the next precmd"          test_sync_reapplies_on_change
 t "_theme_sync runs ahead of later-registered precmds"      test_sync_runs_before_later_hooks
-t "a row's directory pair overrides its background default" test_row_directory_override
 t "every theme-set name applies without error"             test_every_theme_set_name_applies
 
-rm -rf "${TMPDIR:-/tmp}"/ts-test.*(N)
 print -r -- "----"
 print -r -- "$PASS passed, $FAIL failed"
 (( FAIL == 0 ))

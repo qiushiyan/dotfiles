@@ -26,7 +26,7 @@ set -u
 
 PI_AGENT_DIR=${PI_AGENT_DIR:-${PI_CODING_AGENT_DIR:-$HOME/.pi/agent}}
 THEME_FILES=${THEME_FILES:-$HOME/.config/ghostty/themes}
-PI_BIN=${PI_BIN:-$(command -v pi 2>/dev/null || true)}
+PI_BIN=$(command -v pi 2>/dev/null || true)
 PI_PKG_ROOT=${PI_PKG_ROOT:-}
 
 status=0

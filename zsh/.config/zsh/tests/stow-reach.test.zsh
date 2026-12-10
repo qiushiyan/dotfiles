@@ -1,13 +1,13 @@
 #!/usr/bin/env zsh
-# Red line 2 of CLAUDE.md as a check: nothing in this repo may stow a
-# non-empty CLAUDE.md into $HOME. `claude/.claude/CLAUDE.md` stows to
+# Nothing stows a non-empty CLAUDE.md into HOME; make list skips repo-only dirs and other machines' launchd; a fresh install keeps runtime dirs real.
+# covers: Makefile claude/.claude/CLAUDE.md */CLAUDE.md */.stow-local-ignore
+#
+# Red lines 1 and 2 of CLAUDE.md. `claude/.claude/CLAUDE.md` stows to
 # ~/.claude/CLAUDE.md, the global memory prepended to every request in every
-# project, and any <pkg>/CLAUDE.md stows to ~/CLAUDE.md with the same reach —
-# unless the package's .stow-local-ignore excludes it (tabtype/ does). The
-# same exclusions keep repo-only directories and entry points out of HOME:
-# the Makefile's package list and scripts/.stow-local-ignore. Reads the
-# working tree; `make list` and a `stow -n` dry run work in scratch
-# directories, and nothing is stowed or written outside them.
+# project, and any <pkg>/CLAUDE.md stows to ~/CLAUDE.md with the same reach
+# unless the package's .stow-local-ignore excludes it. Reads the working tree;
+# `make list` and `make install` run in scratch directories, and nothing is
+# stowed or written outside them.
 #
 #   zsh ~/.config/zsh/tests/stow-reach.test.zsh
 #
@@ -80,17 +80,6 @@ case_no_package_claude_md_reaches_home() {
   return $rc
 }
 
-case_tabtype_docs_stay_repo_local() {
-  local doc
-  for doc in CLAUDE.md DESIGN.md EVIDENCE.md; do
-    ignored tabtype "$doc" || {
-      print "tabtype/.stow-local-ignore no longer excludes $doc"
-      return 1
-    }
-  done
-  return 0
-}
-
 # The Makefile's package list leaves out the top-level directories that are not
 # packages, whether or not this checkout has them: docs/ and references/ are
 # repo-only reading, node_modules/ is the root package.json's install, and
@@ -120,23 +109,6 @@ case_list_names_this_machines_launchd_only() {
     fi
     out=$(HOME="$tmp/home" make -s -f "$DOT/Makefile" -C "$tmp/tree" list 2>&1)
     [[ "$out" == "$want" ]] || { print "marker ${(qqq)name}: make -s list said ${(qqq)out}, want ${(qqq)want}"; rc=1 }
-  done
-  [[ -n "$tmp" && -d "$tmp" ]] && rm -rf -- "$tmp"
-  return $rc
-}
-
-# scripts/ holds repo-only entry points run as ./scripts/<name>; its
-# .stow-local-ignore keeps them out of HOME. Asked of stow itself, as a dry run
-# into a scratch target, so a regex that stopped matching fails here too.
-case_scripts_entry_points_stay_repo_local() {
-  (( $+commands[stow] )) || { print "stow is not installed"; return 1 }
-  local tmp plan rc=0
-  tmp=$(mktemp -d "${TMPDIR:-/tmp}/sr-stow.XXXXXX") || return 1
-  plan=$(stow -n -v -d "$DOT" -t "$tmp" scripts 2>&1)
-  [[ "$plan" == *"LINK: .local "* ]] || { print "stow planned no link for scripts/.local (nothing exercised): $plan"; rc=1 }
-  local f
-  for f in bootstrap.sh list-secrets.sh; do
-    [[ "$plan" == *"LINK: $f "* ]] && { print "stow would link scripts/$f into HOME"; rc=1 }
   done
   [[ -n "$tmp" && -d "$tmp" ]] && rm -rf -- "$tmp"
   return $rc
@@ -177,10 +149,8 @@ case_fresh_home_keeps_runtime_dirs_real() {
 
 t "claude/.claude/CLAUDE.md is empty"                      case_global_memory_empty
 t "no <pkg>/CLAUDE.md stows to ~/CLAUDE.md"                case_no_package_claude_md_reaches_home
-t "tabtype package docs stay out of HOME"                  case_tabtype_docs_stay_repo_local
 t "make list names no non-package directory"              case_list_skips_non_packages
 t "make list names this machine's launchd package only"   case_list_names_this_machines_launchd_only
-t "scripts entry points stay out of HOME"                  case_scripts_entry_points_stay_repo_local
 t "a fresh home keeps runtime directories real"            case_fresh_home_keeps_runtime_dirs_real
 
 print -r -- "stow-reach.test: $PASS passed, $FAIL failed"

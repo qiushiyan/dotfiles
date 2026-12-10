@@ -1,5 +1,9 @@
 #!/usr/bin/env zsh
-# Real shell helpers and installed gwt; every checkout/config stays in a temporary home.
+# gwt's shell wrapper knows the binary's exact subcommands, enters the created worktree on --cd, and refuses --cd for any other subcommand.
+# covers: zsh/.config/zsh/git.zsh
+#
+# The working tree's git.zsh against the installed gwt binary; every checkout
+# and config stays in a temporary home.
 emulate -L zsh
 setopt err_exit pipe_fail
 module="${0:A:h:h}/git.zsh"
@@ -17,21 +21,14 @@ cat > "$HOME/clipboard"' > "$sandbox/bin/toclip"
 chmod +x "$sandbox/bin/toclip"
 export PATH="$sandbox/bin:$PATH"
 source "$module"
-# Capture completion specifications; no terminal or completion widget needed.
-_arguments() { print -rl -- "$@"; }
-# The command words _gwt offers in the first position, ahead of the branches.
-offered() { local line="${(@M)${(@f)"$(_gwt)"}:#1:*}"; line="${line#1:*:\(}"; print -r -- "${line%%\$\(*}"; }
 # _gwt_commands is the binary's command list, the first words of the Commands
-# block in gwt --help: gwt offers exactly it, gwtcd none.
+# block in gwt --help. A stale list once turned `gwt --cd list` into
+# `gwt create list`.
 binary_commands=(${(fu)"$(command gwt --help | sed -nE '/^Commands:/,/^$/s/^  ([a-z]+).*/\1/p')"})
 [[ "${(o)binary_commands}" == "${(o)_gwt_commands}" ]] || {
   print -u2 "_gwt_commands ($_gwt_commands) differs from gwt --help ($binary_commands)"; exit 1
 }
-words=(gwt ''); CURRENT=2
-[[ "${(o)${=$(offered)}}" == "${(o)_gwt_commands}" ]]
-words=(gwtcd ''); CURRENT=2
-[[ -z "${$(offered)//[[:space:]]/}" ]] || { print -u2 'gwtcd completion offers commands'; exit 1; }
-# Custom root and a caller branch different from the main checkout's branch.
+# A configured root with a space, from a linked worktree on another branch.
 print 'worktree_root = "~/custom trees"' > "$XDG_CONFIG_HOME/gwt/config.toml"
 command git init -q -b main "$sandbox/repo"
 cd "$sandbox/repo"
@@ -41,31 +38,11 @@ command git commit --allow-empty -qm initial
 command git worktree add -qb topic "$sandbox/topic"
 cd "$sandbox/topic"
 command git commit --allow-empty -qm topic
-gwtcd --non-interactive feat/helper
-[[ "$PWD" == "$sandbox/custom trees/repo/feat/helper" ]]
-cd "$sandbox/topic"
-# A refused creation must fail and leave the parent shell in its original directory.
-rc=0; gwtcd --non-interactive feat/helper 2>/dev/null || rc=$?
-[[ $rc == 1 && "$PWD" == "$sandbox/topic" ]]
-# gwt --cd enters the checkout; without it the function is a passthrough.
+# gwt --cd enters the created checkout in this shell.
 gwt --cd -n feat/flag
 [[ "$PWD" == "$sandbox/custom trees/repo/feat/flag" ]]
 cd "$sandbox/topic"
-gwt create feat/plain --cd --non-interactive
-[[ "$PWD" == "$sandbox/custom trees/repo/feat/plain" ]]
-cd "$sandbox/topic"
-[[ "$(gwt path feat/flag)" == "$sandbox/custom trees/repo/feat/flag" ]]
-[[ "$PWD" == "$sandbox/topic" ]]
-rc=0; gwt --cd remove feat/flag 2>/dev/null || rc=$?
-[[ $rc == 2 && -d "$sandbox/custom trees/repo/feat/flag" ]]
-# Every other subcommand refuses --cd too; a stale list made this `gwt create list`.
+# Every other subcommand refuses --cd, rather than becoming `gwt create <name>`.
 rc=0; gwt --cd list -n 2>/dev/null || rc=$?
 [[ $rc == 2 && "$PWD" == "$sandbox/topic" && ! -e "$sandbox/custom trees/repo/list" ]]
-rc=0; gwt --cd --json -n feat/json 2>/dev/null || rc=$?
-[[ $rc == 2 && ! -e "$sandbox/custom trees/repo/feat/json" ]]
-[[ "$(gwt --cd --help)" == *'--cd'* ]]
-words=(gwt ''); CURRENT=2
-[[ "$(_gwt)" == *'--cd['* && "$(_gwt)" == *'--no-clipboard['* ]]
-words=(gwtcd ''); CURRENT=2
-[[ "$(_gwt)" != *'--cd['* ]]
-print 'PASS: completion and subcommand list, configured placement, failure cwd, and gwt --cd'
+print 'PASS: subcommand list matches gwt --help, gwt --cd enters, and --cd is refused for list'

@@ -414,5 +414,4 @@ main() {
     report_tree "$before"
 }
 
-# Sourced (tests), it defines the steps and runs nothing.
-if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then main "$@"; fi
+main "$@"
