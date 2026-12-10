@@ -27,8 +27,9 @@ asks for what this standard gives to the code.
 
 Design docs hold what is true now, proposals unbuilt work and open questions,
 and dated evidence files (`YYYY-MM-DD-name.md`) how a decision was reached,
-each in its own doc. A shipped proposal's decisions move into the design doc
-and the proposal stays a dated record.
+each in its own doc. A shipped proposal's decisions move into the design doc;
+the proposal then stays a dated record or, where the bindings say, leaves the
+tree once nothing owes from it (git keeps it).
 
 ## What good docs look like
 
