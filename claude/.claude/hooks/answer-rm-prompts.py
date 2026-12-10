@@ -27,7 +27,7 @@ xargs, parallel or find feed rm, find deletes, or eval runs a string.
 The shell reading is block-dangerous-git.py's lexer, loaded from beside this
 file; a failure to load it or to parse leaves the prompt alone. Each answer
 is logged as a JSON line to $CLAUDE_RM_PROMPTS_LOG (unset: the state file
-below; empty: no log).
+below).
 """
 import importlib.util
 import json
@@ -241,8 +241,6 @@ def verdict(command):
 
 def log(entry):
     path = os.environ.get("CLAUDE_RM_PROMPTS_LOG", DEFAULT_LOG)
-    if not path:
-        return
     try:
         os.makedirs(os.path.dirname(path), exist_ok=True)
         with open(path, "a") as f:

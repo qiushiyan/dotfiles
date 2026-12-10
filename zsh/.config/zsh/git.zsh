@@ -772,7 +772,7 @@ _gwt() {
 
 git() {
   emulate -L zsh
-  if [[ ( -t 0 && -t 1 ) || -n "$GIT_GUARD_FORCE" ]] && [[ -z "$GIT_GUARD_OFF" ]]; then
+  if [[ -t 0 && -t 1 ]] && [[ -z "$GIT_GUARD_OFF" ]]; then
     case "$1" in
       switch|checkout|branch)
         if [[ ! -e "$GIT_GUARD_STATE" ]] && _git_guard_creates_branch "$@"; then

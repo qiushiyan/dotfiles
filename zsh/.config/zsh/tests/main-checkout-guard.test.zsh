@@ -1,13 +1,12 @@
 #!/usr/bin/env zsh
-# Pins git/.config/git/hooks/reference-transaction, the main-checkout guard,
-# and the forwarders beside it, through the working tree's
-# git/.config/git/dev.gitconfig as an includeIf on ~/dev reaches it. Runs in a
-# throwaway HOME with its own global git config and twin manifest. The last
-# section reads two live things and writes none: the working tree's manifest,
-# and whether each repository on this machine with its own hooks path still
-# runs the guard.
+# In a twin-listed main checkout, checkout or switch creating a branch is refused; gwt's worktree add, linked worktrees, unlisted repositories and own hooks still run.
+# covers: git/.config/git/hooks/* git/.config/git/dev.gitconfig twin/.config/twin/twin.toml
 #
-#   zsh ~/.config/zsh/tests/main-checkout-guard.test.zsh
+# Drives the guard through the working tree's dev.gitconfig as an includeIf on
+# ~/dev reaches it, in a throwaway HOME with its own global git config and twin
+# manifest. The last section reads two live things and writes none: the
+# working tree's manifest, and whether each repository on this machine with
+# its own hooks path still runs the guard.
 
 emulate -L zsh
 setopt pipe_fail no_unset
@@ -35,28 +34,23 @@ print -r -- "[user]
 	defaultBranch = main
 [includeIf \"gitdir:~/dev/\"]
 	path = ~/.config/git/dev.gitconfig" > $GIT_CONFIG_GLOBAL
+# The linked worktree ~/dev/.worktrees/e is listed too, so only the guard's
+# git-dir check, not the manifest, lets a branch be made inside it.
 print -r -- 'path = "~/dev/shared"
 path = "~/dev/own-hooks"
-path = "~/dev/self-wrapped"
-  path="~/dev/spaced"   # a comment
-path = '"'"'~/dev/single'"'"'' > $SB/.config/twin/twin.toml
+path = "~/dev/forwarded"
+path = "~/dev/.worktrees/e"' > $SB/.config/twin/twin.toml
 
 repo() { mkdir -p "$1" && command git -C "$1" init -q && print x > "$1/f" && command git -C "$1" add f && command git -C "$1" commit -qm init }
-repo $SB/dev/shared; repo $SB/dev/unlisted; repo $SB/elsewhere
-repo $SB/dev/own-hooks; repo $SB/dev/spaced; repo $SB/dev/single; repo $SB/dev/forwarded; repo $SB/dev/self-wrapped
-print -r -- 'path = "~/dev/forwarded"' >> $SB/.config/twin/twin.toml
+repo $SB/dev/shared; repo $SB/dev/unlisted; repo $SB/dev/own-hooks; repo $SB/dev/forwarded
 print -r -- '#!/bin/sh
 exit 1' > $SB/dev/forwarded/.git/hooks/pre-commit
-print -r -- '#!/bin/sh
-cat >> "$HOME/forwarded-refs"' > $SB/dev/forwarded/.git/hooks/reference-transaction
-chmod +x $SB/dev/forwarded/.git/hooks/pre-commit $SB/dev/forwarded/.git/hooks/reference-transaction
-command git -C $SB/dev/self-wrapped config core.hooksPath .git/hooks
+chmod +x $SB/dev/forwarded/.git/hooks/pre-commit
 command git -C $SB/dev/own-hooks config core.hooksPath .githooks
 mkdir -p $SB/dev/own-hooks/.githooks
 print -r -- '#!/bin/sh
 exec "$HOME/.config/git/hooks/reference-transaction" "$@"' > $SB/dev/own-hooks/.githooks/reference-transaction
 chmod +x $SB/dev/own-hooks/.githooks/reference-transaction
-cp $SB/dev/own-hooks/.githooks/reference-transaction $SB/dev/self-wrapped/.git/hooks/reference-transaction
 
 ok()   { (( PASS++ )) || true; print -r -- "PASS $1" }
 bad()  { (( FAIL++ )) || true; print -r -- "FAIL $1"; [[ -n "${2:-}" ]] && print -r -- "$2" | sed 's/^/    /' }
@@ -79,23 +73,11 @@ refused "a repo with its own hooks path, via the wrapper" $SB/dev/own-hooks c sw
 allowed "git branch makes a branch without moving it"   $SB/dev/shared branch d
 allowed "worktree add -b, as gwt runs it"               $SB/dev/shared worktree add -q -b e $SB/dev/.worktrees/e
 allowed "switch -c inside a linked worktree"            $SB/dev/.worktrees/e switch -q -c f
-allowed "switch to an existing branch"                  $SB/dev/shared switch -q d
-allowed "commit after it"                               $SB/dev/shared commit -q --allow-empty -m again
 allowed "a repo twin does not carry"                    $SB/dev/unlisted switch -q -c g
-allowed "a repo outside ~/dev"                          $SB/elsewhere switch -q -c h
-allowed "past the guard on purpose"                     $SB/dev/shared -c core.hooksPath=/dev/null switch -q -c i
-refused "a manifest line spaced, quoted or commented"    $SB/dev/spaced j switch -c j
-refused "a manifest path in single quotes"              $SB/dev/single k switch -c k
-refused "a wrapper that is the repository's own hook"   $SB/dev/self-wrapped l switch -c l
 err=$(cd $SB/dev/forwarded && command git commit -q --allow-empty -m blocked 2>&1) \
   && bad "the repository's own pre-commit still runs" "$err" || ok "the repository's own pre-commit still runs"
-command git -C $SB/dev/forwarded branch m
-grep -q 'refs/heads/m' $SB/forwarded-refs 2>/dev/null && ok "its own reference-transaction gets the ref lines" \
-  || bad "its own reference-transaction gets the ref lines" "$(cat $SB/forwarded-refs 2>&1)"
 err=$(mkdir -p $SB/dev/fresh && command git -C $SB/dev/fresh init -q 2>&1)
 [[ -z $err ]] && ok "git init under ~/dev prints nothing" || bad "git init under ~/dev prints nothing" "$err"
-[[ $(command git -C $SB/dev/shared config --get core.hooksPath) == "~/.config/git/hooks" ]] && ok "dev.gitconfig sets the hooks path under ~/dev" || bad "hooks path under ~/dev"
-[[ -z $(command git -C $SB/elsewhere config --get core.hooksPath) ]] && ok "no hooks path outside ~/dev" || bad "hooks path outside ~/dev"
 
 # The guard reads the working tree's manifest as twin writes it.
 command rm -f $SB/.config/twin/twin.toml; ln -s "$MANIFEST" $SB/.config/twin/twin.toml

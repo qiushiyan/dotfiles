@@ -1,10 +1,6 @@
 #!/usr/bin/env zsh
-# The protected-path guard of the working-tree utils.zsh's rm(): a recursive
-# delete of $HOME, /, a system root or a listed home dir is refused, whatever
-# spelling reaches it (a trailing slash, a `..`, a symlink, a literal ~, or
-# macOS's /var → /private/var), and every other call passes through.
-#
-#   zsh ~/.config/zsh/tests/rm-guard.test.zsh
+# A recursive rm of a protected path is refused in every spelling; every other call reaches rm unchanged.
+# covers: zsh/.config/zsh/utils.zsh
 #
 # Every probe is a `zsh -f` whose PATH is the sandbox's bin alone, holding a
 # stub rm that only logs its arguments: `command rm` cannot reach the real
