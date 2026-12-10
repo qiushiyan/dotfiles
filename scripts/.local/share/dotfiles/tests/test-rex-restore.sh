@@ -33,21 +33,20 @@ for f in init.lua lua scripts; do ln -s "$TREE/.config/rex/$f" "$SB/.config/rex/
 for t in rex rex-steps; do ln -s "$BIN/$t" "$SB/.local/bin/$t"; done
 cd "$SB" || exit 1
 
-in_sandbox() { "$BIN/rex" --autostart=false server status 2>/dev/null | grep -q "^endpoint: .*${SB#/}"; }
-# stop_server [settle]: stop the scratch server and wait for its process to
-# exit, so its save on the way out is done before the next server restores it.
-# With "settle", a second more before the next start: without it, the next
-# server finds the sidecar it resumed already tried and starts a shell in its
-# place (server.log: "not resuming saved program ... reason=already_tried")
-# in about one run of three. No state the suite can read says when that is
-# safe, so this one wait stays fixed.
+# A check on rex's output reads all of it (grep without -q): under pipefail,
+# `rex … | grep -q` is false whenever grep stops reading before rex is done
+# writing, as rex then dies of SIGPIPE. That made in_sandbox false in about
+# one call of seven, so cleanup skipped its stop and left the scratch server
+# running, and a restart in S1 restarted nothing.
+in_sandbox() { "$BIN/rex" --autostart=false server status 2>/dev/null | grep "^endpoint: .*${SB#/}" >/dev/null; }
+# stop_server: stop the scratch server and wait for its process to exit, so
+# its save on the way out is done before the next server restores it.
 stop_server() {
     local pid i
     in_sandbox || return 0
     pid=$("$BIN/rex" --autostart=false server status 2>/dev/null | sed -n 's/^pid: *//p')
     "$BIN/rex" --autostart=false server stop >/dev/null 2>&1
     for i in $(seq 50); do kill -0 "$pid" 2>/dev/null || break; sleep 0.1; done
-    [ "${1:-}" = settle ] && sleep 1
     return 0
 }
 start_server() {
@@ -87,10 +86,18 @@ CASE=S1; if want; then
     rule() { rx block call -s "$SID" -b "$G" program_resume_records | jq -r '.records[] | select(.chosen) | "\(.trusted) \(.rule)"'; }
     until_true 8 test "$(rule)" = "true steps-sidecar"
     ok "S1 the sidecar reports a command its rule trusts" "true steps-sidecar" "$(rule)"
-    drawn() { rx capture -s "$SID" -b "$G" | grep -q "steps · agent-s1"; }
+    drawn() { rx capture -s "$SID" -b "$G" | grep "steps · agent-s1" >/dev/null; }
     running() { [ "$(rx block call -s "$SID" -b "$G" process | jq -r .foreground.name)" = rex ] && drawn; }
+    # A resumed sidecar that reports again within the second of the report it
+    # was resumed from (reported_at is whole seconds) reads to the next server
+    # as never having started: it starts a shell in its place (server.log:
+    # "not resuming saved program ... reason=already_tried"). So a restart
+    # waits for the clock to pass the last report's second.
+    reported() { rx block call -s "$SID" -b "$G" program_resume_records | jq -r '.records[] | select(.chosen) | .reported_at'; }
+    past_report() { [[ "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > "$(reported)" ]]; }
     for n in 1 2; do
-        stop_server settle; start_server
+        until_true 3 past_report
+        stop_server; start_server
         until_true 20 running
         ok "S1 after restart $n the sidecar runs again in its pane, beside its agent" "rex yes" \
             "$(rx block call -s "$SID" -b "$G" process | jq -r .foreground.name) $(drawn && echo yes || echo no)"

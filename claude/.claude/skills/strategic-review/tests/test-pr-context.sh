@@ -31,7 +31,7 @@ has() {  # has <name> <needle> <file>
     else FAIL=$((FAIL+1)); FAILED="$FAILED $1"; printf '  FAIL %s\n    missing: %s\n    in:      %s\n' "$1" "$2" "$3"; fi
 }
 on_one_line() {  # on_one_line <name> <needle> <needle2> <file>: some line holds both
-    if grep -F -- "$2" "$4" | grep -Fq -- "$3"; then PASS=$((PASS+1))
+    if grep -F -- "$2" "$4" | grep -F -- "$3" >/dev/null; then PASS=$((PASS+1))
     else FAIL=$((FAIL+1)); FAILED="$FAILED $1"; printf '  FAIL %s\n    no line with: %s and %s\n    in:           %s\n' "$1" "$2" "$3" "$4"; fi
 }
 lacks() {  # lacks <name> <needle> <file>
