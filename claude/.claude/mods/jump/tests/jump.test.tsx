@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'claude-code/testing'
 
-import { label, matching, opened, press, promptsFrom, refreshed, windowStart } from '../hooks/prompts'
+import { label, matching, opened, press, promptsFrom, readAttachments, refreshed, windowStart } from '../hooks/prompts'
 
 const user = (uuid: string, text: string, extra: object = {}) => ({ role: 'user', text, uuid, ...extra })
 
@@ -23,6 +23,34 @@ describe('prompts', () => {
       { id: 'a', label: 'first question' },
       { id: 'g', label: '[paste] Push the PR' },
       { id: 'i', label: 'second question' },
+    ])
+  })
+
+  test('a prompt sent mid-turn lands after the row its attachment chain reaches; a notification or an unreached one does not', () => {
+    const row = (uuid: string, parent: string, attachment: object, extra: object = {}) =>
+      JSON.stringify({ parentUuid: parent, attachment, type: 'attachment', uuid, ...extra })
+    const lines = [
+      row('r1', 't1', { type: 'deferred_tools_record' }),
+      row('q1', 'r1', { type: 'queued_command', prompt: 'be aggressive', commandMode: 'prompt', origin: { kind: 'human' } }),
+      row('q2', 't1', { type: 'queued_command', prompt: '<task-notification>x', commandMode: 'task-notification', origin: { kind: 'task-notification' } }),
+      row('q3', 'gone', { type: 'queued_command', prompt: 'before a compaction', commandMode: 'prompt', origin: { kind: 'human' } }),
+      row('q4', 't1', { type: 'queued_command', prompt: 'a subagent\'s', commandMode: 'prompt' }, { isSidechain: true }),
+      JSON.stringify({ type: 'user', uuid: 'u9', message: { content: 'says "type":"attachment"' } }),
+      '{"type":"attachment", cut',
+    ].join('\n')
+    const attachments = { parents: new Map<string, string>(), queued: [] }
+    readAttachments(lines, attachments)
+    const messages = [
+      user('a', 'first question'),
+      { role: 'assistant', text: '', uuid: 'b' },
+      user('t1', '', { toolResults: [{}] }),
+      { role: 'assistant', text: 'done', uuid: 'c' },
+      user('d', 'next question'),
+    ]
+    expect(promptsFrom(messages, new Map(), attachments)).toEqual([
+      { id: 'a', label: 'first question' },
+      { id: 'q1', label: 'be aggressive' },
+      { id: 'd', label: 'next question' },
     ])
   })
 

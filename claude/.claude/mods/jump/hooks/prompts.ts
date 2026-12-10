@@ -1,5 +1,6 @@
 // What the jump list holds and how it reads: the person's own prompts, in the
-// order they were sent, each as one line. Pure, so the tests hold it.
+// order they were sent, each as one line, including those sent while a turn
+// ran. Pure, so the tests hold it.
 
 /** One prompt the list offers: its row's id (the message uuid) and its line. */
 export type Prompt = { id: string; label: string }
@@ -18,15 +19,61 @@ const OWN = new Set(['composer', 'bridge', 'sdk', 'unclassified'])
 const isFramed = (text: string) =>
   (text.startsWith('<') && !text.startsWith('<pasted_content')) || text.startsWith('[Request interrupted')
 
-/** The person's prompts among messages, oldest first. */
-export function promptsFrom(messages: readonly Message[], origins: ReadonlyMap<string, string>): Prompt[] {
+/**
+ * What the transcript file holds that the messages leave out. A prompt sent
+ * while a turn runs is delivered into it as an attachment row, which
+ * `$.session.messages` does not list, though the view draws it as a prompt
+ * and scrolls to its uuid. Attachment rows chain by parent to the user row
+ * they follow: `parents` holds each one's, `queued` the prompts among them.
+ */
+export type Attachments = { parents: Map<string, string>; queued: { id: string; text: string }[] }
+
+/** Takes in the attachment rows among whole transcript lines. */
+export function readAttachments(lines: string, into: Attachments) {
+  for (const line of lines.split('\n')) {
+    if (!line.includes('"type":"attachment"')) continue
+    let row: { type?: string; uuid?: string; parentUuid?: string | null; isSidechain?: boolean; attachment?: Record<string, unknown> }
+    try {
+      row = JSON.parse(line)
+    } catch {
+      continue
+    }
+    if (row.type !== 'attachment' || row.isSidechain === true || typeof row.uuid !== 'string') continue
+    if (typeof row.parentUuid === 'string') into.parents.set(row.uuid, row.parentUuid)
+    const { type, commandMode, prompt, origin } = row.attachment ?? {}
+    const kind = (origin as { kind?: string } | undefined)?.kind
+    if (type !== 'queued_command' || commandMode !== 'prompt' || typeof prompt !== 'string') continue
+    if (kind === undefined || kind === 'human' || OWN.has(kind)) into.queued.push({ id: row.uuid, text: prompt })
+  }
+}
+
+/** The person's prompts among messages and the ones delivered between them, oldest first. */
+export function promptsFrom(
+  messages: readonly Message[],
+  origins: ReadonlyMap<string, string>,
+  attachments: Attachments = { parents: new Map(), queued: [] },
+): Prompt[] {
+  // Each delivered prompt goes after the message row it chains to; one that
+  // chains to none here (compacted, rewound, read ahead of its row) waits.
+  const rows = new Set(messages.map(m => m.uuid))
+  const delivered = new Map<string, { id: string; text: string }[]>()
+  for (const q of attachments.queued) {
+    let at = attachments.parents.get(q.id)
+    for (let hops = 0; at !== undefined && !rows.has(at) && hops < 64; hops++) at = attachments.parents.get(at)
+    if (at !== undefined && rows.has(at)) delivered.set(at, [...(delivered.get(at) ?? []), q])
+  }
+
   const prompts: Prompt[] = []
+  const add = (id: string, raw: string) => {
+    const text = raw.trim()
+    const origin = origins.get(id)
+    if (text === '' || isFramed(text) || (origin !== undefined && !OWN.has(origin))) return
+    prompts.push({ id, label: label(text) })
+  }
   for (const m of messages) {
-    if (m.role !== 'user' || m.uuid === undefined || (m.toolResults?.length ?? 0) > 0) continue
-    const text = m.text.trim()
-    const origin = origins.get(m.uuid)
-    if (text === '' || isFramed(text) || (origin !== undefined && !OWN.has(origin))) continue
-    prompts.push({ id: m.uuid, label: label(text) })
+    if (m.uuid === undefined) continue
+    if (m.role === 'user' && (m.toolResults?.length ?? 0) === 0) add(m.uuid, m.text)
+    for (const q of delivered.get(m.uuid) ?? []) add(q.id, q.text)
   }
   return prompts
 }

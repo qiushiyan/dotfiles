@@ -3,6 +3,10 @@
 // follows, each prompt brought to the top of the view; typing narrows the
 // list; Enter stays there, Esc goes back to the bottom.
 //
+// The prompts are `$.session.messages`' user rows, and those sent while a turn
+// ran, which the engine keeps as attachment rows that no read lists: those
+// come from the transcript file, read on from where the last read stopped.
+//
 // Claude Code's band takes no keyboard a plugin can give it, so the list is
 // drawn in the band and driven by the composer's keys, which `ui.key` takes
 // while the list is open. A scroll made while answering a key counts as the
@@ -16,8 +20,8 @@
 
 import type { EngineInterface, Register } from 'claude-code'
 
-import { matching, opened, press, promptsFrom, refreshed, windowStart } from './prompts'
-import type { List, Prompt, Step } from './prompts'
+import { matching, opened, press, promptsFrom, readAttachments, refreshed, windowStart } from './prompts'
+import type { Attachments, List, Prompt, Step } from './prompts'
 
 // What opens and closes the list: the chord to type, and the one key Rex's
 // cmd+j sends. A key hook hears no keys that reach the terminal in one read,
@@ -56,11 +60,51 @@ function apply($: EngineInterface, state: Open, step: Step) {
   $.ui.invalidate('ui.render')
 }
 
+// The transcript file as read so far, for the attachment rows the messages
+// leave out: up to `offset` bytes, `isSkipping` while inside a line longer
+// than one read (never an attachment of ours).
+type Transcript = { path: string; offset: number; isSkipping: boolean; attachments: Attachments }
+let transcript: Transcript | undefined
+// One read of the file at a time, each going on from where the last stopped.
+let reading = Promise.resolve()
+// The most one `$.fs.read` answers.
+const CHUNK = 4 * 1024 * 1024
+
+/** Reads the transcript file on from where the last read stopped, whole lines only. */
+async function readTranscript($: EngineInterface) {
+  const { transcriptPath: path } = await $.session.info()
+  if (path === '') return
+  const { size } = await $.fs.stat(path)
+  if (transcript?.path !== path || size < transcript.offset) {
+    transcript = { path, offset: 0, isSkipping: false, attachments: { parents: new Map(), queued: [] } }
+  }
+  const t = transcript
+  while (t.offset < size) {
+    const length = Math.min(CHUNK, size - t.offset)
+    const text = await $.fs.read(path, { offset: t.offset, length })
+    const end = text.lastIndexOf('\n')
+    if (end === -1) {
+      // A row still being written waits for the next read; one longer than
+      // a read is skipped to its end.
+      if (length < CHUNK) return
+      t.offset += length
+      t.isSkipping = true
+      continue
+    }
+    const whole = text.slice(0, end + 1)
+    readAttachments(t.isSkipping ? whole.slice(whole.indexOf('\n') + 1) : whole, t.attachments)
+    t.isSkipping = false
+    t.offset += new TextEncoder().encode(whole).length
+  }
+}
+
 /** Reads the prompts again; an open list takes them in, its cursor kept. */
 async function refresh($: EngineInterface) {
   const read = await $.session.messages({ last: 4096 })
   if ('deny' in read) return
-  prompts = promptsFrom(read, origins)
+  reading = reading.then(() => readTranscript($)).catch(() => {})
+  await reading
+  prompts = promptsFrom(read, origins, transcript?.attachments)
   if (open === undefined) return
   if (prompts.length === 0) {
     open = undefined

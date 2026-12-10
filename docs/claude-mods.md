@@ -76,6 +76,11 @@ list: `claude --plugin-dir ~/.claude/mods/<name>`.
   `UserMessage` render hook never sees most of a long or resumed session.
   `$.session.messages` lists them; its `uuid` is the row's `requestId`, which
   `$.ui.scroll` reaches whether or not the row was drawn.
+- **A prompt sent while a turn runs is no message row.** The engine delivers
+  it as a `queued_command` attachment, which `$.session.messages` omits and
+  `session.append` does not raise; the view draws it as a prompt whose
+  `requestId` is the attachment's uuid. Only the transcript file
+  (`$.session.info().transcriptPath`) lists every one.
 
 ## Checks
 
@@ -169,6 +174,10 @@ cursor moves, typing filters, Enter stays, Esc returns to the bottom.
   answers; the band follows the cursor and leaves the draft alone.
 - **Prompts are addressed by message uuid,** never by counting transcript
   mode's `{`, which also stops on interrupt rows.
+- **Prompts sent mid-turn come from the transcript file,** read on from the
+  last offset: each `queued_command` attachment is placed after the user row
+  its attachment chain reaches, and one that reaches none of the rows read
+  (compacted, rewound) is left out.
 - **Read ahead, at load and as each main turn starts and ends,** so opening
   scrolls inside the key's 50 ms; a fresh read lands in the open list after.
 - **A prompt before a compaction can be out of the view;** the list says so
