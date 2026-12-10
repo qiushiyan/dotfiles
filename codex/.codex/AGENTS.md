@@ -2,9 +2,8 @@
 <!-- Generated from scripts/.local/share/dotfiles/rules.yaml; edit agents/.agents/rules/*.md and run skill-sync. -->
 
 For documentation questions about a library, framework, SDK, API, CLI tool,
-or cloud service, read and follow `~/.agents/skills/find-docs/SKILL.md`.
-That upstream skill owns when to look up docs, query formulation, the CLI
-procedure, and error handling.
+or cloud service, read and follow `~/.agents/skills/find-docs/SKILL.md`,
+which owns query formulation, the CLI procedure, and error handling.
 
 While implementing a change, leave descriptive docs alone so doc updates do not
 interleave with unsettled code. Keep specs and other working documents the
