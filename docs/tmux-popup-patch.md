@@ -121,25 +121,6 @@ shows which build the server runs.
 
 ## Verifying / reproducing
 
-Run the regression check against a known-broken stock 3.7b/3.7c binary and
-the candidate build:
-
-```bash
-python3 tmux/.config/tmux/scripts/tests/test-popup-overlay.py \
-  --stock "$(brew --prefix tmux)/bin/tmux" \
-  --candidate "$(brew --prefix tmux-popupfix)/bin/tmux"
-```
-
-It uses private sockets, a temporary home and minimal config, and `/bin/sh`
-panes. It requires stock to reproduce the broken top border, checks the
-candidate's border and lower divider across redraws, and enters/exits copy
-mode. It then attaches a client narrower than a window with pane status on:
-stock must stall, and the candidate must answer within a second with both
-status lines drawn. This verifies redraw behavior, not the rare allocator
-crash's absence.
-For patch retirement, pass the future stock release as `--candidate` and keep
-a known-broken binary as `--stock`.
-
 Nested-tmux harness, no screenshots needed: run a scratch server with
 `status 2` + `status-position top`, a side-by-side split with
 `while true; do seq 1 6; sleep 0.05; done` in one pane, open

@@ -257,7 +257,7 @@ Read before editing.
   `.zshenv`, whose comment has the mechanism): with it on, an agent's
   bash-flavoured `echo ====` aborts the rest of the eval'd line. A script
   that wants the default back uses `emulate zsh` or `zsh -f`. Pinned by
-  `zsh/.config/zsh/tests/startup-options.test.zsh`.
+  `zsh/.config/zsh/tests/portability.test.zsh`.
 - **`FORCE_HYPERLINK` is for Claude Code's own screen.** `rex.zsh` and the
   mini's host file set it where Claude Code cannot tell that the terminal takes
   OSC 8 links. Every other program that reads it writes links into pipes too,

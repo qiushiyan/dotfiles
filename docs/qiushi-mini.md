@@ -222,8 +222,7 @@ purpose:
   attached, idle, while I work at the desk, and it would take every copy made
   there. A copy no keypress asked for, such as a URL an agent opens on its
   own, goes to the screen last typed at. An oversize payload stays in the tmux
-  buffer for `frommini` (`scripts/.local/bin/toclip`, pinned by
-  `test-toclip.sh`).
+  buffer for `frommini` (`scripts/.local/bin/toclip`).
 - **In a Rex pane, `toclip` always copies through the terminal.** Rex hands
   OSC 52 to the app showing the session, on whichever machine it runs, and
   nothing in Rex says which screen that is (`docs/rex.md`). It also copies

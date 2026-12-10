@@ -106,13 +106,3 @@ Outside the popup: `claude-steps show` in any Claude pane prints that
 session (`--all` for its history), `claude-steps note <pane or session>
 <text>` writes a note, and `claude-steps check` reports whether Claude Code's
 transcript format has moved under the reader.
-
-## Tests
-
-`tests/test-steps-popup.py` drives the real fzf and the real `claude-steps` on
-a private tmux socket with a temporary `HOME`, as many labels as the author's
-own configuration and a theme palette. It runs the popup's view in a pane,
-where the screen can be captured, on a client wide enough for the side
-column; S10 and S11 resize the pane for the stacked layout and for a status
-taller than its room. S6 alone presses `prefix S` as `tmux.conf` binds it and
-reads the popup from the client's terminal.

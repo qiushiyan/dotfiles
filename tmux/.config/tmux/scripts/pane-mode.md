@@ -70,13 +70,3 @@ re-enters pane mode itself on every exit path. It resolves its client once
 through `live_client` (`float-pane.md` § Traps) and uses that name for both
 the lib's `popup()` and the re-entry.
 The popup is a transient dialog, so it keeps the global rounded frame.
-
-## Verification
-
-Exercise neighbour swaps, every wall, repeated pushes, stale undo after a split,
-hold/put/pick across windows, and a native floating pane. The pane-control suite
-owns the executable cases:
-
-```text
-tmux/.config/tmux/scripts/tests/test-pane-control.sh
-```

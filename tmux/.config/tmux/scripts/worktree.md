@@ -136,7 +136,6 @@ batch data uses TSV lines.
 
 ```text
 placement, verdicts, removal: make -C ~/dev/gwt check
-popup, reap, copy, prompts:   tmux/.config/tmux/scripts/tests/test-gwt-popup.py
 popup path:          detached scratch tmux pane + send-keys + capture-pane
 safe test:           set @worktree_post_create_cmd to harmless echo
 ```

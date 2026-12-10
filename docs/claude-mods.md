@@ -85,7 +85,9 @@ list: `claude --plugin-dir ~/.claude/mods/<name>`.
 ## Checks
 
 Run from a scratch directory (`docs/testing.md`). The test kit runs each test
-in the engine's own sandbox with no filesystem, network or process.
+in the engine's own sandbox with no filesystem, network or process. `make test`
+runs a mod's tests when the mod changes; each test file opens with the
+`// covers:` header `docs/testing.md` describes.
 
 ```bash
 claude plugin validate ~/.claude/mods/<name>   # manifest, hooked events, $ calls

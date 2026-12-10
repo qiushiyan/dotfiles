@@ -89,8 +89,7 @@ For this repository the bindings are:
   `docs/stow-layout.md`, `docs/testing.md`); the cheat sheet in
   `tmux/.config/tmux/workflow.md`; the dated measurements in
   `docs/ghostty-fonts.md`, the Mac mini status snapshot and workaround probes;
-  the suite commands in `docs/testing.md` and the exact commands in migration
-  and recovery runbooks. Rot with a check rather than a restated rule: a suite
+  and the exact commands in migration and recovery runbooks. Rot with a check rather than a restated rule: a suite
   is identified by its responsibility; a feature-disable gate is reflected in
   its workflow and design doc.
 

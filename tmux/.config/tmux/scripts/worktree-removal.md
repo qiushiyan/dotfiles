@@ -53,8 +53,4 @@ controls it.
 ## Verification
 
 `make -C ~/dev/gwt check` owns refusals, snapshots, recovery refs, expiry, the
-trash sweep and merge styles. `tests/test-gwt-popup.py` drives the popup end to
-end: reap's tag and reap set, unmerged, locked and unprobed work left alone,
-the exact-name fallback, declined and accepted dirty removal with its printed
-snapshot ref, another session's window killed before gwt runs, and a forced
-unmerged branch keeping its tip.
+trash sweep and merge styles.

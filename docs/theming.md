@@ -78,7 +78,7 @@ What must hold for that to converge:
   `--apply` is safe to repeat and repairs a push that failed, and nothing
   records "applied" that could drift from the truth. A failed push makes
   the exit 1: `rex-theme` exits 1 whenever Rex.app is installed and could not
-  be brought to the theme. Guarded by `test-theme-set.sh` (T2, T3).
+  be brought to the theme. Guarded by `test-theme-set.sh` (T3).
 - **Applies take turns.** A switch wakes its own watcher, and two quick
   switches overlap; each apply holds a `lockf` lock and reads the file only
   once it has it, so an apply of an older name never lands after a newer one

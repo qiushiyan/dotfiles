@@ -15,8 +15,7 @@ One control plane for moving panes around, in three parts:
   behind one key. `tmux-pane-relocate.sh` + the `panes` table in `tmux.conf`;
   its push, undo, and hold/put/pick model lives in `pane-mode.md`.
 
-Requires **tmux 3.7b**. Tests: `scripts/tests/test-pane-control.sh` (the
-isolation rules a new case must honour are in `docs/testing.md`). Shared
+Requires **tmux 3.7b**. Shared
 helpers: `scripts/lib/tmux-common.sh`. The comments in `tmux-float-pane.sh` own
 the mechanism — its verbs, the `@fl_*` state, the claim protocol and the sweep;
 this file keeps the decisions behind them.

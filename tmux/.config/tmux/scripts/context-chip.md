@@ -143,11 +143,4 @@ vocabulary: tmux/.config/tmux/scripts/lib/agent-vocab.sh
 owner:      tmux/.config/tmux/scripts/tmux-agent-status.sh
 prompt:     zsh/.config/zsh/tmux-utils.zsh, cout.zsh
 render:     tmux/.config/tmux/tmux.conf, "pane borders"
-tests:      tmux/.config/tmux/scripts/tests/test-claude-context-chip.sh
 ```
-
-Exercise full-width and split panes across accounts, including an urgent
-model-scoped weekly on a pane too narrow to show it. Cover the attempt stamp, hard kill,
-same-pane resume, and pane relocation. Stub the refresher for trigger checks;
-stub `headroom` and use a temporary home when exercising the real refresher,
-so tests never touch the live accounts cache.
