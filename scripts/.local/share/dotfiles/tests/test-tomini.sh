@@ -1,11 +1,8 @@
 #!/usr/bin/env bash
-# test-tomini.sh — tomini, which sends this machine's clipboard, text or
-# image, to another machine's pasteboard over ssh.
+# tomini sends the clipboard to MINI_HOST over a non-interactive, fast-failing ssh, and never reaches ssh when the local read fails.
+# covers: scripts/.local/bin/tomini
 #
 # Usage: bash test-tomini.sh [T1 T2]
-#
-# What this pins: MINI_HOST picks the machine and a dead host fails fast (T1);
-# a clipboard it cannot read never reaches ssh (T2).
 #
 # ISOLATION. Each case runs tomini under a sandbox HOME whose pasteboard
 # reader is a stub, with a stub ssh at the head of PATH that records its
@@ -36,7 +33,7 @@ tomini_run() {  # tomini_run <dir> <pasteboard get body>: its exit status, ssh's
   local d=$1
   mkdir -p "$d/home/dotfiles/scripts/.local/share/dotfiles" "$d/bin"
   { printf '#!/bin/sh\n'; printf '%s\n' "$2"; } > "$d/home/dotfiles/scripts/.local/share/dotfiles/pasteboard"
-  printf '#!/bin/sh\nwhile [ "$1" = -o ]; do printf "%%s " "$2" >> "%s/ssh"; shift 2; done; echo "$1" >> "%s/ssh"; cat >> "%s/sent"\n' "$d" "$d" "$d" > "$d/bin/ssh"
+  printf '#!/bin/sh\nprintf "%%s\\n" "$@" >> "%s/ssh"; cat >> "%s/sent"\n' "$d" "$d" > "$d/bin/ssh"
   chmod +x "$d/home/dotfiles/scripts/.local/share/dotfiles/pasteboard" "$d/bin/ssh"
   HOME="$d/home" PATH="$d/bin:$PATH" MINI_HOST=${3:-mini2} \
     bash "$TOMINI" >/dev/null 2>&1
@@ -44,8 +41,10 @@ tomini_run() {  # tomini_run <dir> <pasteboard get body>: its exit status, ssh's
 CASE=T1; if want; then
   d=$SANDBOX/t1
   tomini_run "$d" 'printf hello > "$2/clip.txt"; echo "$2/clip.txt"'
-  ok "T1 tomini sends to the machine MINI_HOST names, failing fast if it is dead" \
-    "BatchMode=yes ConnectTimeout=3 mini2 hello" "$(cat "$d/ssh" 2>/dev/null) $(cat "$d/sent" 2>/dev/null)"
+  for t in BatchMode=yes ConnectTimeout=3 mini2; do
+    ok "T1 ssh is called with $t" 1 "$(grep -cx "$t" "$d/ssh" 2>/dev/null)"
+  done
+  ok "T1 the payload reaches ssh" hello "$(cat "$d/sent" 2>/dev/null)"
 fi
 CASE=T2; if want; then
   d=$SANDBOX/t2

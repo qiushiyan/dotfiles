@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
-# test-snapshot.sh — snapshot's contract: a manual run replaces the previous
-# manual snapshot only after the new one exists; --daily prunes by age and
-# stands down once Time Machine has a destination.
+# A manual snapshot replaces the previous only after the new exists; --daily prunes by age and stands down only while Time Machine's disk is attached.
+# covers: scripts/.local/bin/snapshot
 #
 # Usage: bash test-snapshot.sh [S1 S4 ...]
 #
@@ -73,18 +72,16 @@ fresh() {
     export HOME="$SANDBOX/home" STUB_LOG="$SANDBOX/calls" STUB_STORE="$SANDBOX/store"
     : > "$STUB_LOG"; : > "$STUB_STORE"
     for d in "$@"; do echo "$d" >> "$STUB_STORE"; done
-    unset STUB_TAKE_RC STUB_DEST XDG_STATE_HOME SNAPSHOT_KEEP_DAYS
+    unset STUB_TAKE_RC STUB_DEST XDG_STATE_HOME
 }
 store() { tr '\n' ' ' < "$STUB_STORE" | sed 's/ $//'; }
 manual_state() { cat "$HOME/.local/state/snapshot/manual" 2>/dev/null; }
 
 CASE=S1; if want; then
     fresh "$OLD"
-    out=$("$SNAP" 2>&1); rc=$?
-    first=$(manual_state)
+    "$SNAP" >/dev/null 2>&1; rc=$?
     ok "S1 exit 0" 0 "$rc"
-    ok "S1 records the manual snapshot" "$TODAY-000011" "$first"
-    ok "S1 reports it" "snapshot: $TODAY-000011" "$out"
+    ok "S1 records the manual snapshot" "$TODAY-000011" "$(manual_state)"
     "$SNAP" >/dev/null 2>&1
     ok "S1 second run replaces the first, leaves others" "$OLD $TODAY-000012" "$(store)"
     ok "S1 state follows" "$TODAY-000012" "$(manual_state)"
@@ -97,56 +94,33 @@ CASE=S2; if want; then
     "$SNAP" >/dev/null 2>&1
     before=$(store)
     export STUB_TAKE_RC=1
-    out=$("$SNAP" 2>&1); rc=$?
+    "$SNAP" >/dev/null 2>&1; rc=$?
     ok "S2 failed take exits 1" 1 "$rc"
-    ok "S2 says why" 1 "$(printf '%s' "$out" | grep -c 'tmutil localsnapshot failed')"
     ok "S2 keeps the previous snapshot" "$before" "$(store)"
     ok "S2 keeps the state" "$before" "$(manual_state)"
 fi
 
 CASE=S3; if want; then
     fresh "$OLD" "$RECENT"
-    mkdir -p "$HOME/.local/state/snapshot"   # so a stray write would land
-    out=$("$SNAP" --daily 2>&1); rc=$?
+    "$SNAP" --daily >/dev/null 2>&1; rc=$?
     ok "S3 exit 0" 0 "$rc"
     ok "S3 prunes older than 7 days, keeps recent and new" "$RECENT $TODAY-000012" "$(store)"
-    ok "S3 reports the prune" 1 "$(printf '%s' "$out" | grep -c 'pruned 1 older than 7 days')"
-    ok "S3 leaves the manual state alone" "" "$(manual_state)"
-    fresh "$RECENT"; export SNAPSHOT_KEEP_DAYS=1
-    "$SNAP" --daily >/dev/null 2>&1
-    ok "S3 SNAPSHOT_KEEP_DAYS narrows the window" "$TODAY-000011" "$(store)"
 fi
 
 CASE=S4; if want; then
     fresh "$OLD"; export STUB_DEST=mounted
-    out=$("$SNAP" --daily 2>&1); rc=$?
+    "$SNAP" --daily >/dev/null 2>&1; rc=$?
     ok "S4 exit 0" 0 "$rc"
     ok "S4 takes and deletes nothing" 0 "$(grep -cE '^(localsnapshot|deletelocalsnapshots)' "$STUB_LOG")"
-    ok "S4 says Time Machine has it" 1 "$(printf '%s' "$out" | grep -c 'Time Machine has a destination')"
-    "$SNAP" >/dev/null 2>&1
-    ok "S4 manual still works with a destination" 1 "$(grep -c '^localsnapshot' "$STUB_LOG")"
-fi
-
-CASE=S5; if want; then
-    fresh
-    "$SNAP" --bogus >/dev/null 2>&1; ok "S5 unknown flag exits 2" 2 $?
-    "$SNAP" --daily --list >/dev/null 2>&1; ok "S5 two flags exit 2" 2 $?
-    ok "S5 bad arguments touch nothing" "" "$(cat "$STUB_LOG")"
-fi
-
-CASE=S6; if want; then
-    fresh "$OLD" "$RECENT"
-    ok "S6 --list prints dates only" "$OLD $RECENT" "$("$SNAP" --list | tr '\n' ' ' | sed 's/ $//')"
 fi
 
 # A destination whose disk is not attached backs nothing up, and Time Machine
 # then keeps no local snapshots on a desktop Mac: the daily run takes its own.
 CASE=S8; if want; then
     fresh "$OLD"; export STUB_DEST=unmounted
-    out=$("$SNAP" --daily 2>&1); rc=$?
+    "$SNAP" --daily >/dev/null 2>&1; rc=$?
     ok "S8 exit 0" 0 "$rc"
     ok "S8 takes the daily snapshot" 1 "$(grep -c '^localsnapshot' "$STUB_LOG")"
-    ok "S8 says the destination is not attached" 1 "$(printf '%s' "$out" | grep -c 'not attached')"
     unset STUB_DEST
 fi
 

@@ -37,13 +37,9 @@ die() { printf 'toclip: %s\n' "$*" >&2; exit 1; }
 # A client is remote when its terminal may be on another machine's screen: an
 # sshd sits among its process's ancestors (the laptop's `ssh mini`), or a Rex
 # server does (a Rex pane, which either machine's app may be showing). The
-# Screen Sharing Ghostty has neither. TOCLIP_REMOTE_PIDS (space-separated)
-# replaces the walk in tests.
+# Screen Sharing Ghostty has neither.
 is_remote() {
   local pid=$1 comm i
-  if [[ -n ${TOCLIP_REMOTE_PIDS+set} ]]; then
-    [[ " $TOCLIP_REMOTE_PIDS " == *" $pid "* ]]; return
-  fi
   for i in 1 2 3 4 5 6 7 8; do
     comm=$(ps -o comm= -p "$pid" 2>/dev/null) || return 1
     [[ $comm == *sshd* || $comm == */rex ]] && return 0

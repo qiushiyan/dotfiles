@@ -29,36 +29,35 @@
 #
 # The list says when a token expires, not which token a secret holds: one
 # minted and never rotated in reads as fresh. The wall can be asked, so the
-# check asks it. Its Loopy status answer (PLANLAB_TOKENS_WALL_URL,
-# http://dashboard/api/loopy-status on the tailnet) names a rejected token,
-# whatever label that token was minted under. A wall that does not answer
-# is said in the check and never DMed.
+# check asks it. Its Loopy status answer (http://dashboard/api/loopy-status
+# on the tailnet) names a rejected token, whatever label that token was
+# minted under. A wall that does not answer is said in the check and never
+# DMed.
 #
-# Due: the newest token of a label expires within PLANLAB_TOKENS_WARN_DAYS
-# (7) days or already has; the file's own token is rejected; the wall says
-# its token is rejected; or no answer has come for 3 days. The DM comes from
-# the Slack app's bot (the `planlab-bot` line of ~/.config/slack/tokens.env)
-# into the DM the morning briefing uses, so it notifies; without that line
-# it goes to your own DM through `slack`, which does not. No token is ever
-# put on a command line.
+# Due: the newest token of a label expires within 7 days or already has;
+# the file's own token is rejected; the wall says its token is rejected; or
+# no answer has come for 3 days. The DM comes from the Slack app's bot (the
+# `planlab-bot` line of ~/.config/slack/tokens.env) into the DM the morning
+# briefing uses, so it notifies; without that line it goes to your own DM
+# through `slack`, which does not. No token is ever put on a command line.
 #
 # Exit codes: 0 checked, or rotated; 1 a token, request or DM failed;
 # 2 bad arguments.
 set -uo pipefail
 
-ENV_FILE=${PLANLAB_ENV_FILE:-$HOME/.planlab/.env}
-WARN_DAYS=${PLANLAB_TOKENS_WARN_DAYS:-7}
+ENV_FILE=$HOME/.planlab/.env
+WARN_DAYS=7
 STALE_DAYS=3
-SLACK_WS=${PLANLAB_TOKENS_SLACK_WS:-planlab}
+SLACK_WS=planlab
 SLACK_TOKENS=${SLACK_CONFIG_DIR:-$HOME/.config/slack}/tokens.env
 STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/planlab-tokens"
-ROTATE_PROFILE=${PLANLAB_TOKENS_AWS_PROFILE:-planlab-prod-breakglass}
+ROTATE_PROFILE=planlab-prod-breakglass
 ROTATE_REGION=eu-central-1
-WALL_URL=${PLANLAB_TOKENS_WALL_URL:-http://dashboard/api/loopy-status}
+WALL_URL=http://dashboard/api/loopy-status
 WALL_LABEL=infra-dashboard
 WALL_SECRET_ID=infra-dashboard-loopy-status-token
 
-usage() { sed -n '2,44p' "$0" | sed 's/^# \{0,1\}//'; }
+usage() { sed -n '2,43p' "$0" | sed 's/^# \{0,1\}//'; }
 die() { printf 'planlab-tokens: %s\n' "$*" >&2; exit 1; }
 # ~ for $HOME. The ~ comes from a variable: bash 5.2+ expands a literal one back to $HOME, and bash 3.2 keeps a backslash before an escaped one.
 tilde() { local t="~"; printf %s "${1/#$HOME/$t}"; }

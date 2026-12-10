@@ -5,9 +5,9 @@
 # Usage: snapshot            take one before a risky operation, then delete
 #                            the previous one taken this way (one stands)
 #        snapshot --daily    the LaunchAgent's run: take one, then delete
-#                            every local snapshot older than
-#                            SNAPSHOT_KEEP_DAYS (7); a no-op while Time
-#                            Machine's destination is attached, since it
+#                            every local snapshot older than 7 days; a
+#                            no-op while Time Machine's destination is
+#                            attached, since it
 #                            snapshots itself then, and not when the disk
 #                            is gone, when it keeps none on a desktop Mac
 #        snapshot --list     the local snapshot dates
@@ -23,7 +23,7 @@
 # Exit codes: 0 done; 1 tmutil failed; 2 bad arguments.
 set -uo pipefail
 
-KEEP_DAYS=${SNAPSHOT_KEEP_DAYS:-7}
+KEEP_DAYS=7
 STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/snapshot"
 MANUAL="$STATE_DIR/manual"   # date of the last snapshot taken without --daily
 

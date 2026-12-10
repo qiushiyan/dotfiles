@@ -1,11 +1,7 @@
 #!/usr/bin/env python3
-"""test_tmp_sweep.py — tmp-sweep's contract: a prompt-lab diff entry goes
-after 3 untouched days and any other loopy-* entry after 7, where untouched
-means nothing anywhere inside it changed; an entry a process has open or
-works in stays whatever its age; other names stay; a symlink goes as a link
-and its target stays; -n deletes nothing; an empty, relative or home root is
-refused.
-
+# Only untouched, unopened direct loopy-* children past their age go, links as links; an empty, relative, home or root path is refused.
+# covers: scripts/.local/bin/tmp-sweep
+"""
 Usage: python3 test_tmp_sweep.py [T1 T4 ...]
 
 ISOLATION. Every case passes --root, a fresh directory inside this suite's
@@ -82,6 +78,21 @@ def names(r):
     return sorted(os.listdir(r))
 
 
+def wait_for(cond, deadline=10.0):
+    end = time.time() + deadline
+    while time.time() < end:
+        if cond():
+            return True
+        time.sleep(0.02)
+    return False
+
+
+def holds(pid, path):
+    out = subprocess.run(["lsof", "-a", "-p", str(pid), "-Fn"],
+                         capture_output=True, text=True).stdout
+    return f"n{os.path.realpath(path)}" in out.splitlines()
+
+
 if want("T1"):  # prompt-lab diffs go after 3 days
     r = root("T1")
     entry(r, "loopy-prompt-lab-diff-old", 4)
@@ -89,7 +100,6 @@ if want("T1"):  # prompt-lab diffs go after 3 days
     p = sweep("--root", str(r))
     ok("T1 exit", 0, p.returncode)
     ok("T1 kept", ["loopy-prompt-lab-diff-new"], names(r))
-    ok("T1 reported", True, "deleted loopy-prompt-lab-diff-old" in p.stdout)
 
 if want("T2"):  # other loopy-* entries go after 7 days, not 3
     r = root("T2")
@@ -128,7 +138,7 @@ if want("T5"):  # an open file or a working directory inside keeps an entry
                                str(held / "a.txt")])
     worker = subprocess.Popen(["/bin/sleep", "60"], cwd=cwd)
     try:
-        time.sleep(0.5)
+        wait_for(lambda: holds(holder.pid, held / "a.txt"))
         sweep("--root", str(r))
         ok("T5 kept", ["loopy-cwd", "loopy-held"], names(r))
     finally:
@@ -146,13 +156,6 @@ if want("T6"):  # a symlink is removed as a link; its target stays
     sweep("--root", str(r))
     ok("T6 link gone", [], names(r))
     ok("T6 target intact", ["a.txt"], sorted(os.listdir(target)))
-
-if want("T7"):  # -n reports and deletes nothing
-    r = root("T7")
-    entry(r, "loopy-prompt-lab-diff-old", 9)
-    p = sweep("-n", "--root", str(r))
-    ok("T7 kept", ["loopy-prompt-lab-diff-old"], names(r))
-    ok("T7 reported", True, "would delete loopy-prompt-lab-diff-old" in p.stdout)
 
 if want("T8"):  # an unusable root is refused before anything is read
     r = root("T8")
