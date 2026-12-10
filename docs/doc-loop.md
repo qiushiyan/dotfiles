@@ -51,7 +51,10 @@ pointer to it.
 
 A brief is earned by the gap it crosses. Work that continues in the session that
 investigated it crosses none: `gwt` places the branch, and the session follows
-it in still holding what a brief would have had to reconstruct.
+it in still holding what a brief would have had to reconstruct. For significant
+design docs, initiatives, or design-heavy handoffs, the `consult-docs` TabType
+snippet runs an optional cold consult pass to check whether they prepare future
+sessions for success without dictating.
 
 What the pointer carries, the pickup gate, the slug rule, where briefs live and
 which repo owns which half: `docs/handoff.md`.

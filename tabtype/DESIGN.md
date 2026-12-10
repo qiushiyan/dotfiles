@@ -37,6 +37,12 @@ whose reader is the build session rather than a skill. It asks for the builder's
 the review judges the work on its own, and a brief that says what is done
 grades it.
 
+`consult-docs` delegates the round to `consult` (bypassing `BRIEF.md`'s
+cause-and-approach template for a tailored cold review, with no model
+hardcoded so `/consult`'s default or `$0` chooses the voices) and carries its
+future-readiness lens as prose so voices judge holistically rather than filling
+a form.
+
 `closeout` and `review-then-closeout` cross several owners, so they carry the
 order between them as numbered steps and leave each step to its owner: the
 docs pass to `update-docs`, a conflict to `resolving-merge-conflicts`, the
@@ -93,6 +99,7 @@ Entries that chain are told apart by where the turn ends:
 go-cli-maintain      → at its report: each finding fixed and verified, or put to the user
 consult-design       → at the synthesis; the user decides what follows
 consult-then-build   → at the finished build, unless the round leaves what a default cannot settle
+consult-docs         → at its report after folding confirmed findings locally (no push, PR or brief sync)
 implement-spec       → at the finished build
 implement-now        → at the finished build, or at a settled decision the code proves wrong
 be-ambitious         → at its directions and its questions, the repository unchanged
