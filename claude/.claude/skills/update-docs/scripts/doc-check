@@ -21,7 +21,8 @@ Fails (exit 1) on what a reader would be misled by:
   dead-name  an added backticked code identifier found nowhere outside the
              docs (--allow NAME for an external API's name; --allow does not
              quiet code-name)
-  broken-§   an added `doc.md` § Heading that matches no heading there
+  broken-§   an added `doc.md` § Heading that matches no heading there, or a
+             § Heading, *Lead* whose bold lead the doc no longer holds
   inbound    a heading or doc this change removes that a file outside the
              docs still cites
 --since REF checks, and measures growth from, the merge-base with REF, so doc
@@ -133,9 +134,22 @@ def heading_exists(root, doc, cited, text):
             num = re.match(r"([A-Z]?\d+(?:\.\d+)*)\b", text.strip())
             if num:  # a numbered entry: a heading, list item or bold lead with that number
                 k = re.escape(num.group(1))
-                return bool(re.search(rf"^(#+\s*(§\s*)?{k}\b|{k}\.\s|\*\*{k}\b|[-*]\s+\*\*{k}\b|\|\s*\*\*{k}\*\*)", body, re.M))
-            return heading_matches(headings_of(body), text)
+                found = re.search(rf"^(#+\s*(§\s*)?{k}\b|{k}\.\s|\*\*{k}\b|[-*]\s+\*\*{k}\b|\|\s*\*\*{k}\*\*)", body, re.M)
+                return bool(found) and lead_exists(body, text)
+            if not heading_matches(headings_of(body), text):
+                return False
+            return lead_exists(body, text)
     return None
+
+
+def lead_exists(body, text):
+    """A `§ Heading, *Lead*` sub-address resolves only while a bold lead of that
+    name stands in the doc."""
+    lead = re.match(r"[^,*]*,\s*\*([^*]+)\*", text)
+    if not lead:
+        return True
+    name = lead.group(1).strip().rstrip(".")
+    return re.search(r"\*\*" + re.escape(name), body, re.I) is not None
 
 
 _TOKENS = None
@@ -250,7 +264,9 @@ def main():
         return stale(args, live)
 
     root = Path(git("rev-parse", "--show-toplevel").strip())
-    staged = [p for p in git("diff", "--cached", "--name-only", "--", "*.md").split() if p]
+    since = git("merge-base", "HEAD", args.since).strip() if args.since else "HEAD"
+    # With --since, every doc the branch changed counts, committed earlier or staged now.
+    staged = [p for p in git("diff", "--cached", "--name-only", since, "--", "*.md").split() if p]
     if not staged:
         print("doc-check: no staged Markdown. Stage the docs this change touched "
               "(git add -- <paths>), then run doc-check again.", file=sys.stderr)
@@ -258,7 +274,6 @@ def main():
     live_set = set(git("ls-files", "--", *live).split()) | set(
         git("diff", "--cached", "--name-only", "--diff-filter=A", "--", *live).split())
 
-    since = git("merge-base", "HEAD", args.since).strip() if args.since else "HEAD"
 
     fails, hits = [], []
     # Words, not lines: a rewrapped paragraph changes every line and no words.
@@ -324,7 +339,7 @@ def main():
     # Inbound: headings and docs this change removes that code still cites.
     for path in staged:
         after_text = subprocess.run(["git", "show", ":" + path], capture_output=True, text=True)
-        before_text = subprocess.run(["git", "show", "HEAD:" + path], capture_output=True, text=True)
+        before_text = subprocess.run(["git", "show", f"{since}:" + path], capture_output=True, text=True)
         if before_text.returncode:
             continue
         if after_text.returncode:

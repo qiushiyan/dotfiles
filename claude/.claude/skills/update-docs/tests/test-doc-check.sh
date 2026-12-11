@@ -1,5 +1,5 @@
 #!/bin/bash
-# doc-check's failing checks: nothing staged, history, code-name, --ledger, --since, broken §, dead name and path, inbound, --stale.
+# doc-check's failing checks: nothing staged, history (words, refs, dates, exemptions), code-name, --ledger, --since, broken § and sub-address leads, dead name and path, inbound, --stale.
 # covers: claude/.claude/skills/update-docs/scripts/doc-check
 # Never touches the caller's repository: everything runs inside its own mktemp
 # directory.
@@ -70,6 +70,31 @@ out=$("$SCRIPT" --since base 2>&1); code=$?
 check "--since checks lines committed earlier on the branch" '[[ $code -eq 1 && $out == *"code-name: docs/design.md"*"oldHelper"* ]]'
 out=$("$SCRIPT" 2>&1); code=$?
 check "without --since only the staged edit is checked" '[[ $code -eq 0 ]]'
+
+# A second repository for the rules that need a clean history.
+cd "$T" && mkdir r2 && cd r2 && git init -q . && git config user.email t@t && git config user.name t
+mkdir -p docs src && printf '# Guide\n\n## Callers\n\n**Loopy on the service.** It asks.\n' > docs/guide.md
+printf 'export const keptName = 1;\n' > src/k.ts && git add -A && git commit -qm base && git branch -q base
+printf '\nShipped since 2026-01-04 (2026-01-05).\n' >> docs/guide.md && git add -A
+out=$("$SCRIPT" 2>&1); code=$?
+check "a dated event fails as history" '[[ $code -eq 1 && $out == *"history: docs/guide.md"*"since 2026-"* ]]'
+git reset -q && git checkout -q -- docs/guide.md
+printf '\n**Closing read owed** (#77) — ready when: it serves. Read: one run.\n' >> docs/guide.md && git add -A
+out=$("$SCRIPT" 2>&1); code=$?
+check "an owed-read marker is not history" '[[ $out != *"history: docs/guide.md"* ]]'
+git reset -q && git checkout -q -- docs/guide.md
+printf '\nHolds `keptName`.\n' >> docs/guide.md && git add -A
+out=$("$SCRIPT" --allow keptName 2>&1); code=$?
+check "--allow does not quiet code-name" '[[ $code -eq 1 && $out == *"code-name: docs/guide.md"*"keptName"* ]]'
+git reset -q && git checkout -q -- docs/guide.md
+printf '\nSee `docs/guide.md` § Callers, *Loopy on the service*, and `docs/guide.md` § Callers, *Gone lead*.\n' >> docs/guide.md && git add -A
+out=$("$SCRIPT" 2>&1); code=$?
+check "a sub-address resolves only while its bold lead stands" '[[ $code -eq 1 && $(grep -c "broken-§" <<<"$out") -eq 1 && $out == *"broken-§"*"Gone lead"* ]]'
+git reset -q && git checkout -q -- docs/guide.md
+printf '\nIt was previously slow.\n' >> docs/guide.md && git commit -qam "doc on the branch"
+printf 'export const other = 2;\n' > src/o.ts && git add -A
+out=$("$SCRIPT" --since base 2>&1); code=$?
+check "--since checks a doc committed on the branch and not staged again" '[[ $code -eq 1 && $out == *"history: docs/guide.md"*"previously"* ]]'
 
 echo "PASS $pass  FAIL $fail"
 [[ $fail -eq 0 ]]
