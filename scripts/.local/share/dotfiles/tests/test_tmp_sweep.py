@@ -208,6 +208,7 @@ if want("T11"):  # inactive .next* caches go after 3d; active parent app dir pro
     fresh_app = wt / "feat" / "fresh" / "application"
     entry(stale_app, ".next", 4)
     entry(stale_app, ".next-smoke", 4)
+    entry(stale_app, ".next-custom", 4)
     entry(active_app, ".next", 4)
     entry(fresh_app, ".next", 1)
     # Inside node_modules must be pruned and untouched
@@ -215,10 +216,15 @@ if want("T11"):  # inactive .next* caches go after 3d; active parent app dir pro
     worker = subprocess.Popen(["/bin/sleep", "60"], cwd=active_app)
     try:
         wait_for(lambda: holds(worker.pid, active_app))
+        # Dry-run deletes nothing
+        p_dry = sweep("-n", "--next-root", str(wt))
+        ok("T11 dry exit", 0, p_dry.returncode)
+        ok("T11 dry keeps .next", True, (stale_app / ".next").exists())
         p = sweep("--next-root", str(wt))
         ok("T11 exit", 0, p.returncode)
         ok("T11 stale .next gone", False, (stale_app / ".next").exists())
         ok("T11 stale .next-smoke gone", False, (stale_app / ".next-smoke").exists())
+        ok("T11 stale .next-custom gone", False, (stale_app / ".next-custom").exists())
         ok("T11 active .next kept", True, (active_app / ".next").exists())
         ok("T11 fresh .next kept", True, (fresh_app / ".next").exists())
         ok("T11 node_modules pruned", True, nm_next.exists())
@@ -226,13 +232,26 @@ if want("T11"):  # inactive .next* caches go after 3d; active parent app dir pro
         worker.kill()
         worker.wait()
 
-if want("T12"):  # skill-evals local-fixtures: aged unlocked goes; LOCK_SH fixture stays
+if want("T12"):  # skill-evals local-fixtures: lock mtime protects daily-used fixtures; staging dirs swept; -n is read-only
     fdir = SANDBOX / "T12" / "local-fixtures"
     fdir.mkdir(parents=True)
     entry(fdir, "old-unlocked", 4)
     entry(fdir, "old-locked", 4)
+    entry(fdir, "old-used-recently", 5)
     entry(fdir, "recent-fixture", 1)
-    entry(fdir, ".building-tmp", 10)
+    entry(fdir, ".orphan.building-abc123", 4)
+    entry(fdir, ".orphan.old-def456", 4)
+    entry(fdir, ".active.building-999999", 1)
+    # Touch lock file 1d ago to simulate a rollout cloning an older fixture
+    used_lock = fdir / ".old-used-recently.lock"
+    used_lock.write_text("")
+    age(used_lock, 1)
+    # Dry-run (-n) must not delete anything and must not create missing lock files
+    p_dry = sweep("-n", "--fixtures-dir", str(fdir))
+    ok("T12 dry exit", 0, p_dry.returncode)
+    ok("T12 dry deletes nothing", True, (fdir / "old-unlocked").exists())
+    ok("T12 dry creates no lock", False, (fdir / ".old-unlocked.lock").exists())
+
     lock_file = fdir / ".old-locked.lock"
     with open(lock_file, "a+") as lf:
         fcntl.flock(lf, fcntl.LOCK_SH)
@@ -240,8 +259,11 @@ if want("T12"):  # skill-evals local-fixtures: aged unlocked goes; LOCK_SH fixtu
         ok("T12 exit", 0, p.returncode)
         ok("T12 unlocked gone", False, (fdir / "old-unlocked").exists())
         ok("T12 locked kept", True, (fdir / "old-locked").exists())
+        ok("T12 recently-used kept", True, (fdir / "old-used-recently").exists())
         ok("T12 recent kept", True, (fdir / "recent-fixture").exists())
-        ok("T12 dotdir kept", True, (fdir / ".building-tmp").exists())
+        ok("T12 orphan building gone", False, (fdir / ".orphan.building-abc123").exists())
+        ok("T12 orphan old gone", False, (fdir / ".orphan.old-def456").exists())
+        ok("T12 active building kept", True, (fdir / ".active.building-999999").exists())
 
 if want("T13"):  # low-free-space thinning trigger uses TMP_SWEEP_THIN_CMD
     tdir = SANDBOX / "T13"
@@ -250,11 +272,20 @@ if want("T13"):  # low-free-space thinning trigger uses TMP_SWEEP_THIN_CMD
     stub = tdir / "tmutil-stub"
     stub.write_text(f"#!/bin/sh\necho \"$@\" >> {log}\n")
     stub.chmod(0o755)
-    # Huge threshold forces trigger against sandbox filesystem
+    # Dry-run does not invoke thinning stub
+    p_dry = sweep("-n", "--thin-below-gib", "9999999", "--space-path", str(tdir),
+                  env={"TMP_SWEEP_THIN_CMD": str(stub)})
+    ok("T13 dry exit", 0, p_dry.returncode)
+    ok("T13 dry no stub call", False, log.exists())
+    # Huge threshold forces trigger against sandbox filesystem with >=100 GiB floor and urgency 4
     p = sweep("--thin-below-gib", "9999999", "--space-path", str(tdir),
               env={"TMP_SWEEP_THIN_CMD": str(stub)})
     ok("T13 trigger exit", 0, p.returncode)
-    ok("T13 stub called", True, log.exists() and "thinlocalsnapshots / " in log.read_text())
+    args_parts = log.read_text().strip().split() if log.exists() else []
+    ok("T13 stub args shape", ["thinlocalsnapshots", "/", "4"],
+       [args_parts[0], args_parts[1], args_parts[3]] if len(args_parts) == 4 else args_parts)
+    ok("T13 stub reclaim >= 100 GiB", True,
+       len(args_parts) == 4 and int(args_parts[2]) >= 100 * 2**30)
     # Tiny threshold does not trigger
     log.unlink()
     p2 = sweep("--thin-below-gib", "0.000001", "--space-path", str(tdir),
@@ -266,6 +297,20 @@ if want("T13"):  # low-free-space thinning trigger uses TMP_SWEEP_THIN_CMD
                env={"TMP_SWEEP_THIN_CMD": ""})
     ok("T13 disabled exit", 0, p3.returncode)
     ok("T13 disabled no call", False, log.exists())
+
+if want("T14"):  # default no-flag branch runs cleanly in dry-run with isolated HOME
+    fake_home = SANDBOX / "T14" / "home"
+    stale_next = fake_home / "dev" / ".worktrees" / "main" / "idle" / "application"
+    entry(stale_next, ".next", 5)
+    fdir = fake_home / "dev" / "skill-evals" / "local-fixtures"
+    entry(fdir, "stale-fx", 5)
+    p = sweep("-n", env={"HOME": str(fake_home), "TMP_SWEEP_THIN_CMD": ""})
+    ok("T14 default dry exit", 0, p.returncode)
+    ok("T14 reports stale .next", True, "next:main/idle/application/.next" in p.stdout)
+    ok("T14 reports stale fixture", True, "fixture:stale-fx" in p.stdout)
+    ok("T14 dry keeps .next", True, (stale_next / ".next").exists())
+    ok("T14 dry keeps fixture", True, (fdir / "stale-fx").exists())
+    ok("T14 dry creates no lock", False, (fdir / ".stale-fx.lock").exists())
 
 if want("T9"):  # guard: nothing beside any root was touched
     ok("T9 outside intact", [True] * len(OUTSIDE), [o.exists() for o in OUTSIDE])

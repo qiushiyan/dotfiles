@@ -33,7 +33,7 @@ chmod +x "$STUB"
 
 WT="$SANDBOX/worktrees"
 APP="$WT/main/feat/application"
-mkdir -p "$APP/node_modules" "$APP/.next" "$APP/.next-smoke" "$APP/src" "$WT/main/feat/no-manifest/node_modules"
+mkdir -p "$APP/node_modules" "$APP/.next" "$APP/.next-custom" "$APP/src" "$WT/main/feat/no-manifest/node_modules"
 touch "$APP/package.json"
 
 has_xattr() {
@@ -45,7 +45,7 @@ check "T1 stub called" "CALL:" "$(cat "$LOG1")"
 check "T1 excluded count" "1" "$(printf '%s\n' "$out" | grep -c 'excluded 3, already 0, failed 0')"
 check "T1 node_modules xattr set" "1" "$(has_xattr "$APP/node_modules")"
 check "T1 .next xattr set" "1" "$(has_xattr "$APP/.next")"
-check "T1 .next-smoke xattr set" "1" "$(has_xattr "$APP/.next-smoke")"
+check "T1 .next-custom xattr set" "1" "$(has_xattr "$APP/.next-custom")"
 check "T1 src xattr absent" "0" "$(has_xattr "$APP/src")"
 check "T1 no-manifest xattr absent" "0" "$(has_xattr "$WT/main/feat/no-manifest/node_modules")"
 
@@ -77,6 +77,17 @@ if command -v asimov >/dev/null 2>&1; then
     printf '  FAIL T4 doctor config check\n%s\n' "$doc_out"
   fi
 fi
+
+# T5: launchd plist points at asimov/run and keeps the shim dir first on PATH
+PLIST="$REPO/launchd-mini2/Library/LaunchAgents/com.qiushi.asimov.plist"
+plist_check="$(python3 -c '
+import plistlib, sys
+p = plistlib.load(open(sys.argv[1], "rb"))
+args = p.get("ProgramArguments", [])
+path = p.get("EnvironmentVariables", {}).get("PATH", "")
+print(args == ["/Users/qiushiyan/.local/share/dotfiles/asimov/run"], path.startswith("/Users/qiushiyan/.local/share/dotfiles/asimov:"))
+' "$PLIST")"
+check "T5 plist wiring" "True True" "$plist_check"
 
 printf 'asimov-run: %d passed, %d failed\n' "$PASS" "$FAIL"
 [[ "$FAIL" -eq 0 ]]

@@ -27,10 +27,6 @@ XATTR_VAL = bytes.fromhex(
 WORKTREE_MAX_DEPTH = 5
 WORKTREE_SENTINELS = {
     "node_modules": ("package.json",),
-    ".next": ("package.json",),
-    ".next-smoke": ("package.json",),
-    ".next-bench": ("package.json",),
-    ".next-verify": ("package.json",),
     ".turbo": ("turbo.json", "package.json"),
     ".venv": ("pyproject.toml", "requirements.txt"),
     "venv": ("pyproject.toml", "requirements.txt"),
@@ -38,6 +34,12 @@ WORKTREE_SENTINELS = {
     ".build": ("Package.swift",),
     ".terraform": (".terraform.lock.hcl",),
 }
+
+
+def sentinel_for(name: str):
+    if name == ".next" or name.startswith(".next-"):
+        return ("package.json",)
+    return WORKTREE_SENTINELS.get(name)
 
 _LIBC = ctypes.CDLL("/usr/lib/libSystem.B.dylib", use_errno=True)
 _LIBC.getxattr.argtypes = [
@@ -76,7 +78,7 @@ def exclude_worktrees(root: str) -> tuple[int, int, int]:
         for e in entries:
             if not e.is_dir(follow_symlinks=False) or e.name == ".git":
                 continue
-            req = WORKTREE_SENTINELS.get(e.name)
+            req = sentinel_for(e.name)
             if req and any(s in names for s in req):
                 if has_exclusion(e.path):
                     already += 1
