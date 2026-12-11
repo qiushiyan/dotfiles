@@ -1,17 +1,16 @@
 #!/usr/bin/env python3
-# Only untouched, unopened scratch, inactive .next*, and unlocked fixtures past their age go; links go as links; low-space snapshot thinning honors TMP_SWEEP_THIN_CMD; bad roots are refused.
+# Only untouched, unopened scratch and inactive .next* past their age go; links go as links; fixture pruning delegates to skill-eval; snapshot thinning gates on TM destination; lsof fails closed; bad roots are refused.
 # covers: scripts/.local/bin/tmp-sweep
 """
 Usage: python3 test_tmp_sweep.py [T1 T4 ...]
 
 ISOLATION. Every case passes explicit sandbox target flags (--root,
---private-tmp, --next-root, --fixtures-dir, --thin-below-gib) inside this
+--private-tmp, --next-root, --prune-fixtures, --thin-below-gib) inside this
 suite's temporary sandbox, so the real temp folder, /private/tmp, ~/dev,
-and Time Machine are never touched. Each sandbox also holds an aged loopy-*
-entry beside the root, which T9 asserts survives every case.
+skill-eval, and Time Machine are never touched. Each sandbox also holds an aged
+loopy-* entry beside the root, which T9 asserts survives every case.
 """
 
-import fcntl
 import os
 from pathlib import Path
 import shutil
@@ -74,7 +73,6 @@ def root(case):
 
 def sweep(*args, env=None):
     run_env = os.environ.copy()
-    run_env.setdefault("TMP_SWEEP_THIN_CMD", "")
     if env:
         run_env.update(env)
     return subprocess.run([sys.executable, "-I", str(SCRIPT), *args],
@@ -211,12 +209,10 @@ if want("T11"):  # inactive .next* caches go after 3d; active parent app dir pro
     entry(stale_app, ".next-custom", 4)
     entry(active_app, ".next", 4)
     entry(fresh_app, ".next", 1)
-    # Inside node_modules must be pruned and untouched
     nm_next = entry(stale_app / "node_modules" / "pkg", ".next", 10)
     worker = subprocess.Popen(["/bin/sleep", "60"], cwd=active_app)
     try:
         wait_for(lambda: holds(worker.pid, active_app))
-        # Dry-run deletes nothing
         p_dry = sweep("-n", "--next-root", str(wt))
         ok("T11 dry exit", 0, p_dry.returncode)
         ok("T11 dry keeps .next", True, (stale_app / ".next").exists())
@@ -232,85 +228,86 @@ if want("T11"):  # inactive .next* caches go after 3d; active parent app dir pro
         worker.kill()
         worker.wait()
 
-if want("T12"):  # skill-evals local-fixtures: lock mtime protects daily-used fixtures; staging dirs swept; -n is read-only
-    fdir = SANDBOX / "T12" / "local-fixtures"
-    fdir.mkdir(parents=True)
-    entry(fdir, "old-unlocked", 4)
-    entry(fdir, "old-locked", 4)
-    entry(fdir, "old-used-recently", 5)
-    entry(fdir, "recent-fixture", 1)
-    entry(fdir, ".orphan.building-abc123", 4)
-    entry(fdir, ".orphan.old-def456", 4)
-    entry(fdir, ".active.building-999999", 1)
-    # Touch lock file 1d ago to simulate a rollout cloning an older fixture
-    used_lock = fdir / ".old-used-recently.lock"
-    used_lock.write_text("")
-    age(used_lock, 1)
-    # Dry-run (-n) must not delete anything and must not create missing lock files
-    p_dry = sweep("-n", "--fixtures-dir", str(fdir))
+if want("T12"):  # fixture pruning delegates to skill-eval fixture prune (passing -n on dry-run)
+    tdir = SANDBOX / "T12"
+    tdir.mkdir(parents=True)
+    log = tdir / "skill-eval.log"
+    stub = tdir / "skill-eval-stub"
+    stub.write_text(f"#!/bin/sh\necho \"$@\" >> {log}\necho \"pruned 1 entries, 1.0 GiB\"\n")
+    stub.chmod(0o755)
+    p_dry = sweep("-n", "--prune-fixtures", env={"TMP_SWEEP_SKILL_EVAL_CMD": str(stub)})
     ok("T12 dry exit", 0, p_dry.returncode)
-    ok("T12 dry deletes nothing", True, (fdir / "old-unlocked").exists())
-    ok("T12 dry creates no lock", False, (fdir / ".old-unlocked.lock").exists())
+    p_run = sweep("--prune-fixtures", env={"TMP_SWEEP_SKILL_EVAL_CMD": str(stub)})
+    ok("T12 run exit", 0, p_run.returncode)
+    ok("T12 calls", ["fixture prune --days 3 -n", "fixture prune --days 3"],
+       log.read_text().strip().splitlines())
+    ok("T12 forwards output", True, "fixtures: pruned 1 entries" in p_run.stdout)
 
-    lock_file = fdir / ".old-locked.lock"
-    with open(lock_file, "a+") as lf:
-        fcntl.flock(lf, fcntl.LOCK_SH)
-        p = sweep("--fixtures-dir", str(fdir))
-        ok("T12 exit", 0, p.returncode)
-        ok("T12 unlocked gone", False, (fdir / "old-unlocked").exists())
-        ok("T12 locked kept", True, (fdir / "old-locked").exists())
-        ok("T12 recently-used kept", True, (fdir / "old-used-recently").exists())
-        ok("T12 recent kept", True, (fdir / "recent-fixture").exists())
-        ok("T12 orphan building gone", False, (fdir / ".orphan.building-abc123").exists())
-        ok("T12 orphan old gone", False, (fdir / ".orphan.old-def456").exists())
-        ok("T12 active building kept", True, (fdir / ".active.building-999999").exists())
-
-if want("T13"):  # low-free-space thinning trigger uses TMP_SWEEP_THIN_CMD
+if want("T13"):  # low-free-space thinning gates on TM destination, >=100 GiB floor, urgency 4, and -n
     tdir = SANDBOX / "T13"
     tdir.mkdir(parents=True)
     log = tdir / "thin.log"
-    stub = tdir / "tmutil-stub"
-    stub.write_text(f"#!/bin/sh\necho \"$@\" >> {log}\n")
-    stub.chmod(0o755)
-    # Dry-run does not invoke thinning stub
-    p_dry = sweep("-n", "--thin-below-gib", "9999999", "--space-path", str(tdir),
-                  env={"TMP_SWEEP_THIN_CMD": str(stub)})
+    stub_with_dest = tdir / "tmutil-with-dest"
+    stub_with_dest.write_text(
+        f"#!/bin/sh\n"
+        f"if [ \"$1\" = destinationinfo ]; then echo 'Name : T7 Backup'; exit 0; fi\n"
+        f"echo \"$@\" >> {log}\n"
+    )
+    stub_with_dest.chmod(0o755)
+    stub_no_dest = tdir / "tmutil-no-dest"
+    stub_no_dest.write_text(
+        f"#!/bin/sh\n"
+        f"if [ \"$1\" = destinationinfo ]; then echo 'No destinations configured.' >&2; exit 1; fi\n"
+        f"echo \"$@\" >> {log}\n"
+    )
+    stub_no_dest.chmod(0o755)
+
+    # No TM destination (mac/mini): never thins even below threshold
+    p_nodest = sweep("--thin-below-gib", "9999999", env={"TMP_SWEEP_THIN_CMD": str(stub_no_dest)})
+    ok("T13 no-dest exit", 0, p_nodest.returncode)
+    ok("T13 no-dest skips thin", False, log.exists())
+
+    # With TM destination + dry-run: does not call thinlocalsnapshots
+    p_dry = sweep("-n", "--thin-below-gib", "9999999", env={"TMP_SWEEP_THIN_CMD": str(stub_with_dest)})
     ok("T13 dry exit", 0, p_dry.returncode)
     ok("T13 dry no stub call", False, log.exists())
-    # Huge threshold forces trigger against sandbox filesystem with >=100 GiB floor and urgency 4
-    p = sweep("--thin-below-gib", "9999999", "--space-path", str(tdir),
-              env={"TMP_SWEEP_THIN_CMD": str(stub)})
+
+    # With TM destination below threshold: calls thinlocalsnapshots / <>=100GiB> 4
+    p = sweep("--thin-below-gib", "9999999", env={"TMP_SWEEP_THIN_CMD": str(stub_with_dest)})
     ok("T13 trigger exit", 0, p.returncode)
     args_parts = log.read_text().strip().split() if log.exists() else []
     ok("T13 stub args shape", ["thinlocalsnapshots", "/", "4"],
        [args_parts[0], args_parts[1], args_parts[3]] if len(args_parts) == 4 else args_parts)
     ok("T13 stub reclaim >= 100 GiB", True,
        len(args_parts) == 4 and int(args_parts[2]) >= 100 * 2**30)
-    # Tiny threshold does not trigger
+
+    # Above threshold or threshold 0: does not thin
     log.unlink()
-    p2 = sweep("--thin-below-gib", "0.000001", "--space-path", str(tdir),
-               env={"TMP_SWEEP_THIN_CMD": str(stub)})
+    p2 = sweep("--thin-below-gib", "0.000001", env={"TMP_SWEEP_THIN_CMD": str(stub_with_dest)})
     ok("T13 quiet exit", 0, p2.returncode)
-    ok("T13 stub not called", False, log.exists())
-    # Empty TMP_SWEEP_THIN_CMD disables trigger even when below threshold
-    p3 = sweep("--thin-below-gib", "9999999", "--space-path", str(tdir),
-               env={"TMP_SWEEP_THIN_CMD": ""})
-    ok("T13 disabled exit", 0, p3.returncode)
-    ok("T13 disabled no call", False, log.exists())
+    ok("T13 quiet no call", False, log.exists())
+    p3 = sweep("--thin-below-gib", "0", env={"TMP_SWEEP_THIN_CMD": str(stub_with_dest)})
+    ok("T13 zero exit", 0, p3.returncode)
+    ok("T13 zero no call", False, log.exists())
 
 if want("T14"):  # default no-flag branch runs cleanly in dry-run with isolated HOME
     fake_home = SANDBOX / "T14" / "home"
     stale_next = fake_home / "dev" / ".worktrees" / "main" / "idle" / "application"
     entry(stale_next, ".next", 5)
-    fdir = fake_home / "dev" / "skill-evals" / "local-fixtures"
-    entry(fdir, "stale-fx", 5)
-    p = sweep("-n", env={"HOME": str(fake_home), "TMP_SWEEP_THIN_CMD": ""})
+    se_stub = SANDBOX / "T14" / "se-stub"
+    se_log = SANDBOX / "T14" / "se.log"
+    se_stub.write_text(f"#!/bin/sh\necho \"$@\" >> {se_log}\n")
+    se_stub.chmod(0o755)
+    tm_stub = SANDBOX / "T14" / "tm-stub"
+    tm_stub.write_text("#!/bin/sh\nexit 1\n")
+    tm_stub.chmod(0o755)
+    p = sweep("-n", env={"HOME": str(fake_home),
+                         "TMP_SWEEP_SKILL_EVAL_CMD": str(se_stub),
+                         "TMP_SWEEP_THIN_CMD": str(tm_stub)})
     ok("T14 default dry exit", 0, p.returncode)
     ok("T14 reports stale .next", True, "next:main/idle/application/.next" in p.stdout)
-    ok("T14 reports stale fixture", True, "fixture:stale-fx" in p.stdout)
+    ok("T14 delegated fixture prune -n", "fixture prune --days 3 -n", se_log.read_text().strip())
     ok("T14 dry keeps .next", True, (stale_next / ".next").exists())
-    ok("T14 dry keeps fixture", True, (fdir / "stale-fx").exists())
-    ok("T14 dry creates no lock", False, (fdir / ".stale-fx.lock").exists())
 
 if want("T15"):  # fail closed when lsof returns empty/error; summary reports free & unmatched tmp
     r = root("T15")
