@@ -277,3 +277,21 @@ its `pl-loopy-handoff` PR. Next pass compares the open comparisons above
 against syncs run after this commit, and counts `code-name` failures a
 writer could only clear by dropping a term the README must define (more than
 one a week means the rule needs an escape).
+
+### 2026-12-11 — the shipped sync replayed
+
+The text #13795 merged (fold, spent-spec deletion, open-item marking, the
+narrowed doc-check) on the same five PRs, n=2, Opus judge: 7/10 pass, against
+3/10 for the sync before it and 6/15 for draft 2. Both 12695 runs fail as
+every arm before them did: the writer adds an issue record that retells the
+bug and the fix instead of one rule a later change could break. One 13113
+run fails on a decisions entry that narrates the retirement and claims more
+was removed than the branch removed (an `@ignore`d column stays) — the only
+false claim in the replay. Ledger: `skill-evals/runs/doc-process-e2/v*`.
+
+Planlab followed the same day: the search docs cut to decision records
+(#13796), the comment rule `loopy/no-history-comment` with about 530
+comments rewritten and 35 spent specs deleted (#13800, merged over a
+develop-owned red test by the owner's waiver). The rewrites erred at 5/41 and
+7/44 in two Astra rounds; a pass that made the verifier name the code behind
+each quantifier brought a fresh sample to 0/40.
