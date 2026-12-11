@@ -9,8 +9,8 @@
        .next*) and fixed caches (~/.config/asimov/config) from Time Machine
        before the hourly backup copies them; agent worktrees create them all
        day under hidden ~/dev/.worktrees, which Spotlight does not index, so
-       the wrapper follows the cached home run with a direct --no-cache scan of
-       ~/dev/.worktrees. The shim folder first on PATH makes asimov's
+       the wrapper follows the cached home run with a fast depth-bounded xattr
+       scan of ~/dev/.worktrees. The shim folder first on PATH makes asimov's
        addexclusion an attribute write instead of an ~11 s tmutil call.
        docs/recovery.md § Time Machine on mini2. -->
   <key>ProgramArguments</key>

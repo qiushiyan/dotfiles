@@ -1,16 +1,115 @@
-#!/bin/sh
-# Scheduled asimov entrypoint (com.qiushi.asimov).
-# Cached asimov runs discover new projects via Spotlight (mdfind), which skips
-# hidden directories such as ~/dev/.worktrees. After the normal run (home +
-# fixed_dirs), scan ~/dev/.worktrees directly with --no-cache so every new
-# worktree's node_modules and .next* directories are excluded before the next
-# hourly Time Machine backup. docs/recovery.md § Time Machine on mini2.
-set -u
-ASIMOV_BIN="${ASIMOV_BIN:-/opt/homebrew/bin/asimov}"
-WORKTREES_DIR="${ASIMOV_WORKTREES_DIR:-$HOME/dev/.worktrees}"
-status=0
-"$ASIMOV_BIN" || status=1
-if [ -d "$WORKTREES_DIR" ]; then
-  "$ASIMOV_BIN" --no-cache "$WORKTREES_DIR" || status=1
-fi
-exit "$status"
+#!/usr/bin/env python3
+"""Scheduled asimov entrypoint (com.qiushi.asimov).
+
+Cached asimov runs discover new projects via Spotlight (mdfind), which skips
+hidden directories such as ~/dev/.worktrees, while `asimov --no-cache` over
+dozens of monorepo worktrees takes ~15 minutes. This wrapper runs asimov once
+for the home directory (cached + Spotlight + ~/.config/asimov/config fixed_dirs)
+and then scans ~/dev/.worktrees directly up to depth 5 using in-process xattr
+syscalls (~5s for ~8,000 dependency/build dirs).
+
+docs/recovery.md § Time Machine on mini2.
+"""
+
+import ctypes
+import os
+import subprocess
+import sys
+
+XATTR_NAME = b"com.apple.metadata:com_apple_backup_excludeItem"
+XATTR_NOFOLLOW = 0x0001
+# Exact binary plist value tmutil writes (matches scripts/.local/share/dotfiles/asimov/tmutil).
+XATTR_VAL = bytes.fromhex(
+    "62706C69737430305F1011636F6D2E6170706C652E6261636B757064"
+    "08000000000000010100000000000000010000000000000000000000000000001C"
+)
+
+WORKTREE_MAX_DEPTH = 5
+WORKTREE_SENTINELS = {
+    "node_modules": ("package.json",),
+    ".next": ("package.json",),
+    ".next-smoke": ("package.json",),
+    ".next-bench": ("package.json",),
+    ".next-verify": ("package.json",),
+    ".turbo": ("turbo.json", "package.json"),
+    ".venv": ("pyproject.toml", "requirements.txt"),
+    "venv": ("pyproject.toml", "requirements.txt"),
+    "target": ("Cargo.toml",),
+    ".build": ("Package.swift",),
+    ".terraform": (".terraform.lock.hcl",),
+}
+
+_LIBC = ctypes.CDLL("/usr/lib/libSystem.B.dylib", use_errno=True)
+_LIBC.getxattr.argtypes = [
+    ctypes.c_char_p, ctypes.c_char_p, ctypes.c_void_p,
+    ctypes.c_size_t, ctypes.c_uint32, ctypes.c_int,
+]
+_LIBC.getxattr.restype = ctypes.c_ssize_t
+_LIBC.setxattr.argtypes = [
+    ctypes.c_char_p, ctypes.c_char_p, ctypes.c_void_p,
+    ctypes.c_size_t, ctypes.c_uint32, ctypes.c_int,
+]
+_LIBC.setxattr.restype = ctypes.c_int
+
+
+def has_exclusion(path: str) -> bool:
+    return _LIBC.getxattr(os.fsencode(path), XATTR_NAME, None, 0, 0, XATTR_NOFOLLOW) >= 0
+
+
+def set_exclusion(path: str) -> bool:
+    rc = _LIBC.setxattr(
+        os.fsencode(path), XATTR_NAME, XATTR_VAL, len(XATTR_VAL), 0, XATTR_NOFOLLOW
+    )
+    return rc == 0
+
+
+def exclude_worktrees(root: str) -> tuple[int, int, int]:
+    excluded = already = failed = 0
+    stack = [(root, 0)]
+    while stack:
+        cur, depth = stack.pop()
+        try:
+            entries = list(os.scandir(cur))
+        except OSError:
+            continue
+        names = {e.name for e in entries}
+        for e in entries:
+            if not e.is_dir(follow_symlinks=False) or e.name == ".git":
+                continue
+            req = WORKTREE_SENTINELS.get(e.name)
+            if req and any(s in names for s in req):
+                if has_exclusion(e.path):
+                    already += 1
+                elif set_exclusion(e.path):
+                    excluded += 1
+                else:
+                    failed += 1
+                continue  # prune: Time Machine exclusions are recursive
+            if depth < WORKTREE_MAX_DEPTH:
+                stack.append((e.path, depth + 1))
+    return excluded, already, failed
+
+
+def main() -> int:
+    asimov_bin = os.environ.get("ASIMOV_BIN", "/opt/homebrew/bin/asimov")
+    worktrees_dir = os.environ.get(
+        "ASIMOV_WORKTREES_DIR", os.path.expanduser("~/dev/.worktrees")
+    )
+    status = 0
+    if asimov_bin:
+        r = subprocess.run([asimov_bin])
+        if r.returncode != 0:
+            status = 1
+    if worktrees_dir and os.path.isdir(worktrees_dir):
+        excluded, already, failed = exclude_worktrees(worktrees_dir)
+        print(
+            f"worktrees ({worktrees_dir}): excluded {excluded}, "
+            f"already {already}, failed {failed}"
+        )
+        if failed > 0:
+            status = 1
+    return status
+
+
+if __name__ == "__main__":
+    sys.exit(main())

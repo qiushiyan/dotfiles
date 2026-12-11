@@ -110,9 +110,9 @@ dependencies and Next.js caches: without the exclusion copying them keeps
 `backupd` busy through most of each hour, load a Mac shows as heat. The
 `com.qiushi.asimov` agent in `launchd-mini2/` runs
 `~/.local/share/dotfiles/asimov/run` every 30 minutes: a cached home run
-followed by `asimov --no-cache ~/dev/.worktrees`, because cached runs discover
-new projects through Spotlight (`mdfind`), which skips hidden directories such
-as `.worktrees`. The interval trades the run's cost against the chance that the
+followed by a depth-bounded xattr scan of `~/dev/.worktrees`, because cached
+runs discover new projects through Spotlight (`mdfind`), which skips hidden
+directories such as `.worktrees`. The interval trades the run's cost against the chance that the
 hourly backup reaches a new worktree's dependencies first; a folder it reaches
 first is copied once and skipped from the next backup on. brew's own `asimov`
 service runs daily, too slow for worktrees, and stays off.

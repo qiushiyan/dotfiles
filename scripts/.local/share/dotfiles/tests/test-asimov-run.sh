@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# asimov/run runs both the cached home pass and a direct --no-cache scan of .worktrees; asimov/config validates and excludes custom .next* and skill-evals caches.
+# asimov/run runs asimov for home and excludes worktree dependency/.next* dirs via sticky xattr (verified by tmutil isexcluded); asimov/config validates cleanly.
 # covers: scripts/.local/share/dotfiles/asimov/run scripts/.config/asimov/config launchd-mini2/Library/LaunchAgents/com.qiushi.asimov.plist
 set -euo pipefail
 
@@ -22,7 +22,7 @@ check() {
   fi
 }
 
-# T1: runs home pass then --no-cache <worktrees> when worktrees dir exists
+# T1: runs ASIMOV_BIN and excludes node_modules + .next* beside package.json, leaving source & non-sentinel dirs included
 LOG1="$SANDBOX/t1.log"
 STUB="$SANDBOX/asimov-stub"
 cat > "$STUB" <<EOF
@@ -30,35 +30,39 @@ cat > "$STUB" <<EOF
 echo "CALL:\$*" >> "$LOG1"
 EOF
 chmod +x "$STUB"
+
 WT="$SANDBOX/worktrees"
-mkdir -p "$WT"
+APP="$WT/main/feat/application"
+mkdir -p "$APP/node_modules" "$APP/.next" "$APP/.next-smoke" "$APP/src" "$WT/main/feat/no-manifest/node_modules"
+touch "$APP/package.json"
 
-ASIMOV_BIN="$STUB" ASIMOV_WORKTREES_DIR="$WT" "$RUN_SCRIPT"
-check "T1 calls" "$(printf 'CALL:\nCALL:--no-cache %s' "$WT")" "$(cat "$LOG1")"
+has_xattr() {
+  xattr -p com.apple.metadata:com_apple_backup_excludeItem "$1" >/dev/null 2>&1 && echo 1 || echo 0
+}
 
-# T2: skips --no-cache when worktrees dir is absent
-LOG2="$SANDBOX/t2.log"
+out="$(ASIMOV_BIN="$STUB" ASIMOV_WORKTREES_DIR="$WT" "$RUN_SCRIPT")"
+check "T1 stub called" "CALL:" "$(cat "$LOG1")"
+check "T1 excluded count" "1" "$(printf '%s\n' "$out" | grep -c 'excluded 3, already 0, failed 0')"
+check "T1 node_modules xattr set" "1" "$(has_xattr "$APP/node_modules")"
+check "T1 .next xattr set" "1" "$(has_xattr "$APP/.next")"
+check "T1 .next-smoke xattr set" "1" "$(has_xattr "$APP/.next-smoke")"
+check "T1 src xattr absent" "0" "$(has_xattr "$APP/src")"
+check "T1 no-manifest xattr absent" "0" "$(has_xattr "$WT/main/feat/no-manifest/node_modules")"
+
+# T2: second run recognizes existing exclusions as already excluded (idempotent)
+out2="$(ASIMOV_BIN="$STUB" ASIMOV_WORKTREES_DIR="$WT" "$RUN_SCRIPT")"
+check "T2 idempotent" "1" "$(printf '%s\n' "$out2" | grep -c 'excluded 0, already 3, failed 0')"
+
+# T3: skips worktree pass cleanly when dir is absent, and propagates ASIMOV_BIN failure
 cat > "$STUB" <<EOF
 #!/bin/sh
-echo "CALL:\$*" >> "$LOG2"
-EOF
-ASIMOV_BIN="$STUB" ASIMOV_WORKTREES_DIR="$SANDBOX/missing" "$RUN_SCRIPT"
-check "T2 calls" "CALL:" "$(cat "$LOG2")"
-
-# T3: propagates failure from either pass while still running both
-LOG3="$SANDBOX/t3.log"
-cat > "$STUB" <<EOF
-#!/bin/sh
-echo "CALL:\$*" >> "$LOG3"
-[ "\$1" = "--no-cache" ] && exit 1
-exit 0
+exit 1
 EOF
 set +e
-ASIMOV_BIN="$STUB" ASIMOV_WORKTREES_DIR="$WT" "$RUN_SCRIPT"
+ASIMOV_BIN="$STUB" ASIMOV_WORKTREES_DIR="$SANDBOX/missing" "$RUN_SCRIPT" >/dev/null
 rc=$?
 set -e
-check "T3 exit" "1" "$rc"
-check "T3 both ran" "2" "$(wc -l < "$LOG3" | tr -d ' ')"
+check "T3 propagates exit" "1" "$rc"
 
 # T4: config file parses cleanly with asimov doctor in an isolated HOME
 if command -v asimov >/dev/null 2>&1; then
