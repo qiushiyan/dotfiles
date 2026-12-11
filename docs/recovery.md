@@ -102,25 +102,28 @@ Dependency folders and high-churn rebuildable caches are excluded as well, by
 asimov (the Brewfile's mini2 section) with `~/.config/asimov/config`
 (`scripts/.config/asimov/config`): it gives each `node_modules`, `.venv`,
 `.next` / `.next-{smoke,bench,verify}` folder beside its manifest — plus
-`~/dev/skill-evals/{local-fixtures,runs}`, `~/Library/pnpm/store`, and
+`~/dev/skill-evals/local-fixtures`, `~/Library/pnpm/store`, and
 `~/Library/Caches/ms-playwright` as fixed directories — Time Machine's sticky
-exclusion, which travels with the folder, while the source around it is still
-backed up. mini2 needs it because every agent worktree installs its own
+exclusion, which travels with the folder, while the source around it (and
+`~/dev/skill-evals/runs`, which `twin` does not carry) is still backed up.
+mini2 needs it because every agent worktree installs its own
 dependencies and Next.js caches: without the exclusion copying them keeps
 `backupd` busy through most of each hour, load a Mac shows as heat. The
 `com.qiushi.asimov` agent in `launchd-mini2/` runs
 `~/.local/share/dotfiles/asimov/run` every 30 minutes: a cached home run
 followed by a depth-bounded xattr scan of `~/dev/.worktrees`, because cached
 runs discover new projects through Spotlight (`mdfind`), which skips hidden
-directories such as `.worktrees`. The interval trades the run's cost against the chance that the
-hourly backup reaches a new worktree's dependencies first; a folder it reaches
-first is copied once and skipped from the next backup on. brew's own `asimov`
-service runs daily, too slow for worktrees, and stays off.
+directories such as `.worktrees`. The interval trades the run's cost against the
+chance that the hourly backup reaches a new worktree's dependencies first; a
+folder it reaches first is copied once and skipped from the next backup on.
+brew's own `asimov` service runs daily, too slow for worktrees, and stays off.
 
 Time Machine exclusions keep rebuildable churn off the T7, but APFS local
 snapshots are whole-volume and still pin deleted blocks on the internal SSD for
-up to 24 hours; `tmp-sweep` thins old local snapshots automatically when real
-free space on `/System/Volumes/Data` drops below 150 GiB.
+up to 24 hours; on machines with a configured Time Machine destination (mini2),
+`tmp-sweep` thins old local snapshots automatically when real free space on
+`/System/Volumes/Data` drops below 150 GiB, leaving the 7-day sole-recovery
+local snapshots on mac and mini untouched.
 
 The agent puts `~/.local/share/dotfiles/asimov` first on PATH, where a
 `tmutil` shim answers asimov's `addexclusion` by writing the exclusion
