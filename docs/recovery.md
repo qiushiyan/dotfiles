@@ -98,20 +98,29 @@ taken: each is a read-only APFS snapshot, deletable only whole, so an
 exclusion applies from the next backup and the old copies leave as thinning
 ages their backups out.
 
-Dependency folders are excluded as well, by asimov (the Brewfile's mini2
-section): it gives each `node_modules`, `.venv` or similar
-folder that sits beside its manifest Time Machine's sticky exclusion, which
-travels with the folder, while the source around it is still backed up.
-mini2 needs it because every agent worktree installs its own
-dependencies: a project with a handful of worktrees holds hundreds of
-thousands of files, and without the exclusion copying them keeps `backupd`
-busy through most of each hour, load a Mac shows as heat. The
-`com.qiushi.asimov` agent in `launchd-mini2/` runs it every 30 minutes. The
-interval trades the run's cost (under a minute when nothing is new) against
-the chance that the hourly backup reaches a new worktree's dependencies
-first, about a quarter at this interval; a folder it reaches first is copied
-once and skipped from the next backup on. brew's own `asimov` service runs
-daily, too slow for worktrees, and stays off.
+Dependency folders and high-churn rebuildable caches are excluded as well, by
+asimov (the Brewfile's mini2 section) with `~/.config/asimov/config`
+(`scripts/.config/asimov/config`): it gives each `node_modules`, `.venv`,
+`.next` / `.next-{smoke,bench,verify}` folder beside its manifest — plus
+`~/dev/skill-evals/{local-fixtures,runs}`, `~/Library/pnpm/store`, and
+`~/Library/Caches/ms-playwright` as fixed directories — Time Machine's sticky
+exclusion, which travels with the folder, while the source around it is still
+backed up. mini2 needs it because every agent worktree installs its own
+dependencies and Next.js caches: without the exclusion copying them keeps
+`backupd` busy through most of each hour, load a Mac shows as heat. The
+`com.qiushi.asimov` agent in `launchd-mini2/` runs
+`~/.local/share/dotfiles/asimov/run` every 30 minutes: a cached home run
+followed by `asimov --no-cache ~/dev/.worktrees`, because cached runs discover
+new projects through Spotlight (`mdfind`), which skips hidden directories such
+as `.worktrees`. The interval trades the run's cost against the chance that the
+hourly backup reaches a new worktree's dependencies first; a folder it reaches
+first is copied once and skipped from the next backup on. brew's own `asimov`
+service runs daily, too slow for worktrees, and stays off.
+
+Time Machine exclusions keep rebuildable churn off the T7, but APFS local
+snapshots are whole-volume and still pin deleted blocks on the internal SSD for
+up to 24 hours; `tmp-sweep` thins old local snapshots automatically when real
+free space on `/System/Volumes/Data` drops below 150 GiB.
 
 The agent puts `~/.local/share/dotfiles/asimov` first on PATH, where a
 `tmutil` shim answers asimov's `addexclusion` by writing the exclusion
