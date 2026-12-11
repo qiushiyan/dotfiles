@@ -59,7 +59,7 @@ git/PR state directly.
      on trial, a spike if an assumption cannot be settled by reading, then
      the build (stages 3 and 4 inside it), stopping only when a default
      cannot settle it.
-   - **Heavy:** `consult-design` (or "consult with fable and neon") —
+   - **Heavy:** `consult-design` (or "consult with fable and astra") —
      settles the high-level design and implementation tenets and returns
      with decisions.
    - **UI / UX look-and-feel:** `emil-prototype` builds variants (on
