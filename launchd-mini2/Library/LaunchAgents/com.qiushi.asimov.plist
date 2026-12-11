@@ -5,15 +5,17 @@
   <key>Label</key>
   <string>com.qiushi.asimov</string>
 
-  <!-- Every 30 minutes: exclude new dependency folders (node_modules, .venv)
-       from Time Machine before the hourly backup copies them; agent worktrees
-       create them all day. A run with nothing new takes under a minute.
-       The shim folder first on PATH makes asimov's addexclusion an attribute
-       write instead of an ~11 s tmutil call.
+  <!-- Every 30 minutes: exclude new dependency folders (node_modules, .venv,
+       .next*) and fixed caches (~/.config/asimov/config) from Time Machine
+       before the hourly backup copies them; agent worktrees create them all
+       day under hidden ~/dev/.worktrees, which Spotlight does not index, so
+       the wrapper follows the cached home run with a direct --no-cache scan of
+       ~/dev/.worktrees. The shim folder first on PATH makes asimov's
+       addexclusion an attribute write instead of an ~11 s tmutil call.
        docs/recovery.md § Time Machine on mini2. -->
   <key>ProgramArguments</key>
   <array>
-    <string>/opt/homebrew/bin/asimov</string>
+    <string>/Users/qiushiyan/.local/share/dotfiles/asimov/run</string>
   </array>
 
   <key>EnvironmentVariables</key>

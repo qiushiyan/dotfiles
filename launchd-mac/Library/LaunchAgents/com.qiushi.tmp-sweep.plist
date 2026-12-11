@@ -5,12 +5,12 @@
   <key>Label</key>
   <string>com.qiushi.tmp-sweep</string>
 
-  <!-- Deletes what planlab's test and lab runs leave in the user's temp
-       folder once it has sat untouched: loopy-prompt-lab-diff-* after 3
-       days (5-7 GiB each), other loopy-* after 7, never an entry a process
-       has open. Daily; launchd runs a missed time on wake. The log has a
-       line per entry deleted and a total.
-       scripts/.local/bin/tmp-sweep. -->
+  <!-- Daily sweep of untouched, unopened scratch and rebuildable caches:
+       test/eval leftovers in $TMPDIR and /private/tmp (claude-*, inactive
+       planlab-lane-*-dev) after 2 days; inactive worktree .next* caches and
+       unlocked skill-evals/local-fixtures after 3 days; plus a low-free-space
+       Time Machine local snapshot thinning guard (<150 GiB). launchd runs a
+       missed time on wake. scripts/.local/bin/tmp-sweep. -->
   <key>ProgramArguments</key>
   <array>
     <string>/Users/qiushi/.local/bin/tmp-sweep</string>

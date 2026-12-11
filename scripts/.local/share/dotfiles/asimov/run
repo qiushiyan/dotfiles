@@ -1,0 +1,16 @@
+#!/bin/sh
+# Scheduled asimov entrypoint (com.qiushi.asimov).
+# Cached asimov runs discover new projects via Spotlight (mdfind), which skips
+# hidden directories such as ~/dev/.worktrees. After the normal run (home +
+# fixed_dirs), scan ~/dev/.worktrees directly with --no-cache so every new
+# worktree's node_modules and .next* directories are excluded before the next
+# hourly Time Machine backup. docs/recovery.md § Time Machine on mini2.
+set -u
+ASIMOV_BIN="${ASIMOV_BIN:-/opt/homebrew/bin/asimov}"
+WORKTREES_DIR="${ASIMOV_WORKTREES_DIR:-$HOME/dev/.worktrees}"
+status=0
+"$ASIMOV_BIN" || status=1
+if [ -d "$WORKTREES_DIR" ]; then
+  "$ASIMOV_BIN" --no-cache "$WORKTREES_DIR" || status=1
+fi
+exit "$status"

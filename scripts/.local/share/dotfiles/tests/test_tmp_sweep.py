@@ -1,15 +1,17 @@
 #!/usr/bin/env python3
-# Only untouched, unopened direct loopy-* children past their age go, links as links; an empty, relative, home or root path is refused.
+# Only untouched, unopened scratch, inactive .next*, and unlocked fixtures past their age go; links go as links; low-space snapshot thinning honors TMP_SWEEP_THIN_CMD; bad roots are refused.
 # covers: scripts/.local/bin/tmp-sweep
 """
 Usage: python3 test_tmp_sweep.py [T1 T4 ...]
 
-ISOLATION. Every case passes --root, a fresh directory inside this suite's
-own temporary sandbox, so the real temp folder is never swept. Each sandbox
-also holds an aged loopy-* entry beside the root, which T9 asserts survives
-every case. The suite runs from the sandbox.
+ISOLATION. Every case passes explicit sandbox target flags (--root,
+--private-tmp, --next-root, --fixtures-dir, --thin-below-gib) inside this
+suite's temporary sandbox, so the real temp folder, /private/tmp, ~/dev,
+and Time Machine are never touched. Each sandbox also holds an aged loopy-*
+entry beside the root, which T9 asserts survives every case.
 """
 
+import fcntl
 import os
 from pathlib import Path
 import shutil
@@ -46,15 +48,16 @@ def want(case):
 def age(path, days):
     """Backdate path and everything inside it by days."""
     t = time.time() - days * DAY
-    for top, dirs, files in os.walk(path):
-        for n in dirs + files:
-            os.utime(os.path.join(top, n), (t, t), follow_symlinks=False)
+    if os.path.isdir(path) and not os.path.islink(path):
+        for top, dirs, files in os.walk(path):
+            for n in dirs + files:
+                os.utime(os.path.join(top, n), (t, t), follow_symlinks=False)
     os.utime(path, (t, t), follow_symlinks=False)
 
 
 def entry(root, name, days, files=("a.txt",)):
     p = root / name
-    p.mkdir()
+    p.mkdir(parents=True, exist_ok=True)
     for f in files:
         (p / f).write_text("x" * 100)
     age(p, days)
@@ -69,9 +72,13 @@ def root(case):
     return r
 
 
-def sweep(*args):
+def sweep(*args, env=None):
+    run_env = os.environ.copy()
+    run_env.setdefault("TMP_SWEEP_THIN_CMD", "")
+    if env:
+        run_env.update(env)
     return subprocess.run([sys.executable, "-I", str(SCRIPT), *args],
-                          capture_output=True, text=True, timeout=120)
+                          capture_output=True, text=True, timeout=120, env=run_env)
 
 
 def names(r):
@@ -93,22 +100,26 @@ def holds(pid, path):
     return f"n{os.path.realpath(path)}" in out.splitlines()
 
 
-if want("T1"):  # prompt-lab diffs go after 3 days
+if want("T1"):  # prompt-lab diffs go after 2 days
     r = root("T1")
-    entry(r, "loopy-prompt-lab-diff-old", 4)
-    entry(r, "loopy-prompt-lab-diff-new", 2)
+    entry(r, "loopy-prompt-lab-diff-old", 3)
+    entry(r, "loopy-prompt-lab-diff-new", 1)
     p = sweep("--root", str(r))
     ok("T1 exit", 0, p.returncode)
     ok("T1 kept", ["loopy-prompt-lab-diff-new"], names(r))
 
-if want("T2"):  # other loopy-* entries go after 7 days, not 3
+if want("T2"):  # test/eval prefixes go after 2 days; recent stays
     r = root("T2")
-    entry(r, "loopy-sandbox-old", 8)
-    entry(r, "loopy-sandbox-mid", 5)
+    entry(r, "loopy-sandbox-old", 3)
+    entry(r, "loopy-sandbox-new", 1)
+    entry(r, "planlab-analyzer-old", 3)
+    entry(r, "health-ratchet-old", 3)
+    entry(r, "e2e-skills-old", 3)
+    entry(r, "steward-old", 3)
     (r / "loopy-capstone.json").write_text("{}")
-    age(r / "loopy-capstone.json", 9)
+    age(r / "loopy-capstone.json", 3)
     sweep("--root", str(r))
-    ok("T2 kept", ["loopy-sandbox-mid"], names(r))
+    ok("T2 kept", ["loopy-sandbox-new"], names(r))
 
 if want("T3"):  # one recent file deep inside keeps the whole entry
     r = root("T3")
@@ -139,6 +150,7 @@ if want("T5"):  # an open file or a working directory inside keeps an entry
     worker = subprocess.Popen(["/bin/sleep", "60"], cwd=cwd)
     try:
         wait_for(lambda: holds(holder.pid, held / "a.txt"))
+        wait_for(lambda: holds(worker.pid, cwd))
         sweep("--root", str(r))
         ok("T5 kept", ["loopy-cwd", "loopy-held"], names(r))
     finally:
@@ -164,6 +176,96 @@ if want("T8"):  # an unusable root is refused before anything is read
         p = sweep("--root", bad)
         ok(f"T8 refused {bad!r}", 2, p.returncode)
     ok("T8 untouched", ["loopy-old"], names(r))
+
+if want("T10"):  # /private/tmp: claude-<uid>, s/*, and inactive planlab-lane-*-dev
+    ptmp = SANDBOX / "T10" / "tmp"
+    ptmp.mkdir(parents=True)
+    uid = os.getuid()
+    cdir = ptmp / f"claude-{uid}"
+    entry(cdir, "old-top", 3)
+    entry(cdir, "fresh-top", 1)
+    entry(cdir / "s", "old-sess", 3)
+    entry(cdir / "s", "fresh-sess", 1)
+    entry(ptmp, "planlab-lane-10-dev", 3)
+    active_lane = entry(ptmp, "planlab-lane-7-dev", 3)
+    entry(ptmp, "unrelated-old", 30)
+    worker = subprocess.Popen(["/bin/sleep", "60"], cwd=active_lane)
+    try:
+        wait_for(lambda: holds(worker.pid, active_lane))
+        p = sweep("--private-tmp", str(ptmp))
+        ok("T10 exit", 0, p.returncode)
+        ok("T10 top tmp kept", [f"claude-{uid}", "planlab-lane-7-dev", "unrelated-old"], names(ptmp))
+        ok("T10 claude top kept", ["fresh-top", "s"], names(cdir))
+        ok("T10 claude s kept", ["fresh-sess"], names(cdir / "s"))
+    finally:
+        worker.kill()
+        worker.wait()
+
+if want("T11"):  # inactive .next* caches go after 3d; active parent app dir protects .next
+    wt = SANDBOX / "T11" / "wt"
+    stale_app = wt / "feat" / "idle" / "application"
+    active_app = wt / "feat" / "live" / "application"
+    fresh_app = wt / "feat" / "fresh" / "application"
+    entry(stale_app, ".next", 4)
+    entry(stale_app, ".next-smoke", 4)
+    entry(active_app, ".next", 4)
+    entry(fresh_app, ".next", 1)
+    # Inside node_modules must be pruned and untouched
+    nm_next = entry(stale_app / "node_modules" / "pkg", ".next", 10)
+    worker = subprocess.Popen(["/bin/sleep", "60"], cwd=active_app)
+    try:
+        wait_for(lambda: holds(worker.pid, active_app))
+        p = sweep("--next-root", str(wt))
+        ok("T11 exit", 0, p.returncode)
+        ok("T11 stale .next gone", False, (stale_app / ".next").exists())
+        ok("T11 stale .next-smoke gone", False, (stale_app / ".next-smoke").exists())
+        ok("T11 active .next kept", True, (active_app / ".next").exists())
+        ok("T11 fresh .next kept", True, (fresh_app / ".next").exists())
+        ok("T11 node_modules pruned", True, nm_next.exists())
+    finally:
+        worker.kill()
+        worker.wait()
+
+if want("T12"):  # skill-evals local-fixtures: aged unlocked goes; LOCK_SH fixture stays
+    fdir = SANDBOX / "T12" / "local-fixtures"
+    fdir.mkdir(parents=True)
+    entry(fdir, "old-unlocked", 4)
+    entry(fdir, "old-locked", 4)
+    entry(fdir, "recent-fixture", 1)
+    entry(fdir, ".building-tmp", 10)
+    lock_file = fdir / ".old-locked.lock"
+    with open(lock_file, "a+") as lf:
+        fcntl.flock(lf, fcntl.LOCK_SH)
+        p = sweep("--fixtures-dir", str(fdir))
+        ok("T12 exit", 0, p.returncode)
+        ok("T12 unlocked gone", False, (fdir / "old-unlocked").exists())
+        ok("T12 locked kept", True, (fdir / "old-locked").exists())
+        ok("T12 recent kept", True, (fdir / "recent-fixture").exists())
+        ok("T12 dotdir kept", True, (fdir / ".building-tmp").exists())
+
+if want("T13"):  # low-free-space thinning trigger uses TMP_SWEEP_THIN_CMD
+    tdir = SANDBOX / "T13"
+    tdir.mkdir(parents=True)
+    log = tdir / "thin.log"
+    stub = tdir / "tmutil-stub"
+    stub.write_text(f"#!/bin/sh\necho \"$@\" >> {log}\n")
+    stub.chmod(0o755)
+    # Huge threshold forces trigger against sandbox filesystem
+    p = sweep("--thin-below-gib", "9999999", "--space-path", str(tdir),
+              env={"TMP_SWEEP_THIN_CMD": str(stub)})
+    ok("T13 trigger exit", 0, p.returncode)
+    ok("T13 stub called", True, log.exists() and "thinlocalsnapshots / " in log.read_text())
+    # Tiny threshold does not trigger
+    log.unlink()
+    p2 = sweep("--thin-below-gib", "0.000001", "--space-path", str(tdir),
+               env={"TMP_SWEEP_THIN_CMD": str(stub)})
+    ok("T13 quiet exit", 0, p2.returncode)
+    ok("T13 stub not called", False, log.exists())
+    # Empty TMP_SWEEP_THIN_CMD disables trigger even when below threshold
+    p3 = sweep("--thin-below-gib", "9999999", "--space-path", str(tdir),
+               env={"TMP_SWEEP_THIN_CMD": ""})
+    ok("T13 disabled exit", 0, p3.returncode)
+    ok("T13 disabled no call", False, log.exists())
 
 if want("T9"):  # guard: nothing beside any root was touched
     ok("T9 outside intact", [True] * len(OUTSIDE), [o.exists() for o in OUTSIDE])

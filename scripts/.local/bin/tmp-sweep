@@ -1,33 +1,72 @@
 #!/usr/bin/env python3
-"""tmp-sweep — delete what planlab's test and lab runs leave in the user's
-temp folder (getconf DARWIN_USER_TEMP_DIR) once nothing has touched it for a
-while. The runs create `loopy-*` entries there and never remove them; a
-prompt-lab diff run leaves 5-7 GiB each time.
+"""tmp-sweep — reclaim disposable scratch, stale Next.js builds, and old
+skill-evals fixtures once nothing has touched or held them open.
 
-  loopy-prompt-lab-diff-*   older than 3 days
-  other loopy-*             older than 7 days
+Default daily run (no target flags) sweeps:
+  1. User temp dir (getconf DARWIN_USER_TEMP_DIR): test/eval temp leftovers
+     matching TMPDIR_PREFIXES after 2 untouched days.
+  2. /private/tmp: claude-<uid> scratchpads (top-level and s/*) and inactive
+     planlab-lane-*-dev directories after 2 untouched days.
+  3. Next.js build caches (.next, .next-smoke, .next-bench, .next-verify) under
+     ~/dev/.worktrees and ~/dev/planlab/main after 3 untouched days (skipped
+     whenever the cache or its parent app directory is open/cwd in lsof).
+  4. ~/dev/skill-evals/local-fixtures/* after 3 untouched days (skipped if
+     open in lsof or if skill-eval holds .<name>.lock).
+  5. Time Machine local snapshot thinning guard: when real free space on
+     /System/Volumes/Data is below 150 GiB, run `tmutil thinlocalsnapshots`
+     (overridable via TMP_SWEEP_THIN_CMD: unset = /usr/bin/tmutil, empty =
+     disabled, path = stub).
 
-An entry's age is its newest modification anywhere inside it, so a run that
-is still writing keeps all of it. An entry a process has open, or works in,
-is kept whatever its age. Only direct children of the temp folder whose names
-match are considered, and symlinks are removed as links, never followed.
-launchd runs it daily on each machine (com.qiushi.tmp-sweep).
+Passing any explicit target flag (--root, --private-tmp, --next-root,
+--fixtures-dir, --thin-below-gib) runs only the named targets so tests and
+targeted runs stay strictly isolated.
 
-Usage: tmp-sweep [-n] [--root DIR]
-  -n          report what would be deleted, delete nothing
-  --root DIR  sweep DIR instead of the user's temp folder (tests)
+Usage: tmp-sweep [-n] [--root DIR] [--private-tmp DIR] [--next-root DIR]...
+                 [--fixtures-dir DIR] [--thin-below-gib N] [--space-path DIR]
+  -n                   report what would be deleted/thinned, change nothing
+  --root DIR           sweep DIR with the user-temp prefix rules
+  --private-tmp DIR    sweep claude-<uid> and planlab-lane-*-dev under DIR
+  --next-root DIR      sweep stale .next* caches under DIR (repeatable)
+  --fixtures-dir DIR   sweep stale unlocked skill-evals fixtures under DIR
+  --thin-below-gib N   thin local snapshots when free space < N GiB (0 disables)
+  --space-path DIR     mount/path measured for --thin-below-gib
 Prints a line per entry deleted (or that would be) and a total. Exit 0, or
-2 when the root is unusable.
+2 when a root argument is unusable.
 """
 
+import fcntl
 import os
 import shutil
 import subprocess
 import sys
 import time
 
-RULES = (("loopy-prompt-lab-diff-", 3), ("loopy-", 7))  # first match wins
 DAY = 86400
+GIB = 2**30
+
+TMPDIR_RULES = (
+    ("loopy-prompt-lab-diff-", 2),
+    ("loopy-", 2),
+    ("planlab-", 2),
+    ("health-ratchet-", 2),
+    ("probe-", 2),
+    ("tickets-attach-", 2),
+    ("search-", 2),
+    ("ui-check-", 2),
+    ("e2e-skills-", 2),
+    ("bae-skills-", 2),
+    ("steward-", 2),
+    ("evalsubmit-", 2),
+)
+
+PRIVATE_TMP_DAYS = 2
+NEXT_CACHE_DAYS = 3
+NEXT_CACHE_NAMES = (".next", ".next-smoke", ".next-bench", ".next-verify")
+NEXT_PRUNE_NAMES = {".git", "node_modules"}
+NEXT_MAX_DEPTH = 5
+FIXTURE_DAYS = 3
+DEFAULT_THIN_BELOW_GIB = 150
+DEFAULT_SPACE_PATH = "/System/Volumes/Data"
 
 
 def fail(msg):
@@ -35,71 +74,177 @@ def fail(msg):
     sys.exit(2)
 
 
+def validate_root(path, label, allow_missing=False):
+    # Never delete through an empty, relative, root, or home path.
+    if not path or not os.path.isabs(path):
+        fail(f"{label} must be an absolute directory, got {path!r}")
+    real = os.path.realpath(path)
+    home = os.path.realpath(os.path.expanduser("~"))
+    if real in ("/", home):
+        fail(f"refusing {label} {real!r}")
+    if not os.path.isdir(real):
+        if allow_missing:
+            return None
+        fail(f"refusing {label} {real!r}")
+    return real
+
+
 def parse(argv):
-    dry, root = False, None
+    opts = {
+        "dry": False,
+        "root": None,
+        "private_tmp": None,
+        "next_roots": [],
+        "fixtures_dir": None,
+        "thin_below_gib": None,
+        "space_path": None,
+        "explicit": False,
+    }
     it = iter(argv)
     for a in it:
         if a == "-n":
-            dry = True
+            opts["dry"] = True
         elif a == "--root":
-            root = next(it, None)
-            if not root:
+            v = next(it, None)
+            if v is None:
                 fail("--root needs a directory")
+            opts["root"] = v
+            opts["explicit"] = True
+        elif a == "--private-tmp":
+            v = next(it, None)
+            if v is None:
+                fail("--private-tmp needs a directory")
+            opts["private_tmp"] = v
+            opts["explicit"] = True
+        elif a == "--next-root":
+            v = next(it, None)
+            if v is None:
+                fail("--next-root needs a directory")
+            opts["next_roots"].append(v)
+            opts["explicit"] = True
+        elif a == "--fixtures-dir":
+            v = next(it, None)
+            if v is None:
+                fail("--fixtures-dir needs a directory")
+            opts["fixtures_dir"] = v
+            opts["explicit"] = True
+        elif a == "--thin-below-gib":
+            v = next(it, None)
+            if v is None:
+                fail("--thin-below-gib needs a number")
+            try:
+                opts["thin_below_gib"] = float(v)
+            except ValueError:
+                fail(f"invalid --thin-below-gib {v!r}")
+            opts["explicit"] = True
+        elif a == "--space-path":
+            v = next(it, None)
+            if v is None:
+                fail("--space-path needs a directory")
+            opts["space_path"] = v
         elif a in ("-h", "--help"):
             print(__doc__.strip())
             sys.exit(0)
         else:
             fail(f"unknown argument {a!r}")
-    if root is None:
-        root = subprocess.run(["/usr/bin/getconf", "DARWIN_USER_TEMP_DIR"],
-                              capture_output=True, text=True).stdout.strip()
-    # Never delete through an empty or relative path: "" is the cwd.
-    if not root or not os.path.isabs(root):
-        fail(f"root must be an absolute directory, got {root!r}")
-    root = os.path.realpath(root)
-    if root in ("/", os.path.realpath(os.path.expanduser("~"))) or not os.path.isdir(root):
-        fail(f"refusing root {root!r}")
-    return dry, root
+
+    if not opts["explicit"]:
+        user_tmp = subprocess.run(
+            ["/usr/bin/getconf", "DARWIN_USER_TEMP_DIR"],
+            capture_output=True, text=True,
+        ).stdout.strip()
+        opts["root"] = validate_root(user_tmp, "root")
+        opts["private_tmp"] = validate_root("/private/tmp", "private-tmp", allow_missing=True)
+        home = os.path.expanduser("~")
+        for cand in (os.path.join(home, "dev", ".worktrees"),
+                     os.path.join(home, "dev", "planlab", "main")):
+            v = validate_root(cand, "next-root", allow_missing=True)
+            if v:
+                opts["next_roots"].append(v)
+        opts["fixtures_dir"] = validate_root(
+            os.path.join(home, "dev", "skill-evals", "local-fixtures"),
+            "fixtures-dir",
+            allow_missing=True,
+        )
+        opts["thin_below_gib"] = DEFAULT_THIN_BELOW_GIB
+        opts["space_path"] = opts["space_path"] or (
+            DEFAULT_SPACE_PATH if os.path.isdir(DEFAULT_SPACE_PATH) else "/"
+        )
+    else:
+        if opts["root"] is not None:
+            opts["root"] = validate_root(opts["root"], "root")
+        if opts["private_tmp"] is not None:
+            opts["private_tmp"] = validate_root(opts["private_tmp"], "private-tmp")
+        opts["next_roots"] = [validate_root(d, "next-root") for d in opts["next_roots"]]
+        if opts["fixtures_dir"] is not None:
+            opts["fixtures_dir"] = validate_root(opts["fixtures_dir"], "fixtures-dir")
+        if opts["thin_below_gib"] is not None:
+            opts["space_path"] = opts["space_path"] or (
+                DEFAULT_SPACE_PATH if os.path.isdir(DEFAULT_SPACE_PATH) else "/"
+            )
+    return opts
 
 
 def max_days(name):
-    for prefix, days in RULES:
+    for prefix, days in TMPDIR_RULES:
         if name.startswith(prefix):
             return days
     return None
 
 
-def newest_and_size(path):
-    """Newest mtime under path (lstat, links not followed) and its block size."""
+def newest_and_size(path, cutoff):
+    """Return (newest_mtime, block_bytes). Short-circuits once any item is
+    newer than cutoff, since the entry will be kept regardless of size."""
     st = os.lstat(path)
     newest, size = st.st_mtime, st.st_blocks * 512
+    if newest > cutoff:
+        return newest, size
     if os.path.isdir(path) and not os.path.islink(path):
-        for top, dirs, files in os.walk(path, onerror=lambda e: None):
-            for n in dirs + files:
-                try:
-                    s = os.lstat(os.path.join(top, n))
-                except OSError:
-                    continue
-                newest = max(newest, s.st_mtime)
-                size += s.st_blocks * 512
+        stack = [path]
+        while stack:
+            cur = stack.pop()
+            try:
+                with os.scandir(cur) as it:
+                    for e in it:
+                        try:
+                            s = e.stat(follow_symlinks=False)
+                        except OSError:
+                            continue
+                        if s.st_mtime > newest:
+                            newest = s.st_mtime
+                            if newest > cutoff:
+                                return newest, size
+                        size += s.st_blocks * 512
+                        if e.is_dir(follow_symlinks=False):
+                            stack.append(e.path)
+            except OSError:
+                continue
     return newest, size
 
 
-def open_paths(root):
-    """Every path a process of this user has open or works in, under root."""
-    out = subprocess.run(["/usr/sbin/lsof", "-n", "-w", "-u", str(os.getuid()), "-Fn"],
-                         capture_output=True, text=True).stdout
-    alias = {root}
-    if root.startswith("/private/"):
-        alias.add(root[len("/private"):])
+def open_paths(roots):
+    """Every path a process of this user has open or works in, normalized onto
+    real roots (mapping /tmp -> /private/tmp and /var -> /private/var)."""
+    valid = [r for r in roots if r]
+    if not valid:
+        return set()
+    aliases = []
+    for r in valid:
+        aliases.append((r, r))
+        if r.startswith("/private/"):
+            aliases.append((r[len("/private"):], r))
+    out = subprocess.run(
+        ["/usr/sbin/lsof", "-n", "-w", "-u", str(os.getuid()), "-Fn"],
+        capture_output=True, text=True,
+    ).stdout
     found = set()
     for line in out.splitlines():
         if not line.startswith("n/"):
             continue
         p = line[1:]
-        for a in alias:
-            if p == a or p.startswith(a + "/"):
-                found.add(root + p[len(a):])
+        for alias, real in aliases:
+            if p == alias or p.startswith(alias + "/"):
+                found.add(real + p[len(alias):])
     return found
 
 
@@ -108,42 +253,224 @@ def in_use(path, opened):
 
 
 def gib(n):
-    return f"{n / 2**30:.1f} GiB"
+    return f"{n / GIB:.1f} GiB"
+
+
+def remove_entry(path, dry):
+    if dry:
+        return True
+    try:
+        if os.path.isdir(path) and not os.path.islink(path):
+            shutil.rmtree(path)
+        else:
+            os.unlink(path)
+        return True
+    except OSError as e:
+        print(f"tmp-sweep: could not delete {path}: {e}", file=sys.stderr)
+        return False
+
+
+def sweep_dir_entries(parent, names_and_days, opened, now, dry, label_prefix=""):
+    deleted = total = 0
+    verb = "would delete" if dry else "deleted"
+    for name, days in names_and_days:
+        path = os.path.join(parent, name)
+        if os.path.dirname(path) != parent or in_use(path, opened):
+            continue
+        cutoff = now - days * DAY
+        try:
+            newest, size = newest_and_size(path, cutoff)
+        except FileNotFoundError:
+            continue
+        if newest > cutoff:
+            continue
+        if not remove_entry(path, dry):
+            continue
+        deleted += 1
+        total += size
+        label = f"{label_prefix}{name}"
+        print(f"{verb} {label} ({gib(size)}, untouched {int((now - newest) // DAY)}d)")
+    return deleted, total
+
+
+def sweep_tmpdir(root, opened, now, dry):
+    targets = []
+    for name in sorted(os.listdir(root)):
+        days = max_days(name)
+        if days is not None:
+            targets.append((name, days))
+    return sweep_dir_entries(root, targets, opened, now, dry)
+
+
+def sweep_private_tmp(ptmp, opened, now, dry):
+    deleted = total = 0
+    lane_targets = []
+    for name in sorted(os.listdir(ptmp)):
+        if name.startswith("planlab-lane-") and name.endswith("-dev"):
+            lane_targets.append((name, PRIVATE_TMP_DAYS))
+    d, t = sweep_dir_entries(ptmp, lane_targets, opened, now, dry, label_prefix="tmp/")
+    deleted += d
+    total += t
+
+    cdir = os.path.join(ptmp, f"claude-{os.getuid()}")
+    if os.path.isdir(cdir) and not os.path.islink(cdir):
+        top_targets = [
+            (n, PRIVATE_TMP_DAYS) for n in sorted(os.listdir(cdir)) if n != "s"
+        ]
+        d, t = sweep_dir_entries(cdir, top_targets, opened, now, dry,
+                                 label_prefix=f"tmp/claude-{os.getuid()}/")
+        deleted += d
+        total += t
+        sdir = os.path.join(cdir, "s")
+        if os.path.isdir(sdir) and not os.path.islink(sdir):
+            s_targets = [(n, PRIVATE_TMP_DAYS) for n in sorted(os.listdir(sdir))]
+            d, t = sweep_dir_entries(sdir, s_targets, opened, now, dry,
+                                     label_prefix=f"tmp/claude-{os.getuid()}/s/")
+            deleted += d
+            total += t
+    return deleted, total
+
+
+def find_next_caches(root):
+    """Find .next* directories up to NEXT_MAX_DEPTH under root, pruning .git
+    and node_modules so traversal stays fast."""
+    found = []
+    stack = [(root, 0)]
+    while stack:
+        cur, depth = stack.pop()
+        if depth >= NEXT_MAX_DEPTH:
+            continue
+        try:
+            with os.scandir(cur) as it:
+                for e in it:
+                    if not e.is_dir(follow_symlinks=False):
+                        continue
+                    if e.name in NEXT_CACHE_NAMES:
+                        found.append(e.path)
+                    elif e.name not in NEXT_PRUNE_NAMES:
+                        stack.append((e.path, depth + 1))
+        except OSError:
+            continue
+    return sorted(found)
+
+
+def sweep_next_caches(next_roots, opened, now, dry):
+    deleted = total = 0
+    verb = "would delete" if dry else "deleted"
+    cutoff = now - NEXT_CACHE_DAYS * DAY
+    for root in next_roots:
+        for cache_path in find_next_caches(root):
+            app_dir = os.path.dirname(cache_path)
+            if in_use(cache_path, opened) or in_use(app_dir, opened):
+                continue
+            try:
+                newest, size = newest_and_size(cache_path, cutoff)
+            except FileNotFoundError:
+                continue
+            if newest > cutoff:
+                continue
+            if not remove_entry(cache_path, dry):
+                continue
+            deleted += 1
+            total += size
+            rel = os.path.relpath(cache_path, root)
+            print(f"{verb} next:{rel} ({gib(size)}, untouched {int((now - newest) // DAY)}d)")
+    return deleted, total
+
+
+def sweep_fixtures(fdir, opened, now, dry):
+    deleted = total = 0
+    verb = "would delete" if dry else "deleted"
+    cutoff = now - FIXTURE_DAYS * DAY
+    for name in sorted(os.listdir(fdir)):
+        if name.startswith("."):
+            continue
+        path = os.path.join(fdir, name)
+        if os.path.dirname(path) != fdir or not os.path.isdir(path) or os.path.islink(path):
+            continue
+        if in_use(path, opened):
+            continue
+        try:
+            newest, size = newest_and_size(path, cutoff)
+        except FileNotFoundError:
+            continue
+        if newest > cutoff:
+            continue
+        # Match skill-eval's fixture_lock (.<name>.lock): hold exclusive lock
+        # non-blocking so an active rollout or build is never touched.
+        lock_path = os.path.join(fdir, f".{name}.lock")
+        try:
+            with open(lock_path, "a+") as lf:
+                try:
+                    fcntl.flock(lf, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                except BlockingIOError:
+                    continue
+                if not os.path.exists(path):
+                    continue
+                if not remove_entry(path, dry):
+                    continue
+                deleted += 1
+                total += size
+                print(f"{verb} fixture:{name} ({gib(size)}, untouched {int((now - newest) // DAY)}d)")
+        except OSError as e:
+            print(f"tmp-sweep: could not lock {lock_path}: {e}", file=sys.stderr)
+    return deleted, total
+
+
+def maybe_thin_snapshots(space_path, threshold_gib, dry):
+    if not threshold_gib or threshold_gib <= 0:
+        return
+    cmd = os.environ.get("TMP_SWEEP_THIN_CMD", "/usr/bin/tmutil")
+    if not cmd:
+        return
+    st = os.statvfs(space_path)
+    free_bytes = st.f_bavail * st.f_frsize
+    threshold_bytes = int(threshold_gib * GIB)
+    if free_bytes >= threshold_bytes:
+        return
+    reclaim_bytes = max(threshold_bytes - free_bytes, 100 * GIB)
+    if dry:
+        print(f"would thin local snapshots (free {gib(free_bytes)} < {threshold_gib:.0f} GiB; target {gib(reclaim_bytes)})")
+        return
+    r = subprocess.run(
+        [cmd, "thinlocalsnapshots", "/", str(reclaim_bytes), "4"],
+        capture_output=True, text=True,
+    )
+    if r.returncode != 0:
+        print(f"tmp-sweep: thinlocalsnapshots failed ({r.returncode}): {r.stderr.strip()}", file=sys.stderr)
+    else:
+        print(f"thinned local snapshots (free was {gib(free_bytes)} < {threshold_gib:.0f} GiB)")
 
 
 def main():
-    dry, root = parse(sys.argv[1:])
+    opts = parse(sys.argv[1:])
     now = time.time()
-    opened = open_paths(root)
+    all_roots = [opts["root"], opts["private_tmp"], *opts["next_roots"], opts["fixtures_dir"]]
+    opened = open_paths(all_roots)
     deleted = total = 0
-    for name in sorted(os.listdir(root)):
-        days = max_days(name)
-        if days is None:
-            continue
-        path = os.path.join(root, name)
-        if os.path.dirname(path) != root or in_use(path, opened):
-            continue
-        try:
-            newest, size = newest_and_size(path)
-        except FileNotFoundError:
-            continue
-        if now - newest < days * DAY:
-            continue
-        verb = "would delete" if dry else "deleted"
-        if not dry:
-            try:
-                if os.path.isdir(path) and not os.path.islink(path):
-                    shutil.rmtree(path)
-                else:
-                    os.unlink(path)
-            except OSError as e:
-                print(f"tmp-sweep: could not delete {path}: {e}", file=sys.stderr)
-                continue
-        deleted += 1
-        total += size
-        print(f"{verb} {name} ({gib(size)}, untouched {int((now - newest) // DAY)}d)")
+
+    if opts["root"]:
+        d, t = sweep_tmpdir(opts["root"], opened, now, opts["dry"])
+        deleted += d
+        total += t
+    if opts["private_tmp"]:
+        d, t = sweep_private_tmp(opts["private_tmp"], opened, now, opts["dry"])
+        deleted += d
+        total += t
+    if opts["next_roots"]:
+        d, t = sweep_next_caches(opts["next_roots"], opened, now, opts["dry"])
+        deleted += d
+        total += t
+    if opts["fixtures_dir"]:
+        d, t = sweep_fixtures(opts["fixtures_dir"], opened, now, opts["dry"])
+        deleted += d
+        total += t
+
+    maybe_thin_snapshots(opts["space_path"], opts["thin_below_gib"], opts["dry"])
+
     stamp = time.strftime("%Y-%m-%d %H:%M")
-    print(f"{stamp} {'would delete' if dry else 'deleted'} {deleted} entries, {gib(total)}")
+    verb = "would delete" if opts["dry"] else "deleted"
+    print(f"{stamp} {verb} {deleted} entries, {gib(total)}")
 
 
 if __name__ == "__main__":
