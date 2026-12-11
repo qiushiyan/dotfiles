@@ -312,6 +312,21 @@ if want("T14"):  # default no-flag branch runs cleanly in dry-run with isolated 
     ok("T14 dry keeps fixture", True, (fdir / "stale-fx").exists())
     ok("T14 dry creates no lock", False, (fdir / ".stale-fx.lock").exists())
 
+if want("T15"):  # fail closed when lsof returns empty/error; summary reports free & unmatched tmp
+    r = root("T15")
+    entry(r, "loopy-old", 5)
+    entry(r, "unmatched-big", 5)
+    empty_lsof = SANDBOX / "T15" / "empty-lsof"
+    empty_lsof.write_text("#!/bin/sh\nexit 0\n")
+    empty_lsof.chmod(0o755)
+    p_fail = sweep("--root", str(r), env={"TMP_SWEEP_LSOF_CMD": str(empty_lsof)})
+    ok("T15 empty lsof exits 2", 2, p_fail.returncode)
+    ok("T15 nothing deleted on lsof failure", True, (r / "loopy-old").exists())
+    p_ok = sweep("--root", str(r))
+    ok("T15 normal exit", 0, p_ok.returncode)
+    ok("T15 summary has free & unmatched", True,
+       "free " in p_ok.stdout and "unmatched tmp " in p_ok.stdout)
+
 if want("T9"):  # guard: nothing beside any root was touched
     ok("T9 outside intact", [True] * len(OUTSIDE), [o.exists() for o in OUTSIDE])
 

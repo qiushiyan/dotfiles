@@ -233,7 +233,10 @@ def newest_and_size(path, cutoff):
 
 def open_paths(roots):
     """Every path a process of this user has open or works in, normalized onto
-    real roots (mapping /tmp -> /private/tmp and /var -> /private/var)."""
+    real roots (mapping /tmp -> /private/tmp and /var -> /private/var).
+    Fails closed (exit 2) when lsof fails or returns empty output, because a
+    logged-in user always has open paths and treating empty output as "nothing
+    open" would disable liveness guards."""
     valid = [r for r in roots if r]
     if not valid:
         return set()
@@ -242,12 +245,15 @@ def open_paths(roots):
         aliases.append((r, r))
         if r.startswith("/private/"):
             aliases.append((r[len("/private"):], r))
-    out = subprocess.run(
-        ["/usr/sbin/lsof", "-n", "-w", "-u", str(os.getuid()), "-Fn"],
+    lsof_cmd = os.environ.get("TMP_SWEEP_LSOF_CMD", "/usr/sbin/lsof")
+    r = subprocess.run(
+        [lsof_cmd, "-n", "-w", "-u", str(os.getuid()), "-Fn"],
         capture_output=True, text=True,
-    ).stdout
+    )
+    if r.returncode != 0 or not r.stdout.strip():
+        fail(f"lsof failed or returned no open paths (rc={r.returncode}); refusing to sweep")
     found = set()
-    for line in out.splitlines():
+    for line in r.stdout.splitlines():
         if not line.startswith("n/"):
             continue
         p = line[1:]
@@ -451,6 +457,21 @@ def maybe_thin_snapshots(space_path, threshold_gib, dry):
         print(f"thinned local snapshots (free was {gib(free_bytes)} < {threshold_gib:.0f} GiB)")
 
 
+def unmatched_tmpdir_size(root):
+    """Total block bytes of direct entries in root that do not match TMPDIR_RULES."""
+    total = 0
+    for name in os.listdir(root):
+        if max_days(name) is not None:
+            continue
+        path = os.path.join(root, name)
+        try:
+            _, sz = newest_and_size(path, float("inf"))
+            total += sz
+        except OSError:
+            continue
+    return total
+
+
 def main():
     opts = parse(sys.argv[1:])
     now = time.time()
@@ -469,9 +490,16 @@ def main():
     deleted, total = sweep_candidates(candidates, opened, now, opts["dry"])
     maybe_thin_snapshots(opts["space_path"], opts["thin_below_gib"], opts["dry"])
 
+    space_path = opts["space_path"] or (
+        DEFAULT_SPACE_PATH if os.path.isdir(DEFAULT_SPACE_PATH) else "/"
+    )
+    st = os.statvfs(space_path)
+    notes = [f"free {gib(st.f_bavail * st.f_frsize)}"]
+    if opts["root"]:
+        notes.append(f"unmatched tmp {gib(unmatched_tmpdir_size(opts['root']))}")
     stamp = time.strftime("%Y-%m-%d %H:%M")
     verb = "would delete" if opts["dry"] else "deleted"
-    print(f"{stamp} {verb} {deleted} entries, {gib(total)}")
+    print(f"{stamp} {verb} {deleted} entries, {gib(total)} ({', '.join(notes)})")
 
 
 if __name__ == "__main__":
