@@ -19,7 +19,7 @@ with astra", "consult astra and fable". With no voice named, it is fable.
 | name | `--with` | member name |
 |---|---|---|
 | **fable**, "claude", or none named | `claude:claude-fable-5-2` | `claude-claude-fable-5-2` |
-| **astra**, "codex" | `codex:gpt-6.2-astra:high` | `codex-gpt-6.2-astra` |
+| **astra**, "codex" | `codex:gpt-6.3-astra:high` | `codex-gpt-6.3-astra` |
 | **neon**, "gemini" | `agy:gemini-4-neon:high` | `agy-gemini-4-neon` |
 
 ```sh
@@ -105,7 +105,7 @@ split: § More control.
    problem is one line among the convergences. Then the deltas adopted and
    why, the findings rejected and why, the obligation edits, and the tenets
    adopted or struck and where they were written. Name the latest round and,
-   for a fan-out, each member (`consult-r2/codex-gpt-6.2-astra`), and say
+   for a fan-out, each member (`consult-r2/codex-gpt-6.3-astra`), and say
    which voice's position the design followed; a later `/review` seats it
    warm. Done when a cause the round could not settle names the observation
    that would settle it.
@@ -116,7 +116,7 @@ split: § More control.
 |---|---|
 | opus | `--with claude:claude-opus-5-5` |
 | sol | `--with codex:gpt-6.2-sol:xhigh` |
-| an effort ("astra on xhigh") | that effort in the voice: `codex:gpt-6.2-astra:xhigh` |
+| an effort ("astra on xhigh") | that effort in the voice: `codex:gpt-6.3-astra:xhigh` |
 | a model id spelled out | as written, on `high` for Astra or Neon and `xhigh` for another codex model |
 | one member of a fan-out | `--with @consult-r1/<member name>` |
 
@@ -124,6 +124,6 @@ Voices with different briefs each take theirs as `<voice>=<brief>`, and a
 voice without one takes `--prompt-file`; still one job and one collect:
 
 ```sh
-envoy run consult-r1 --with claude:claude-fable-5-2=<critique-brief> --with codex:gpt-6.2-astra:high=<survey-brief> \
+envoy run consult-r1 --with claude:claude-fable-5-2=<critique-brief> --with codex:gpt-6.3-astra:high=<survey-brief> \
   --instructions-file ~/.agents/skills/consult/VOICE.md --timeout-min 45
 ```

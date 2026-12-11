@@ -79,7 +79,7 @@ then. [Folding the findings in](#folding-the-findings-in) says how to build it.
    or orders a production migration, cutover, or multi-step rollout.
 
    Fable (`claude:claude-fable-5-2`) is the default consultant for
-   strategic review (use `codex:gpt-6.2-astra:high` when another voice is
+   strategic review (use `codex:gpt-6.3-astra:high` when another voice is
    named). Write a brief with only the qualifying finding(s), your proposed
    fix, and `file:line` citations, asking *"Break this fix: what caller,
    invariant, or rollout ordering does it break, and is there a simpler

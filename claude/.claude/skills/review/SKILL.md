@@ -24,7 +24,7 @@ review", "fable full review, then closeout". With no voice named, it is fable.
 | name | `--with` | member name |
 |---|---|---|
 | **fable**, "claude", or none named | `claude:claude-fable-5-2` | `claude-claude-fable-5-2` |
-| **astra**, "codex" | `codex:gpt-6.2-astra:high` | `codex-gpt-6.2-astra` |
+| **astra**, "codex" | `codex:gpt-6.3-astra:high` | `codex-gpt-6.3-astra` |
 | **neon**, "gemini" | `agy:gemini-4-neon:high` | `agy-gemini-4-neon` |
 
 One cold voice is a goal round (45-minute cap) or a full round with no
@@ -39,7 +39,7 @@ A full round after a consult seats the consult's voice warm beside a cold
 voice (step 3), here a fable consult with astra named for the review:
 
 ```sh
-envoy run review-r1 --with @consult-r1/claude-claude-fable-5-2 --with codex:gpt-6.2-astra:high --prompt-file <brief> \
+envoy run review-r1 --with @consult-r1/claude-claude-fable-5-2 --with codex:gpt-6.3-astra:high --prompt-file <brief> \
   --instructions-file ~/.agents/skills/consult/VOICE.md --baseline <base-sha> --timeout-min 60
 ```
 
@@ -245,14 +245,14 @@ something that needs the user.
 |---|---|
 | opus | `--with claude:claude-opus-5-5` |
 | sol | `--with codex:gpt-6.2-sol:xhigh` |
-| an effort ("astra on xhigh") | that effort in the voice: `codex:gpt-6.2-astra:xhigh` |
+| an effort ("astra on xhigh") | that effort in the voice: `codex:gpt-6.3-astra:xhigh` |
 | a model id spelled out | as written, on `high` for Astra or Neon and `xhigh` for another codex model |
 
 A warm voice beside a cold one on a goal brief takes each brief as
 `<voice>=<brief>`, still one job:
 
 ```sh
-envoy run review-r1 --with @consult-r1/codex-gpt-6.2-astra=<full-brief> --with claude:claude-fable-5-2=<goal-brief> \
+envoy run review-r1 --with @consult-r1/codex-gpt-6.3-astra=<full-brief> --with claude:claude-fable-5-2=<goal-brief> \
   --instructions-file ~/.agents/skills/consult/VOICE.md --baseline <base-sha> --timeout-min 60
 ```
 
