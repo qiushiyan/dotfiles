@@ -123,9 +123,11 @@ if want("C5"):  # unreadable sources become judge lines, never a crash; unmapped
 if want("C6"):  # every command the check runs is one of its reads, whatever the merge touched
     READS = (["gh", "pr", "view"], ["gh", "pr", "diff"], ["planlab", "backstage", "loopy", "status"],
              ["python3", ".agents/skills/pl-loopy-handoff-distill/scripts/owed_reads.py"],
-             ["planlab", "backstage", "loopy", "announce", "list"], ["brief", "closeout"])
+             ["planlab", "backstage", "loopy", "announce", "list"], ["brief", "closeout"],
+             ["bench", "tasks", "get"])
     every = "\n".join(p for _, prefixes, _ in cc.DOMAINS for p in prefixes) + "\nwebsite/x\n"
-    runner, calls = fake(base(**{"gh pr diff": (0, every)}))
+    runner, calls = fake(base(**{"gh pr view": (0, json.dumps({**PR, "body": "Fixes NIC-11"})),
+                                 "gh pr diff": (0, every)}))
     cc.check(12139, SANDBOX, HOME, runner)
     ok("C6 nothing but its reads", [], [a for a in calls if not any(a[:len(r)] == r for r in READS)])
 
@@ -212,6 +214,48 @@ if want("C19"):  # unsettled (sending/unknown) and retracted announcements are n
        [("tell", "owes"), ("tell", "owes"), ("tell", "done")], [(l["area"], l["state"]) for l in tells])
     ok("C19 unsettled posts name posts settle with postId", True,
        "posts settle p99" in tells[0]["what"] and "posts settle p98" in tells[1]["what"])
+
+if want("C20"):  # direct support ticket URL in PR body surfaces a ticket line and tells the announcement step
+    pr_with_ticket = {**PR, "body": "Origin: https://support.planlab.ai/t/CC-28 and UTF-8 fix"}
+    runner, calls = fake(base(**{
+        "gh pr view": (0, json.dumps(pr_with_ticket)),
+        "planlab backstage loopy announce": (0, json.dumps([])),
+    }))
+    lines, error = cc.check(12139, SANDBOX, HOME, runner)
+    tickets = [l for l in lines if l["area"] == "ticket"]
+    tells = [l for l in lines if l["area"] == "tell"]
+    ok("C20 emits one canonical staff ticket line", 1, len(tickets))
+    ok("C20 canonicalizes /t/ to /staff/t/", True,
+       "https://support.planlab.ai/staff/t/CC-28" in tickets[0]["what"])
+    ok("C20 tell line carries the ticket hint and ignores UTF-8", True,
+       "https://support.planlab.ai/staff/t/CC-28" in tells[0]["what"] and "UTF-8" not in tells[0]["what"])
+
+if want("C21"):  # Bench card in PR body resolves its linked support ticket, and degrades cleanly if bench fails
+    pr_with_card = {**PR, "body": "Fixes NIC-11"}
+    runner, calls = fake(base(**{
+        "gh pr view": (0, json.dumps(pr_with_card)),
+        "planlab backstage loopy announce": (0, json.dumps([])),
+        "bench tasks get NIC-11": (0, json.dumps({
+            "key": "NIC-11",
+            "description": "From https://support.planlab.ai/staff/t/COSTAINGROUPA1331-6",
+        })),
+    }))
+    lines, error = cc.check(12139, SANDBOX, HOME, runner)
+    tickets = [l for l in lines if l["area"] == "ticket"]
+    tells = [l for l in lines if l["area"] == "tell"]
+    ok("C21 resolves ticket through Bench card", True,
+       len(tickets) == 1 and "COSTAINGROUPA1331-6" in tickets[0]["what"])
+    ok("C21 tell line names both the card and the ticket", True,
+       "cards: NIC-11" in tells[0]["what"] and "COSTAINGROUPA1331-6" in tells[0]["what"])
+    runner2, _ = fake(base(**{
+        "gh pr view": (0, json.dumps(pr_with_card)),
+        "planlab backstage loopy announce": (0, json.dumps([])),
+        "bench tasks get NIC-11": (1, "", "not logged in"),
+    }))
+    lines2, error2 = cc.check(12139, SANDBOX, HOME, runner2)
+    ok("C21 bench failure does not crash and still lists card on tell", (None, [], True),
+       (error2, [l for l in lines2 if l["area"] == "ticket"],
+        any("cards: NIC-11" in l["what"] for l in lines2 if l["area"] == "tell")))
 
 if want("C7"):  # the map: a path takes the first domain it matches, and every note it names exists
     ok("C7 a Loopy path under application/ is Loopy, not app",

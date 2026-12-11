@@ -275,3 +275,23 @@ strategy (`planlab` PR #12836; corpus, counts and eval receipts in planlab's
 62/62 after. `skill-sync --check` passes with all owned skills at or under
 budget. Behaviour evals verified in planlab PR #12836 (6/6 green). **Untested:**
 live closeouts and driven batches after merge.
+
+## 2026-12-11 — support ticket links, Bench-card audience surfacing, and `slack` voice tightening
+
+**Ask**, the user's: audit `pl-closeout`'s Slack writing procedure against manual Slack edits and direct session corrections, and make linking `support.planlab.ai/staff/t/<REF>` a general rule whenever a session relates to a support ticket (after Thomas asked in `#loopy` on PR #13847 / `COSTAINGROUPA1331-6`). Companion Planlab PR adds `renderAnnouncement` bullet/paragraph refusal, co-located announcement rules in `pl-loopy-handoff-distill`, and automatic ticket links in `report_reply.ts`.
+
+**Corpus.** `mini2` Obelisk 2026-11-24 → 12-11 (`mac` and `mini` had 0 closeout/announce sessions); Backstage `announce list --since 45d` (79 posted by user, 15 since 11-30) diffed against live `#loopy`; 39 unique `slack post --send` permalinks checked against live Slack.
+
+**Findings.**
+- 11-30 deletion fix held: **0 of 15** `#loopy` posts deleted since 11-30 (vs 8 of 17 in 11-24 → 11-30) and **0 of 15** `@channel` hand-removals.
+- **Support tickets & Taodesk routing:** `#13847` (`NIC-11` / `COSTAINGROUPA1331-6`) posted to `#loopy` without linking the support ticket, and also queued a `#loopy` `reports reply` for a customer whose report lived in Taodesk.
+- **Formatting regression (`#13744`, 12-11):** auto-posted 196 words / 5 paragraphs / 5 bullets because the session `sed`-sliced `pl-loopy-handoff-distill/SKILL.md` (`138–214`, `215–245`), stopping 4 lines before the announcement rules at line 249 (same failure mode as `#12799`), while `announce draft --help` advertised `- bullets`.
+- **Missing `@mentions`:** 3 of 8 `#loopy` manual edits (`#12827` post-11-30, `#11563`, `#10765`) added a missing person; 11 of 15 post-11-30 posts had `notify=none` (including `FEL-342`, `AND-689`); 3 session turns asked to add/fix tags.
+- **Direct `slack post` edits (33/34 read `voice.md`, yet still triggered edits):** 3 `"we"` → `"I"` fixes (2 manual on Slack, 1 in chat), 6 brevity/straightforwardness rewrites (including quoting verbatim UI strings and PR numbers), and 3 manual edits adding plain-English anchors (`(404 long urls)`, `(filing bug reports)`, codebase-health framing).
+
+**Changed (dotfiles).**
+- `scripts/.local/share/dotfiles/planlab-rules/support-tickets.md` + `rules.yaml` (projected to `planlab-overlay.toml` and `planlab-agy/AGENTS.md`): general Planlab rule to link `https://support.planlab.ai/staff/t/<REF>` in any Slack post about support-ticket work.
+- `scripts/closeout_check.py` + `tests/test_closeout_check.py` (C6, C20, C21): read PR `body`, extract support ticket URLs and Bench card keys (resolving linked tickets via read-only `bench tasks get`), emit a `ticket` line and attach card/ticket hints to `tell`.
+- `domains/loopy.md`, `domains/app.md`, `claude/.claude/skills/slack/SKILL.md`, `claude/.claude/skills/slack/voice.md`: ticket-link + Taodesk-vs-bugbot rule, pre-send `"we"`→`"I"`/overclaim/bare-ID check, summarize intent rather than verbatim UI copy, anchor unfamiliar labels/symptoms.
+
+**Verified.** `test_closeout_check.py` (39/39), `skill-sync --check`, live read-only `closeout_check.py 13847`, and `make test`. **Untested:** live closeouts after the change.

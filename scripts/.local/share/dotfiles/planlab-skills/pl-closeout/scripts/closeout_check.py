@@ -24,6 +24,7 @@ which domain; `--domains` prints it.
 import argparse
 import json
 import os
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -153,7 +154,49 @@ def _is_test_path(path):
             or ".test." in name or ".spec." in name)
 
 
-def announcement(number, repo, runner, has_runtime=True):
+SUPPORT_TICKET_URL_RE = re.compile(r"https://support\.planlab\.ai/(?:staff/)?t/([A-Z][A-Z0-9]+-\d+)")
+BENCH_CARD_RE = re.compile(r"\b([A-Z]{3}-\d+)\b")
+NON_BENCH_PREFIXES = frozenset({
+    "AES", "ALB", "API", "AWS", "CDN", "CLI", "CPU", "CSS", "CSV", "CVE", "DNS",
+    "DOM", "ECS", "EKS", "GCP", "GIF", "IAM", "ISO", "JPG", "JWT", "KMS", "NLB",
+    "OOM", "PDF", "PNG", "QPS", "RAM", "RDS", "RFC", "RPM", "RSA", "SDK", "SHA",
+    "SLA", "SLI", "SLO", "SNS", "SQL", "SQS", "SSM", "SSO", "SVG", "TAR", "TLS",
+    "TSV", "TTL", "URL", "UTF", "VPC", "WAF", "XER", "XML", "ZIP",
+})
+
+
+def extract_refs(pr, repo, runner):
+    """(bench_cards, support_tickets) found in the PR title/body and any linked Bench cards."""
+    text = f"{pr.get('title') or ''}\n{pr.get('body') or ''}"
+    tickets = list(dict.fromkeys(SUPPORT_TICKET_URL_RE.findall(text)))
+    ticket_set = set(tickets)
+    cards = []
+    for match in BENCH_CARD_RE.findall(text):
+        prefix = match.split("-", 1)[0]
+        if prefix in NON_BENCH_PREFIXES or match in ticket_set or match in cards:
+            continue
+        cards.append(match)
+    for card in cards[:3]:
+        code, out, _ = runner(["bench", "tasks", "get", card, "--json"], repo)
+        if code != 0 or not out:
+            continue
+        for ref in SUPPORT_TICKET_URL_RE.findall(out):
+            if ref not in ticket_set:
+                tickets.append(ref)
+                ticket_set.add(ref)
+    return cards, tickets
+
+
+def _ref_hint(cards, tickets):
+    parts = []
+    if cards:
+        parts.append("cards: " + ", ".join(cards[:5]))
+    if tickets:
+        parts.append("ticket: " + ", ".join(f"https://support.planlab.ai/staff/t/{t}" for t in tickets[:3]))
+    return f" ({'; '.join(parts)})" if parts else ""
+
+
+def announcement(number, repo, runner, has_runtime=True, cards=(), tickets=()):
     code, out, err = runner(["planlab", "backstage", "loopy", "announce", "list", "--pr", str(number), "--json"], repo)
     try:
         drafts = json.loads(out) if code == 0 else None
@@ -161,10 +204,11 @@ def announcement(number, repo, runner, has_runtime=True):
         drafts = None
     if not isinstance(drafts, list) or not all(isinstance(d, dict) for d in drafts):
         return [line("tell", "judge", f"announcement unread (`announce list --pr {number}` exited {code})", NOTES["loopy"])]
+    hint = _ref_hint(cards, tickets)
     if not drafts:
         if not has_runtime:
             return [line("tell", "done", "no announcement saved; Loopy paths are tests only")]
-        return [line("tell", "judge", "no announcement saved; send one if users will notice or must act, else skip", NOTES["loopy"])]
+        return [line("tell", "judge", f"no announcement saved; send one if users will notice or must act, else skip{hint}", NOTES["loopy"])]
     lines = []
     for d in drafts:
         title = (d.get("title") or "")[:60]
@@ -185,7 +229,7 @@ def announcement(number, repo, runner, has_runtime=True):
             if "channel" in notify:
                 state, why = "waits", "tags channel: hold for the user's word"
             else:
-                state, why = "judge", "check § The announcement and § What people read: send if clear, discard if internal, hold on uncertainty"
+                state, why = "judge", f"check § The announcement: send if clear, discard if internal, hold on uncertainty{hint}"
             lines.append(line("tell", state, f"announcement {d.get('id')} ({st}) \"{title}\": {why}", NOTES["loopy"]))
     return lines
 
@@ -224,7 +268,7 @@ def check(number, start, home, runner=run):
     """(lines, error): every area's lines, or why the PR cannot be closed out yet."""
     repo = checkout(start, home)
     code, out, err = runner(["gh", "pr", "view", str(number), "--json",
-                        "number,state,mergedAt,mergeCommit,headRefName,title,url"], repo)
+                        "number,state,mergedAt,mergeCommit,headRefName,title,body,url"], repo)
     try:
         pr = json.loads(out)
     except ValueError:
@@ -234,6 +278,7 @@ def check(number, start, home, runner=run):
     code, out, err = runner(["gh", "pr", "diff", str(number), "--name-only"], repo)
     paths = [p for p in out.splitlines() if p.strip()] if code == 0 else []
     found = domains_of(paths)
+    cards, tickets = extract_refs(pr, repo, runner)
     lines = [line("pr", "done", f"#{number} merged {str(pr.get('mergedAt'))[:16]} as {pr['mergeCommit']['oid'][:11]}, "
                   f"head branch {pr['headRefName']}: \"{pr.get('title', '')}\"")]
     if not paths:
@@ -254,7 +299,12 @@ def check(number, start, home, runner=run):
     if "loopy" in found:
         lines.append(line("record", "judge", f"the bug-report causes #{number} fixed, and its changelog marker: the check cannot read these", NOTES["loopy"]))
         has_runtime = any(not _is_test_path(p) for p in found["loopy"])
-        lines += announcement(number, repo, runner, has_runtime=has_runtime)
+        lines += announcement(number, repo, runner, has_runtime=has_runtime, cards=cards, tickets=tickets)
+    for ref in tickets:
+        lines.append(line("ticket", "judge",
+                          f"linked support ticket {ref} (https://support.planlab.ai/staff/t/{ref}): "
+                          "link it in any Slack post, and draft a customer reply via pl-taodesk-tickets "
+                          "rather than a #loopy bugbot reply", NOTES["app"]))
     lines += briefs(pr["headRefName"], repo, runner)
     return lines, None
 

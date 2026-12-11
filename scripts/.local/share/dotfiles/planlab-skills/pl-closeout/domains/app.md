@@ -15,4 +15,5 @@ the release skill asks for. Set it with the acknowledgement the gate
 suggests, its reason quoting that rule, and say so in the report.
 
 A fix someone reported through a support ticket owes them a reply: draft it
-with `pl-taodesk-tickets` and leave it for the user's word.
+with `pl-taodesk-tickets` and leave it for the user's word, and link the ticket
+(`https://support.planlab.ai/staff/t/<REF>`) in any Slack post about the fix.

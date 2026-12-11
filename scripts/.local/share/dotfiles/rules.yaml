@@ -38,8 +38,10 @@ targets:
     file: scripts/.local/share/dotfiles/planlab-overlay.toml
     rules:
       - stops.md
+      - support-tickets.md
   planlab-agy:
     source_dir: scripts/.local/share/dotfiles/planlab-rules
     file: scripts/.local/share/dotfiles/planlab-agy/AGENTS.md
     rules:
       - stops.md
+      - support-tickets.md
