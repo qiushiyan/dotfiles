@@ -367,48 +367,20 @@ worked example.
 
 ## Testing a skill by running it
 
-`~/dev/skill-evals` replays a skill headless against chosen revisions, so an
-instruction change is judged by what agents do with it, not only by cold
-readers of the text. It is a private repository in `twin`, which carries its
-fixtures (copies of real sessions, kept off the remote) between the machines;
-a fixture bound to one machine, such as a repository checkout that borrows that
-machine's git objects, stays in its uncarried `local-fixtures/`. Its README owns
-cases, fixtures, commands and how to read a report.
+`~/dev/skill-evals` compares workers, prompts, skill revisions and the effect
+of advice on a fresh implementer. Start with its `~/dev/skill-evals/docs/experiments.md` for
+an idea or model choice, its README for fixtures and safety boundaries.
+`improve-tool/EVALS.md` routes runtime findings there. Replay the original
+request and test the outcome, including a follow-up if the decision depends
+on what the next change costs. Use real sessions for a driver that runs
+overnight (`drive-session/DOGFOOD.md`).
 
-- **What a case is:** a prose file per lesson or correction, holding the
-  request, the session it came from, and what passes and fails in terms a
-  transcript shows. A judge model grades each run against it.
-- **When it applies:** a finding that one headless session reproduces, from
-  the request alone or with one scripted reply. That includes a tool whose
-  value shows only on real work, replayed on a merged PR frozen at the head
-  it was used on (the repository's `docs/pr-replay.md`; `strategic-review`'s
-  cases are the examples). A review's fold-in fits as its plan: the scripted
-  reply asks for what the session would build and leave, and stops before
-  any edit. Work whose value spans several of the user's turns (`consult`,
-  the fold-in as built) stays with cold readers and later uses;
-  `drive-session`, which a driver runs over a night, is tried by a real one,
-  a bot or a Claude Code session (its `DOGFOOD.md`). `improve-tool` routes its runtime claims here; a session
-  outside it reaches the tool by naming it ("run obelisk's skill-evals cases
-  at HEAD").
-- **What it swaps:** the skill's text at a git revision, the working tree, or
-  a directory holding a variant. A CLI's binary is whatever is installed, so
-  the tool tests instructions, never two builds.
-- **Isolation:** each run gets a throwaway home and runs under `sandbox-exec`.
-  It cannot write outside its own directory, read the cases, the real
-  session stores or any credential, or reach the other machine, which keeps
-  the `CLAUDE.md` rule on isolating live state. A skill that consults codex
-  gets it as a provider: the run copies in an access token that cannot
-  refresh, so the live login stays out of reach. The agent bills the Claude
-  subscriptions by default, each session on an account headroom picks, or
-  the Antigravity plan for an `agy:<model>` such as Neon, which runs on
-  agy's sign-in sealed into a keychain of the run's own. The judge is Claude
-  Sonnet 5.5 through `claude -p` unless `--judge` names another
-  (`codex:<model>` through `codex exec`, `agy:<model>` through `agy`, or an
-  OpenRouter model); the README's judge note says what a same-family judge
-  does not yet show. The fixture's content (sessions, or a repository's code)
-  reaches Anthropic, the judge's provider when it is another, OpenAI through
-  a codex consult, and Google through an agy agent or judge. Why a launcher such as `x -p` cannot stand in: the
-  README's billing note.
+Prepare the comparison offline and wait for the user's worker and grading
+choices before spending. Name the providers receiving private content from
+the fixture, answers and any nested calls. Keep the frozen inputs on mini2.
+Live stack replays use the owner's home and need separate preflight checks.
+The installed CLI is shared across arms. Comparing skill texts cannot prove
+a change to the binary.
 
 Two readings decide what a result means. A case the revision before a fix
 also passes shows only that the harness did not reproduce the mistake at
