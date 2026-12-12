@@ -121,13 +121,14 @@ sweep + redundancy map → owner-confirmed surgery → verify → fix the genera
 
 Both passes defer to `docs/documentation-standards.md`.
 
-A complaint about a tool the loop runs — `brief`, a skill, obelisk, a
-snippet — is `/improve-tool <tool> [engine] [the complaint]`: a mining pass
-over the sessions that used it, with supported changes made in the owning
-tool. A finding that reproduces in one headless session is replayed against
-the revision before the change
-(`docs/agent-skills.md` § Testing a skill by running it); the rest are
-remeasured in later uses. Shared lessons belong in
+Use `/improve-tool <tool> [engine] [question]` to investigate or change
+a workflow. To borrow the mindset during design or review, ask for that
+in the current task. Either way, judge what the next person or agent
+could do with the result. Once there is a hypothesis,
+[`RECIPES.md`](../claude/.claude/skills/improve-tool/RECIPES.md) offers
+ways to test it. For a reproducible tool defect see
+[Testing a skill by running it](agent-skills.md#testing-a-skill-by-running-it).
+Shared lessons belong in
 `lessons/.config/lessons/agent-tooling/usage-lessons.md`.
 
 ## Principles

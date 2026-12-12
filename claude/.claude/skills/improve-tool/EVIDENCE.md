@@ -747,3 +747,34 @@ All six agents wrote disposable-copy code. None failed on isolation or
 tabulation. Defer an engine helper until a fresh study shows that setup
 blocks or materially burdens a check the investigator already chose.
 No recipe, prompt, CLI or engine change in this experiment.
+
+## 2026-12-12 — choose the question before the recipe
+
+Changed the entry point in f2e88694 after the investigation of 19 direct
+questions and the six investigations above. A borrowed method ends with
+the surrounding task. A direct pass checks what reaches the next user.
+The optional recipe index routes to one example after the investigator
+has a hypothesis. Kept the build rules in the main file because moving
+them lost the pre-edit case in the November 9 comparison. The default
+body fell from 1,498 to 1,066 words. Counted Markdown fell from 4,591 to
+4,493 words. Two Python demos are separate from that count.
+
+Replaced the assumption that repeated requests reveal a missing default
+with inspection of what changed. Revisit if later passes miss confirmed
+defaults. Condensed the toolkit and reporting lists into decisions at
+the point of use. Watch for missed dependencies, verification or evidence
+entries. Kept the driver and manual entry points, with no new mode.
+
+Three read-only readers covered the borrowed task, saved evidence and
+parity against 29e84f14. Their findings restored installed-build checks,
+verification follow-through and log ordering. The saved plan now includes
+models. A combined demo exposed a confirmed failure hidden by another
+missing observation. The handoff example reports joint success and the
+saved-run example exposes which grades are comparable.
+
+Ran both demos from scratch storage and checked their outcomes, including
+a deliberately weak observer. Verified both skill paths, six artifacts
+in three saved pairs on mini2, offline planning, skill-sync and all 53
+dotfiles suites. The suites do not exercise the examples. The user
+excluded instruction comparisons. No new model replay or live driver
+trial. Both open comparisons still need fresh changes and user follow-up.

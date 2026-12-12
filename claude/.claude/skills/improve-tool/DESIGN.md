@@ -25,6 +25,17 @@ would have missed. A fixed list of friction categories would narrow that
 search. The reusable parts are recovering the record, preserving what each
 reader saw and testing a proposed explanation.
 
+A recipe answers a question the investigator has already encountered.
+Reading examples before forming a hypothesis can turn their assumptions
+into the boundaries of the search. The index lets an agent borrow a
+method without loading other examples. The examples travel with the
+skill. Real records, probes adapted to them and results stay local.
+
+A check has to reveal its own limits. A different representation can
+hide a working result or prevent a fault from ever reaching a test.
+Keep the observations behind a verdict so another reader can distinguish
+a failed outcome, a failed measurement and a gap in the record.
+
 Obelisk retrieves candidate sessions. The examples in MINE.md show how to
 count them. The person or agent examining the exchange decides who spoke
 and which turns belong together. A request for another pass is a lead.
