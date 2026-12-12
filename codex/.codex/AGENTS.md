@@ -41,24 +41,10 @@ compatibility stays only for what users hold (stored data, a public API, a
 release in flight), and the report names what was kept.
 <!-- END skill-sync generated rules -->
 
-The next two rules apply in the planlab repository (`~/dev/planlab/main` and
-its worktrees under `~/dev/.worktrees/main/`).
-
-My AWS CLI is signed in to Planlab's production account (586794487474,
-eu-central-1). When a question turns on what production
-holds or did, query it yourself and answer from what comes back, rather than
-asking me or inferring from code. Reads need no go-ahead; anything that changes
-production still does.
-
-- `planlab-prod`: the default. Reads across the account, plus host sessions,
-  builds, Bedrock and the app's secrets.
-- `planlab-prod-readonly`: EC2, CloudWatch and S3 reads only.
-- `planlab-prod-breakglass`: administrator. Only when I say so, never to get
-  past a refusal.
-
-If a call fails because the sign-in expired, stop and tell me; I'll sign in
-again and you continue.
-
-- **Identity:** always act as `qiushi@planlab.ai` in `planlab-dev-*` and `qiushi-lab*`. Never seat `qiushiyan@planlab.ai` in an internal workspace — it is a non-admin (`PLANLAB_APP`-only) simulation account, and seating it breaks internal-only auto-approval. For production browser checks where `support-session` refuses `target-is-self`, verify on a local lane instead of adding seats.
-- **Deployed workspaces:** prefer `planlab-dev-qiushi`. Writes to `planlab-dev-qiushi`, other `planlab-dev-*`, and `qiushi-lab*` go ahead without asking — list what you wrote in your report. Customer workspaces and **demo workspaces** (including `loopy-os-demo`, overriding `pl-planlab-cli`'s example) stay gated: before writing there (a replay lands on the original thread's workspace), ask me with the workspace, the write, and why the sandbox cannot show it. When unsure whether a workspace is non-demo internal, ask. Reading any workspace needs no permission.
-- **Backstage approval gate:** chat permission never clears Backstage's live-browser click on customer/demo workspaces, non-internal or fleet-wide admin routes, or excepted settings fields (e.g. `loopyEmailAllowedDomains`). Run each Backstage write directly, or batch related writes with `planlab backstage approvals init/add/prepare` — never pipe or loop writes (piping buffers the approval URL and leaves stray pending rows). Unattended or overnight, prepare one grouped set (`prepared.json`), park without running `execute`, and surface one `https://backstage.planlab.in/approve` inbox link for the morning (save a local `plan.json` only if an action cannot be prepared yet). Clear superseded or unused pending sets with `planlab backstage approvals withdraw`.
+When working in Planlab (`~/dev/planlab/main` or its linked worktrees under
+`~/dev/.worktrees/main/`), check whether the startup hook supplied my
+production and workspace rules. If missing, run `~/.local/bin/planlab-overlay --codex` from that
+checkout and follow its output before starting work. If the command fails
+or prints nothing, read `~/dev/planlab/CLAUDE.local.md` directly. If those
+rules are unavailable, stop before accessing production or changing any
+workspace and tell me.

@@ -1,6 +1,6 @@
-# What a Planlab session launched through x (or any launcher that runs
-# claude-planlab-overlay) reads instead of the team's AGENTS.md and skill list;
-# its subagents read the same.
+# Claude and Codex share the note and the personal skills. Only Claude
+# filters the team's AGENTS.md and skill list. Preview Codex's additions
+# with `planlab-overlay --codex` in a Planlab checkout.
 #
 # The team's text is cut, never rewritten, so its later edits still arrive. A
 # cut that stops matching leaves that text in and is named when the session
@@ -38,9 +38,8 @@ keep = [
   # hidden, the one session that published found it only because I named it
   "pl-bench-pages",
 ]
-# My own Planlab skills, which no teammate's session sees: linked into the
-# directory the launch adds, so they load in my planlab sessions and nowhere
-# else. Paths are relative to this file.
+# Claude links these into the added directory. Codex gets their descriptions
+# and paths at session start. Paths are relative to this file.
 personal = [
   # the closeout after a merge, for every domain (docs/planlab.md)
   "planlab-skills/pl-closeout",
@@ -122,12 +121,10 @@ When I started or named a card for this work, keep it current: run the PR and
 merge steps of `.agents/skills/pl-bench-tasks/SKILL.md` as the PR skills reach
 them. With no such card, skip those steps.
 
-## Scoped instructions the list above leaves out, for this user
+## Additional scoped instructions for this user
 
-These areas also have a scoped `AGENTS.md`, read before editing there like the
-ones under Before working in an area. A scoped file reaches you by itself only
-when a Read, Edit or Write tool call touches its folder; reading with `sed` or
-`grep` and writing through a script often does not, so open the file itself:
+Read the relevant `AGENTS.md` before editing in these areas. Shell commands
+and scripts can touch a folder without loading its instructions automatically.
 
 - `packages/loopy-worker/AGENTS.md` — the pool worker: which module owns a decision, what the compiler does not hold, the tests a change runs.
 - `application/src/inngest/AGENTS.md` — served functions: what belongs in `functions/`, thin Loopy functions, the legacy host.

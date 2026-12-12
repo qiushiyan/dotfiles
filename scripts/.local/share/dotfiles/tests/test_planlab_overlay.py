@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 # In a Planlab checkout: one merged --settings, --add-dir holding the config-cut AGENTS.md and personal skills; the repo config loads; concurrent launches all succeed.
-# covers: scripts/.local/bin/claude-planlab-overlay scripts/.local/share/dotfiles/planlab-overlay.toml scripts/.local/share/dotfiles/planlab-skills/*
-"""Usage: python3 test_claude_planlab_overlay.py [O2 O3 ...]
+# Codex runs the shared hook only in the main Planlab checkout and its worktrees.
+# covers: twin/.config/twin/codex/shared.toml scripts/.local/bin/planlab-overlay scripts/.local/bin/claude-planlab-overlay scripts/.local/share/dotfiles/planlab-overlay.toml scripts/.local/share/dotfiles/planlab-skills/*
+"""Usage: python3 test_planlab_overlay.py [O2 O3 ...]
 
 The cut and keep-set mechanics run on a fixture config (FIXTURE, through
 CLAUDE_PLANLAB_OVERLAY_CONFIG), so a content edit to the repository's
@@ -22,6 +23,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import tomllib
 
 SCRIPT = Path(__file__).resolve().parents[3] / "bin" / "claude-planlab-overlay"
 REAL_CACHE = Path.home() / ".cache" / "claude-planlab-overlay"
@@ -208,6 +210,50 @@ if want("O13"):  # launches at once after an AGENTS.md change all get the overla
                                      stdout=subprocess.DEVNULL, stderr=subprocess.PIPE) for _ in range(12)]
         refused += [p.stderr.read().decode() for p in launches if p.wait() != 0]
     ok("O13 simultaneous launches each get the overlay", [], refused[:1])
+
+if want("O14"):  # run the actual Codex hook definition, including its stowed command and context limit
+    home, root, config = world("O14")
+    env = environment(home, config, root)
+    env.update(GIT_CONFIG_NOSYSTEM="1", GIT_CONFIG_GLOBAL=os.devnull)
+    script = home / ".local/bin/planlab-overlay"
+    script.parent.mkdir(parents=True)
+    script.symlink_to(SCRIPT.with_name("planlab-overlay"))
+    shared = SCRIPT.parents[3] / "twin/.config/twin/codex/shared.toml"
+    hooks = tomllib.loads(shared.read_text())["hooks"]["SessionStart"]
+    hook, = [h for group in hooks for h in group["hooks"] if "planlab-overlay" in h["command"]]
+    local = root.parent / "CLAUDE.local.md"
+    local.write_text("Private workspace rules")
+
+    def git(at, *args):
+        subprocess.run(["git", *args], cwd=at, env=env, check=True, capture_output=True)
+
+    def session(at):
+        return subprocess.run(["/bin/sh", "-c", hook["command"]], cwd=at, env=env,
+                              capture_output=True, text=True, input=json.dumps({"cwd": str(at)}))
+
+    git(root, "init", "-q")
+    git(root, "-c", "user.name=Fixture", "-c", "user.email=test@example.org",
+        "commit", "--allow-empty", "-qm", "fixture")
+    worktree = home / "dev/.worktrees/main/topic/one"
+    git(root, "worktree", "add", "-q", "--detach", str(worktree))
+    result = session(root / "application")
+    ok("O14 main and worktree get the same context", (0, result.stdout),
+       (result.returncode, session(worktree).stdout))
+    choices = tomllib.loads((SCRIPT.parents[1] / "share/dotfiles/planlab-overlay.toml").read_text())
+    ok("O14 real shared note, private rules and both personal skill paths fit the hook",
+       True, all(text in result.stdout for text in [choices["agents"]["note"].strip(),
+              local.read_text(), "pl-closeout/SKILL.md", "pl-colleague-pr/SKILL.md"])
+       and len(result.stdout.encode()) < hook["additionalContextLimit"])
+    ok("O14 Codex never promotes project text or emits Claude launch settings", False,
+       "Intro line." in result.stdout or "--settings" in result.stdout or (home / ".cache").exists())
+    git(root / "application", "init", "-q")
+    for at in [root / "application", home, worktree.parent]:
+        result = session(at)
+        ok("O14 no private context in other repositories or parent folders", (0, ""), (result.returncode, result.stdout))
+    local.unlink()
+    result = session(root)
+    ok("O14 missing private rules cannot produce a partial overlay", (1, "", True),
+       (result.returncode, result.stdout, "CLAUDE.local.md" in result.stderr))
 
 if want("O9"):  # the real cache was never reached: no file under it names the sandbox
     leaked = []

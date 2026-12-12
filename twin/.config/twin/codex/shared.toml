@@ -16,6 +16,13 @@ service_tier = "fast"
 [shell_environment_policy]
 inherit = "all"
 
+[[hooks.SessionStart]]
+[[hooks.SessionStart.hooks]]
+type = "command"
+command = 'PATH="/opt/homebrew/bin:$PATH" python3 -I "$HOME/.local/bin/planlab-overlay" --codex'
+timeout = 5
+additionalContextLimit = 10000
+
 [mcp_servers.context7]
 command = "npx"
 args = ["-y", "@upstash/context7-mcp"]
