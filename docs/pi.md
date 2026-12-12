@@ -55,7 +55,10 @@ copied into `fleet.json`. Recents, changelog state and unlisted keys stay local.
 ## Skills and extensions
 
 Pi natively discovers `~/.agents/skills/`, which `claude/` stows. Do not create
-duplicate symlinks under `~/.pi/agent/skills/`.
+duplicate symlinks under `~/.pi/agent/skills/`. Pi does not discover
+`~/.agents/rules/`. `pi-setup` links `~/.pi/agent/AGENTS.md` to the generated
+interactive rules and stops rather than replacing local instructions. Edit
+rules at their source and run `skill-sync` (`docs/agent-skills.md`).
 
 The setup stays intentionally small so Pi's lean core loop remains visible:
 

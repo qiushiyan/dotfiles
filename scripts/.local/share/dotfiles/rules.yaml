@@ -11,7 +11,7 @@ source_dir: agents/.agents/rules
 targets:
   claude:
     symlink_dir: claude/.claude/rules
-    rules:
+    rules: &interactive
       - context7.md
       - docs.md
       - scoping.md
@@ -20,13 +20,10 @@ targets:
       - worktrees.md
   agy:
     file: agy/.gemini/config/AGENTS.md
-    rules:
-      - context7.md
-      - docs.md
-      - scoping.md
-      - snippets.md
-      - stops.md
-      - worktrees.md
+    rules: *interactive
+  pi:
+    file: pi/.config/pi/global-rules.md
+    rules: *interactive
   codex:
     file: codex/.codex/AGENTS.md
     rules:

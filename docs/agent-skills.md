@@ -135,6 +135,9 @@ projects both from `scripts/.local/share/dotfiles/rules.yaml`:
   `agy/.gemini/config/AGENTS.md`; `planlab-rules/stops.md` renders into
   `scripts/.local/share/dotfiles/planlab-agy/AGENTS.md`, which `agy()` in
   `zsh/.config/zsh/agy.zsh` attaches via `--add-dir` only in Planlab checkouts.
+- **Pi:** the same interactive rules as Claude and agy render into
+  `pi/.config/pi/global-rules.md`. `pi-setup` links that file as
+  `~/.pi/agent/AGENTS.md` (`docs/pi.md`).
 - **Codex:** rendered into the marked `<!-- BEGIN/END skill-sync generated rules -->`
   block at the top of `codex/.codex/AGENTS.md` (`context7`, `docs`, `scoping`),
   preserving its Codex-only Planlab tail below; interactive rules

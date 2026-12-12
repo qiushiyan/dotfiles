@@ -14,6 +14,16 @@ const npm = join(agent, 'npm/node_modules');
 const env = { ...process.env, PI_CODING_AGENT_DIR: agent, PI_AGENT_DIR: agent };
 fs.mkdirSync(agent, { recursive: true, mode: 0o700 });
 
+// Link only the generated instructions. Never replace local instructions.
+const instructions = join(agent, 'AGENTS.md');
+const rules = join(config, 'global-rules.md');
+fs.accessSync(rules, fs.constants.R_OK);
+const existing = fs.lstatSync(instructions, { throwIfNoEntry: false });
+if (!existing) fs.symlinkSync(rules, instructions);
+else if (!existing.isSymbolicLink() || fs.readlinkSync(instructions) !== rules) {
+  throw Error(`Move ${instructions} aside before running pi-setup`);
+}
+
 function render() {
   for (const [name, managed] of Object.entries(fleet)) {
     const path = join(agent, `${name}.json`);
