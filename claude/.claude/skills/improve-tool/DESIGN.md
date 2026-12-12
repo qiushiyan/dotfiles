@@ -28,8 +28,12 @@ reader saw and testing a proposed explanation.
 A recipe answers a question the investigator has already encountered.
 Reading examples before forming a hypothesis can turn their assumptions
 into the boundaries of the search. The index lets an agent borrow a
-method without loading other examples. The examples travel with the
-skill. Real records, probes adapted to them and results stay local.
+method without loading other examples. A small fault demo travels with
+the skill. Skill-evals keeps worked investigations beside the evidence
+and the instructions for adapting them. Its benchmark example runs from
+a clean checkout. Private runs and probes adapted to them stay local.
+Label synthetic tasks and historical replays so an example cannot be
+mistaken for evidence of what the user did.
 
 A check has to reveal its own limits. A different representation can
 hide a working result or prevent a fault from ever reaching a test.

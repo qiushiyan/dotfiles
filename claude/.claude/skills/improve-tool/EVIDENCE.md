@@ -778,3 +778,46 @@ in three saved pairs on mini2, offline planning, skill-sync and all 53
 dotfiles suites. The suites do not exercise the examples. The user
 excluded instruction comparisons. No new model replay or live driver
 trial. Both open comparisons still need fresh changes and user follow-up.
+
+## 2026-12-12 — follow the failure into a worked study
+
+After Fable 5.2 rounds 3 and 4, 04535cfa routes from an open question to
+tracked sections in skill-evals (fd6ced5, 250b339). The local demo still
+distinguishes a fault that never fired. The old handoff demo's separate
+outcomes, joint count, bounds and missingness caveat moved into the real
+handoff study. The standalone saved-run snippet depended on one private
+run. Its matching and artifact checks belong with the Study API. Restore
+a portable example if a checkout without skill-evals blocks either task.
+The recipe lookup stays optional. No search or runner change.
+
+**Evidence.** In the private fieldwork directory above, partial.py ran
+three more pairs on synthetic fixtures. The original audits accepted all
+three controls. They detected a removed delivery assertion and missed
+later-row truncation and a failed search wording family. We chose those
+perturbations after seeing the audits. No rates follow. check-firing.py
+confirmed observable outbox changes in all 303 fault trials in the older
+delivery study. The four chart records in the portable example match the
+captured fields. The owner asked about the origin of the messaging task.
+Describe provenance wherever a synthetic study is used.
+
+**Parity of the entry point.** These are action groups from 29e84f14
+mapped to 04535cfa, checked by reading. The audit study
+tested no skill revision. Workers were explicitly asked for a check.
+
+| Earlier lines | Current lines | Disposition |
+|---|---|---|
+| 10–32 | 10–19, 48–59 | Keep scope and companion triggers. Borrowed use ends with the surrounding task. Assessment alone leaves files untouched. |
+| 36–49 | 23–39 | Retain contrasting episodes and user attention. Drop the assumption of complete history and the automatic promotion of repeated requests. Check what changed. |
+| 51–69 | 34–46, 72–77 | Keep cause, quality, counterexample, uncertainty and cost rules. The preference for a proper fix over a hotfix stays in the user's global instructions. |
+| 73–91 | 17–19, 28–32, 50–70 | Keep dependencies, comparisons, follow-ups, source versions, outside evidence, consult and privacy. Remove the list of example sources. Restore it if agents miss a relevant caller. |
+| 95–113 | 90–103 | Keep installed-build checks, case and engine tests before edits, revision, deletion and budget rules. |
+| 117–141 | 61–64, 79–88, 107–112, 135–136 | Keep who decides, history limits, scope, rejection, fresh review and design close. |
+| 144–177 | 107–136 | Keep parity, verification, evidence order, findings and next actions. Include both manual and driven entry points. Revisit assessment scope if a requested deliverable is omitted. |
+
+Two cold readers walked the new routes. Restored private handling of
+adapted probes, the missing-brief caveat and the distinction between
+source evidence and observed use. Verified both installed skill paths
+against a clean skill-evals tree. All 53 dotfiles suites and 192
+skill-evals tests passed. Ran both demos and the saved-run snippet
+separately. The open comparisons still need real follow-up. No instruction
+experiment or live driver run.
