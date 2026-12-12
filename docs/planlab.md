@@ -55,12 +55,14 @@ untouched. Three rules shape it:
 
 ## Changing it
 
-- **Activate Codex** with `twin dotfiles apply` on each machine. For each
-  account, launch `cx-<name>`, open [`/hooks`](https://learn.chatgpt.com/docs/hooks#review-and-trust-hooks)
-  and review **Checking for Planlab instructions** under **SessionStart**.
-  Trust the `planlab-overlay --context` command and start a fresh session.
-  Directory trust is separate. Even with a shared config, Codex keys hook
-  trust by the account's config path. Repeat after changing the hook command.
+- **Activate Codex** with `twin dotfiles apply` on each machine. Launch
+  `cx-<name>` for each account, including the primary. Bare `cx` can pick a
+  different account each time. In [`/hooks`](https://learn.chatgpt.com/docs/hooks#review-and-trust-hooks)
+  open **SessionStart → Checking for Planlab instructions**, review the
+  `planlab-overlay --context` command, then trust that entry. Check for
+  **Trusted** on its detail screen.
+  Start a fresh session. Codex keys hook trust by the account's config path
+  even when the file is shared. Review again if the hook definition changes.
 - **Preview in a checkout.** `planlab-overlay --context` prints the additions,
   including private rules. `claude-planlab-overlay --show` prints the cuts
   as a diff, the note, hook switches and visible skills.
@@ -69,8 +71,23 @@ untouched. Three rules shape it:
   and run `skill-sync`. Cuts and keep globs apply only to Claude. A launch
   warning of `no match, left in` means a cut needs updating.
 - **Change production or workspace rules** in `~/dev/planlab/CLAUDE.local.md`
-  and run `twin files sync home`. On a new machine check that
-  `test ~/dev/.worktrees/main/CLAUDE.local.md -ef ~/dev/planlab/CLAUDE.local.md`
-  succeeds. A separate copy with the same contents can still drift.
+  and run `twin files sync home`. Check the worktree link after a restore
+  (below).
 - **Quiet a new reminder** by adding an opt-out to the team hook and
   setting its variable in the Claude and Codex locations above.
+
+## Restoring the worktree rules link
+
+Twin can report matching contents even when a restore leaves a separate
+file. Claude sessions in worktrees would then miss edits to the private
+rules. Check on each restored machine.
+
+```sh
+link=~/dev/.worktrees/main/CLAUDE.local.md
+test -L "$link" && test "$link" -ef ~/dev/planlab/CLAUDE.local.md && echo linked
+```
+
+If the check fails, compare any existing copy with the source, reconcile
+differences and move the copy aside. With the link path free, run
+`ln -s ../../planlab/CLAUDE.local.md "$link"`. Repeat the check for `linked`
+on each machine before running `twin files sync home`.

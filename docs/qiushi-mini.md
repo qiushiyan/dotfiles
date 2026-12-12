@@ -314,7 +314,8 @@ the file credential store (`docs/twin.md` § Codex config). `AGENTS.md` and
 - Add Claude accounts with `x-account-add <email>` as on the laptop, then
   `/login` on the first `x-<name>`.
 - Add Codex accounts with `cx-account-add <email>`, which shares the primary
-  home's rendered config, then `cx-<name> login`.
+  home's rendered config, then `cx-<name> login`. Review the Planlab startup
+  hook in the new account (`docs/planlab.md` § Changing it).
 
 ## planlab checkout
 

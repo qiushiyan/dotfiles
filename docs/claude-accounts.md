@@ -87,10 +87,8 @@ Everything derives from that tree:
   repo. With it, a mid-session `/fast` stays in its session. How the flag
   reaches Claude Code, and why it refuses beside `--settings`: the comment
   above `_claude_fast_args` in `claude.zsh`.
-- **A Planlab session without the team's Bench workflow**: a launch inside a
-  Planlab checkout runs `claude-planlab-overlay` before headroom, and its
-  args go to headroom like any other launch's. What it changes, the rest of
-  my Planlab setup, and what it does not reach: `docs/planlab.md`.
+- **Personal Planlab instructions** reach Claude through the `x` launchers.
+  For launch coverage and Codex hook review, see `docs/planlab.md`.
 - **Which lane is a running session on, and how much is left in it?** Its
   Rex pane header shows the lane's email, then the model and the lane's
   5-hour and 7-day usage (`yan@planlab.ai · 💠 opus-5[1m]:high · 5h 23% ·
@@ -183,8 +181,8 @@ Everything derives from that tree:
   `~/wiki`, or the session was started without a launcher in a clone newer
   than the last launch. Every launcher that starts a session (`x`,
   `x-<name>`, `claude-account`, `cx`, `cx-<name>`) first runs
-  `workspace-trust`, which records those roots and every repository under
-  them as trusted in each account's `.claude.json` and in Codex's
+  `workspace-trust`, which records those roots and the repositories it finds
+  under them as trusted in each account's `.claude.json` and in Codex's
   `config.toml`, unless a clean run is remembered for the directory it is
   launched from (for a day, and until the account directories change); Claude Code keeps trust per account, so without it each
   repository asks once on each. It also trusts the Planlab overlay's cache in
@@ -209,14 +207,11 @@ Everything derives from that tree:
   it, not to headroom, which stays read-only against the vendors' state. A
   wrapper only invokes the script — resolved from PATH at each launch, as
   headroom is — and launches whatever it returns.
-- The Planlab overlay only rewrites a launch's arguments, and any failure
-  leaves them as they were: a session gets the team's instructions whole,
-  never part of the overlay. What the team's hooks say is decided by their own
-  switch, never by the overlay.
-- Everything under the trust roots is trusted before anyone has read it: a
-  clone there runs the hooks its own settings declare from its first launch,
-  unasked, and the `x*` launchers bypass permissions besides. Code that has
-  not earned that is cloned outside the roots.
+- If the Claude overlay fails, the launcher passes the original arguments
+  to headroom and the session gets the full team guide.
+- Clone unfamiliar code outside the trust roots. Claude can run a project's
+  hooks on first launch and the `x*` launchers bypass permissions. Codex
+  reviews hook definitions separately from workspace trust.
 - The primary stays in `~/.claude`. Relocating it would orphan its history
   and its default-named Keychain item for no benefit.
 - `~/.claude/projects` is a real directory — never itself a link — and every

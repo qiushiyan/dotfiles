@@ -490,11 +490,11 @@ twin/.config/twin/codex/<machine>.toml  merged over it on that machine
                                         (trust decisions, the desktop app's plugins and MCP servers)
 ```
 
-Codex and its desktop app write into `~/.codex/config.toml` as they run, and
-`workspace-trust` writes its `projects` table before a launch
-(`docs/claude-accounts.md` § Use patterns), so it cannot be a link into this
-repository. A setting changed in the local
-file outside the runtime keys, a `/model` default included, is drift:
+Codex, its desktop app and `workspace-trust` write to the local config, so
+it cannot be a link into this repository. A render preserves both project
+trust (`docs/claude-accounts.md` § Use patterns) and each account's hook
+decisions (`docs/planlab.md` § Changing it). Editing a setting outside the
+runtime keys, including the `/model` default, creates drift.
 
 ```text
 mac dotfiles: codex drift — ~/.codex/config.toml was edited locally: model
