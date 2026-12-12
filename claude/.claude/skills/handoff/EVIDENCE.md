@@ -49,3 +49,45 @@ available to this pass):
 brief needs the brief CLI and a handoff folder, which the rig does not
 isolate. **Next pass compares** `brief check` rounds per handoff (1–6 now)
 and any correction after a handoff report.
+
+## 2026-12-12 — is the brief format too heavy? (assessment, no text changed)
+
+Session `c4b4f7a4` (mini2), at the owner's ask: what a good brief says, what
+format it takes, how it is written. Outcome scored: the design a fresh session
+writes after its pickup, since the owner counts that and not corrections.
+Ledger, dossiers, keys, arms and every verdict:
+`~/dev/skill-evals/runs/brief-exp-2026-12-11/` on mini2 (`LEDGER.md` first).
+
+**Method.** Nine real planlab handoffs replayed at their pickup commit, six to
+explore and three held out, with rules registered before the held-out runs. Real writer sessions forked at the ask and
+made to write under each instruction. Designs compared blind by Opus and Neon
+in both orders. A share is how often the first-named was preferred.
+
+| question | exploring | held out | verdict |
+|---|---|---|---|
+| real brief over the goal line alone | .51 | .83 (Neon judge) | a brief helps, not always: lane .06, taodesk .16 |
+| free-form letter over today's format | .47 | .43 alone, .27 with both checked | not adopted |
+| a fresh reader checks the brief before filing | .49 (Neon judge, over the letter) | .43 | not adopted for designs |
+| drop claims and approach, keep the forks | .64 | .38 (Neon readers) | not adopted |
+| no pickup gate | .69 | .14 (Neon readers) | gate kept |
+
+**What held.**
+- A brief passes on what it states and lowers what the reader finds alone:
+  facts the brief carried reached the design .87 with it and .62 without;
+  facts only reading finds, .58 and .79. The same with no gate (.89, .54).
+- So a false or narrow statement costs most. Lane built on a count of 11
+  sessions (really 5); taodesk told a general need as one person's demo.
+- The check cut false beliefs stated as fact, 1.94 to 1.22 a brief held out
+  (letter: 1.94 to 1.14), for 3 to 6 minutes. Better designs did not follow.
+- The claim slots do not stop a false claim: one was stated as fact in 12 of
+  12 gradings under this format.
+- Mining since 11-01: 24 of 80 writers hit `goal: mixes an inline value with
+  list items`; no user turn called a brief long or field-heavy.
+
+**Limits.** Three held-out episodes, two drafts each: one design choice swings
+an episode. The held-out gate and forks tests read with Neon, the exploring
+ones with Opus, so family and episode change together. Head fields were not
+tested alone. Designs, not merged PRs.
+
+**Open comparison.** Repeat forks and no-gate with Opus readers on at least
+five new episodes before cutting either; .55 or above reopens the cut.
