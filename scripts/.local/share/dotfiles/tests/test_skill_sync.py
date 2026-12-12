@@ -392,7 +392,7 @@ class SkillSyncTest(unittest.TestCase):
                 "codex": {"file": "codex/.codex/AGENTS.md", "rules": ["a.md"]},
                 "scoped": {
                     "source_dir": "scripts/.local/share/dotfiles/planlab-rules",
-                    "file": "scripts/.local/share/dotfiles/planlab-agy/AGENTS.md",
+                    "file": "scripts/.local/share/dotfiles/scoped/AGENTS.md",
                     "rules": ["scoped.md"],
                 },
             },
@@ -408,7 +408,7 @@ class SkillSyncTest(unittest.TestCase):
         agy_text = (repo / "agy/.gemini/config/AGENTS.md").read_text()
         self.assertIn("Rule A.\n\nRule B.\n", agy_text)
         self.assertNotIn("Scoped rule.", agy_text)
-        self.assertIn("Scoped rule.", (repo / "scripts/.local/share/dotfiles/planlab-agy/AGENTS.md").read_text())
+        self.assertIn("Scoped rule.", (repo / "scripts/.local/share/dotfiles/scoped/AGENTS.md").read_text())
         codex_text = codex_file.read_text()
         self.assertIn("Rule A.", codex_text)
         self.assertNotIn("Rule B.", codex_text)

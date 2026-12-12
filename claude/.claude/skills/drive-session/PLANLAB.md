@@ -105,20 +105,15 @@ done once this report is sent.
 
 ## Who can be hurt decides what you ask
 
-Eval, Steward, Bench, and non-demo internal workspaces have no customer
-behind them (planlab `AGENTS.md`). Run these and report them:
+Read `~/dev/planlab/CLAUDE.local.md` before directing Planlab work. It owns
+production access, workspace identity and permissions, and Backstage approvals,
+including overnight preparation. Apply it to the driver and every session
+you direct, even under `go-to-bed`. If unavailable, hold production and
+workspace actions and tell the user.
 
-- **Read production:** `planlab` backstage reads, read-only SQL, CloudWatch.
-- **Non-demo internal workspaces** (`planlab-dev-*`, `qiushi-lab*`; prefer
-  `planlab-dev-qiushi`): act as `qiushi@planlab.ai` (`loopy`, `replay`, `case
-  run`). Never seat `qiushiyan@planlab.ai` (non-admin test account) internally.
-- **Backstage approval gates stay mechanical:** chat grants and `go-to-bed`
-  never clear Backstage's browser click on customer/demo workspaces,
-  non-internal/fleet routes, or excepted fields. Overnight, prepare one set
-  (`approvals init`/`add`/`prepare`, keeping `prepared.json`), park without
-  `execute`, and send one `https://backstage.planlab.in/approve` link (save a
-  local `plan.json` if unpreparable). Clear unused sets with `approvals
-  withdraw`.
+Run these and report them:
+
+- **Production reads** include Backstage and read-only SQL.
 - **Internal systems:** Bench cards; create, rename, and sync handoff briefs.
 - **Clean up review branches** (`pr-<N>-review`) in main after merge.
 - **Leave a Bench card's verifier unnamed** (it closes after a quiet week).
@@ -130,12 +125,8 @@ behind them (planlab `AGENTS.md`). Run these and report them:
 - **`#loopy` announcements** (`pl-loopy-handoff-distill`): judge borderline
   audience/value yourself; never send a saved draft as-is.
 
-Unsure whether a workspace is non-demo internal? Treat it as customer/demo and ask.
-
 Ask:
 
-- **Demo workspace writes** (`loopy-os-demo`, etc.): only when the sandbox
-  cannot prove it; name workspace, write, and why.
 - **Unplanned live customer writes:** ad-hoc replay/`case run`, `--as-user`
   support session, customer `aperture` switch, or prod backfill `--commit`.
   (Shipped app code rides merge and release.)

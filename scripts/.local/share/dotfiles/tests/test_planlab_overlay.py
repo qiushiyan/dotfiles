@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # In a Planlab checkout: one merged --settings, --add-dir holding the config-cut AGENTS.md and personal skills; the repo config loads; concurrent launches all succeed.
-# Codex runs the shared hook only in the main Planlab checkout and its worktrees.
-# covers: twin/.config/twin/codex/shared.toml scripts/.local/bin/planlab-overlay scripts/.local/bin/claude-planlab-overlay scripts/.local/share/dotfiles/planlab-overlay.toml scripts/.local/share/dotfiles/planlab-skills/*
+# Codex and agy share the same personal context only in the main Planlab checkout and its worktrees.
+# covers: zsh/.config/zsh/agy.zsh twin/.config/twin/codex/shared.toml scripts/.local/bin/planlab-overlay scripts/.local/bin/claude-planlab-overlay scripts/.local/share/dotfiles/planlab-overlay.toml scripts/.local/share/dotfiles/planlab-skills/*
 """Usage: python3 test_planlab_overlay.py [O2 O3 ...]
 
 The cut and keep-set mechanics run on a fixture config (FIXTURE, through
@@ -240,17 +240,39 @@ if want("O14"):  # run the actual Codex hook definition, including its stowed co
     ok("O14 main and worktree get the same context", (0, result.stdout),
        (result.returncode, session(worktree).stdout))
     choices = tomllib.loads((SCRIPT.parents[1] / "share/dotfiles/planlab-overlay.toml").read_text())
-    ok("O14 real shared note, private rules and both personal skill paths fit the hook",
+    ok("O14 hook carries shared note, fixture rules and both personal skill paths",
        True, all(text in result.stdout for text in [choices["agents"]["note"].strip(),
               local.read_text(), "pl-closeout/SKILL.md", "pl-colleague-pr/SKILL.md"])
        and len(result.stdout.encode()) < hook["additionalContextLimit"])
     ok("O14 Codex never promotes project text or emits Claude launch settings", False,
        "Intro line." in result.stdout or "--settings" in result.stdout or (home / ".cache").exists())
+    # Exercise the actual zsh wrapper with only the vendor binary replaced.
+    agy = script.with_name("agy")
+    agy.write_text('#!/bin/sh\nprintf "%s\\n" "$@"\n')
+    agy.chmod(0o700)
+    wrapper = SCRIPT.parents[3] / "zsh/.config/zsh/agy.zsh"
+
+    def launch(at, *args):
+        return subprocess.run(["/bin/zsh", "-f", "-c", 'source "$1"; shift; agy "$@"', "test",
+                               str(wrapper), *args], env={**env, "PATH": f"{agy.parent}:{env['PATH']}"},
+                              cwd=at, capture_output=True, text=True, check=True).stdout.splitlines()
+
+    args = launch(worktree, "-p", "a prompt")
+    cache = home / ".cache/agy-planlab"
+    ok("O14 agy attaches and trusts the private cache", ("--settings", [str(worktree), str(cache)],
+       ["--add-dir", str(cache), "-p", "a prompt"]),
+       (args[0], json.loads(args[1])["trustedWorkspaces"], args[2:]))
+    guide = cache / "AGENTS.md"
+    ok("O14 agy stages exactly the context from the Codex hook, privately", (result.stdout, 0o600),
+       (guide.read_text(), guide.stat().st_mode & 0o777))
+    ok("O14 explicit agy settings bypass the wrapper", ["--settings", "{}"], launch(root, "--settings", "{}"))
     git(root / "application", "init", "-q")
     for at in [root / "application", home, worktree.parent]:
         result = session(at)
         ok("O14 no private context in other repositories or parent folders", (0, ""), (result.returncode, result.stdout))
+        ok("O14 agy never attaches a stale cache outside Planlab", False, "--add-dir" in launch(at))
     local.unlink()
+    ok("O14 failed render leaves agy to the global fallback", False, "--add-dir" in launch(root))
     result = session(root)
     ok("O14 missing private rules cannot produce a partial overlay", (1, "", True),
        (result.returncode, result.stdout, "CLAUDE.local.md" in result.stderr))

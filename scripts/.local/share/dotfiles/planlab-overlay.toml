@@ -1,6 +1,6 @@
-# Claude and Codex share the note and the personal skills. Only Claude
-# filters the team's AGENTS.md and skill list. Preview Codex's additions
-# with `planlab-overlay --codex` in a Planlab checkout.
+# Claude, Codex and agy share the note and the personal skills. Only Claude
+# filters the team's AGENTS.md and skill list. Preview the shared additions
+# with `planlab-overlay --context` in a Planlab checkout.
 #
 # The team's text is cut, never rewritten, so its later edits still arrive. A
 # cut that stops matching leaves that text in and is named when the session
@@ -38,8 +38,8 @@ keep = [
   # hidden, the one session that published found it only because I named it
   "pl-bench-pages",
 ]
-# Claude links these into the added directory. Codex gets their descriptions
-# and paths at session start. Paths are relative to this file.
+# Claude links these into the added directory. Codex and agy get their
+# descriptions and paths at session start. Paths are relative to this file.
 personal = [
   # the closeout after a merge, for every domain (docs/planlab.md)
   "planlab-skills/pl-closeout",

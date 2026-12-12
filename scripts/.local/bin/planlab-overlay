@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""planlab-overlay — personal Planlab instructions and skills for Claude Code and Codex.
+"""planlab-overlay — personal Planlab instructions and skills for Claude Code, Codex and agy.
 
 Usage:
-  planlab-overlay --codex                  Codex SessionStart hook, also a plain-text preview
+  planlab-overlay --context                personal additions for Codex and agy, as plain text
   claude-planlab-overlay <claude args...>   what claude.zsh's _claude_launch runs before headroom
   claude-planlab-overlay --show             in a checkout: what its sessions read, as a diff of
                                             the team's AGENTS.md, the note, the skills they see,
@@ -12,10 +12,10 @@ Usage:
 What it keeps, cuts and adds is ~/.local/share/dotfiles/planlab-overlay.toml
 (CLAUDE_PLANLAB_OVERLAY_CONFIG overrides it for Claude).
 
-Codex runs the hook in its working directory. Only the operator's own files
-supply developer context. Leave project instruction discovery and skill
-visibility to Codex. The Claude launcher below also uses this program via
-the claude-planlab-overlay link.
+--context supplies only the operator's own text. Codex runs it at session
+start and agy stages it as AGENTS.md in an added directory. Each client
+keeps its native project instructions and skill discovery. The Claude
+launcher uses this program via the claude-planlab-overlay link.
 
 For Claude inside a Planlab checkout it prints the rewritten args, each ended by
 a NUL, says on stderr in one line what it did, and exits 0. Outside one it
@@ -128,7 +128,7 @@ def personal_skills(choices):
     return found, missing
 
 
-def codex_context(cwd):
+def personal_context(cwd):
     """Only send private rules to the main checkout and its own linked worktrees.
 
     A checkout-shaped fixture or a nested Git repository must not qualify.
@@ -394,10 +394,10 @@ def overlay(args, cwd):
 
 def main():
     cwd = Path(os.getcwd()).resolve()
-    if sys.argv[1:] in (["--codex"], ["--show"]):
+    if sys.argv[1:] in (["--context"], ["--show"]):
         try:
-            if sys.argv[1] == "--codex":
-                codex_context(cwd)
+            if sys.argv[1] == "--context":
+                personal_context(cwd)
             else:
                 show(cwd)
             return 0

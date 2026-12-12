@@ -58,8 +58,8 @@ carry = [
   # works only on the machine that asked for it, so each machine keeps its
   # own file. `planlab-login-all` renews every machine's login at once.
   ".secrets.shared",
-  # Personal Claude instructions for planlab, loaded from the parent of the
-  # main checkout and of its worktrees; keep the two copies identical.
+  # Claude loads the parent of each checkout. Carry the relative link from
+  # the worktree parent alongside its target, the shared private rules.
   "dev/.worktrees/main/CLAUDE.local.md",
   "dev/planlab/CLAUDE.local.md",
   # The aiforui.dev course skills: paid content, and its lessons hold the

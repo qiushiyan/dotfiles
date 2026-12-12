@@ -20,7 +20,14 @@ targets:
       - worktrees.md
   agy:
     file: agy/.gemini/config/AGENTS.md
-    rules: *interactive
+    rules:
+      - context7.md
+      - docs.md
+      - scoping.md
+      - snippets.md
+      - stops.md
+      - worktrees.md
+      - planlab-context.md
   pi:
     file: pi/.config/pi/global-rules.md
     rules: *interactive
@@ -30,15 +37,10 @@ targets:
       - context7.md
       - docs.md
       - scoping.md
-  planlab-claude:
+      - planlab-context.md
+  planlab:
     source_dir: scripts/.local/share/dotfiles/planlab-rules
     file: scripts/.local/share/dotfiles/planlab-overlay.toml
-    rules:
-      - stops.md
-      - support-tickets.md
-  planlab-agy:
-    source_dir: scripts/.local/share/dotfiles/planlab-rules
-    file: scripts/.local/share/dotfiles/planlab-agy/AGENTS.md
     rules:
       - stops.md
       - support-tickets.md

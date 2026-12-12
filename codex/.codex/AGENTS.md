@@ -39,12 +39,12 @@ looks thorough. In the code a change touches, what the change makes dead goes
 with it, so a retired switch leaves code that reads as if it was never there;
 compatibility stays only for what users hold (stored data, a public API, a
 release in flight), and the report names what was kept.
-<!-- END skill-sync generated rules -->
 
 When working in Planlab (`~/dev/planlab/main` or its linked worktrees under
-`~/dev/.worktrees/main/`), check whether the startup hook supplied my
-production and workspace rules. If missing, run `~/.local/bin/planlab-overlay --codex` from that
-checkout and follow its output before starting work. If the command fails
-or prints nothing, read `~/dev/planlab/CLAUDE.local.md` directly. If those
-rules are unavailable, stop before accessing production or changing any
-workspace and tell me.
+`~/dev/.worktrees/main/`), check whether the session already includes my
+production and workspace rules. If missing, run
+`~/.local/bin/planlab-overlay --context` from that checkout and follow its
+output before starting work. If the command fails or prints nothing, read
+`~/dev/planlab/CLAUDE.local.md` directly. If those rules are unavailable,
+stop before accessing production or changing any workspace and tell me.
+<!-- END skill-sync generated rules -->
