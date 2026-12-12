@@ -1,22 +1,20 @@
 # Replay a finding through skill-evals
 
-Use this when a finding reproduces within one headless session, from the
-request alone or with one scripted reply. The result has to show the earlier
-text failing and the changed text passing, on a case written before the
-change.
+Start in `~/dev/skill-evals` on mini2. Pull before reading cases. For model and consultant comparisons, follow
+`docs/experiments.md`. Write the regression case before editing.
 
-`~/dev/skill-evals` (private, a clone on each machine: pull before reading
-its cases) replays a skill headless against chosen revisions; its README
-covers cases, fixtures and commands, including which judge grades by
-default. Subscription rollouts run on mini2, where the evals' headless tokens,
-fixtures and earlier runs are: from another machine start the run there over
-ssh (`ssh mini2`) and collect it with `skill-eval wait`. A judge that cannot authenticate
-leaves rows unresolved, not failed: copy the run to a machine with a working
-Claude login and regrade it there.
+**Plan the skill comparison.** Use `./skill-eval plan TOOL --arm A --arm B
+--case X --case Y -n 3 --judge-passes 3 --out runs/NAME` offline. Show the decision, controls,
+number of sessions and grades, and who receives fixture or transcript content.
+`./skill-eval models` lists choices. Offer the everyday worker and a common judge
+from another family. Claude uses Anthropic, Codex uses OpenAI and agy uses
+Google. Include nested calls and any OpenRouter route.
 
-**Disclose.** Rollouts send the fixture's content to Anthropic for the agent
-and the default judge, and to OpenAI for a `codex:<model>` judge or a tool
-that consults codex. Name them in the pass's disclosure.
+Wait for the user's choice before spending, calibration included. Carry the
+choice through retries. Ask again for expanded scope or changed models.
+Start with `./skill-eval run --plan runs/NAME --model WORKER --judge JUDGE`.
+Use `resume runs/NAME` for gaps, `report runs/NAME --json` for current grades
+and `show RUN CASE/ARM-N` to inspect a counterexample.
 
 ## A finding becomes a case first
 
@@ -30,21 +28,20 @@ that consults codex. Name them in the pass's disclosure.
    sessions until it passes, and pass its directory as the revision.
    `WORKTREE` is the skill in the checkout `tool.json` names.
 4. **Calibrate a new case** before spending runs on it: `skill-eval
-   calibrate` (a reader arm that may only read, and one rollout at `red`),
+   calibrate TOOL --case X --model WORKER --judge JUDGE` (a reader arm that may only read, and one rollout at `red`),
    unless reading is the tool's whole method, as in a review. A reader that
    passes, or a `red` that passes, means the case cannot tell the conditions
    apart; make the outcome depend on what reading cannot reach.
 5. **Run every case of the tool** at `red` and at the candidate, so each has
    a baseline. Set the run count by how often the failure shows: a mistake
    seen a few times a week needs more than three runs.
-6. **Grade with `--judge-passes 3`,** since a regrade can move a check either
-   way, with a blind `rank` for quality and `findings` against the whole
-   answer key. Read an arm's difference from the baseline by the report's
-   interval; one spanning 0 is noise at that many runs. Read whether an arm
+6. **Read the three passes.** Use blind `rank` for quality and `findings` for the
+   whole answer key. Both take `--judge JUDGE`. Read an arm's difference from the baseline by the report's
+   interval. One spanning zero leaves the direction uncertain. Read whether an arm
    took its treatment from the counts `tool.json` `track` adds.
 
 A question about phrasing, or a skill against none, is a set of arms
-(`arms.json`). Every arm set needs a control (`hints`, whose request carries
+(`arms.json`). Use a control for skill corrections (`hints`, whose request carries
 `## Control`, naming where the outcome lives) so zeros distinguish missed
 outcomes from a broken rig. Keep case answers distinct from code examples in
 the tested skill, or blind ranking measures example-echoing rather than
@@ -70,8 +67,8 @@ After committing, set the case's `green` to the commit.
 
 ## Work that one session cannot show
 
-A tool whose value shows only on real work, a finding that needs several of
-the user's turns, or a tool with no fixture, replays merged PRs
+Use `## If it asks` for a conditional reply and `## Then` for a follow-up.
+For a defect only real work can show, replay a merged PR
 (`docs/pr-replay.md` in the repo: the answer key, a fixture recipe, the
 case, arms). A tool judged on a session's first reply replays that turn
 (`docs/turn-replay.md`). The replay head is
