@@ -717,3 +717,33 @@ assuming we knew what the brief contained. The requests and checks now
 agree. Dotfiles started 12 words over the recorded total. Cutting the
 duplicated query and tightening the introduction restored the budget
 without a higher limit.
+
+## 2026-12-12 — can the investigator invent the check?
+
+On mini2 see the private study above, fieldwork/RESULTS.md and
+fieldwork/discovery/protocol.md. The owner ruled out documentation
+comparisons. The earlier pilot stayed offline. After two rounds with
+Fable, five Opus 5.5 sessions got anonymized slices of synthetic projects
+from codebase-shapes and hillclimb, a goal and a request for a runnable
+check. No skill, method or suspected fault was supplied. This tests what
+they choose to check when asked. It cannot measure spontaneous use or
+attention saved in real sessions.
+
+Neon accepted all five explanations. In isolated replays the unchanged
+checks separated working from broken alternatives on 5/5 inherited-test,
+4/4 rounding, 4/4 ranking and 4/5 benchmark examples. The all-sound
+rounding control called a tie and caught all seven faulty examples on
+crossover. The benchmark miss failed the predeclared requirement to pass
+both known tasks and at least one transfer task. A valid nested result
+was rejected. One diagnostic replay given the decisive fact passed 5/5,
+then missed a failure in the second of two workloads on an extra case.
+Keep that last case separate from the frozen scores.
+
+Keep surprises outside the key. The first benchmark agent also found a
+real title-rendering regression. On a wider replay five delivery slices
+represented consent differently and the audit never injected its intended
+fault. Verify the observation reached the target before trusting a negative.
+All six agents wrote disposable-copy code. None failed on isolation or
+tabulation. Defer an engine helper until a fresh study shows that setup
+blocks or materially burdens a check the investigator already chose.
+No recipe, prompt, CLI or engine change in this experiment.
