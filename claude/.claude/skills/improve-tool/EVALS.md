@@ -1,20 +1,20 @@
 # Replay a finding through skill-evals
 
-Start in `~/dev/skill-evals` on mini2. Pull before reading cases. For model and consultant comparisons, follow
-`docs/experiments.md`. Write the regression case before editing.
+Start in `~/dev/skill-evals` on mini2. Pull before reading cases. Follow
+`~/dev/skill-evals/docs/experiments.md` for study design and recovery. Write
+the regression case before editing. Preserve the failure the user cares
+about even if the first check misses it.
 
-**Plan the skill comparison.** Use `./skill-eval plan TOOL --arm A --arm B
---case X --case Y -n 3 --judge-passes 3 --out runs/NAME` offline. Show the decision, controls,
-number of sessions and grades, and who receives fixture or transcript content.
-`./skill-eval models` lists choices. Offer the everyday worker and a common judge
-from another family. Claude uses Anthropic, Codex uses OpenAI and agy uses
-Google. Include nested calls and any OpenRouter route.
+For a new measure, try it on saved results or a small pilot. Look for a
+session that followed the rule and still did poor work. Show what it
+missed and propose the comparison on fresh episodes. A decisive regression
+test needs no separate pilot.
 
-Wait for the user's choice before spending, calibration included. Carry the
-choice through retries. Ask again for expanded scope or changed models.
-Start with `./skill-eval run --plan runs/NAME --model WORKER --judge JUDGE`.
-Use `resume runs/NAME` for gaps, `report runs/NAME --json` for current grades
-and `show RUN CASE/ARM-N` to inspect a counterexample.
+Preview with `./skill-eval plan TOOL --arm A --arm B --case X --case Y -n 1`.
+Offer the everyday worker and a common judge from another family. Agree on
+scope and models before spending, including calibration. Show session and
+grade counts and providers receiving private content, including nested calls.
+Carry choices through retries. Ask before expanding scope or changing models.
 
 ## A finding becomes a case first
 
@@ -27,18 +27,19 @@ and `show RUN CASE/ARM-N` to inspect a counterexample.
 3. **Edit a copy or a worktree,** which keeps a candidate out of live
    sessions until it passes, and pass its directory as the revision.
    `WORKTREE` is the skill in the checkout `tool.json` names.
-4. **Calibrate a new case** before spending runs on it: `skill-eval
-   calibrate TOOL --case X --model WORKER --judge JUDGE` (a reader arm that may only read, and one rollout at `red`),
-   unless reading is the tool's whole method, as in a review. A reader that
-   passes, or a `red` that passes, means the case cannot tell the conditions
-   apart; make the outcome depend on what reading cannot reach.
-5. **Run every case of the tool** at `red` and at the candidate, so each has
-   a baseline. Set the run count by how often the failure shows: a mistake
-   seen a few times a week needs more than three runs.
-6. **Read the three passes.** Use blind `rank` for quality and `findings` for the
-   whole answer key. Both take `--judge JUDGE`. Read an arm's difference from the baseline by the report's
-   interval. One spanning zero leaves the direction uncertain. Read whether an arm
-   took its treatment from the counts `tool.json` `track` adds.
+4. **Check that the case can discriminate.** For a task requiring action,
+   `./skill-eval calibrate TOOL --case X --model WORKER --judge JUDGE`
+   runs a reader and a reference rollout. If reading suffices, check the
+   outcome. If `red` passes, the failure may be intermittent. For a review,
+   reading is the job. Use a hinted control instead.
+5. **Check for regressions.** Propose every case at `red` and at the
+   candidate. Set the draw count by how often the failure appears.
+   Report fresh evidence separately from cases that shaped the check.
+6. **Read the results.** Use `report RUN --json` for coverage and current
+   grades. For a consult, trace the reply from the tracked exchange
+   into the final fix. An interval spanning zero leaves direction uncertain.
+   Use blind `rank` for quality or `findings` for the whole answer key
+   when those would change the decision. Both take `--judge JUDGE`.
 
 A question about phrasing, or a skill against none, is a set of arms
 (`arms.json`). Use a control for skill corrections (`hints`, whose request carries

@@ -378,8 +378,9 @@ request and test the outcome, including a follow-up if the decision depends
 on what the next change costs. Use real sessions for a driver that runs
 overnight (`drive-session/DOGFOOD.md`).
 
-Prepare the comparison offline and wait for the user's worker and grading
-choices before spending. Name the providers receiving private content from
+Use saved evidence or a pilot to test uncertain measures. Propose what would
+justify the change. Agree on scope, workers and judges before spending.
+Name the providers receiving private content from
 the fixture, answers and any nested calls. Keep the frozen inputs on mini2.
 Live stack replays use the owner's home and need separate preflight checks.
 The installed CLI is shared across arms. Comparing skill texts cannot prove
