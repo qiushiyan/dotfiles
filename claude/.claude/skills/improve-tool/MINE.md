@@ -1,17 +1,14 @@
 # Mining a tool's usage history
 
-Read this before querying the session index. Take two things from it: how to
-count, and the predicates that are easy to get wrong. The script further
-down is a pattern for one kind of tool; write the query yours needs. Obelisk's
-query rules apply in full.
+Before querying, choose what counts as one use. Adapt the examples to your
+question. Obelisk's query rules apply.
 
 ## Counting rules
 
-- **Classify before counting.** A signature hit is an actual use, a quoted
-  instruction, a continuation, delegated work, or an adjacent task. Read the
-  invocation and its follow-up in context; provider and role fields alone do
-  not establish human authorship. Connected runs stay linked for provenance
-  and are not counted as independent support.
+- **Classify before counting.** Separate direct requests, borrowed methods,
+  quotes, continuations, delegated work and adjacent tasks. Read the request
+  and follow-up together. Link retries and parallel sessions on the same
+  question. Count that question once when judging recurrence.
 - **Report the denominator.** Population and sample sizes, dates, exclusions,
   and missing follow-through. The examples below discover candidates: refine
   their predicates for the confirmed cohort and task window before reporting
@@ -21,14 +18,12 @@ query rules apply in full.
   the question spans; widen when a gap or a rival explanation could change
   the decision, and stop when the action and its limits are clear. A large
   hit count does not need a large reading pass.
-- **Each machine counts its own.** The result holds one object per machine,
-  so every tally is one machine's. Calls add across machines; distinct
-  sessions add too, except one moved between machines, which each holder
-  counts:
-  `jq '[.[] | .sessions[]?.id] | group_by(.) | map(select(length > 1))'`
-  lists those among facet A's ten, so raise its `LIMIT` to check all. Report
-  the corpus per machine and an unreached machine as a coverage gap. Keep
-  constants as fragments below the home directory: the homes differ.
+- **Report coverage per machine**, including unreachable machines. Use
+  paths relative to home. For overlaps, insert
+  `return [...new Set(events.map(r=>r.sid))]` before E and check
+  `jq '[.[]|arrays|.[]]|group_by(.)|map(select(length>1))'`.
+  Deduplicate copied sessions and their calls. Compare event IDs when
+  copies diverge.
 - **Writes and reads go through the shell too.** Count writes across
   `Edit`/`Write` and Bash heredocs (`cat >`, `python3 - <<`, `sed -i`), and
   reads across `Read` and `cat`/`sed -n`/`head`/`tail` after stripping
@@ -38,10 +33,12 @@ query rules apply in full.
 
 ## Predicates that are easy to get wrong
 
-- **A turn the user typed:** `role='user' AND content_type='text' AND
-  COALESCE(is_meta,0)=0`, minus `This session is being continued%` and
-  `[Request interrupted%`, outside voices' sessions: Codex, and agy under
-  project `%-state-envoy-%`.
+- **Candidate user turns** match `role='user' AND content_type='text' AND
+  COALESCE(is_meta,0)=0 AND COALESCE(is_sidechain,0)=0`, minus
+  `This session is being continued%` and `[Request interrupted%`.
+  Check authorship in context. A driver or neighbouring agent can speak
+  through the same role. Separate their instructions and consultant briefs
+  (including agy under `%-state-envoy-%`) from the user's corrections.
 - **Corrections are scoped by session, never by whether the text names the
   tool.** The ones that decide a pass ("please revert", "go ahead") rarely do.
 - **A reply's length and delay are not verdicts.** Read the report before it
@@ -64,26 +61,24 @@ query rules apply in full.
   (`/onboarding <goal>`) measure docs read, `Explore` prompts spawned, and
   whether the area's doc was read before the first edit there. Check other
   tools, loaded context, task need, and first-prompt mix.
-- **No engine** (pure-instruction skill, snippet): drop Bash facets, build
-  `used` from invocation rows, and read the user's turns plus touched files.
-  Compare tasks done without the tool to surface alternatives within scope.
+- **Skill or snippet alone:** set `cli` to `''`. Read follow-ups and touched
+  files. Compare similar unaided tasks within scope.
 - **A pipeline** (writer → reader): pairs, below.
 
-## The script (a CLI)
+## Usage and follow-ups
 
-Fill the constants and run it as one obelisk round. Run every round into a
-file and read bounded slices with `jq`, so an oversized facet is re-sliced
-without repeating the query.
+Save each round. Slice results with `jq` and inspect warnings for coverage gaps.
 
 ```bash
 S=<your scratchpad directory>; Q=/tmp/obq-<session-id>.mjs
-~/.agents/skills/obelisk/scripts/obq $Q > $S/mine.json
+~/.agents/skills/obelisk/scripts/obq "$Q" > "$S/mine.json" 2> "$S/warnings"
+head -c 1000 "$S/warnings"
 jq -c 'to_entries[] | {(.key): (.value | if has("not_reached") or has("error") then . else with_entries(.value |= length) end)}' $S/mine.json
-jq -r 'to_entries[] | .key as $m | .value.subcommands[]? | [$m,.k,.calls,.sessions] | @tsv' $S/mine.json | head -40   # one facet per command; a slice over the cap is re-sliced, not re-run
+jq -r 'to_entries[] | .key as $m | .value.subcommands[]? | [$m,.k,.calls,.sessions] | @tsv' $S/mine.json | head -40
 ```
 
 ```js
-const self  = '<your session id, the value of $CLAUDE_CODE_SESSION_ID>';
+const self  = '<indexed session id per Obelisk>';
 const cli   = 'envoy ';                 // the engine's Bash signature, trailing space included
 const skill = 'review';                 // messages.skill value and /name
 const path  = 'skills/review/SKILL.md'; // how the user invokes it by path
@@ -93,93 +88,100 @@ const shell = `tc.name IN ('Bash','run_command')`;   // Claude's shell tool and 
 const out   = {};
 
 // A. population — who used it, how often, through which door
-out.sessions = sql(`
-  SELECT s.id, substr(s.title,1,50) title, substr(s.project,-30) project, substr(s.started_at,1,10) day, COUNT(*) calls
-  FROM tool_calls tc JOIN sessions s ON s.id = tc.session_id
-  WHERE ${shell} AND tc.input_json LIKE '%${cli}%' AND s.id <> '${self}'
-  GROUP BY s.id ORDER BY s.started_at DESC LIMIT 10`);
+const candidate = `role='user' AND content_type='text' AND COALESCE(is_meta,0)=0 AND COALESCE(is_sidechain,0)=0
+  AND text NOT LIKE 'This session is being continued%' AND text NOT LIKE '[Request interrupted%'`;
+const invWhere = `${candidate} AND session_id <> '${self}' AND timestamp > '${since}'
+  AND (skill='${skill}' OR text LIKE '%/${skill}%' OR text LIKE '%${path}%')`;
 out.invocations = sql(`
-  SELECT COALESCE(m.skill, CASE WHEN m.text LIKE '%${path}%' THEN 'by-path' ELSE '/${skill}' END) door, COUNT(*) n, COUNT(DISTINCT m.session_id) sessions
-  FROM messages m WHERE m.role='user' AND COALESCE(m.is_meta,0)=0 AND m.session_id <> '${self}'
-    AND (m.skill = '${skill}' OR m.text LIKE '%/${skill}%' OR m.text LIKE '%${path}%')
-  GROUP BY door`);
+  SELECT CASE WHEN skill='${skill}' OR text LIKE '%<command-name>/${skill}</command-name>%'
+    OR text='/${skill}' OR text GLOB '/${skill}[ \t\r\n]*' THEN 'direct'
+    WHEN text LIKE '%${path}%' THEN 'by-path' ELSE 'mention' END door,
+    COUNT(*) n, COUNT(DISTINCT session_id) sessions FROM messages WHERE ${invWhere} GROUP BY door`);
 
-// B. usage shape — subcommand / flag counts, calls / distinct sessions
-const calls = sql(`
-  SELECT tc.id, tc.session_id sid, tc.input_json, tr.content, tr.is_error, m.timestamp ts
-  FROM tool_calls tc JOIN messages m ON m.uuid = tc.message_uuid
-  LEFT JOIN tool_results tr ON tr.tool_use_id = tc.id
-  WHERE ${shell} AND tc.input_json LIKE '%${cli}%' AND tc.session_id <> '${self}' AND m.timestamp > '${since}'`);
-const cmdOf = r => { try { const i = JSON.parse(r.input_json); return i.command || i.CommandLine || ''; } catch { return ''; } };
+const events = sql(`SELECT session_id sid, uuid, timestamp ts FROM messages WHERE ${invWhere}`);
 const tally = (rows, keyOf) => {
   const t = {};
   for (const r of rows) { const k = keyOf(r); if (!k) continue; (t[k] ??= { calls: 0, s: new Set() }); t[k].calls++; t[k].s.add(r.sid); }
   return Object.entries(t).map(([k, v]) => ({ k, calls: v.calls, sessions: v.s.size })).sort((a, b) => b.calls - a.calls).slice(0, 15);
 };
-const shellNoise = t => /^(2>|&&|\|{1,2}|>|;|"|\$|`)/.test(t);
-out.subcommands = tally(calls, r => { const i = cmdOf(r).indexOf(cli); if (i < 0) return '';
-  return cmdOf(r).slice(i + cli.length).split(/\s+/).filter(t => t && !shellNoise(t)).slice(0, 2).join(' '); });
-out.flags       = tally(calls.flatMap(r => (cmdOf(r).match(/--[a-z-]+/g) || []).map(f => ({ sid: r.sid, f }))), r => r.f);
 
-// C. candidates — errors, repeated commands, index-capped reads; inspect context before classifying failures
-out.errors = tally(calls.filter(r => r.is_error), r => (r.content || '').replace(/\s+/g, ' ').slice(0, 90));
-const seen = new Map();
-for (const r of calls) { const c = cmdOf(r); seen.set(c, (seen.get(c) || 0) + 1); }
-out.rerolls = [...seen].filter(([, n]) => n > 1).sort((a, b) => b[1] - a[1]).slice(0, 15).map(([c, n]) => ({ n, cmd: c.slice(0, 120) }));
-out.index_capped_reads = sql(`
-  SELECT COUNT(*) n, COUNT(DISTINCT tc.session_id) sessions FROM tool_calls tc JOIN tool_results tr ON tr.tool_use_id = tc.id
-  JOIN messages m ON m.uuid = tc.message_uuid
-  WHERE tc.name IN ('Read','read_file') AND tc.file_path LIKE '%${outdir}%' AND length(tr.content) >= 10000
-    AND tc.session_id <> '${self}' AND m.timestamp > '${since}'`);
+if (cli) {
+  out.sessions = sql(`
+    SELECT s.id, substr(s.title,1,50) title, substr(s.project,-30) project, substr(s.started_at,1,10) day, COUNT(*) calls
+    FROM tool_calls tc JOIN sessions s ON s.id = tc.session_id JOIN messages m ON m.uuid=tc.message_uuid
+    WHERE ${shell} AND m.timestamp > '${since}' AND tc.input_json LIKE '%${cli}%' AND s.id <> '${self}'
+    GROUP BY s.id ORDER BY s.started_at DESC LIMIT 10`);
+  // B. usage shape
+  const calls = sql(`
+    SELECT tc.message_uuid uuid, tc.session_id sid, tc.input_json, tr.content, tr.is_error, m.timestamp ts
+    FROM tool_calls tc JOIN messages m ON m.uuid = tc.message_uuid
+    LEFT JOIN tool_results tr ON tr.tool_use_id = tc.id
+    WHERE ${shell} AND tc.input_json LIKE '%${cli}%' AND tc.session_id <> '${self}' AND m.timestamp > '${since}'`);
+  for (const call of calls) events.push(call);
+  const cmdOf = r => { try { const i = JSON.parse(r.input_json); return i.command || i.CommandLine || ''; } catch { return ''; } };
+  const shellNoise = t => /^(2>|&&|\|{1,2}|>|;|"|\$|`)/.test(t);
+  out.subcommands = tally(calls, r => { const i = cmdOf(r).indexOf(cli); if (i < 0) return '';
+    return cmdOf(r).slice(i + cli.length).split(/\s+/).filter(t => t && !shellNoise(t)).slice(0, 2).join(' '); });
+  out.flags       = tally(calls.flatMap(r => (cmdOf(r).match(/--[a-z-]+/g) || []).map(f => ({ sid: r.sid, f }))), r => r.f);
 
-// D. workarounds — ad-hoc processing of engine output, and the question behind it
-out.workarounds = sql(`
-  SELECT tc.session_id sid, substr(tc.input_json,1,160) cmd,
-    (SELECT substr(p.text,1,160) FROM messages p WHERE p.session_id=tc.session_id AND p.role='assistant' AND p.content_type='text'
-       AND p.timestamp < m.timestamp ORDER BY p.timestamp DESC LIMIT 1) asked
-  FROM tool_calls tc JOIN messages m ON m.uuid = tc.message_uuid
-  WHERE ${shell} AND tc.session_id <> '${self}' AND m.timestamp > '${since}'
-    AND (tc.input_json LIKE '%${outdir}%')
-    AND (tc.input_json LIKE '%python%' OR tc.input_json LIKE '%jq %' OR tc.input_json LIKE '%sleep %' OR tc.input_json LIKE '%until %')
-  ORDER BY m.timestamp DESC LIMIT 10`);
+  // C. candidates — errors, repeated commands, index-capped reads; inspect context before classifying failures
+  out.errors = tally(calls.filter(r => r.is_error), r => (r.content || '').replace(/\s+/g, ' ').slice(0, 90));
+  const seen = new Map();
+  for (const r of calls) { const c = cmdOf(r); seen.set(c, (seen.get(c) || 0) + 1); }
+  out.rerolls = [...seen].filter(([, n]) => n > 1).sort((a, b) => b[1] - a[1]).slice(0, 15).map(([c, n]) => ({ n, cmd: c.slice(0, 120) }));
+  out.index_capped_reads = sql(`
+    SELECT COUNT(*) n, COUNT(DISTINCT tc.session_id) sessions FROM tool_calls tc JOIN tool_results tr ON tr.tool_use_id = tc.id
+    JOIN messages m ON m.uuid = tc.message_uuid
+    WHERE tc.name IN ('Read','read_file') AND tc.file_path LIKE '%${outdir}%' AND length(tr.content) >= 10000
+      AND tc.session_id <> '${self}' AND m.timestamp > '${since}'`);
 
-// E. user voice — explicit `friction:` markers, scoped by session; the turns themselves through facet F.
-const used = [...new Set(calls.map(r => r.sid))].map(s => `'${s}'`).join(',') || "''";
+  // D. workarounds — ad-hoc processing of engine output, and the question behind it
+  out.workarounds = sql(`
+    SELECT tc.session_id sid, substr(tc.input_json,1,160) cmd,
+      (SELECT substr(p.text,1,160) FROM messages p WHERE p.session_id=tc.session_id AND p.role='assistant' AND p.content_type='text'
+         AND p.timestamp < m.timestamp ORDER BY p.timestamp DESC LIMIT 1) asked
+    FROM tool_calls tc JOIN messages m ON m.uuid = tc.message_uuid
+    WHERE ${shell} AND tc.session_id <> '${self}' AND m.timestamp > '${since}'
+      AND (tc.input_json LIKE '%${outdir}%')
+      AND (tc.input_json LIKE '%python%' OR tc.input_json LIKE '%jq %' OR tc.input_json LIKE '%sleep %' OR tc.input_json LIKE '%until %')
+    ORDER BY m.timestamp DESC LIMIT 10`);
+}
+
+// E. Explicit friction tags
+const used = [...new Set(events.map(r => r.sid))].map(s => `'${s}'`).join(',') || "''";
 out.friction_markers = sql(`
   SELECT m.session_id sid, m.uuid, substr(m.text,1,300) text FROM messages m
-  WHERE m.role='user' AND m.content_type='text' AND COALESCE(m.is_meta,0)=0 AND m.source IN ('claude','antigravity-cli')
+  WHERE ${candidate} AND m.timestamp > '${since}'
     AND m.session_id NOT IN (SELECT id FROM sessions WHERE project LIKE '%-state-envoy-%')
     AND m.text LIKE '%friction:%' AND m.session_id IN (${used})
   ORDER BY m.timestamp DESC LIMIT 15`);
 
-// F. what came next — the user's first turn after each engine call or skill invocation, read by position.
-const invRows = sql(`SELECT m.session_id sid, m.timestamp ts FROM messages m WHERE m.role='user' AND COALESCE(m.is_meta,0)=0
-  AND m.session_id <> '${self}' AND m.timestamp > '${since}' AND (m.skill = '${skill}' OR m.text LIKE '%/${skill}%' OR m.text LIKE '%${path}%')`);
+// F. Candidate replies. Verify who sent them.
+const replies = (r, limit='LIMIT 1') => sql(`
+  SELECT session_id sid, source, (SELECT project FROM sessions WHERE id=messages.session_id) project,
+    uuid, timestamp ts, length(text) len, substr(text,1,160) t
+  FROM messages WHERE session_id=:sid AND ${candidate} AND timestamp > :ts ORDER BY timestamp ${limit}`,
+  { sid:r.sid, ts:r.ts }).map(n => ({...n,at:r.uuid,gapMin:Math.round((Date.parse(n.ts)-Date.parse(r.ts))/60000)}));
 const seenNext = new Set(); out.after = [];
-for (const r of [...calls, ...invRows]) {
-  const n = sql(`SELECT uuid, timestamp ts, substr(text,1,160) t FROM messages WHERE session_id=:sid AND role='user' AND content_type='text'
-    AND COALESCE(is_meta,0)=0 AND timestamp > :ts AND text NOT LIKE 'This session is being continued%'
-    AND text NOT LIKE '[Request interrupted%' ORDER BY timestamp LIMIT 1`, { sid: r.sid, ts: r.ts })[0];
-  if (!n || seenNext.has(n.uuid)) continue; seenNext.add(n.uuid);
-  out.after.push({ sid: r.sid, uuid: n.uuid, ts: n.ts, gapMin: Math.round((Date.parse(n.ts) - Date.parse(r.ts)) / 60000), len: n.t.length, t: n.t });
+for (const r of events.sort((a,b)=>b.ts.localeCompare(a.ts))) {
+  const [n] = replies(r);
+  if (!n || seenNext.has(n.uuid)) continue;
+  seenNext.add(n.uuid);
+  out.after.push(n);
 }
-out.after_shape = tally(out.after, x => x.len <= 40 ? x.t.trim().toLowerCase() : 'long');   // length buckets select excerpts; they are not verdicts
+out.after_shape = tally(out.after, x => x.len <= 40 ? x.t.trim().toLowerCase() : 'long');
 out.after = [...out.after.filter(x => x.len <= 40).slice(0, 6),
-             ...out.after.filter(x => x.len > 40).slice(0, 6)]; // retain receipts for both buckets
+             ...out.after.filter(x => x.len > 40).slice(0, 6)];
 
 return out;
 ```
 
-A `friction:` marker is the user's one-word tag on a correction ("friction:
-review made me assemble the resume command by hand"), mined verbatim.
-
-Drop facet F's `LIMIT 1` to read the conversation a run caused: every user
-turn after it, in order, for the sessions in the sample. A few hundred turns
-fit one file. Follow-up rounds expand vertically:
-`messages({ around: uuid })` on a turn worth its context, the report before
-it (the last assistant text in the window), `raw(uuid, { offset, limit })`
-when a truncated tool result hides the error text; `obq --on <machine>`
-asks only the machine that returned the hit.
+The user tags some corrections `friction:`. A peer reply can precede an
+untagged correction. For all later candidates after a confirmed event,
+insert `return replies(events.find(r => r.uuid === '<uuid>'), '')` before
+`seenNext` on its machine. Slice by task and read the preceding report via
+`messages({ around: uuid })`. Use `raw(uuid, { offset, limit })` for clipped
+results.
 
 ## The writer/reader pair
 

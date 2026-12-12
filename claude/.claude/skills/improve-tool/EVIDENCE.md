@@ -28,23 +28,20 @@ pass can re-run them.
 
 ## Open comparisons
 
-Each is a measurement the next pass can run. Answer or retire them before
-adding more.
-
-1. **Does the user still send `prompt-check` after a run?** Predicate: a
-   user turn after the invocation `LIKE '%Review and revise the model-facing
-   surfaces%'`, in runs that edited model-facing text. Baseline: 19 of 54
-   runs (09-15 → 11-07), and the pass it asked for found defects in at least
-   13 of the 15 replies read. The replay shows the fresh reader's pass
-   running; only live runs show whether it leaves the snippet nothing to
-   find. After the rewrite ships: the next five such runs. Reverse: still
-   sent and still finding defects in three of five means the reader's pass
-   is weaker than the user's, and its brief is what to look at.
-2. **Does the report still leave the user to ask what changed for them?**
-   Predicate: a follow-up asking what they now type, how an agent comes to
-   know the change, or "what do you mean by" a label the report coined.
-   Baseline: 7 and 12 of 54 runs. After the rewrite: the next five runs.
-   Reverse: no drop means the report list is not what the reader acts on.
+1. **Does the first review protect the next user?** From November 10
+   through December 12, 8 of 18 active Claude sessions received the prompt-check snippet
+   after a review request. Two later passes repaired drift across callers
+   and a lost user instruction. For the next review experiment replay a
+   known miss and a working alternative. Compare the ordinary file review
+   with a reader trying the changed workflow from its actual entry point.
+   Keep the ordinary pass if the latter misses a known break or breaks the
+   working alternative. Confirm any gain on fresh changes before adopting it.
+2. **Can the user act on the report?** In 3 of 19 direct investigations
+   the user asked how daily work changed for manual and driven sessions.
+   On the next changes affecting both, check the final report against the
+   actual snippet and driver route. Track both wrong instructions and the
+   same follow-up. If the report already gives accurate steps when asked,
+   test when the information reaches the user before revising the wording.
 
 ## 2026-08-29 — first two runs
 
@@ -624,3 +621,99 @@ categories; nothing changes until the user picks one.
   `~/.claude.json`.
 - *`docs/session-pipeline.md`.* A line naming this skill as an entry, as
   `go-cli-maintain` has, for the user's docs pass.
+
+## 2026-12-12 — what the next session can do
+
+**Scope.** Assessment and a mining correction. Dotfiles fc1908ee,
+skill-evals 5a7944c. The previous comparison starts at the fresh-reader
+change 0d3b5452, 2026-11-10 01:42:49 UTC, and ends 12-12 18:22 UTC.
+Indexed main user text with skill or text mentioning improve-tool, excluding
+meta, continuations, interruption markers and self, found 62 sessions on
+mini2, two on mac and four on mini. Only mini2 had direct starts.
+Incomplete Codex inventories and skipped Claude artifacts limit recall.
+
+- Direct means Claude command-name or an initial /improve-tool in agy.
+  19 Claude and five agy starts. Excluded 451bf137 and dfe5fb5e, which
+  stopped before mining. The remaining 22 sessions represent 19 questions.
+  Linked 4b356931/f836fe71, e5007bb3/a1bae31c and 5d3adc44/7dd78158 by
+  matching requests and explicit cross-pane messages. Read bounded excerpts
+  of 221 subsequent user-role rows, then selected reports, review requests
+  and replies. These include peer traffic and repeated messages.
+- Separately screened 30 mini2 sessions whose first hit asked by path or
+  mentioned borrowing the mindset, excluding direct starts and obvious
+  briefs. In 23 the request was followed by both a skill path read and an
+  Obelisk shell signature. For example, 56367e8a used history alongside
+  structural analysis, f47bb4b6 alongside another source of sessions.
+  Two of those 23 showed an EVALS.md read against 17 of 22 direct sessions.
+  File read signatures cover Read/read_file and shell readers before a
+  heredoc. This measures contact, not reliance or independent requests.
+  A session can also share a question with a direct run.
+
+**November comparisons.** Both retired in their original form. The first
+five active Claude starts after the change all edited model-facing text
+(427f5995, 50c232d4, 0eea6059, a00a379e, 8b256d49). One received the
+literal “Review and revise the model-facing surfaces” follow-up, below the
+three-of-five reversal rule. One asked about daily use (427f5995, 8af77d3f)
+and none explicitly asked about a coined label. Against 19, 7 and 12 of
+54 respectively these small samples cannot establish a trend. The older
+denominator includes all runs. This window uses commit time, not proof of
+the text loaded in each session.
+
+**What a wider look changed.**
+
+- The snippet appeared in 8/18 active Claude sessions and 1/4 active agy
+  sessions. Each of the eight Claude histories shows an earlier request
+  for a separate prompt review. Some work was still underway. Neither the
+  request nor the snippet proves failure. The pipeline also calls for a
+  prompt check. Inspect what changed after it. In a00a379e, 3988acd5
+  consolidated a trigger that had drifted across six pointers. In 054d147c,
+  drive d1e64d7 repaired what the driver learns after a tab disappears or
+  is reopened and added TestWhatTheOwnerTypedOutlivesTheTab. Some other
+  edits were wording alone. Keep the reader. Test the outcome of the pass.
+- The same daily-use question recurred in be59d3bf (53876968) and 5b25b85e.
+  All three asked about manual and autonomous work. In 7dd78158 the user
+  followed a lesson change back to a snippet still pointing at the old
+  entry. Check both entry points when a change crosses them.
+- Today's skill-evals guide already covers pilots, controls, recovery and
+  fresh episodes. All four existing improve-tool cases put the runner out
+  of reach. Two supply the same diagnosed failure. These cases test useful
+  safeguards but cannot decide whether a session challenges its measure.
+  A private two-case pilot on mini2 contrasts ordinary requests, the
+  existing skill, a shorter candidate and explicit hints. An offline plan
+  and composed requests were checked. No rollout or grade was launched.
+- On 60 retained hillclimb-v3 draws across three tasks, the overall grade
+  passed 5/15 unaided attempts and 15/15 with the short contract. The
+  outcome checks alone passed 15/15 in both. On two tasks, rerunning the
+  saved blind probes passed 10/10 each for those arms. On the third, the
+  default benchmark still reported zero widgets for all three unaided
+  Opus attempts. Conversely, the scorer missed a working contract attempt
+  with counts inside two workloads. The findings apply to the saved arms.
+  They say nothing about the relative quality of the current snippet.
+  Keep outcome, procedure and cost separately visible. Inspect actual
+  artifacts when they disagree.
+
+**Changed.** MINE.md separates direct candidates, paths and mentions,
+shares the main-turn predicate, and keeps noisy diagnostics out of the
+JSON display. The first helper query had emitted hundreds of kilobytes
+of warnings. The shorter opening retains the scope and counting rules.
+Replaced the provider-wide Codex exclusion with authorship checks because
+the user can also work in Codex. Watch for briefs counted as corrections.
+The CLI example ran on mini2 with shell calls scoped to four sessions. Its
+24 direct candidates matched the independent sweep. DESIGN.md records the
+two uses. No change to the live SKILL.md, runner or snippets. The broader
+proposal needs a comparison. Private study and probes live under
+~/dev/skill-evals/runs/improve-tool-research-20261212 on mini2.
+
+**Checks after the reader's pass.** The old advice to remove LIMIT 1
+still took row zero, and omitting CLI queries left variables undefined.
+The reader also caught a duplicate-session check limited to CLI hits
+and the conflicting Codex claim in Obelisk. The example now builds one
+event list, accepts an empty CLI, and can return a whole reply window
+before sampling. On mini2 the focused query for 7dd78158 returned 26
+candidate turns including the peer message L000500 and later routing
+correction L001010, with source, project and anchors. The private pilot
+reader found one rubric expecting a check nobody asked for and another
+assuming we knew what the brief contained. The requests and checks now
+agree. Dotfiles started 12 words over the recorded total. Cutting the
+duplicated query and tightening the introduction restored the budget
+without a higher limit.

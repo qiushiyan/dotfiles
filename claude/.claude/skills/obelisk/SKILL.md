@@ -249,11 +249,10 @@ out the answer or provenance matters, add `source: 'claude'` (helpers) or
 `AND s.source='claude'` (SQL). Summaries, subagents and workflows may be
 absent for both.
 
-- **Codex is voices.** Since November Codex runs only as envoy's
-  `/consult` and `/review` voices, so its user rows are briefs.
-  A machine whose queries warn `Codex store no longer matches its historical
-  source` (mini2 and the mini since 2026-12-03) indexes no new Codex session;
-  the warning is expected. A later voice is in envoy's job folder,
+- **Codex can be interactive or a voice.** Separate the user's requests
+  from envoy's `/consult` and `/review` briefs by context. An incomplete
+  Codex inventory warning means recent sessions may be missing.
+  Find a missing voice in envoy's job folder,
   `~/.local/state/envoy/jobs/<job>/<round>/codex-<model>/`: `prompt.md`,
   `result.md`, and `raw.log` for the whole stream.
 - **agy holds both the user's own sessions and voices.** A voice's project
