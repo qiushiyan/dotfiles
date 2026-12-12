@@ -1,89 +1,81 @@
 # Replay a finding through agent-experiments
 
-Start in `~/dev/agent-experiments` on mini2. Pull before reading cases. Follow
-`~/dev/agent-experiments/docs/experiments.md` for study design and recovery. Write
-the regression case before editing. Preserve the failure the user cares
-about even if the first check misses it.
+**Name the decision first.** What did the user need, what went wrong,
+and what would a successful alternative let them do? Identify the evidence
+that would change your recommendation. If saved work settles it, report
+the finding. For a reproducible failure, write the case before editing.
 
-Try a new measure on saved outputs (§ Inspect saved work in the guide)
-or a small pilot. A decisive regression test needs no pilot. Preserve surprises
-outside the key, keep original scores and use fresh episodes for confirmation.
+## 1. Capture the failure
 
-Preview with `./agent-experiments plan TOOL --arm A --arm B --case X --case Y -n 1`.
-Offer the everyday worker and a common judge from another family. Agree on
-scope and models before spending, including calibration. Show session and
-grade counts and providers receiving private content, including nested calls.
-Carry agreed choices through retries. Ask before expanding scope or changing
-models. To freeze the agreed plan, repeat the preview with
-`--model WORKER --judge JUDGE --out DIR` in an empty destination.
-Record criteria, regressions and stopping rule in `DIR/protocol.md`.
-Launch with `./agent-experiments run --plan DIR`.
+Work in `~/dev/agent-experiments` on mini2. Pull before reading cases.
+Paths below are relative to that checkout.
 
-## A finding becomes a case first
+Record the source session, original request and observable outcome in
+`cases/TOOL/`. For a skill fix, record the pre-edit commit as `red`.
+Tighten an existing case if it passed the failure. Keep the original
+failure visible even if your first check misses it.
 
-1. **Record the commit** the skill is at before editing; that sha is the
-   case's `red`.
-2. **Write the case:** the request, the source session, and what passes and
-   fails, stated as things a transcript shows. Include the outcome, so a run
-   cannot pass on process alone. If a case already tests the behavior,
-   tighten it; a case that passed the failure you found is itself a finding.
-3. **Edit a copy or a worktree,** which keeps a candidate out of live
-   sessions until it passes, and pass its directory as the revision.
-   `WORKTREE` is the skill in the checkout `tool.json` names.
-4. **Check that the case can discriminate.** For a task requiring action,
-   `./agent-experiments calibrate TOOL --case X --model WORKER --judge JUDGE`
-   runs a reader and a reference rollout. If reading suffices, check the
-   outcome. If `red` passes, the failure may be intermittent. For a review,
-   reading is the job. Use a hinted control instead.
-5. **Check for regressions.** Propose every case at `red` and at the
-   candidate. Set the draw count by how often the failure appears.
-   Report fresh evidence separately from cases that shaped the check.
-6. **Read the results.** Use `report RUN --json` for coverage and current
-   grades. For a consult, trace the reply from the tracked exchange
-   into the final fix. An interval spanning zero leaves direction uncertain.
-   Use blind `rank` for quality or `findings` for the whole answer key
-   when those would change the decision. Both take `--judge JUDGE`.
+- **A first reply** needs the information available at that turn. Use
+  `docs/turn-replay.md` to decide which later corrections were knowable.
+- **A review** needs the head the reviewer saw. Use `docs/pr-replay.md`
+  to separate reachable defects from hindsight.
+- **A later action** may need a conditional reply (`## If it asks`), a
+  follow-up (`## Then`), or a probe of the resulting artifact. For a fresh
+  reader or another downstream test, see [RECIPES.md](RECIPES.md).
 
-A question about phrasing, or a skill against none, is a set of arms
-(`arms.json`). Use a control for skill corrections (`hints`, whose request carries
-`## Control`, naming where the outcome lives) so zeros distinguish missed
-outcomes from a broken rig. Keep case answers distinct from code examples in
-the tested skill, or blind ranking measures example-echoing rather than
-generalization. Test across model families when disposition (copying neighbours
-and prose vs reading widely and widening edits) can outweigh prompt or shape.
+The case is ready when you can point to what would fail the original
+answer and pass a different valid solution. Keep answers out of examples
+in the skill under test.
 
-## Reading the result
+## 2. Choose the comparison
 
-- **Evidence for the edit:** the earlier revision fails, the edit passes, and no
-  passing case regresses. Report per-case counts, not one verdict.
-- **Earlier revision passes too:** the harness did not reproduce the mistake at
-  this run count; say so rather than claiming gain. When binary checks saturate
-  (~100-file synthetic repos saturate both correctness and cold-session joins),
-  blind `rank` breaks ties but measures rubric conformity by the same model
-  families, not proven real-repo outcomes. A rule becomes a deletion candidate
-  once enough runs and live history show the model no longer makes the mistake.
-- **Deleting a rule:** replay without it; compare cost as well as verdicts,
-  since a rule can stop guarding correctness and still save a round.
-- **After a model upgrade:** rerun at HEAD to see which rules the new model
-  still needs.
+If the task needs the owner’s [running stack](#when-a-replay-needs-a-running-stack),
+check isolation before any pilot or calibration. Edit a copy or worktree
+to keep the candidate out of live sessions.
+Inspect `./agent-experiments list TOOL` and the suite’s files before choosing.
 
-After committing, set the case's `green` to the commit.
+| Question | Selection for `./agent-experiments plan TOOL` |
+|---|---|
+| Does each case distinguish its original failure from its fix? | `--admit` uses each case’s `red` and `green` (defaults to `WORKTREE`). Cases without `red` are skipped. |
+| Does this candidate improve on one baseline across cases? | Repeat `--rev` for the commit and candidate directory. `WORKTREE` reads the checkout named in `tool.json`. |
+| Does wording, a hint or the presence of a skill matter? | Repeat `--arm` for conditions defined in `arms.json`. Use `"skill": "none"` for a no-skill arm. Project skills require arms. |
+| How do workers compare on an unassisted task? | For a suite with no skill, omit the skill selectors. Compare workers with repeated `--model`. |
 
-## Work that one session cannot show
+For an action task, `calibrate` compares a reader with a reference rollout.
+If reading alone passes, check that the case requires the action. For a
+review, reading is the job. Give a hinted control the decisive fact in
+`## Control`. If it fails, inspect the fixture, evidence and judge first.
 
-Use `## If it asks` for a conditional reply and `## Then` for a follow-up.
-For a defect only real work can show, replay a merged PR
-(`docs/pr-replay.md` in the repo: the answer key, a fixture recipe, the
-case, arms). A tool judged on a session's first reply replays that turn
-(`docs/turn-replay.md`). The replay head is
-the commit the PR was at when the tool was asked for. The answer key is what
-its reviews, bots, CI, and later fixes found at that head; mark which defects
-the stack can reach.
+## 3. Run only what could settle the decision
 
-A replay that needs the project's running stack runs on the owner's machine,
-beside their other sessions. An old head's tooling meets today's shared
-state there: its cleanup can take another checkout's resources for orphans,
-and an agent blocked by a format it cannot read routes around the block. So
-give the live tool a read-only `preflight.check` that refuses while shared
-state looks like the replay's own, and a `forbid` list denying the commands
-that redirect or destroy it.
+Follow `docs/experiments.md` for saved work, offline previews, user agreement
+before spending (including calibration and nested calls), launch and recovery.
+Propose the affected cases and passing cases at risk. Choose repeats by
+how often the failure appears. Include another model family when its
+behavior could reverse the result.
+
+## 4. Decide what the comparison supports
+
+Check coverage with `./agent-experiments report RUN --json`. Break counts
+down by case and separate fresh tasks from those that shaped the check.
+
+- **Baseline fails, candidate passes.** Check for regressions on passing
+  cases before recommending the edit. Record a committed fix as `green`
+  on the case for that regression.
+- **Both pass.** The failure did not recur at this sample size. For a
+  possible deletion, compare cost as well as quality with the rule removed.
+  Check live history too. After a model upgrade, retest at HEAD.
+- **Both fail.** Trace the first missed requirement. A failed control
+  leaves the comparison unresolved until you can explain it.
+- **Results disagree.** Trace which cases drive the difference. An interval
+  spanning zero leaves direction uncertain. For advice, follow the tracked
+  exchange into the final fix. Blind ranking measures preferences under a
+  rubric. Check the downstream outcome separately.
+
+## When a replay needs a running stack
+
+Live tools share the owner’s home. Old cleanup scripts can mistake another
+checkout’s resources for orphans. Before launch, give the tool a read-only
+`preflight.check` that refuses ambiguous shared state and a `forbid` list
+blocking destructive commands and redirects around them. Verify the owner’s
+state survives setup and teardown.

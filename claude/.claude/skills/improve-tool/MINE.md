@@ -1,26 +1,35 @@
 # Mining a tool's usage history
 
-Before querying, choose what counts as one use. Adapt the examples to your
-question. Obelisk's query rules apply.
+**Start with one decision.** Name the change under consideration and what
+evidence would reverse it. Turn claims into questions. For example, do
+agents inspect a schema before guessing a column?
+
+1. **Define one use.** Choose the unit, eligible tasks, dates and exclusions
+   before querying. For recurrence, count independent questions. Link
+   retries, delegated work and parallel sessions on the same question.
+2. **Find candidates.** Follow [Obelisk](../obelisk/SKILL.md). Adapt the
+   [usage query](#usage-and-follow-ups) or [pair query](#match-writers-to-readers).
+   Record which machines answered. Sample across relevant dates, tasks and
+   providers. Keep the exact query and constants beside the local ledger.
+3. **Verify membership.** Read requests in context. Separate direct use,
+   borrowed methods, quotes, continuations and adjacent tasks. Check
+   [authorship](#predicates-that-are-easy-to-get-wrong) and
+   [deduplicate copies](#counting-rules) before counting.
+4. **Follow each confirmed use.** Read the report and later replies through
+   the end of the task. Compare what the next person saw with what changed.
+   Link each outcome to its evidence. Mark missing follow-through unknown.
+5. **Challenge the explanation.** Compare a difficult episode with a similar
+   success. Could a new requirement explain the repeated request? Follow
+   linked sessions. Ask before widening the sweep. Stop when more reading
+   would leave the decision and its limits unchanged.
+6. **Report what holds.** Give the predicate, population, sample, exclusions,
+   dates and missing coverage per machine. Compute rates on confirmed uses
+   within the task window. Separate observed consequences from inferences.
 
 ## Counting rules
 
-- **Classify before counting.** Separate direct requests, borrowed methods,
-  quotes, continuations, delegated work and adjacent tasks. Read the request
-  and follow-up together. Link retries and parallel sessions on the same
-  question. Count that question once when judging recurrence.
-- **Report the denominator.** Population and sample sizes, dates, exclusions,
-  and missing follow-through. The examples below discover candidates: refine
-  their predicates for the confirmed cohort and task window before reporting
-  a rate, and keep the exact query and its constants beside the ledger so
-  another pass can reproduce it.
-- **Sample to the decision.** Sample across the dates, tasks and providers
-  the question spans; widen when a gap or a rival explanation could change
-  the decision, and stop when the action and its limits are clear. A large
-  hit count does not need a large reading pass.
-- **Report coverage per machine**, including unreachable machines. Use
-  paths relative to home. For overlaps, insert
-  `return [...new Set(events.map(r=>r.sid))]` before E and check
+- **Check overlaps.** Use paths relative to home. In the usage query,
+  insert `return [...new Set(events.map(r=>r.sid))]` before E and check
   `jq '[.[]|arrays|.[]]|group_by(.)|map(select(length>1))'`.
   Deduplicate copied sessions and their calls. Compare event IDs when
   copies diverge.
@@ -28,8 +37,6 @@ question. Obelisk's query rules apply.
   `Edit`/`Write` and Bash heredocs (`cat >`, `python3 - <<`, `sed -i`), and
   reads across `Read` and `cat`/`sed -n`/`head`/`tail` after stripping
   heredocs (`<<…`) so heredoc writes naming a path do not inflate reads.
-- **The skill body's own claims are queries.** "Agents call `describe` before
-  guessing a column" is a count, and the count says whether the rule works.
 
 ## Predicates that are easy to get wrong
 
@@ -49,32 +56,34 @@ question. Obelisk's query rules apply.
   only shell output; read raw transcripts for hook findings, and split them by
   door (`Bash` vs `Edit`/`Write`) before judging hook noise.
 
-## The measure follows the tool's kind
+## What evidence would test the explanation?
 
-- **A CLI** (consumed output) is measured by drive cost: the script below.
-- **A reporting engine** (lint, audit, tests, review) is measured downstream:
-  per finding class, what did the repair improve? Inspect the consequence, not
-  line count; repeated maintenance suggests where to look, not noise.
-- **A document** (`CLAUDE.md`, `AGENTS.md`, rules, onboarding) is measured by
-  what followed reading it. Always-loaded docs use **pointer hit-rate**:
-  sessions editing a branch against sessions reading its target. Invoked docs
-  (`/onboarding <goal>`) measure docs read, `Explore` prompts spawned, and
-  whether the area's doc was read before the first edit there. Check other
-  tools, loaded context, task need, and first-prompt mix.
-- **Skill or snippet alone:** set `cli` to `''`. Read follow-ups and touched
-  files. Compare similar unaided tasks within scope.
-- **A pipeline** (writer → reader): pairs, below.
+- **CLI:** check what the caller had to do to use the output. Look for
+  retries, workarounds and consequences in the next action.
+- **Reports:** follow each finding class into the repair. Verify the
+  consequence before treating recurring maintenance as noise.
+- **Documents:** among sessions doing the relevant work, how often did
+  agents follow the pointer before editing? Check loaded context, alternate
+  tools, task mix, initial prompts, extra searches and the eventual outcome.
+- **Skill or snippet alone:** set `cli` to `''`. Compare follow-ups and
+  changed files with similar unaided tasks.
+- **Pipeline:** [match writers to readers](#match-writers-to-readers).
 
 ## Usage and follow-ups
 
-Save each round. Slice results with `jq` and inspect warnings for coverage gaps.
+Copy the JavaScript below into your Obelisk query file. Replace the example
+identifiers, signatures and date. Save each round separately. Check warnings
+before interpreting results. The reply sample is capped and takes only
+the first candidate per event. For a complete candidate list, insert
+`return events.map(({sid,uuid,ts}) => ({sid,uuid,ts}))` before E.
 
 ```bash
-S=<your scratchpad directory>; Q=/tmp/obq-<session-id>.mjs
+S=$(mktemp -d)
+Q='/tmp/obq-<session-id>.mjs'  # substitute the literal ID as in Obelisk
 ~/.agents/skills/obelisk/scripts/obq "$Q" > "$S/mine.json" 2> "$S/warnings"
 head -c 1000 "$S/warnings"
-jq -c 'to_entries[] | {(.key): (.value | if has("not_reached") or has("error") then . else with_entries(.value |= length) end)}' $S/mine.json
-jq -r 'to_entries[] | .key as $m | .value.subcommands[]? | [$m,.k,.calls,.sessions] | @tsv' $S/mine.json | head -40
+jq -c 'to_entries[] | {(.key): (.value | if has("not_reached") or has("error") then . else with_entries(.value |= length) end)}' "$S/mine.json"
+jq -r 'to_entries[] | .key as $m | .value.subcommands[]? | [$m,.k,.calls,.sessions] | @tsv' "$S/mine.json" | head -40
 ```
 
 ```js
@@ -183,35 +192,33 @@ insert `return replies(events.find(r => r.uuid === '<uuid>'), '')` before
 `messages({ around: uuid })`. Use `raw(uuid, { offset, limit })` for clipped
 results.
 
-## The writer/reader pair
+## Match writers to readers
 
-For a tool whose output one session writes and another consumes (a handoff
-brief, a spec, a status page), the population is pairs, not sessions. Build
-each pair, then measure what the reader paid that the writer had already
-paid:
+For a handoff, spec or status page, match the reader to the exact version
+the writer left. Check what the reader rebuilt and what needed rechecking.
 
 - **the reader's window** — from the user message that carries the pointer
   (the brief's path, or `/<onboarding-skill>`) to the first user turn after
   it; `messages.input_tokens` on the window's last assistant row is the
   recorded input count; check provider and cache accounting before comparing it.
-- **the writer** — the session whose `tool_calls` wrote the brief's path
-  (`name IN ('Write','Edit') AND input_json LIKE '%<slug>.md%'`).
-- **reads, both sides** — `Read` calls by path, plus the paths inside Bash
-  `cat` / `sed -n` / `head` / `tail` commands; a `Read`-only count misses
-  shell reads,
-  each classified by stage: core doc, route, brief, gate, other doc, code.
-- **overlap** — the reader's read paths ∩ the writer's, by stage. Check
-  whether the same fact was rebuilt unnecessarily or usefully reverified.
+- **the writer** — verify the last write before pickup. The sketch finds
+  `Write` and `Edit` candidates. Check shell writes and same-name files too.
+- **overlap** — intersect both agents’ read paths, including shell reads,
+  by stage (core doc, route, brief, gate, other doc, code). Check which
+  facts actually overlapped.
 - **claimed falsifications** — assistant text containing `falsif%` locates
   claims to inspect. Verify each against the cited source at the writer's
   anchor and the pickup revision. An empty `git log <anchor>..<pickup> --
   <cited paths>` establishes no committed change in those paths, not that
   the reader's accusation is true; runtime or external facts may also drift.
 
-A pair-discovery sketch (one round, sliced with `jq`); confirm the exact
-artifact and writer before promoting a candidate pair into the ledger:
+Run this as a separate Obelisk query. Replace the identifiers, date and
+paths. Confirm the artifact and writer before counting a pair.
 
 ```js
+const self = '<indexed session id per Obelisk>';
+const since = '<start date>';
+const out = {};
 const briefDir = '.handoffs/<project>/';          // the writer's output, as a path fragment
 const pointer  = '/<onboarding-skill>';           // what the reader's first message carries
 const stage = f => /README\.md$|agent\.md$/.test(f) ? 'core' : /routes\//.test(f) ? 'route'
@@ -249,13 +256,12 @@ out.pairs = readers.map(r => {
   return { slug, reader: r.sid, uuid: r.uuid, writer: writer?.sid, overlap,
            followup_observed: !!next, falsification_candidates: mentions };
 });
+return out;
 ```
 
-The writer is looked up among the reader's machine's sessions, so a brief
-written on one machine and picked up on another comes back with no
-`writer`. Before counting a pair as writerless, run the writer query for its
-slug with `obq --on <machine>` on each other machine, then intersect the read
-sets after stripping each machine's home prefix from the paths.
+The sketch searches only the reader’s machine. If the writer is missing,
+look up the same slug and cutoff with `obq --on <machine>` on each other
+machine. Strip home prefixes before intersecting read paths.
 
 Report confirmed pairs with reader tokens, overlap by stage, verified
 falsifications (changed source / wrong at anchor), and unresolved claims.
