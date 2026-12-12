@@ -22,8 +22,9 @@ shadows `/opt/homebrew/bin/pi`.
 
 ## Fleet configuration
 
-Edit `pi/.config/pi/fleet.json` in dotfiles, then commit, push and run
-`twin repos pull dotfiles && twin dotfiles apply` on each other Mac.
+Edit `pi/.config/pi/fleet.json` in dotfiles, then commit and push. On each
+other Mac run `twin repos pull dotfiles`, then `twin dotfiles apply` as a
+separate command: a successful pull can exit nonzero for activation behind.
 `make restow` runs `pi-setup` when Pi is installed. After a first Homebrew
 install, run `pi-setup` directly, check `pi list`, then `/reload` open sessions.
 The first setup needs network access for missing packages.
@@ -42,7 +43,9 @@ copied into `fleet.json`. Recents, changelog state and unlisted keys stay local.
   favorites with `/pick` and `/fav` (`~/.pi/agent/model-picker-state.json`).
 - **ChatGPT (`openai-codex`, fleet default):** sign in separately on each
   machine with `pi auth login openai-codex` (add `--no-browser` over SSH).
-  Check `pi auth check --provider openai-codex`. Never copy OAuth tokens.
+  Check `pi auth check --provider openai-codex`, then restart Pi and verify
+  the active model before prompting. Without sign-in Pi can silently select
+  another provider. Never copy OAuth tokens.
 - **Radius (`radius.earendil.com`):** Earendil's own gateway can be added
   anytime with `pi auth login radius` if evaluated later.
 - **Exa (web search/fetch):** authenticates from `EXA_API_KEY` exported by
