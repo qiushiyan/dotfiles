@@ -162,13 +162,12 @@ and runs `launchd-mini2/`'s agents. What is its own:
   iTELL's repositories live on the laptop only (`docs/repos.md`).
 - **Rex** serves over Tailscale as `qiushi-mini-2-rex`
   (`docs/rex.md` § Several machines).
-- **Agent experiments run here.** headroom's headless tokens
-  (`~/.claude-accounts/headless.json`), agent-experiments' `local-fixtures/` and
-  `runs/`, and the cut transcripts some fixtures build from
-  (`~/.local/share/agent-experiments-forks`) live only here and on the mini; `twin`
-  carries none of them. The token file
-  keys the primary as `.primary` and every other account by its dir, so a
-  copy to a machine with another primary needs those keys renamed, or
+- **Run new agent experiments here.** Twin carries `fixtures/` between clones.
+  Look for `runs/`, `local-fixtures/` and transcript excerpts
+  (`~/.local/share/agent-experiments-forks`) on the machine that produced them.
+  Headroom's headless tokens (`~/.claude-accounts/headless.json`) also stay
+  local. The token file keys the primary as `.primary` and every other account
+  by its dir, so a copy to a machine with another primary needs those keys renamed, or
   `headless place` picks an account whose `headless token` then refuses.
 
 What is still open is in `docs/mini2-pending.md`.

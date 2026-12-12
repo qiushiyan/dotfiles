@@ -57,7 +57,7 @@ along a skill or doc here.
 - **slackkit:** the Slack engine and the apps built on it. The `slack` skill
   is linked from it.
 - **agent-experiments:** tests changes to code, tools and workflows by replaying
-  tasks with agents (`docs/agent-skills.md` § Testing a skill by running it).
+  tasks with agents (`docs/agent-skills.md` § Agent experiments).
 - **tabtype:** the macOS app behind `;;` snippet completion. The snippet text
   is in this repository's `tabtype/` package and the app is in that repo. A
   release reaches every user of the app (`docs/session-pipeline.md`).

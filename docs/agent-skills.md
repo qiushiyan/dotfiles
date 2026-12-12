@@ -359,16 +359,15 @@ before it graduates, and record the verdicts as one entry in
 `prompt-engineering/EVIDENCE.md`; the agent-prose entry (2026-11-05) is the
 worked example.
 
-## Testing a skill by running it
+## Agent experiments
 
 Use `~/dev/agent-experiments` to test how a change affects an agent's work,
 including what a fresh implementer does with advice or an unfamiliar API.
-Start with `~/dev/agent-experiments/docs/experiments.md` for study design
-and model choice, its README for fixtures and safety boundaries.
-`improve-tool/EVALS.md` routes runtime findings there. Replay the original
-request and test the outcome, including a follow-up if the decision depends
-on what the next change costs. Use real sessions for a driver that runs
-overnight (`drive-session/DOGFOOD.md`).
+Start with `~/dev/agent-experiments/docs/experiments.md` for saved work,
+study design and model choice. Its README covers fixtures and isolation.
+For a runtime regression, follow `improve-tool/EVALS.md` to replay the
+original request. Include a follow-up when the next change matters.
+Use real sessions for a driver that runs overnight (`drive-session/DOGFOOD.md`).
 
 Use saved evidence or a pilot to test uncertain measures. Propose what would
 justify the change. Agree on scope, workers and judges before spending.

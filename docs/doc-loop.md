@@ -126,8 +126,8 @@ a workflow. To borrow the mindset during design or review, ask for that
 in the current task. Either way, judge what the next person or agent
 could do with the result. Once there is a hypothesis,
 [`RECIPES.md`](../claude/.claude/skills/improve-tool/RECIPES.md) offers
-ways to test it. For a reproducible tool defect see
-[Testing a skill by running it](agent-skills.md#testing-a-skill-by-running-it).
+ways to test it. For saved evidence or a comparison on representative tasks,
+see [Agent experiments](agent-skills.md#agent-experiments).
 Shared lessons belong in
 `lessons/.config/lessons/agent-tooling/usage-lessons.md`.
 

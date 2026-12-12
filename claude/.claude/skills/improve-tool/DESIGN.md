@@ -45,7 +45,7 @@ count them. The person or agent examining the exchange decides who spoke
 and which turns belong together. A request for another pass is a lead.
 The difference between the two versions tells us what the pass bought.
 
-Agent experiments owns isolation, comparable runs, saved answers and grades.
+`agent-experiments` owns isolation, comparable runs, saved answers and grades.
 A study can add a probe for the outcome its users care about. A simple
 reproduction can settle a defect directly. The user chooses scope and
 models before spending. The session pipeline owns who decides and how a
