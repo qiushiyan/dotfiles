@@ -8,21 +8,21 @@ untouched. Three rules shape it:
 
 - **Keep the team's instructions current.** Claude cuts named passages at
   launch and reports any that stopped matching. Codex reads the team's files
-  directly. Both take my note and personal skills from the same overlay.
+  directly, as does `agy`. They share the note and personal skills in
+  `scripts/.local/share/dotfiles/planlab-overlay.toml`.
 - **Silence reminders through the team's switches.** Other work in the
   same hooks must keep running.
 - **Rules about production and workspaces stay out of the repository,** in
-  untracked files that twin carries to every machine.
+  one untracked file that twin carries to every machine.
 
 ## What is customised, and where
 
 | What | What it does | Where it lives |
 |---|---|---|
 | Claude Code | `x` and `x-<name>` give the session and its subagents the filtered guide and my note, limit automatic skill discovery to the keep list and link my personal skills | `_claude_overlay` in `zsh/.config/zsh/claude.zsh` runs `claude-planlab-overlay`, a link to `scripts/.local/bin/planlab-overlay` |
-| Codex | A startup hook supplies my note, private rules and the descriptions and paths of my personal skills. Team skills keep their own invocation policies | `twin/.config/twin/codex/shared.toml` runs `planlab-overlay --codex`. Both clients read `scripts/.local/share/dotfiles/planlab-overlay.toml` |
-| Planlab rules (`agy`) | A launch through `agy` or `neon` inside a Planlab checkout stages my Planlab-only `AGENTS.md` plus `~/dev/planlab/CLAUDE.local.md` into `~/.cache/agy-planlab` and attaches it via `--add-dir` without putting Planlab rules in global `~/.gemini/` | `scripts/.local/share/dotfiles/planlab-rules/` projected to `scripts/.local/share/dotfiles/planlab-agy/AGENTS.md` by `skill-sync`; combined with `~/dev/planlab/CLAUDE.local.md` and attached by `agy()` in `zsh/.config/zsh/agy.zsh` |
+| Codex and `agy` | `planlab-overlay --context` supplies my note, private rules and personal skill descriptions and paths. Team skills keep their own invocation policies | Codex runs a startup hook in `twin/.config/twin/codex/shared.toml`. The `agy` and `neon` launchers in `zsh/.config/zsh/agy.zsh` attach the same text via `--add-dir` |
 | Team reminders | The Bench, transcript and schedule-sample reminders stay silent in Claude and in Codex launches that inherit the shell switches | `PLANLAB_BENCH_REMINDERS=off` and `PLANLAB_CORPUS_REMINDERS=off`: the `env` of `claude/.claude/settings.json` for Claude, `zsh/.config/zsh/codex.zsh` for Codex |
-| Private rules | Production reads, workspace identity, writes and Backstage approvals | Twin carries identical `CLAUDE.local.md` files under `~/dev/planlab/` and `~/dev/.worktrees/main/` for Claude. Codex and `agy` read the first |
+| Private rules | Production reads, workspace identity, writes and Backstage approvals, including autonomous drives | `~/dev/planlab/CLAUDE.local.md` owns these for every client. Claude loads a checkout's parent, so `~/dev/.worktrees/main/CLAUDE.local.md` links to that file |
 | Stage snippets | The TabType prompts my sessions are driven with, by key, which `drive` sends too | `.tabtype.toml`, committed in the repository: every planlab key lives there, personal or not, and a change ships by PR (`docs/session-pipeline.md` § Project snippets) |
 | Verifying a branch | A session proves a branch where it runs, on the rig each claim needs: the lane, a browser, a container, the rig AWS account's kits, production reads or my sandbox workspace. It routes past the team's QA skills, which need an open PR, post to it, or run on production | the team skill `pl-verify` (`.agents/skills/pl-verify/` in the repository), kept visible by the overlay and reached through the `review-verify` and `verify` keys or on its own; my sandbox and its write rule stay in `CLAUDE.local.md` |
 | Closing out a merge | The session that merges a PR closes it out without being asked: ships each surface, takes its owed reads, records and announces user-facing changes, settles its briefs and cleans up, holding only replies to people, `@channel` or uncertain posts, and a migration over customer data. A hook reminds a session that merged without starting it, once per PR; the `closeout` key covers a PR merged elsewhere | my skill `pl-closeout` (`scripts/.local/share/dotfiles/planlab-skills/pl-closeout/`, whose check script holds the domain map); Loopy's production half stays the team skill `pl-loopy-handoff-distill`, which Steward also runs; `claude/.claude/hooks/closeout-owed.py`; the `merge-when-ready` and `closeout` keys |
@@ -41,8 +41,12 @@ untouched. Three rules shape it:
   The closeout hook and the `closeout` key give those sessions the skill's
   path. Resuming through `x -c` or `x --resume <id>` from a checkout keeps
   the overlay.
-- **Codex** adds context only in the main Planlab checkout and its linked
-  worktrees under `~/dev/.worktrees/main/`. An `AGENTS.override.md` with the
+- **Codex and agy** get personal context only in the main Planlab checkout
+  and its linked worktrees under `~/dev/.worktrees/main/`. If the startup
+  hook is skipped or a launch bypasses the agy wrapper, including headless
+  envoy calls, both rely on the agent following the fallback instruction in
+  `agents/.agents/rules/planlab-context.md`.
+- **Codex** keeps native discovery. An `AGENTS.override.md` with the
   personal note would exceed the team's 32 KiB budget on deep paths and
   truncate scoped instructions. Disabling skills would also remove manual
   invocation. Personal skills are readable by path, outside the picker.
@@ -51,19 +55,22 @@ untouched. Three rules shape it:
 
 ## Changing it
 
-- **Activate Codex** with `twin dotfiles apply` on each machine. In Codex
-  open [`/hooks`](https://learn.chatgpt.com/docs/hooks#review-and-trust-hooks),
-  review the `planlab-overlay --codex` startup command and trust it. Start a
-  fresh session. If the hook is skipped, `codex/.codex/AGENTS.md` directs
-  the session to load the same context before working in Planlab.
-- **Preview in a checkout.** `planlab-overlay --codex` prints the additions,
+- **Activate Codex** with `twin dotfiles apply` on each machine. For each
+  account, launch `cx-<name>`, open [`/hooks`](https://learn.chatgpt.com/docs/hooks#review-and-trust-hooks)
+  and review **Checking for Planlab instructions** under **SessionStart**.
+  Trust the `planlab-overlay --context` command and start a fresh session.
+  Directory trust is separate. Even with a shared config, Codex keys hook
+  trust by the account's config path. Repeat after changing the hook command.
+- **Preview in a checkout.** `planlab-overlay --context` prints the additions,
   including private rules. `claude-planlab-overlay --show` prints the cuts
   as a diff, the note, hook switches and visible skills.
 - **Change the shared note or personal skills** in `planlab-overlay.toml`.
   For the generated part edit `scripts/.local/share/dotfiles/planlab-rules/`
   and run `skill-sync`. Cuts and keep globs apply only to Claude. A launch
   warning of `no match, left in` means a cut needs updating.
-- **Change production or workspace rules** in both `CLAUDE.local.md` copies,
-  then run `twin files sync`.
+- **Change production or workspace rules** in `~/dev/planlab/CLAUDE.local.md`
+  and run `twin files sync home`. On a new machine check that
+  `test ~/dev/.worktrees/main/CLAUDE.local.md -ef ~/dev/planlab/CLAUDE.local.md`
+  succeeds. A separate copy with the same contents can still drift.
 - **Quiet a new reminder** by adding an opt-out to the team hook and
   setting its variable in the Claude and Codex locations above.

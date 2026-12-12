@@ -120,33 +120,23 @@ The rule alone routes library questions to the skill, so a global
 request: in a December 2026 spike, sessions with the skill hidden read it
 through the rule on every library question, as sessions with it listed did.
 
-Canonical plain-Markdown global rules live in `agents/.agents/rules/`
-(`context7.md`, `docs.md`, `scoping.md`, `snippets.md`, `stops.md`,
-`worktrees.md`);
-Planlab-only personal rules live separately in
-`scripts/.local/share/dotfiles/planlab-rules/` (`stops.md`). `skill-sync`
-projects both from `scripts/.local/share/dotfiles/rules.yaml`:
+Global rules live in `agents/.agents/rules/`. `skill-sync` projects them
+according to `scripts/.local/share/dotfiles/rules.yaml`:
 
-- **Claude Code:** relative symlinks in `claude/.claude/rules/` (live
-  immediately; `claude/.claude/CLAUDE.md` stays empty). Claude does not load
-  `~/.agents/rules/` natively. `planlab-rules/stops.md` projects into the
-  marked block of `scripts/.local/share/dotfiles/planlab-overlay.toml`.
-- **Antigravity CLI (`agy`):** global rules render into
-  `agy/.gemini/config/AGENTS.md`; `planlab-rules/stops.md` renders into
-  `scripts/.local/share/dotfiles/planlab-agy/AGENTS.md`, which `agy()` in
-  `zsh/.config/zsh/agy.zsh` attaches via `--add-dir` only in Planlab checkouts.
-- **Pi:** the same interactive rules as Claude and agy render into
-  `pi/.config/pi/global-rules.md`. `pi-setup` links that file as
-  `~/.pi/agent/AGENTS.md` (`docs/pi.md`).
-- **Codex:** rendered into the marked `<!-- BEGIN/END skill-sync generated rules -->`
-  block at the top of `codex/.codex/AGENTS.md` (`context7`, `docs`, `scoping`),
-  preserving the fallback for the Planlab startup hook (see `docs/planlab.md`).
-  Global interactive rules
-  (`snippets.md`, `stops.md`, `worktrees.md`) are omitted because Codex runs
-  mainly as headless envoy voices.
+- **Claude Code** reads relative symlinks in `claude/.claude/rules/`.
+  `claude/.claude/CLAUDE.md` stays empty.
+- **Pi** gets the same rules via `pi/.config/pi/global-rules.md` and
+  `pi-setup` (`docs/pi.md`).
+- **Antigravity CLI** gets the interactive rules plus a pointer to the
+  Planlab overlay in `agy/.gemini/config/AGENTS.md`.
+- **Codex** gets that pointer and the shared documentation and scoping
+  rules in `codex/.codex/AGENTS.md`. Headless envoy voices do not need
+  the interactive rules.
 
-Edit the canonical file in `agents/.agents/rules/`, then run `skill-sync` and
-`skill-sync --check`.
+Planlab-only rules live in `scripts/.local/share/dotfiles/planlab-rules/`.
+Their generated block in `scripts/.local/share/dotfiles/planlab-overlay.toml`
+reaches Claude, Codex and agy through the overlay (`docs/planlab.md`).
+Edit the source rule and run `skill-sync` then `skill-sync --check`.
 
 `grill-with-docs` composes `grilling` with `domain-modeling`; the upstream
 `grill-me` alias adds nothing beyond `grilling`, so it is not installed. When
