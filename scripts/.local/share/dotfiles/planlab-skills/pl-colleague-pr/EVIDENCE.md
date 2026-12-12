@@ -3,7 +3,7 @@
 A colleague's PR taken from review to released: this skill, its overlay entry
 (`planlab-overlay.toml` `personal`), and the clauses that name it in
 `docs/session-pipeline.md` § Who decides. Why it is shaped so: `DESIGN.md`.
-Replay cases: `~/dev/skill-evals/cases/pl-colleague-pr/`.
+Replay cases: `~/dev/agent-experiments/cases/pl-colleague-pr/`.
 
 ## Decisions that stand
 

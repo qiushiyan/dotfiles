@@ -99,7 +99,7 @@ check on #12139; the hook against real `gh` on #12139 with a throwaway state
 directory (recorded, reminded once, then silent); a headless `claude -p` with
 the overlay's arguments listed `pl-closeout` with its description.
 
-**Eval** (`skill-evals` `cases/pl-closeout`, written before the edits, red =
+**Eval** (`agent-experiments` `cases/pl-closeout`, written before the edits, red =
 planlab `662102595d8`, dotfiles `946e985d`; runs `pl-closeout-1124` and
 `pl-closeout-1124-rewrite` on mini2, 3 runs an arm, 3 judge passes). The
 control passed every check after the requests said nothing is reachable

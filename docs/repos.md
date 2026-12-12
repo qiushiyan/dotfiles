@@ -56,8 +56,8 @@ along a skill or doc here.
   seen it. The `read-email` skill is linked from it.
 - **slackkit:** the Slack engine and the apps built on it. The `slack` skill
   is linked from it.
-- **skill-evals:** compares agents, advice and skill revisions on frozen
-  tasks (`docs/agent-skills.md` § Testing a skill by running it).
+- **agent-experiments:** tests changes to code, tools and workflows by replaying
+  tasks with agents (`docs/agent-skills.md` § Testing a skill by running it).
 - **tabtype:** the macOS app behind `;;` snippet completion. The snippet text
   is in this repository's `tabtype/` package and the app is in that repo. A
   release reaches every user of the app (`docs/session-pipeline.md`).

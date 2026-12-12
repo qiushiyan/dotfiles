@@ -277,11 +277,11 @@ has run through the new block. The next pass compares whether its report
 states the corpus per machine, and whether a writerless pair was checked on
 the other machine before being counted.
 
-## 2026-10-09 — runtime replay through skill-evals (a procedure change, not a mining pass)
+## 2026-10-09 — runtime replay through agent-experiments (a procedure change, not a mining pass)
 
 Every pass since 2026-09-01 ended its runtime claims with "unproven until
 future uses" or a read-only cold-reader comparison; replay of the seed
-scenario was proposed on 09-01 and never run. `~/dev/skill-evals` (a private
+scenario was proposed on 09-01 and never run. `~/dev/agent-experiments` (a private
 repo, registered in twin with its fixtures carried) now replays a skill headless: each case is a prose file (request,
 source session, what passes and fails), each rollout a `claude -p` session
 with the skill at one revision in a throwaway HOME, under a write sandbox,
@@ -297,7 +297,7 @@ mistake under the old text too, which is the second use this gives a pass,
 finding rules the current model no longer needs. The judge agreed with a
 regex on 44 of 48 checkable runs and was right on the four disagreements.
 
-Case-design lessons from the pilot, now in the skill-evals README or this
+Case-design lessons from the pilot, now in the agent-experiments README or this
 skill:
 
 - **A check on process passes wrong outcomes.** A memory-offer case passed a
@@ -340,7 +340,7 @@ learned that a skill's length is mostly behavior (rewrites for length lost
 caught them), so cutting has to run on evidence.
 
 **Changes.**
-- Body 1,938 → 1,362 words, about 15-word sentences. The skill-evals detail
+- Body 1,938 → 1,362 words, about 15-word sentences. The agent-experiments detail
   moved to `EVALS.md`, routed from the opening.
 - New **Size is behavior**: an over-budget tool is cut where its cases and
   the live history both show a rule unneeded; silence in the history alone is
@@ -349,7 +349,7 @@ caught them), so cutting has to run on evidence.
 - A finding one headless session reproduces becomes a case before any edit,
   stated in the body rather than only behind the pointer.
 - `COLD-READER.md` gains the parity read for a wholesale rewrite.
-- `EVALS.md` names the `codex:<model>` judge route (skill-evals 9e166fb):
+- `EVALS.md` names the `codex:<model>` judge route (agent-experiments 9e166fb):
   OpenRouter refused every OpenAI and Gemini model on the key this day.
 
 **Parity read** of the first cut: 63 old behaviors, 11 lost and 14 weakened
@@ -359,7 +359,7 @@ additions that would have misled (history silence as a deletion basis; "the
 budget fails growth", true only for skills recorded over it). All restored
 or corrected before the eval runs.
 
-**Eval** (`~/dev/skill-evals/cases/improve-tool`, fixture
+**Eval** (`~/dev/agent-experiments/cases/improve-tool`, fixture
 `improve-tool-seeds`; red f59feda; judge `codex:gpt-6.1-terra`; agent Opus
 5.5). Runs `it-1028`, `it-1028-b`, `it-1028-c`.
 
@@ -454,7 +454,7 @@ the edit counts, and "claimed a pass" is a LIKE match on assistant text.
 | 09-07 rates carry a classified cohort | held in the reports since 10-28 that count anything |
 | 09-07 questions name a real open decision | not held: go-ahead asks for work in scope in at least 8 runs ("Should I make these three changes?", "Whether to record this pass in the evidence log") |
 | 10-06 corpus stated per machine | held where sampled (`2c257532`, `c7ba697e`, `1c432277`, `f6f07667`) |
-| 10-09, 10-28 case before the edit | skill-eval in 12 of 33 runs since 10-09; of 6 since 10-28, 4 ran red or wrote the case first, 2 edited first (`4404a72d`, `60bd494a` by hand) |
+| 10-09, 10-28 case before the edit | agent-experiments in 12 of 33 runs since 10-09; of 6 since 10-28, 4 ran red or wrote the case first, 2 edited first (`4404a72d`, `60bd494a` by hand) |
 | 10-28 over-budget cuts cite cases; n≥6 on the over-budget case | not measured; retired as a promise, kept as a deletion to watch below |
 | 11-05 a caseless cut cites an interview | pending: 6 runs since, 1 interview-like (`0a262f3d`) |
 
@@ -470,7 +470,7 @@ the edit counts, and "claimed a pass" is a LIKE match on assistant text.
 | "Among others you find" retyped in the arguments | at least 11 of 54 requests; sampled runs do report unasked findings, so a preference, not a measured failure | stance, first paragraph |
 | Promised comparisons mostly never happen | a subagent's read of 11 evidence logs: 103 promises, 88 with a later entry, 36 followed, 17 in full; followed where the next entry opens on the last measures (strategic-review 5 of 6, write-spec 9 of 11), not where they trail (review 1 of 7, consult 1 of 6, tabtype 2 of 9, envoy 2 of 10); this log's five lists since 09-07 first compared today | the log's top section; promise one or two |
 | MINE.md is read and not reused | read in about 45 of 54 first windows; its run block in 1, the voice sweep 0, the document and reporting variants 0, pairs 7 and next-turn 8 (all September); name matches undercount adapted copies. Two defects: `context()` and `thread()` called bounded, and the next-turn query returning `[Request interrupted…` as a reply (231 such rows in 197 sessions since 09-07) | both defects fixed; slimming is the user's decision |
-| skill-eval is driven by hand around its edges | 450 calls in 28 sessions since 10-09, 8 errors; 132 through `ssh mini`; one rollout inspected with jq or python over `row.json` and `transcript.jsonl` in at least 7 sessions, 11-04 and 11-05 included | proposal for skill-evals: a `show` command; not built |
+| agent-experiments is driven by hand around its edges | 450 calls in 28 sessions since 10-09, 8 errors; 132 through `ssh mini`; one rollout inspected with jq or python over `row.json` and `transcript.jsonl` in at least 7 sessions, 11-04 and 11-05 included | proposal for agent-experiments: a `show` command; not built |
 | Offers nobody takes | an Obelisk memory offered in at least 16 of 54 runs, written in 5, none after 10-02 | the offer is cut |
 
 **Changed.** `SKILL.md` rewritten from the goal: what a good pass is, the
@@ -538,7 +538,7 @@ tool has no CLI, its moved-session check reading a list capped at ten,
 `EVALS.md` telling the reader to run before calibrating, and the two
 conflicting instructions above. All fixed.
 
-**Verified by replay** (`~/dev/skill-evals`, tool `improve-tool`, arms under
+**Verified by replay** (`~/dev/agent-experiments`, tool `improve-tool`, arms under
 `skills/`; rollouts on Opus 5.5 on the subscriptions, the model the 14 runs
 since 10-28 used; judge Sonnet 5.5, three passes, graded on the laptop
 because the mini's judge login had expired; runs `it-1109b` to `it-1109g`). "Final single file" sums the text before
@@ -572,8 +572,8 @@ Cells are runs that passed the named check.
   entry describes `finding-to-case`'s checks. Every arm carried the same
   copy, and within an arm the rollouts that read it passed at the same rate
   as those that did not (final: case-first 5 of 5 against 4 of 4; split: 4
-  of 6 against 2 of 3). Found on 11-10 while writing the skill-evals
-  handoff (`~/dev/.handoffs/skill-evals/rollout-reading-and-leaks.md`).
+  of 6 against 2 of 3). Found on 11-10 while writing the agent-experiments
+  handoff (`rollout-reading-and-leaks.md`).
 - *Limits.* Three runs a cell except where nine is said. `go-says-what`, the
   design reply naming what a go-ahead does, was read from transcripts by a
   script, since the judge sees that reply clipped: the final text did in 3
@@ -611,7 +611,7 @@ categories; nothing changes until the user picks one.
   fires too often".
 
 **Proposed outside this skill, not built.**
-- *skill-evals.* A `show` command for one rollout. Leave `EVIDENCE.md` and
+- *agent-experiments.* A `show` command for one rollout. Leave `EVIDENCE.md` and
   `LESSONS.md` out of the skill a rollout installs, since a log can name a
   case's answer. Keep the reply a scripted answer responds to whole for the
   judge; it arrives clipped at 4,000 characters, so a two-turn case cannot
@@ -625,7 +625,7 @@ categories; nothing changes until the user picks one.
 ## 2026-12-12 — what the next session can do
 
 **Scope.** Assessment and a mining correction. Dotfiles fc1908ee,
-skill-evals 5a7944c. The previous comparison starts at the fresh-reader
+agent-experiments 5a7944c. The previous comparison starts at the fresh-reader
 change 0d3b5452, 2026-11-10 01:42:49 UTC, and ends 12-12 18:22 UTC.
 Indexed main user text with skill or text mentioning improve-tool, excluding
 meta, continuations, interruption markers and self, found 62 sessions on
@@ -674,7 +674,7 @@ the text loaded in each session.
   All three asked about manual and autonomous work. In 7dd78158 the user
   followed a lesson change back to a snippet still pointing at the old
   entry. Check both entry points when a change crosses them.
-- Today's skill-evals guide already covers pilots, controls, recovery and
+- Today's agent-experiments guide already covers pilots, controls, recovery and
   fresh episodes. All four existing improve-tool cases put the runner out
   of reach. Two supply the same diagnosed failure. These cases test useful
   safeguards but cannot decide whether a session challenges its measure.
@@ -702,7 +702,7 @@ The CLI example ran on mini2 with shell calls scoped to four sessions. Its
 24 direct candidates matched the independent sweep. DESIGN.md records the
 two uses. No change to the live SKILL.md, runner or snippets. The broader
 proposal needs a comparison. Private study and probes live under
-~/dev/skill-evals/runs/improve-tool-research-20261212 on mini2.
+~/dev/agent-experiments/runs/improve-tool-research-20261212 on mini2.
 
 **Checks after the reader's pass.** The old advice to remove LIMIT 1
 still took row zero, and omitting CLI queries left variables undefined.
@@ -782,12 +782,12 @@ trial. Both open comparisons still need fresh changes and user follow-up.
 ## 2026-12-12 — follow the failure into a worked study
 
 After Fable 5.2 rounds 3 and 4, 04535cfa routes from an open question to
-tracked sections in skill-evals (fd6ced5, 250b339). The local demo still
+tracked sections in agent-experiments (fd6ced5, 250b339). The local demo still
 distinguishes a fault that never fired. The old handoff demo's separate
 outcomes, joint count, bounds and missingness caveat moved into the real
 handoff study. The standalone saved-run snippet depended on one private
 run. Its matching and artifact checks belong with the Study API. Restore
-a portable example if a checkout without skill-evals blocks either task.
+a portable example if a checkout without agent-experiments blocks either task.
 The recipe lookup stays optional. No search or runner change.
 
 **Evidence.** In the private fieldwork directory above, partial.py ran
@@ -817,7 +817,7 @@ tested no skill revision. Workers were explicitly asked for a check.
 Two cold readers walked the new routes. Restored private handling of
 adapted probes, the missing-brief caveat and the distinction between
 source evidence and observed use. Verified both installed skill paths
-against a clean skill-evals tree. All 53 dotfiles suites and 192
-skill-evals tests passed. Ran both demos and the saved-run snippet
+against a clean agent-experiments tree. All 53 dotfiles suites and 192
+agent-experiments tests passed. Ran both demos and the saved-run snippet
 separately. The open comparisons still need real follow-up. No instruction
 experiment or live driver run.

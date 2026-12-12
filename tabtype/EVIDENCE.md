@@ -815,7 +815,7 @@ unchanged: the spec owns the test strategy, and the sentence was not run on
 a spec'd build. Planlab's own `consult-then-build` (its `.tabtype.toml`)
 does not carry it; that file ships by PR and is the user's to change.
 
-**Verified** (skill-evals `build-pins`, case written first; the
+**Verified** (agent-experiments `build-pins`, case written first; the
 `implement-now` text on the `jobq-plan` fixture, three builds with the
 sentences and three without, then each of five planned behaviours broken in
 every build by a reader who did not know which was which):
@@ -847,7 +847,7 @@ transcript.
 **Corpus.** User turns 10-05 → 12-04 on all three machines
 (`role='user'`, text, not meta, not sidechain, Claude only, continuation
 and interrupt rows out, projects matching scratchpad, envoy jobs,
-skill-evals and the eval fixtures out, turns over 3,000 characters out
+agent-experiments and the eval fixtures out, turns over 3,000 characters out
 unless they carry a snippet, text cut at the first snippet opening). By
 hand: 5,815 turns in 1,072 sessions (mini2 2,666 / 421, mini 1,971 / 424,
 mac 1,178 / 227; a moved session counts on each holder). Driver-sent: the
@@ -947,7 +947,7 @@ commit; the two keys are live at once).
 - *Elsewhere.* The usage-first bullet in the steering lesson and a line in
   `PLANLAB.md`; `grilling` and `domain-modeling` to `user-invocable-only`.
 
-**Verified by replay** (`~/dev/skill-evals`, runs `*-1204*`; rollouts on
+**Verified by replay** (`~/dev/agent-experiments`, runs `*-1204*`; rollouts on
 Opus 5.5, judge Sonnet 5.5, three passes; each case or check written before
 its edit).
 
@@ -1082,7 +1082,7 @@ Session `mini2:antigravity-cli:8fa149a3`.
 
 **Corpus & experiments.**
 - Obelisk `mini2` Planlab branched sessions (`>= 100` msgs, 2026-11-11 → 12-11, excluding this session): 100 of 192 (52.1%) compacted at least once (`perf/*` 3/5 = 60.0%, `tool-design/*` 10/18 = 55.6%, `ux/design/*` 6/11 = 54.5%, `search/*` 20/38 = 52.6%), with real yardstick/regression pain (e.g. `7ae4ec8d` frame-bench missing generated components, `453d2657` 50-turn bench validity findings, PR `#13776`/`#13802` sibling regressions, and `pl-skill-lab` prescribing failing-only reruns — fixed separately in Planlab PR `#13888`).
-- `~/dev/skill-evals` Waves 1–3 (75 sandboxed rollouts across Claude Opus 5.5 and Gemini 4 Neon, scored blindly via `sandbox-exec` + `process.cpuUsage()` ABBA + 3-pass Sonnet judge + cross-family blind `rank` with Sonnet 5.5 and Gemini 4 Neon at 78% inter-family agreement; design reviewed by Fable consult `73634343`).
+- `~/dev/agent-experiments` Waves 1–3 (75 sandboxed rollouts across Claude Opus 5.5 and Gemini 4 Neon, scored blindly via `sandbox-exec` + `process.cpuUsage()` ABBA + 3-pass Sonnet judge + cross-family blind `rank` with Sonnet 5.5 and Gemini 4 Neon at 78% inter-family agreement; design reviewed by Fable consult `73634343`).
 
 **Found.**
 - **White-box saturation (Waves 1–2, 15/15 `none` rollouts):** On 6 code-readable tasks (noisy perf, search ranking, yardstick eval, 18k-activity CPM engine, mid-climb pickup), both Opus 5.5 and Neon reached 96.4%–100% blind outcomes in 1–2 commits with zero skill; hill-climb ceremony only adds ~2× cost/latency there.

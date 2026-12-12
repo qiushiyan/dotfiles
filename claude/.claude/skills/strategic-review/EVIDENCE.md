@@ -325,7 +325,7 @@ Kept:
 
 ## 2026-10-09 — first real uses, and a tests lens that weighs both ways
 
-Session `mini:88b18cbd` (an `/improve-tool` pass, dogfooding `~/dev/skill-evals`).
+Session `mini:88b18cbd` (an `/improve-tool` pass, dogfooding `~/dev/agent-experiments`).
 
 **Corpus.**
 - Obelisk, both machines: user messages starting
@@ -384,7 +384,7 @@ Session `mini:88b18cbd` (an `/improve-tool` pass, dogfooding `~/dev/skill-evals`
 - `finding-classes.md` gains `low-value-test`.
 - `test-audit` became a local adaptation built on the same lesson (734508c).
 
-**Eval** (`~/dev/skill-evals`, case `strategic-review/weighs-added-tests`).
+**Eval** (`~/dev/agent-experiments`, case `strategic-review/weighs-added-tests`).
 - **Setup.** PR 8680 frozen at `faaceea7d8`, the head the first real review
   saw, offline, on Opus via the subscription. The judge was `gpt-6-sol`.
   The fixture's lessons already held `low-value-test`, so both revisions saw
@@ -433,7 +433,7 @@ replay, without changing the skill until the evidence was in.
 - Answer keys for #8858, #8948, #8955 and #8959, each at the head its real
   review read. They were built from the session, the envoy rounds, the bots, CI
   and later fixes, and each was checked at that head. They live in the cases
-  under `~/dev/skill-evals/cases/strategic-review/pr-*.md`.
+  under `~/dev/agent-experiments/cases/strategic-review/pr-*.md`.
 
 **Findings from the live uses.**
 - **No second model.** No review consulted one: all 56 area subagents ran on
@@ -462,7 +462,7 @@ replay, without changing the skill until the evidence was in.
   - The holistic fold-in instruction was typed in 0 of 14 sessions (5 of 9
     before).
 
-**Replay** (`~/dev/skill-evals`, run `sr-consult-w1` on the mini).
+**Replay** (`~/dev/agent-experiments`, run `sr-consult-w1` on the mini).
 - **Rig.** 60 rollouts on the subscriptions; the judge was gpt-6-sol with 3
   passes.
 - **Arms:**
@@ -542,7 +542,7 @@ unreachable).
   charters skip PRs over about 5,000 lines (#9081 at 5,103, #8959 at 16,976),
   the PRs this skill exists for.
 
-**Replay** (`~/dev/skill-evals`, run `sr-fields-1017` on the mini).
+**Replay** (`~/dev/agent-experiments`, run `sr-fields-1017` on the mini).
 - **Rig:** 24 rollouts on the subscriptions, 3 per arm per PR, judged by
   gpt-6-sol with 3 passes. The leak check found no reads of today's planlab
   or handoffs.
@@ -576,7 +576,7 @@ unreachable).
 **The 10-14 limit, explained.** "In two #8948 rows the report was not the
 final message": in `astra-1` and `fixes-1` a background task's notification
 arrived after the report, and the grader took it for a new prompt and judged
-only what followed it. skill-evals `f96f2a7` keeps the report in the answer.
+only what followed it. agent-experiments `f96f2a7` keeps the report in the answer.
 `sr-consult-w1` has not been regraded: OpenRouter was out of credit (HTTP 402)
 on 10-17.
 
@@ -688,7 +688,7 @@ each on its own half of the 99 PRs not yet classified).
 - `drive-session` answers a report with "Fold these in." and lets the known
   limits ride to the report.
 
-**Eval** (`~/dev/skill-evals`, runs `sr-earned-1023a`…`e` on the mini; new case
+**Eval** (`~/dev/agent-experiments`, runs `sr-earned-1023a`…`e` on the mini; new case
 `pr-9567-earned`; arms `current-1022` (this skill at `1d509a6`), `earned`,
 `earned-v2`, `control-1022`).
 - **Grading.** OpenRouter refused every judge call with 403 "violation of
@@ -769,7 +769,7 @@ drop below the v2 yield, or if the lists grow past the findings.
 - The Grok `drive-session-test` dogfood: this terminal has no Accessibility
   grant (AXIsProcessTrusted false), and the bot has no webhook. The message
   to send it is in this session's closing report.
-- OpenRouter's 403 blocks skill-eval judging on the mini.
+- OpenRouter's 403 blocks agent-experiments judging on the mini.
 
 ## 2026-10-28 — the fold-in gets read; a wholesale cut that did not hold
 
@@ -883,7 +883,7 @@ or hurt, just before a merge. Tested there on 11-12: no effect (that entry).
 
 **Effort on Fable 5.2: no difference once the replay runs as live reviews
 do.** The user runs strategic reviews on Fable. Replayed `pr-8948`
-(`~/dev/skill-evals`, the skill at the mini's HEAD, report only, Sonnet 5.5
+(`~/dev/agent-experiments`, the skill at the mini's HEAD, report only, Sonnet 5.5
 judge with three passes; the runner gained `--effort` and
 `--context-window` for this). Answer-key checks passed, of 10, per review:
 
@@ -923,7 +923,7 @@ against a third more cost.
 **Ask.** The user: run the fold test the 11-10 entry deferred, shaped by
 our own view of the problem.
 
-**Design.** `~/dev/skill-evals` tool `strategic-review-fold`, run
+**Design.** `~/dev/agent-experiments` tool `strategic-review-fold`, run
 `srf-ownership-1112` on the mini. Each rollout forks one of the two Fable
 reviews of `pr-8948` from run `sr-fable-high-1m-1110` (`claude-fable-5-2[1m]`,
 `high`, 833k window) right after its report, and answers "Go ahead and fold
@@ -1121,7 +1121,7 @@ with an avoid/prefer pair; then "go ahead").
   draft and itell's file), `strategic-review-brief`, `consult/VOICE.md` and
   the spec bar's Design views (`tabtype/EVIDENCE.md`, same date).
 
-**Replay** (`~/dev/skill-evals`, case `pr-11512-steering`, run
+**Replay** (`~/dev/agent-experiments`, case `pr-11512-steering`, run
 `sr-steering-1116` on the mini; Fable 5.2 at the 1M window; judge
 `codex:gpt-6.1-sol`, 3 passes, at the user's word, after the Claude judge's
 login had expired and a first grading by `codex:gpt-6.1-terra`).
@@ -1280,7 +1280,7 @@ used live on mini2 while the replays ran).
   3.0–3.2 of 4. Real-review findings pointed at: Fable 4.7 against 5.7, Astra
   4.0 against 3.9. Every fork kept its focus inside the fence; the
   historical #10969 brief was the one loss. New briefs ran 289–360 words.
-- **Parity replays** (`~/dev/skill-evals`, `sr-tailored-1119-*` with the
+- **Parity replays** (`~/dev/agent-experiments`, `sr-tailored-1119-*` with the
   first candidate, `sr-shipped-1119-*` at `10a4eeb2`, `sr-red-1119-pr-8948`;
   Fable 5.2 at 1M, high; judge Claude Sonnet 5.5, three passes).
   #9567-earned: 2 of 2 against 1 of 2, checks level or up, a third cheaper.
@@ -1389,7 +1389,7 @@ durable). Narrow strategic-review predicate: 89 sessions (`mini2` 73, `mac` 7,
   `steering.md`").
 - `SKILL.md`: removed `requires:`; step 2 reads
   `~/.agents/skills/strategic-review/BAR.md` and its applicable standards in
-  full (home-relative `~/.agents/skills/...` path so `skill-evals` resolves to
+  full (home-relative `~/.agents/skills/...` path so `agent-experiments` resolves to
   the revision under test); step 3 hands each area reviewer `BAR.md` and cites
   `~/.agents/skills/strategic-review/USE-CHECK.md`; § The report reads "its
   class tag from the bar"; § Folding the findings in reads "by the bar's
@@ -1414,7 +1414,7 @@ durable). Narrow strategic-review predicate: 89 sessions (`mini2` 73, `mac` 7,
   folded above) and by a fresh subagent running `revise-prompt`'s pass over
   all nine candidate files (its two catches on `strategic-review/` became the
   `revised 2` edits above).
-- **Parity replay** (`~/dev/skill-evals/runs/sr-bar-1126-<case>`, candidate
+- **Parity replay** (`~/dev/agent-experiments/runs/sr-bar-1126-<case>`, candidate
   directory as the revision, one rollout per case, Fable 1M at high effort,
   judge Claude Sonnet 5.5 with 3 passes). The replayed text predated the two
   `revised 2` edits (the read-in-full line under `BAR.md` § Standards and
@@ -1443,7 +1443,7 @@ thermo-nuclear standard (1,894 words, the largest a review reads) removed
 from § Standards, the code-quality lens left as written, since it already
 names that standard's bars in one sentence.
 
-**Run.** `~/dev/skill-evals/runs/sr-lean-1126-<case>`, the arm's directory
+**Run.** `~/dev/agent-experiments/runs/sr-lean-1126-<case>`, the arm's directory
 as the revision, two rollouts a case, Fable 1M at high effort, judge
 claude-sonnet-5-5 with 3 passes. Baselines with the standard: the same
 day's `sr-bar-1126` runs and 11-19's `sr-shipped-1119`, one rollout each.
@@ -1688,7 +1688,7 @@ fixes. Text changes went through revise-prompt.
 5. *Classes* `unforced-step`, `security` and `ui` (`finding-classes.md`),
    the last two for a defect no shape class names.
 
-**Cases, written before any edit** (`~/dev/skill-evals`, red `8d52010b`):
+**Cases, written before any edit** (`~/dev/agent-experiments`, red `8d52010b`):
 `pr-12375-kind` (head `6914f73a757`: the first review named seven internal
 catches of a refusing guard and fixed per site; the second found an eighth,
 `session.ts` `_finalize`, standing at that head) and `pr-12532-kind` (head
@@ -1796,7 +1796,7 @@ area-review subagents and one reader ran in this session.
 ## 2026-12-03 — the kind lens on Opus: what a seeded whole review shows
 
 Session `mini2:4b356931`, at the user's ask for more replays, on Opus
-instead of Fable. Runs `sr-kind-opus-1202-*` in `~/dev/skill-evals`:
+instead of Fable. Runs `sr-kind-opus-1202-*` in `~/dev/agent-experiments`:
 `pr-12375-kind`, `claude-opus-5-5[1m]` at high effort, an 833k window,
 judge claude-sonnet-5-5 with 3 passes, all on one account by `--account`.
 Eight whole reviews, 20 to 25 minutes and $29 to $38 each at API prices;
@@ -1933,7 +1933,7 @@ tested it yet.
 
 Evaluated a conditional, `<= 400`-word `"break this fix"` consult after step 4
 (`consult-fixes-1208` vs `head`, `claude-opus-5-5` high, judge
-`agy:gemini-4-neon-high`, `n=1` across 5 cases in `~/dev/skill-evals`:
+`agy:gemini-4-neon-high`, `n=1` across 5 cases in `~/dev/agent-experiments`:
 `runs/sr-consult-1208` on `pr-12375-kind` and `pr-12532-kind`, and
 `runs/sr-consult-fixsafety-1208` on `small-local-no-consult`, `pr-8959`,
 and `pr-8955`):

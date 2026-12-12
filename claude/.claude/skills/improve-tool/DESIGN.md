@@ -29,7 +29,7 @@ A recipe answers a question the investigator has already encountered.
 Reading examples before forming a hypothesis can turn their assumptions
 into the boundaries of the search. The index lets an agent borrow a
 method without loading other examples. A small fault demo travels with
-the skill. Skill-evals keeps worked investigations beside the evidence
+the skill. The runner keeps worked investigations beside the evidence
 and the instructions for adapting them. Its benchmark example runs from
 a clean checkout. Private runs and probes adapted to them stay local.
 Label synthetic tasks and historical replays so an example cannot be
@@ -45,7 +45,7 @@ count them. The person or agent examining the exchange decides who spoke
 and which turns belong together. A request for another pass is a lead.
 The difference between the two versions tells us what the pass bought.
 
-Skill-evals owns isolation, comparable runs, saved answers and grades.
+Agent experiments owns isolation, comparable runs, saved answers and grades.
 A study can add a probe for the outcome its users care about. A simple
 reproduction can settle a defect directly. The user chooses scope and
 models before spending. The session pipeline owns who decides and how a

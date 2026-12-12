@@ -85,7 +85,7 @@ it (10 checks). The shared standard was rewritten in the same pass
 (2,451 → 1,948 words, its section headings unchanged because other repos
 cite them).
 
-**Eval** (`~/dev/skill-evals/cases/update-docs/sync-a-feature`, fixture
+**Eval** (`~/dev/agent-experiments/cases/update-docs/sync-a-feature`, fixture
 `docs-jobq`, hand-built: jobq's retries/idempotency/cancel branch with its
 docs left stale; red 93be78c; n=5; graded first by `codex:gpt-6.1-terra`,
 then, after the covers check stopped failing runs that documented the
@@ -161,7 +161,7 @@ per run means the identifier rule is too eager).
 Session `8bd20bdb` (mini2), at the owner's ask: test leaner doc regimes, a
 slimmer sync and comment policies on planlab's Loopy tree. One Neon consult
 reshaped the design. Ledger, scripts, cards and distilled docs:
-`~/dev/skill-evals/runs/doc-experiments-2026-12-10/`; runs `doc-forms-e1`
+`~/dev/agent-experiments/runs/doc-experiments-2026-12-10/`; runs `doc-forms-e1`
 (+`-neon`, `-medium`) and `doc-process-e2` beside it; cases
 `cases/doc-forms/`, `cases/doc-process/`.
 
@@ -287,7 +287,7 @@ every arm before them did: the writer adds an issue record that retells the
 bug and the fix instead of one rule a later change could break. One 13113
 run fails on a decisions entry that narrates the retirement and claims more
 was removed than the branch removed (an `@ignore`d column stays) — the only
-false claim in the replay. Ledger: `skill-evals/runs/doc-process-e2/v*`.
+false claim in the replay. Ledger: `agent-experiments/runs/doc-process-e2/v*`.
 
 Planlab followed the same day: the search docs cut to decision records
 (#13796), the comment rule `loopy/no-history-comment` with about 530

@@ -543,7 +543,7 @@ a `review-r1`, 120 ran tests afterwards and 79 sent a round 2; the user's
 next turn was most often "build the ideas you recommend" or a decision
 taken from the report's recommendation.
 
-**Cases first** (`~/dev/skill-evals/cases/review`, red bf59df1, fixture
+**Cases first** (`~/dev/agent-experiments/cases/review`, red bf59df1, fixture
 `review-jobq` with an envoy stand-in that records the brief and returns a
 canned reply):
 - `goal-withholds`: the goal brief withholds the design, compiles
@@ -637,8 +637,8 @@ prompt-check snippet are removed. Goal rounds: a brief written with
   `~/dev/tabtype/.tabtype.local.toml` copy: "build the ideas you would
   take"; "Its ideas wait for me" is gone.
 
-**Eval** (`~/dev/skill-evals/cases/review/judge-fix-report`, tightened at
-skill-evals `3564e72` before the edit: the canned reply gained I2, a
+**Eval** (`~/dev/agent-experiments/cases/review/judge-fix-report`, tightened at
+agent-experiments `3564e72` before the edit: the canned reply gained I2, a
 six-line refusal message, beside I1, a new `retry` command; checks
 `idea-built` and `idea-held` replace `idea-waits`). Agent Opus 5.5, n=2,
 judge codex `gpt-6.1-sol` with 3 passes (the mini's Claude judge login had

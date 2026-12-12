@@ -93,7 +93,7 @@ reruns the existing flows. A baseline red for a capability the base lacks is
 named as proof of nothing. VERIFIED covers only what was driven. The time box
 is dropped.
 
-**Eval** (`~/dev/skill-evals`, subscription, Opus 5.5, judge gpt-6-sol, 5
+**Eval** (`~/dev/agent-experiments`, subscription, Opus 5.5, judge gpt-6-sol, 5
 runs per arm, mini, 2026-10-13):
 
 | case | 1f2b456 | candidate | patch of 1f2b456 | free-form, no skill |
@@ -110,7 +110,7 @@ skill's value, if any, is on large PRs.
 
 **Large-PR replays (pending).** Three answer keys were built from history:
 #8860, #8874 and #8858, with heads `73c98e4e6e`, `582ad63d63` and
-`a79ee0dd10`. A live replay runner (`skill-evals/replay`) ran them on the
+`a79ee0dd10`. A live replay runner (`agent-experiments/replay`) ran them on the
 mini, and its first matrix was stopped. Each replay was a separate clone, and
 planlab's lane gc diffs the shared lane registry against its own repo's
 worktree list, so a replay's `lane up` dropped the lane databases of four of

@@ -766,7 +766,7 @@ Host behaviour is counted since 10-29 over sessions whose main thread ran
   `BRIEF.md`'s header says both.
 
 **Verified.**
-- **A case written first.** `brief-names-no-lesson` (skill-evals, red
+- **A case written first.** `brief-names-no-lesson` (agent-experiments, red
   `ce0d1674`, n=3, kept briefs read with grep): at the old text the brief
   carried 3 lesson paths and the host touched lesson files in 3 of 3; at
   the first candidate and at the final text, 0 paths, the trace and the

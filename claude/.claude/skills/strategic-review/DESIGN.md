@@ -81,7 +81,7 @@ illegal states) appear in no report.
 
 ## Changing it
 
-- **A case before an edit** (`~/dev/skill-evals/cases/strategic-review`). A
+- **A case before an edit** (`~/dev/agent-experiments/cases/strategic-review`). A
   whole-review replay runs on the user's subscriptions: on Opus about 22
   minutes and $35 at API prices, on Fable 35 to 40 minutes and $40 to $115,
   enough that thirteen of them left four accounts near a weekly limit. Run

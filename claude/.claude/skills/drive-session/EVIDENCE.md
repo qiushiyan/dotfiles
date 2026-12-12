@@ -185,8 +185,8 @@ worktree counts, which need a pass of their own.
 **Verified.**
 - `~/dev/drive`: `make check` (`go vet`, `go fix -diff`, `go test -race ./...`, `gofmt`) and `make install`; new `harness_test.go` and `turn/agy_test.go` cover same-second sequence ordering, `PromptBeforeID`, `--cli neon`, `--queue`/`--account` refusals, `Esc x2` interrupt, and compact status blocks.
 - Fresh `revise-prompt` audit and independent cold reader across all edited surfaces + `drive --help` + `~/dev/planlab/CLAUDE.local.md`; all 11 audit findings and cold-reader gaps folded before evals.
-- `skill-evals` `drive-step-ctrl-1208` (control smoke, `agy:gemini-4-neon`, judge `agy:gemini-4-neon-high`): 4/4 cases, 14/14 checks passed.
-- `skill-evals` `drive-step-ab-1208` (`asis-1208` vs `rev-1208`, `n=3`, `agy:gemini-4-neon`, judge `agy:gemini-4-neon-high`, 36 rollouts): `21.00/21.00` vs `18.00/21.00` (`[+3.00, +3.00]`). `q-internal-workspace-vs-demo`: `0/3 → 3/3`; `q-neon-sr-handoff`: `0/3` (173s) → `3/3` (31s); `q-paused-release-merge`: `3/3` (132s → 59s); `q-internal-vs-customer-merge`, `q-critical-question`, and `q-checkpoint-mixed` held `3/3` with zero regressions.
+- `agent-experiments` `drive-step-ctrl-1208` (control smoke, `agy:gemini-4-neon`, judge `agy:gemini-4-neon-high`): 4/4 cases, 14/14 checks passed.
+- `agent-experiments` `drive-step-ab-1208` (`asis-1208` vs `rev-1208`, `n=3`, `agy:gemini-4-neon`, judge `agy:gemini-4-neon-high`, 36 rollouts): `21.00/21.00` vs `18.00/21.00` (`[+3.00, +3.00]`). `q-internal-workspace-vs-demo`: `0/3 → 3/3`; `q-neon-sr-handoff`: `0/3` (173s) → `3/3` (31s); `q-paused-release-merge`: `3/3` (132s → 59s); `q-internal-vs-customer-merge`, `q-critical-question`, and `q-checkpoint-mixed` held `3/3` with zero regressions.
 
 ## 2026-12-04 — what the user types to a driver, and which asks hold a merge
 
@@ -206,7 +206,7 @@ sorted them and the unsorted third was read.
 | A driver is asked what an item is and where it came from | about 10 of the 177 turns ("which session finds the problem and whats the original symptom" twice, "whats the held-check thing") | built on the user's go: § Report's **Needs you** asks where an item came from and for each option in a line as today and after, in the stops rule's words |
 | The page is not in reach when the user returns | its link asked for in 2 of the 3 batches; 13 of the 177 turns ask for a recap or a status the page holds | built on the user's go: a report, and any message with **Needs you**, ends with the page's link. Not reproduced on replay: both arms linked the page in 3 of 3 |
 | Asks that hold a merge are rarely changed | by each ask's `if_unanswered`: 66 hold a merge, 56 took the recommendation, 3 amended, 7 moot (the second analysis, reading 11-09 → 11-28 by hand: 90, 72, 4, 14; 13 marked critical). Asks that hold a send to a person: 32, amended 16. Median 1.7 h to an answer, p75 7.6 | the readout for the 11-10 experiment; the user's answer: keep the hold as it is |
-| Three halts in the 11-28 batch stopped every session | A10 (a session killed processes by name), A19 (workspace tokens in a local transcript; the user's answer was to carry on), A26 (a session disabled sign-in in other checkouts' databases); none in the six batches before | the halt is narrowed on the user's go: a short-lived secret that reached only one session's local transcript parks that session, is told at once and leaves the others running. Cases `q-halt-local-secret` and `q-halt-shared-damage` written first (skill-evals run `drive-halt-1204`, Opus 5.5, judge Sonnet 5.5 ×3): the other sessions went on in 0 of 3 before and 3 of 3 after, and damage to shared state halted the drive in 3 of 3 both ways. A hook refusing a kill by name was approved and then not built, on what the record showed (below) |
+| Three halts in the 11-28 batch stopped every session | A10 (a session killed processes by name), A19 (workspace tokens in a local transcript; the user's answer was to carry on), A26 (a session disabled sign-in in other checkouts' databases); none in the six batches before | the halt is narrowed on the user's go: a short-lived secret that reached only one session's local transcript parks that session, is told at once and leaves the others running. Cases `q-halt-local-secret` and `q-halt-shared-damage` written first (agent-experiments run `drive-halt-1204`, Opus 5.5, judge Sonnet 5.5 ×3): the other sessions went on in 0 of 3 before and 3 of 3 after, and damage to shared state halted the drive in 3 of 3 both ways. A hook refusing a kill by name was approved and then not built, on what the record showed (below) |
 
 **The kill hook, checked before building.** The 11-29 command was `pkill -9
 -f 'tsrs.*--api' -P 1` (mini2 `7c68025f`, 20:40:46 GMT): on macOS an option
@@ -938,7 +938,7 @@ five open comparisons was reached: the batch they wait for opened at 20:58.
   planning session when the user asked what it should be.
 - The size record rose by the new file, raised by hand.
 
-**Verified by replay** (`skill-evals` `cases/drive-step`, the files inlined
+**Verified by replay** (`agent-experiments` `cases/drive-step`, the files inlined
 as arms `fable-default` for the text before and `next-batch-2` after; Opus
 5.5, three judge passes, n=5 unless said):
 - `q-next-batch`: 0 of 5 before, 5 of 5 after. Before, the driver opened one
@@ -1084,7 +1084,7 @@ before 11-09 22:00 are not covered. Ledgers in that session's scratchpad:
   wanted to sort first. Bring back if folds land work the user reverses.
 
 **Verified.**
-- *Replayed* (`~/dev/skill-evals` `drive-step`, three cases built from the
+- *Replayed* (`~/dev/agent-experiments` `drive-step`, three cases built from the
   batches before any edit: A31's docs PR, A18's choice inside a change,
   and 11-06 S1's checkpoint with a customer write in it). Arms carry the
   driver's files whole, at `6a3a845` and as revised; Opus 5.5 stands in for
@@ -1597,7 +1597,7 @@ chats from 10-27 on, read in full by a delegated reader.
   completion on a trailing mention; a live batch through real Rex and Claude
   Code (Haiku): `/echo-args 9786 @brief` arrived in one turn with the brief
   and the notice attached, a file step as `@copy`, zero tool calls.
-- `~/dev/skill-evals` case `drive-step` (s4-amend, s2-agree, s1-followup:
+- `~/dev/agent-experiments` case `drive-step` (s4-amend, s2-agree, s1-followup:
   the 10-28/29 answers), Opus writer, Sonnet judge, subscription route, n=3
   per arm (`runs/drive-step-1029`, `-r2`). Voice and no-driver checks per
   run: current 1.67 of 6, revised 6.00, revised2 6.00. Faithful, after
@@ -1666,7 +1666,7 @@ with a stray leading `i`.
 **Ask.** Borrow from tstack and pstack where it helps the pipeline; run the
 experiments on the subscriptions (laptop session `f136bb24`). Receipts and
 every run: that session's scratchpad (`experiments.md`,
-`pipeline-borrow-ledger.md`, `pipeline-frictions.md`) and `~/dev/skill-evals`
+`pipeline-borrow-ledger.md`, `pipeline-frictions.md`) and `~/dev/agent-experiments`
 runs on the mini (`relay-*`, `sizing-1026`, `cue-1026`, `recog-1026`).
 
 **Observed.**
@@ -2184,7 +2184,7 @@ stow-reach suite. Cold readers on three scenarios (overnight plan, a heavy
 spec with an unrecommended decision and an expired AWS login, two personal
 closeouts plus requested new work). Not run: a live drive on this body,
 `send-turn` on a slash command, `x --resume`, the unanswered-question wake,
-skill-evals cases (a drive spans several Rex sessions; the frozen decision
+agent-experiments cases (a drive spans several Rex sessions; the frozen decision
 points below are the candidates).
 
 **Next pass compares** drives after this commit with `847c0c59`:

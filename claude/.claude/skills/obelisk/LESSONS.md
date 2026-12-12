@@ -329,7 +329,7 @@ rows at a time.
 
 ## 2026-10-09 — the lessons replayed against their own revisions (session `32b62d52`, dotfiles)
 
-First runtime check of these lessons. `~/dev/skill-evals` (mini only, private)
+First runtime check of these lessons. `~/dev/agent-experiments` (mini only, private)
 ran nine of them as prose cases: each case's request went to `claude -p` with
 the skill at the revision before its fix (red) and at the fix (green). Agent
 Opus 5.5 through OpenRouter, judge `openai/gpt-6-sol`. Fixture: the mini's

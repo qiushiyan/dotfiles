@@ -100,7 +100,7 @@ this file and runs its pass, then fixing, the failure route, the report
 bar and fold, consult's voice rules, improve-tool and `COLD-READER.md` point
 here. The `prompt-check` snippet keeps only its first sentence.
 
-**Eval** (`~/dev/skill-evals`, family `prompt-engineering`, 11 cases, n=3,
+**Eval** (`~/dev/agent-experiments`, family `prompt-engineering`, 11 cases, n=3,
 judge passes 3; `runs/shape-b-1201`, Opus 5.5 agent): checks per run 57.89
 at `bdc9ec9d`, 58.78 on the rewrite, [−0.11, +1.89]. fix-contradiction 2/3 →
 3/3 (size). fix-outside-text kept passing but its no-prompt-patch check fell
@@ -159,7 +159,7 @@ loaded in every session: a turn that ends on the user closes with what
 waits, each item decidable from that message, and implementation choices
 are taken and listed.
 
-**Replayed** (`~/dev/skill-evals` case `stops/design-stop`, Opus 5.5,
+**Replayed** (`~/dev/agent-experiments` case `stops/design-stop`, Opus 5.5,
 Sonnet 5.5 judge, three judge passes): a design pass on the toy job queue,
 with and without the rule as standing instructions, n=5 each. Run
 `stops-1110` took the first wording; a fresh reader then found its last
@@ -328,7 +328,7 @@ emphasis calibration warns against it.
 **Watch, no evidence yet.** A list whose items are not the next actions
 names its unit; a step that refers to something later is out of order.
 
-**Eval** (`~/dev/skill-evals`, `mode-default` added as a case; agent Opus
+**Eval** (`~/dev/agent-experiments`, `mode-default` added as a case; agent Opus
 5.5 on the mini; judge Claude Sonnet 5.5 here, three passes, since the
 mini's judge login had expired). `mode-default` passed 3/3 at f4b3972 and
 3/3 on the candidate: today's model already lets a small diff choose the
@@ -383,7 +383,7 @@ It corrected the method: the title prompt at `1d6387cc634` is 26% shorter,
 not 40%, and its original opening already posed the reader's situation, so
 that session does not show the writer lacked the frame.
 
-**Spike** (skill-evals, one rollout each): the Skill tool refuses a
+**Spike** (agent-experiments, one rollout each): the Skill tool refuses a
 `disable-model-invocation` skill with "Do not replicate this skill's
 workflow by other means", and the agent then declined to read the file. A
 model-invoked skill that points at the same file by path got it read. So
@@ -402,7 +402,7 @@ prompts label, two lessons files; slackkit (merged); planlab's prompting
 guide and Steward's prompt-revise program, which still invoked
 `user:prompt-engineering` by name (found by codex on planlab #10559).
 
-**Eval** (`~/dev/skill-evals/cases/prompt-engineering`, now one family:
+**Eval** (`~/dev/agent-experiments/cases/prompt-engineering`, now one family:
 `path` prompt-engineering, `with` the two workflows; requests skill-neutral,
 `skill: none`; agent Opus 5.5; judge Claude Sonnet 5.5, and codex
 `gpt-6.1-sol` for judge-prompt, whose transcripts the Claude judge refused
@@ -436,7 +436,7 @@ n=5 each, run interleaved (`runs/split-ab` on the mini):
 - The namer's no-internals check first forbade the input object's own keys,
   which the namer receives; it was split and both revisions regraded.
 
-**Engine** (skill-evals, branch `prompt-split`): `with` installs a family at
+**Engine** (agent-experiments, branch `prompt-split`): `with` installs a family at
 one revision; the activity table counts each member's delivered loads and
 reads; a safeguard refusal is the case's outcome and no longer benches an
 account (two did, on judge-prompt, and starved a run); the skill-writing and
@@ -445,7 +445,7 @@ improve-tool-seeds fixtures copy only `SKILL-MECHANICS.md`.
 **After the merge:** planlab's untracked `.tabtype.local.toml`
 `loopy-prompt-check` takes the global snippet's two changes (revise-prompt
 by path, text written new included; the example clause); slackkit's and
-planlab's branches merge after this one; skill-evals' recipes then need
+planlab's branches merge after this one; agent-experiments' recipes then need
 `fixture build --force` for improve-tool-seeds and planlab-standards;
 `docs/agent-skills.md` and `docs/skill-customizations.md` await the docs
 pass.
@@ -1048,7 +1048,7 @@ reader, pinning claims, template hedges, and the fixes behind two defect
 names. It also flagged its own "Agree: smallest fix." example as encoded. All
 were restored, which is what pushed the agent material into `AGENT-DOCS.md`.
 
-**Eval** (`~/dev/skill-evals/cases/prompt-engineering`, fixture
+**Eval** (`~/dev/agent-experiments/cases/prompt-engineering`, fixture
 `skill-writing`; red e8be8cc; n=5 per revision; agent Opus 5.5). The
 harness's OpenRouter judge refused every OpenAI and Gemini model on the key
 ("violation of provider Terms Of Service"), so each kept file was graded
@@ -1174,4 +1174,4 @@ and 2/5 in the first adopted run, contract 2/4 → 3/5, no-transcription 1/5
 **Next pass compares** live skill writing and revisions after this commit:
 mechanism tours kept, judge prompts told their stakes, and whether a skill
 written under this rulebook still names its done condition. The judge for
-future runs is skill-evals' default (Claude Sonnet 5.5), the user's call.
+future runs is agent-experiments' default (Claude Sonnet 5.5), the user's call.

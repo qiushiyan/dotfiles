@@ -56,7 +56,7 @@ Session `c4b4f7a4` (mini2), at the owner's ask: what a good brief says, what
 format it takes, how it is written. Outcome scored: the design a fresh session
 writes after its pickup, since the owner counts that and not corrections.
 Ledger, dossiers, keys, arms and every verdict:
-`~/dev/skill-evals/runs/brief-exp-2026-12-11/` on mini2 (`LEDGER.md` first).
+`~/dev/agent-experiments/runs/brief-exp-2026-12-11/` on mini2 (`LEDGER.md` first).
 
 **Method.** Nine real planlab handoffs replayed at their pickup commit, six to
 explore and three held out, with rules registered before the held-out runs. Real writer sessions forked at the ask and

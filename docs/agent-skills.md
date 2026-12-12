@@ -361,9 +361,10 @@ worked example.
 
 ## Testing a skill by running it
 
-`~/dev/skill-evals` compares workers, prompts, skill revisions and the effect
-of advice on a fresh implementer. Start with its `~/dev/skill-evals/docs/experiments.md` for
-an idea or model choice, its README for fixtures and safety boundaries.
+Use `~/dev/agent-experiments` to test how a change affects an agent's work,
+including what a fresh implementer does with advice or an unfamiliar API.
+Start with `~/dev/agent-experiments/docs/experiments.md` for study design
+and model choice, its README for fixtures and safety boundaries.
 `improve-tool/EVALS.md` routes runtime findings there. Replay the original
 request and test the outcome, including a follow-up if the decision depends
 on what the next change costs. Use real sessions for a driver that runs

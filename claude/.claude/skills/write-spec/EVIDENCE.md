@@ -1200,7 +1200,7 @@ from `git show HEAD`; report in the fork's scratchpad `f3/parity-report.md`).
     it back if a build meets a dead `§` reference added by a fold.
   - "adapt it to the change" is folded into "a bar, not a form".
 
-**Eval** (`~/dev/skill-evals/cases/write-spec/idempotency-spec.md`, new).
+**Eval** (`~/dev/agent-experiments/cases/write-spec/idempotency-spec.md`, new).
 - Fixture `jobq-plan`, with the spike case's settled premises handed over
   and "skip the checks". Red bf59df1 against WORKTREE, n=3 each.
 - Agent Opus 5.5 on the subscription; judge Claude Sonnet 5.5 (default).
@@ -1341,7 +1341,7 @@ the consult's findings itself. The first folds, hunk by hunk. Whether the
 `implement-spec` line survives a compaction. Tokens and cost.
 
 **Verified.**
-- *The existing guard case* (`~/dev/skill-evals` `write-spec/idempotency-spec`,
+- *The existing guard case* (`~/dev/agent-experiments` `write-spec/idempotency-spec`,
   run `write-spec-cand-1110`, the revised skill as a directory, n=3, Opus
   5.5, three judge passes): schema, resend, header, workers, cli, open,
   committed and report-size all 3 of 3. Sizes 2,221, 2,653 and 2,613 words

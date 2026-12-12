@@ -31,7 +31,7 @@ Evidence log for `claude/.claude/skills/codebase-design/` and `lessons/.config/l
 
 - **Obelisk session index (`mini2` primary, plus `mac` and `mini`):** 2026-11-16 to 2026-12-08 (`mini2`: 962 non-envoy sessions + 103 Antigravity and 190 Codex envoy voice sessions; `mac`: 99 sessions; `mini`: 105 sessions; excluded current conversation and parallel Claude session). True-read predicate: `Read`/`view_file` tool calls matching exact paths, plus `Bash`/`run_command` reads after stripping heredocs (`<<...`) and requiring a read verb (`cat`/`sed -n`/`head`/`tail`, excluding `cat >`) on the same command segment.
 - **Planlab raw session logs (Phase 0, read-only, $0):** 984 Claude Code session files on `mini2` (6.8 GB), 2026-11-02 to 2026-12-09. Hook findings extracted from raw hook attachment records (`file:line rule`); shell lint output cross-checked via obelisk.
-- **Eval suites (`~/dev/skill-evals/cases/codebase-shapes/` and `cases/codebase-steering/`):** Strict hybrid model constraint throughout (both agents and judges): **Opus** (`claude-opus-5-5` / `claude:claude-opus-5-5`) and **Neon** (`agy:gemini-4-neon` `--effort high` / `agy:gemini-4-neon-high`) only; no Fable, Sonnet, or Astra anywhere.
+- **Eval suites (`~/dev/agent-experiments/cases/codebase-shapes/` and `cases/codebase-steering/`):** Strict hybrid model constraint throughout (both agents and judges): **Opus** (`claude-opus-5-5` / `claude:claude-opus-5-5`) and **Neon** (`agy:gemini-4-neon` `--effort high` / `agy:gemini-4-neon-high`) only; no Fable, Sonnet, or Astra anywhere.
 
 ### Findings with receipts
 

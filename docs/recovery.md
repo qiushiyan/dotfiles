@@ -102,10 +102,10 @@ Dependency folders and high-churn rebuildable caches are excluded as well, by
 asimov (the Brewfile's mini2 section) with `~/.config/asimov/config`
 (`scripts/.config/asimov/config`): it gives each `node_modules`, `.venv`,
 `.next` / `.next-{smoke,bench,verify}` folder beside its manifest — plus
-`~/dev/skill-evals/local-fixtures`, `~/Library/pnpm/store`, and
+`~/dev/agent-experiments/local-fixtures`, `~/Library/pnpm/store`, and
 `~/Library/Caches/ms-playwright` as fixed directories — Time Machine's sticky
 exclusion, which travels with the folder, while the source around it (and
-`~/dev/skill-evals/runs`, which `twin` does not carry) is still backed up.
+`~/dev/agent-experiments/runs`, which `twin` does not carry) is still backed up.
 mini2 needs it because every agent worktree installs its own
 dependencies and Next.js caches: without the exclusion copying them keeps
 `backupd` busy through most of each hour, load a Mac shows as heat. The
