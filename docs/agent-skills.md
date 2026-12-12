@@ -140,7 +140,8 @@ projects both from `scripts/.local/share/dotfiles/rules.yaml`:
   `~/.pi/agent/AGENTS.md` (`docs/pi.md`).
 - **Codex:** rendered into the marked `<!-- BEGIN/END skill-sync generated rules -->`
   block at the top of `codex/.codex/AGENTS.md` (`context7`, `docs`, `scoping`),
-  preserving its Codex-only Planlab tail below; interactive rules
+  preserving the fallback for the Planlab startup hook (see `docs/planlab.md`).
+  Global interactive rules
   (`snippets.md`, `stops.md`, `worktrees.md`) are omitted because Codex runs
   mainly as headless envoy voices.
 
