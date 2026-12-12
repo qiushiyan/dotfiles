@@ -1,16 +1,29 @@
-# What is still uncertain?
+# What would change the decision?
 
-Pick the question blocking your decision. Each example shows one way
-to investigate it. Borrow the comparison, replace the data and follow
-any evidence it fails to explain. Skip the examples when none fits.
+Read just the section that helps with the uncertainty you have now.
+Combine methods, return when a result surprises you, or invent a better
+check. The study paths below start at `~/dev/skill-evals/`. Name the source
+when reporting a result. Distinguish user history, replays and synthetic
+tasks. Keep real data and adapted probes in the private study directory.
 
-- **Would my check notice a real change?** [Challenge the check](examples/probe.py)
-  with a harmless variation, a broken branch and a fault that never fires.
-- **What survived a handoff?** [Compare downstream decisions](examples/handoff.py)
-  for what a reader retained and what they discovered independently.
-- **Did the work justify the grade?** [Inspect saved runs](ARTIFACTS.md)
-  before commissioning another replay.
+- **Could a passing check miss a failure?** Run the fictional [fault
+  demo](examples/probe.py) with `python3 ~/.agents/skills/improve-tool/examples/probe.py`.
+  Did the fault fire? In `docs/2026-12-12-downstream.md` § When a check passes,
+  a synthetic benchmark exposes two plausible checks making opposite errors.
+  Run `python3 docs/benchmark_audit.py` from that checkout.
+- **Did the grade capture what mattered?** `docs/experiments.md` § Inspect
+  saved work pairs results while keeping missing evidence visible.
+  Follow the actual output into its next use.
+- **Who had to get something right next?** Choose a section of
+  `docs/2026-12-12-downstream.md`. The historical replays in § Handoff pickup
+  compare what a fresh reader retained and discovered. § Strategic review
+  tests the final fix against an objection. § Codebase design injects a
+  regression into a synthetic project after another author changes it.
+- **Could you reconstruct the decision?** Use `docs/turn-replay.md` for
+  the original request or `docs/pr-replay.md` for a reviewed revision.
+  For repeated intervention, trace the user's replies through [MINE.md](MINE.md)
+  and compare what actually changed.
 
-The Python demos use fictional records. Read or run either locally,
-for example `python3 ~/.agents/skills/improve-tool/examples/probe.py`.
-Keep real data and any adapted probes in the private study directory.
+The studies are readable without private runs. Where the checkout is
+unavailable, test the same question against local evidence. Mark what
+you cannot observe.

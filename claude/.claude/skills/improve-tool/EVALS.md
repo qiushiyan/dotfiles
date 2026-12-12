@@ -5,8 +5,8 @@ Start in `~/dev/skill-evals` on mini2. Pull before reading cases. Follow
 the regression case before editing. Preserve the failure the user cares
 about even if the first check misses it.
 
-For a new measure, start with [saved outputs](ARTIFACTS.md) or a small
-pilot. A decisive regression test needs no pilot. Preserve surprises
+Try a new measure on saved outputs (§ Inspect saved work in the guide)
+or a small pilot. A decisive regression test needs no pilot. Preserve surprises
 outside the key, keep original scores and use fresh episodes for confirmation.
 
 Preview with `./skill-eval plan TOOL --arm A --arm B --case X --case Y -n 1`.

@@ -8,16 +8,15 @@ argument-hint: "<a tool or workflow, or a question about one> [its engine] [a se
 # Improve a tool from its usage
 
 Help later sessions do better work with less of the user's attention.
-For an assessment, deliver findings and a concrete design. Asked to improve
-a tool, build the supported changes. Keeping what works is a valid outcome.
+For assessment only, report findings, limits and design without edits.
+Asked to improve, build supported changes. Keeping what works is valid.
 
-**Borrowing the mindset for another task?** Use the approach below and the
-evidence that task needs, then return to the requested design, review or
-other work. Stop when that task is answered.
+**Borrowing the mindset for another task?** Use the approach below to inform
+the surrounding task. Stop when that task is answered.
 
 For a direct tool assessment or change, read the target, dependencies,
 design and evidence or lessons logs first. Run the open comparisons this
-evidence reaches and say which stay open.
+evidence reaches and report unresolved ones.
 
 ## Find out what matters
 
@@ -41,9 +40,9 @@ explicit correction warrants a local repair. Silence leaves outcomes unknown.
 
 **Invent the comparison.** Before looking up methods, name your leading
 explanation and what would overturn it. Look for that counterexample.
-Start with saved work. Try your measure on a real failure and a
-different valid solution. Verify that the check
-reached the intended behavior. Missing evidence can mean the check broke.
+Test a known failure and a different valid solution on saved work.
+Without records, use source and synthetic examples to establish possibility.
+Verify the check reached its target. Missing evidence can mean it broke.
 Investigate surprises outside the scoring key and report them separately.
 
 ### Load only what the question needs
@@ -52,7 +51,7 @@ Investigate surprises outside the scoring key and report them separately.
   [MINE.md](MINE.md). Read the user's replies after each use, even when
   they never name the tool.
 - Once you have a hypothesis, open [RECIPES.md](RECIPES.md) if you need
-  a way to test it. Follow just the relevant example or devise your own.
+  a way to test it. Revisit it when the question changes.
 - When one headless session can reproduce a finding or you need a replay,
   use [EVALS.md](EVALS.md).
 - For a doubtful instruction without a case, use
@@ -105,7 +104,7 @@ interview where no case exists. In dotfiles pay for additions with cuts
 
 ## Prove and record the result
 
-**After the edits, hand a fresh subagent** the [house rules](../prompt-engineering/SKILL.md)
+**After edits, hand a fresh subagent** the [house rules](../prompt-engineering/SKILL.md)
 and all changed surfaces including callers, examples and errors, without
 your reasoning. Have it run the prompt pass. Fix findings and report
 them. For a changed route or substantial rewrite, also give an independent
@@ -117,7 +116,7 @@ requirement via EVALS.md or by hand within scope. Fix defects this reveals
 and rerun the check. Report unrun claims as untested. Reading alone
 cannot verify runtime improvement.
 
-Record the pass in the tool's evidence log, beside the instructions for
+Record changes in the tool's evidence log, beside the instructions for
 a skill without an engine. Open with standing decisions and the one or
 two comparisons worth running next, each with predicate, baseline and
 reversal condition. Carry forward useful promises and retire others by

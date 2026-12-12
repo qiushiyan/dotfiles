@@ -154,7 +154,7 @@ skills:
   # tool is for and why it is shaped so back to it, in the user's words (+33)
   # raised 2026-12-03 on the user's ask: MINE.md's script counts agy's shell and read tools and
   # keeps voices' briefs out of the user's turns (+43)
-  improve-tool: {body: 1066, total: 4493}
+  improve-tool: {body: 1048, total: 4411}
   # raised 2026-12-03 on the user's ask: agy (Antigravity CLI) sessions join the index, with the
   # rules a query over them needs (voices' projects, empty model and skill, the frozen Codex) (+130)
   obelisk: {body: 2737, total: 2737}
