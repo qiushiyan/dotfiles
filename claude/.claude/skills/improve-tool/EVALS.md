@@ -5,16 +5,19 @@ Start in `~/dev/skill-evals` on mini2. Pull before reading cases. Follow
 the regression case before editing. Preserve the failure the user cares
 about even if the first check misses it.
 
-For a new measure, try it on saved results or a small pilot. Look for a
-session that followed the rule and still did poor work. Show what it
-missed and propose the comparison on fresh episodes. A decisive regression
-test needs no separate pilot.
+For a new measure, start with [saved outputs](ARTIFACTS.md) or a small
+pilot. A decisive regression test needs no pilot. Preserve surprises
+outside the key, keep original scores and use fresh episodes for confirmation.
 
 Preview with `./skill-eval plan TOOL --arm A --arm B --case X --case Y -n 1`.
 Offer the everyday worker and a common judge from another family. Agree on
 scope and models before spending, including calibration. Show session and
 grade counts and providers receiving private content, including nested calls.
-Carry choices through retries. Ask before expanding scope or changing models.
+Carry agreed choices through retries. Ask before expanding scope or changing
+models. To freeze the agreed plan, repeat the preview with
+`--model WORKER --judge JUDGE --out DIR` in an empty destination.
+Record criteria, regressions and stopping rule in `DIR/protocol.md`.
+Launch with `./skill-eval run --plan DIR`.
 
 ## A finding becomes a case first
 
