@@ -1,0 +1,57 @@
+#!/usr/bin/env node
+// Materialize fleet preferences without putting writable Pi files under Stow.
+const fs = require('node:fs');
+const { execFileSync } = require('node:child_process');
+const { join } = require('node:path');
+const { isDeepStrictEqual } = require('node:util');
+
+const home = process.env.HOME;
+const config = join(home, '.config/pi');
+const agent = join(home, '.pi/agent');
+const json = path => JSON.parse(fs.readFileSync(path, 'utf8'));
+const fleet = json(join(config, 'fleet.json'));
+const npm = join(agent, 'npm/node_modules');
+const env = { ...process.env, PI_CODING_AGENT_DIR: agent, PI_AGENT_DIR: agent };
+fs.mkdirSync(agent, { recursive: true, mode: 0o700 });
+
+function render() {
+  for (const [name, managed] of Object.entries(fleet)) {
+    const path = join(agent, `${name}.json`);
+    const local = fs.existsSync(path) ? json(path) : {};
+    if (!local || typeof local !== 'object' || Array.isArray(local)) throw Error(`Invalid ${path}`);
+    const merged = { ...local, ...managed };
+    if (isDeepStrictEqual(local, merged)) continue;
+    const tmp = `${path}.${process.pid}.tmp`;
+    fs.writeFileSync(tmp, JSON.stringify(merged, null, 2) + '\n', { flag: 'wx', mode: 0o600 });
+    fs.renameSync(tmp, path);
+  }
+}
+
+render();
+// Only fetch missing packages. A routine restow should work offline.
+for (const item of fleet.settings.packages) {
+  const source = item.source ?? item;
+  if (source.startsWith('git:')) {
+    if (fs.existsSync(join(agent, 'git', source.slice(4), '.git'))) continue;
+  } else {
+    const [name, version] = source.slice(4).split('@');
+    const manifest = join(npm, name, 'package.json');
+    if (fs.existsSync(manifest) && (!version || json(manifest).version === version)) continue;
+  }
+  execFileSync('pi', ['install', source, '--no-approve'], { cwd: home, env, stdio: 'inherit' });
+  render(); // pi install can rewrite package filters.
+}
+
+// The standalone credits package is retired. Never patch a different revision.
+const credits = join(npm, 'pi-credits');
+if (json(join(credits, 'package.json')).version !== '0.4.2') throw Error('Review credits.patch');
+const apply = (...args) => execFileSync('git', ['apply', '--unidiff-zero', ...args, join(config, 'credits.patch')], { cwd: credits });
+try {
+  apply('--reverse', '--check', '--quiet');
+} catch {
+  apply();
+}
+
+const include = join(home, '.config/ghostty/auto/theme.ghostty');
+const theme = fs.existsSync(include) && fs.readFileSync(include, 'utf8').match(/^theme = (.+)$/m);
+if (theme) execFileSync(join(home, '.local/bin/pi-theme'), [theme[1]], { env, stdio: 'inherit' });

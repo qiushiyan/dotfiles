@@ -17,7 +17,7 @@ ssh = "mac"
 ssh = "mini"
 packages = [
   "agents", "claude", "claude-steps", "codex", "ghostty", "git", "gwt",
-  "launchd-mini", "lessons", "nvim", "ohmyposh", "rex", "scripts", "tabtype",
+  "launchd-mini", "lessons", "nvim", "ohmyposh", "pi", "rex", "scripts", "tabtype",
   "twin", "zsh",
 ]
 

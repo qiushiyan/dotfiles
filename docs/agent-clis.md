@@ -8,7 +8,7 @@ Each CLI handles its settings file differently, so a change activates differentl
 
 - **Claude Code** (primary): per-item Stow symlinks from `claude/.claude/` into `~/.claude/` and seeded into `~/.claude-accounts/<email>/` (`docs/stow-layout.md`). Edits are live immediately; `~/.claude` stays a real directory and `claude/.claude/CLAUDE.md` stays empty.
 - **Antigravity CLI (`agy`)** (secondary, growing customizations): rendered by `twin dotfiles apply` from `twin/.config/twin/agy/{shared,<machine>}.json` into `~/.gemini/antigravity-cli/settings.json` — never a symlink, because `agy` rewrites the file on startup (`docs/antigravity-cli.md`).
-- **Pi (`pi`)** (model experimentation via OpenRouter): `~/.pi/agent/settings.json`, natively discovers `~/.agents/skills/` (`docs/pi.md`).
+- **Pi (`pi`)** (ChatGPT and OpenRouter): `pi/.config/pi/fleet.json`, natively discovers `~/.agents/skills/` (`docs/pi.md`).
 - **Codex** (seldom used directly; primarily headless envoy voices): rendered by `twin dotfiles apply` from `codex/` (`docs/twin.md` § Codex config), shares `~/.agents/skills/`.
 
 Credentials, OAuth tokens, and session histories stay per-machine and outside Git for every CLI.

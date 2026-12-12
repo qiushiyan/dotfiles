@@ -1,0 +1,39 @@
+{
+  "settings": {
+    "showHardwareCursor": true,
+    "defaultProvider": "openai-codex",
+    "defaultModel": "gpt-6.3-astra",
+    "packages": [
+      "git:github.com/johnlindquist/pi-emphasis",
+      "npm:pi-model-pick",
+      "npm:pi-credits@0.4.2",
+      "npm:pi-checkpoints",
+      {
+        "source": "npm:mitsupi",
+        "extensions": ["extensions/btw.ts", "extensions/review.ts"],
+        "skills": [],
+        "prompts": [],
+        "themes": []
+      },
+      "npm:pi-web-access"
+    ]
+  },
+  "web-search": {
+    "provider": "exa",
+    "fetchRouting": {
+      "allowRemoteHostedProviders": true,
+      "providers": ["exa", "http"]
+    }
+  },
+  "model-picker-state": {
+    "favorites": [
+      "openrouter/deepseek/deepseek-v4.1-flash",
+      "openrouter/deepseek/deepseek-v4-pro",
+      "openrouter/qwen/qwen4-max",
+      "openrouter/moonshotai/kimi-k3.1-pro",
+      "openrouter/z-ai/glm-5.3",
+      "openrouter/minimax/minimax-m3.1-flash",
+      "openai-codex/gpt-6.2-sol"
+    ]
+  }
+}

@@ -20,15 +20,29 @@ Keep no global npm copy of `@earendil-works/pi-coding-agent` or
 `@mariozechner/pi-coding-agent` under nvm; an nvm bin directory ahead on `PATH`
 shadows `/opt/homebrew/bin/pi`.
 
+## Fleet configuration
+
+Edit `pi/.config/pi/fleet.json` in dotfiles, then commit, push and run
+`twin repos pull dotfiles && twin dotfiles apply` on each other Mac.
+`make restow` runs `pi-setup` when Pi is installed. After a first Homebrew
+install, run `pi-setup` directly, check `pi list`, then `/reload` open sessions.
+The first setup needs network access for missing packages.
+
+Git owns the listed top-level preferences, including the package list, filters,
+default model, web routing and favorites. Pi writes to the same JSON files,
+so setup merges those preferences instead of symlinking the files. A local
+`/fav`, default change or package edit lasts only until the next apply unless
+copied into `fleet.json`. Recents, changelog state and unlisted keys stay local.
+
 ## Providers and credentials
 
 - **OpenRouter (primary):** authenticates from `OPENROUTER_API_KEY` exported by
   untracked `~/.secrets.shared` (`pi auth check --provider openrouter`).
   Refresh available model slugs with `pi update --models`, and switch or pin
   favorites with `/pick` and `/fav` (`~/.pi/agent/model-picker-state.json`).
-- **ChatGPT (`openai-codex`):** signed in via OAuth in `~/.pi/agent/auth.json`
-  (`pi auth login openai-codex`), kept available alongside OpenRouter so Pi can
-  run without spending API credits.
+- **ChatGPT (`openai-codex`, fleet default):** sign in separately on each
+  machine with `pi auth login openai-codex` (add `--no-browser` over SSH).
+  Check `pi auth check --provider openai-codex`. Never copy OAuth tokens.
 - **Radius (`radius.earendil.com`):** Earendil's own gateway can be added
   anytime with `pi auth login radius` if evaluated later.
 - **Exa (web search/fetch):** authenticates from `EXA_API_KEY` exported by
@@ -40,9 +54,7 @@ shadows `/opt/homebrew/bin/pi`.
 Pi natively discovers `~/.agents/skills/`, which `claude/` stows. Do not create
 duplicate symlinks under `~/.pi/agent/skills/`.
 
-Packages are managed in `~/.pi/agent/settings.json` (`pi list` prints the
-configured set; `pi config` toggles resources). The setup stays intentionally
-small so Pi's lean core loop remains visible:
+The setup stays intentionally small so Pi's lean core loop remains visible:
 
 - `git:github.com/johnlindquist/pi-emphasis` — terminal reply emphasis pills
   and headings.
@@ -50,7 +62,9 @@ small so Pi's lean core loop remains visible:
   OpenRouter's catalog.
 - `npm:pi-credits` — live provider credit/rate-limit status bar (kept
   standalone rather than switching to its bundled successor `pi-spark`, which
-  overhauls the full TUI).
+  overhauls the full TUI). The retired standalone version is pinned because
+  `credits.patch` adapts its credential lookup and labels the actual usage
+  windows, including weekly-only plans. Run `pi-setup` after reinstalling it.
 - `npm:pi-checkpoints` — Git-backed file rewind synced with `/tree` and `/fork`
   for A/B testing models on identical working-tree state (chosen over
   `pi-rewind`, which targets pre-1.0 `@mariozechner/pi-coding-agent`).
@@ -78,11 +92,6 @@ Pi follows `~/.config/terminal-theme` through `scripts/.local/bin/pi-theme`
 
 ## What stays out of the repository
 
-`~/.pi` holds live credentials (`auth.json`), `settings.json`,
-`web-search.json`, sessions, caches, installed packages, and the generated
-`themes/terminal.json`. Nothing is stowed
-into it, which is why it is not in the Makefile's `REAL_DIRS`, and `twin` does
-not carry it between machines — the same boundary as `~/.gemini`'s runtime state
-(`docs/antigravity-cli.md` § Global rules and what stays out of the repository). Any future
-package that links a file under `~/.pi/agent/` must add `~/.pi` and
-`~/.pi/agent` to `REAL_DIRS` first (`docs/stow-layout.md`).
+Stow targets `~/.config/pi`, never `~/.pi`. The rendered files, OAuth,
+sessions, caches, installed packages and generated theme stay under `~/.pi`
+on each machine, outside both Git and `twin` file sync.

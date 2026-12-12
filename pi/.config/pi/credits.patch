@@ -1,0 +1,33 @@
+--- a/src/providers/openai-codex.ts
++++ b/src/providers/openai-codex.ts
+@@ -3 +3 @@
+-import type { ExtensionContext } from "@earendil-works/pi-coding-agent";
++import { readStoredCredential } from "@earendil-works/pi-coding-agent";
+@@ -20,0 +21 @@
++  limit_window_seconds?: number;
+@@ -23,3 +24,3 @@
+-export function getAccountId(ctx: ExtensionContext): string | undefined {
+-  const credential = ctx.modelRegistry.authStorage.get(PROVIDER) as { accountId?: string } | undefined;
+-  const accountId = credential?.accountId;
++export function getAccountId(): string | undefined {
++  const credential = readStoredCredential(PROVIDER);
++  const accountId = credential?.type === "oauth" ? credential.accountId : undefined;
+@@ -39 +40 @@
+-  async fetch(ctx, apiKey, signal): Promise<Credits> {
++  async fetch(_ctx, apiKey, signal): Promise<Credits> {
+@@ -45 +46 @@
+-    const accountId = getAccountId(ctx);
++    const accountId = getAccountId();
+@@ -56,4 +57,8 @@
+-      lanes: [
+-        { label: "5h", percent: parseUsedPercent(payload.rate_limit?.primary_window) },
+-        { label: "7d", percent: parseUsedPercent(payload.rate_limit?.secondary_window) },
+-      ],
++      lanes: [payload.rate_limit?.primary_window, payload.rate_limit?.secondary_window]
++        .flatMap((window, index) => {
++          if (!window) return [];
++          const seconds = window.limit_window_seconds;
++          const label = seconds ? (seconds % 86400 === 0 ? `${seconds / 86400}d` : `${seconds / 3600}h`)
++            : index === 0 ? "5h" : "7d";
++          return [{ label, percent: parseUsedPercent(window) }];
++        }),

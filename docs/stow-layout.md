@@ -51,8 +51,8 @@ at runtime would start landing inside this repo:
 The repo is public, so `~/.codex/auth.json` alone makes this a credential leak.
 Nothing errors at the time; the files simply appear as untracked additions.
 
-Two config files are rendered, not linked, because their tools write into
-them as they run: `~/.codex/config.toml` (`docs/twin.md` § Codex config) and
+Writable config is rendered, not linked: Pi's preferences (`docs/pi.md`),
+`~/.codex/config.toml` (`docs/twin.md` § Codex config) and
 the Antigravity CLI's `~/.gemini/antigravity-cli/settings.json`, which `agy`
 replaces whenever it starts (`docs/antigravity-cli.md`).
 

@@ -33,6 +33,7 @@ uninstall: ## Unstow all packages
 restow: ## Re-stow all packages (useful after adding new files)
 	@mkdir -p $(REAL_DIRS)
 	stow -R $(PACKAGES)
+	@if test -n "$(filter pi pi/,$(PACKAGES))" && command -v pi >/dev/null; then scripts/.local/bin/pi-setup; fi
 
 brew: ## Install Homebrew packages from Brewfile
 	brew bundle --file=Brewfile
