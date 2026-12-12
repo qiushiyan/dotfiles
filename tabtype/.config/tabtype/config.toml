@@ -120,6 +120,22 @@ key = "implement-now"
 expand = '''
 Decisions are settled as above; where I left one open, take your recommendation. Implement end to end from what we settled, committing at major milestones. Stop and flag it if a settled decision turns out wrong once you're in the code. As you build, pin each behaviour you add or change whose regression would matter: a test that goes red when the change is reverted, extending an existing test where one fits. The review asks for exactly that test, so leaving it out costs a round.'''
 
+# Opt-in Stage 4 build mode for non-analytic empirical optimization against a
+# repeatable metric (tabtype/EVIDENCE.md, 2026-12-12).
+[[snippets]]
+key = "hillclimb"
+expand = '''
+Run this as a disciplined hill climb: one coherent hypothesis per iteration, repeatable measurement, keep proven wins, revert losers. Use this loop for empirical/black-box tradeoffs, noisy perf targets, and eval-driven tuning — if reading the code already reveals a single clean analytical fix, build and verify it directly instead of splitting ceremony (still recording baseline -> final on the vetted yardstick and stopping at the report).
+
+1. **Vet and freeze the yardstick before Round 1.** Start from a clean tracked tree. Confirm the benchmark or eval exercises the real workload (not a smoke fixture), that its flags/config keys actually reach the code path under test, and that it checks output correctness and error counts. If you find a confirmed measurement wiring bug in the harness, fix and commit that transparently first and record the true baseline. For timing or stochastic metrics, run >= 3–5 reps (preferring CPU time or paired A/B under load) so you know the noise floor. For scored datasets, lock a stratified train / held-out split before editing: diagnose and iterate on train, and reserve held-out for milestone and final checks so it stays uncorrupted. Confirm the regression suite is green.
+2. **Iterate one coherent hypothesis at a time.** Isolate unrelated levers into separate commits so you can attribute wins and catch regressions — while co-adjusting parameters that are structurally coupled (e.g. changing a scoring scale together with its threshold). Stage only the hypothesis's files (never `git add -A`), commit, re-measure on the frozen yardstick and regression gate, and log every attempt (kept or reverted) to `.hillclimb/decisions.tsv` excluded via `$(git rev-parse --git-path info/exclude)` (or stored outside the repo, and re-read after any compaction so dead ends are not retried).
+3. **Keep or revert with judgment, never Goodhart.** Keep only when the metric clears noise with all tests/guardrails green, or when a simplification holds parity. Revert losing or noise-floor edits cleanly (`git reset --hard HEAD~1`). Never override an explicit domain policy, correctness spec, or invariant just to push a flawed eval score up.
+4. **Stop on target or categorize plateaus.** Stop once a stated target is met cleanly and verified on held-out/full regression tests. When 2–3 rounds stall inside noise or a failure cluster resists clean general fixes, stop grinding and bucket remaining failures (capability gap, structural bottleneck, grader/label defect, or noise floor). For a confirmed grader/label contradiction, stop with trace evidence and report raw vs true pass rate rather than hacking workarounds into the product.
+5. **Report** baseline -> final (with rep ranges or train/held-out splits), kept vs reverted iterations, the decision log path, any harness/grader defects uncovered, and the next untried lever. Stop at the report; review comes next.
+
+---
+$0'''
+
 # ── Review ─────────────────────────────────────────────
 [[snippets]]
 key = "review-verify"

@@ -72,7 +72,11 @@ git/PR state directly.
    spec before building).
 4. **Build.** Heavy: `/compact`, then `implement-spec` (rebuilds model from
    the committed spec). Light / settled conversation: `implement-now`.
-   Commit at milestones.
+   Empirical optimization (opt-in): `hillclimb` when tuning against a
+   repeatable metric whose answer cannot be read directly from code (search
+   ranking, noisy perf/latency tradeoffs, eval-driven prompt/skill tuning);
+   skip it for white-box bugs, single-pass algorithmic rewrites, or subjective
+   UI polish (`emil-design` owns UI). Commit at milestones.
 5. **Review and verify.** `review-verify` (planlab overrides it with
    `pl-verify`; itell uses `itell-review-verify` on its `verify` lane):
    review round while proving intended behaviour where it runs. Fold

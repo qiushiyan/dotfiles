@@ -41,11 +41,11 @@ name = "spec"
 skills = ["write-spec"]
 color = "green"
 
-# The build: from a spec, from settled decisions, or straight after a consult
-# round, so consult-then-build stands under both.
+# The build: from a spec, from settled decisions, straight after a consult
+# round (so consult-then-build stands under both), or an opt-in hill climb.
 [[label]]
 name = "build"
-snippets = ["implement-spec", "implement-now", "consult-then-build"]
+snippets = ["implement-spec", "implement-now", "consult-then-build", "hillclimb"]
 count_commits = true
 color = "blue"
 

@@ -1075,3 +1075,26 @@ Session `mini2:antigravity-cli:84291c7e`.
 **Cold-read check** (one read-only subagent on two scenarios: a multi-file initiative + two handoffs with no `$0`, and a design proposal with `with neon and fable` at `$0`). Five findings folded in before shipping: explicitly bypass `BRIEF.md`'s cause-and-approach template for a tailored review brief; switch singular `"the voice"` to `"each voice"` for fan-outs; replace `"against the source"` with `"against the code, data and artifacts themselves"`; gate external publish (`no push, PR or brief sync until I ask`); and add `"pointing to durable docs where they already live"` with concrete `"philosophy and tradeoffs"` in `handoff/SKILL.md` so briefs do not duplicate durable docs.
 
 **Next pass compares** `consult-docs` expansions against hand-typed asks to cold-review docs/handoffs for future-readiness (~18 turns over ~2 months before). Revise or drop if the key sits unused while those review asks are still typed by hand.
+
+## 2026-12-12 — `hillclimb` added as opt-in Stage 4 empirical-optimization snippet
+
+Session `mini2:antigravity-cli:8fa149a3`.
+
+**Corpus & experiments.**
+- Obelisk `mini2` Planlab branched sessions (`>= 100` msgs, 2026-11-11 → 12-11, excluding this session): 100 of 192 (52.1%) compacted at least once (`perf/*` 3/5 = 60.0%, `tool-design/*` 10/18 = 55.6%, `ux/design/*` 6/11 = 54.5%, `search/*` 20/38 = 52.6%), with real yardstick/regression pain (e.g. `7ae4ec8d` frame-bench missing generated components, `453d2657` 50-turn bench validity findings, PR `#13776`/`#13802` sibling regressions, and `pl-skill-lab` prescribing failing-only reruns — fixed separately in Planlab PR `#13888`).
+- `~/dev/skill-evals` Waves 1–3 (75 sandboxed rollouts across Claude Opus 5.5 and Gemini 4 Neon, scored blindly via `sandbox-exec` + `process.cpuUsage()` ABBA + 3-pass Sonnet judge + cross-family blind `rank` with Sonnet 5.5 and Gemini 4 Neon at 78% inter-family agreement; design reviewed by Fable consult `73634343`).
+
+**Found.**
+- **White-box saturation (Waves 1–2, 15/15 `none` rollouts):** On 6 code-readable tasks (noisy perf, search ranking, yardstick eval, 18k-activity CPM engine, mid-climb pickup), both Opus 5.5 and Neon reached 96.4%–100% blind outcomes in 1–2 commits with zero skill; hill-climb ceremony only adds ~2× cost/latency there.
+- **Inline contract beats skill and auto-revert gate (Wave 3, 60 rollouts across `blackbox-policy`, `silent-wiring-bench`, `overfit-triage`):**
+  - The 15-line `contract` arm scored `19.00/19` on 3-pass checks on both Opus (`9/9` case passes, cheapest guided arm at `$0.66`/rollout vs `$0.74` `skill` / `$0.72` `skill-gate`) and Neon (`6/6`), won cross-family blind ranking over `none` (Opus 23/27 Sonnet, 27/27 Neon; Neon 15/18, 18/18) and `skill` (Opus 20/27, 21/27; Neon 14/18, 13/18), and repaired Opus's silent bench wiring miss (`wireFix` 0/3 `none` → 2/3 `contract`, 3/3 `skill`/`skill-gate`).
+  - Mechanical auto-revert (`skill-gate` / `hc.py`) caused the only two blind-outcome regressions in Wave 3: mechanical Goodharting on Opus `overfit-triage #3` (reverted a valid domain-policy rule on stale labels, dropping blind accuracy from 1.00 to 0.8889) and coupled-lever trapping + swallowed diagnostics on Neon `blackbox-policy #1` (`0.8622` vs `0.931–0.933`, plus noisy-incumbent winner's curse on Opus `#1`).
+
+**Changed.**
+- Global `tabtype/.config/tabtype/config.toml`: added opt-in `hillclimb` snippet under `# ── Implementation ──` carrying the winning `contract` structure plus explicit escape hatch for direct analytical fixes, coupled-lever allowance, transparent wiring-bug fix + re-baseline, and anti-Goodhart rule. No separate skill or auto-revert script installed.
+- `claude-steps/.config/claude-steps/config.toml`: added `hillclimb` under `build`.
+- `docs/session-pipeline.md`: documented `hillclimb` as an opt-in Stage 4 (`Build`) mode and excluded white-box bugs and UI polish (`emil-design`).
+
+**Cold-read check** (one read-only subagent on 3 scenarios: dirty repo / unignored `.hillclimb/` in Planlab, obvious `O(N^2)` bypass, and multi-compaction `/goal` cleanup). Four catches folded in before shipping: require a clean tracked tree and explicit file staging (`never git add -A`) before `git reset --hard`; exclude `.hillclimb/` locally via `git rev-parse --git-path info/exclude` (or outside the repo); reserve held-out splits for milestone/final checks so they do not turn into per-round selection leakage; and separate `$0` with `---` while clarifying target stop and direct-fix bypass bounds.
+
+**Next pass compares** `hillclimb` expansions against hand-typed empirical-optimization / benchmark-loop asks and checks whether multi-compaction `/goal` climbs drift on `.hillclimb/decisions.tsv` enough to warrant adding the advisory `hc_log.py` helper later.
