@@ -1,12 +1,12 @@
 # Time Machine exclusions for high-churn regenerable caches and custom Next.js
 # distDirs. Read by asimov (com.qiushi.asimov runs every 30 min on mini2).
-# ~/dev/skill-evals/runs is intentionally NOT excluded: it holds gitignored
+# ~/dev/agent-experiments/runs is intentionally NOT excluded: it holds gitignored
 # eval reports/transcripts that twin does not carry.
 # docs/recovery.md § Time Machine on mini2.
 
 [fixed_dirs]
 enabled = true
-extra = ~/dev/skill-evals/local-fixtures
+extra = ~/dev/agent-experiments/local-fixtures
 extra = ~/Library/pnpm/store
 extra = ~/Library/Caches/ms-playwright
 
@@ -16,4 +16,4 @@ extra = .next-bench package.json
 extra = .next-verify package.json
 
 [skip_paths]
-extra = ~/dev/skill-evals/local-fixtures
+extra = ~/dev/agent-experiments/local-fixtures

@@ -158,9 +158,9 @@ url = "https://github.com/qiushiyan/mailkit.git"
 
 # fixtures/ holds copies of session transcripts the evals search; they stay
 # off the remote and travel between the machines only through twin.
-[repos.skill-evals]
-path = "~/dev/skill-evals"
-url = "https://github.com/qiushiyan/skill-evals.git"
+[repos.agent-experiments]
+path = "~/dev/agent-experiments"
+url = "https://github.com/qiushiyan/agent-experiments.git"
 carry = ["fixtures"]
 
 [repos.slackkit]

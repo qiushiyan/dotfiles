@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Only untouched, unopened scratch and inactive .next* past their age go; links go as links; fixture pruning delegates to skill-eval; snapshot thinning gates on TM destination; lsof fails closed; bad roots are refused.
+# Only untouched, unopened scratch and inactive .next* past their age go; links go as links; fixture pruning delegates to agent-experiments; snapshot thinning gates on TM destination; lsof fails closed; bad roots are refused.
 # covers: scripts/.local/bin/tmp-sweep
 """
 Usage: python3 test_tmp_sweep.py [T1 T4 ...]
@@ -7,7 +7,7 @@ Usage: python3 test_tmp_sweep.py [T1 T4 ...]
 ISOLATION. Every case passes explicit sandbox target flags (--root,
 --private-tmp, --next-root, --prune-fixtures, --thin-below-gib) inside this
 suite's temporary sandbox, so the real temp folder, /private/tmp, ~/dev,
-skill-eval, and Time Machine are never touched. Each sandbox also holds an aged
+agent-experiments, and Time Machine are never touched. Each sandbox also holds an aged
 loopy-* entry beside the root, which T9 asserts survives every case.
 """
 
@@ -228,16 +228,16 @@ if want("T11"):  # inactive .next* caches go after 3d; active parent app dir pro
         worker.kill()
         worker.wait()
 
-if want("T12"):  # fixture pruning delegates to skill-eval fixture prune (passing -n on dry-run)
+if want("T12"):  # fixture pruning delegates to agent-experiments fixture prune (passing -n on dry-run)
     tdir = SANDBOX / "T12"
     tdir.mkdir(parents=True)
-    log = tdir / "skill-eval.log"
-    stub = tdir / "skill-eval-stub"
+    log = tdir / "agent-experiments.log"
+    stub = tdir / "agent-experiments-stub"
     stub.write_text(f"#!/bin/sh\necho \"$@\" >> {log}\necho \"pruned 1 entries, 1.0 GiB\"\n")
     stub.chmod(0o755)
-    p_dry = sweep("-n", "--prune-fixtures", env={"TMP_SWEEP_SKILL_EVAL_CMD": str(stub)})
+    p_dry = sweep("-n", "--prune-fixtures", env={"TMP_SWEEP_AGENT_EXPERIMENTS_CMD": str(stub)})
     ok("T12 dry exit", 0, p_dry.returncode)
-    p_run = sweep("--prune-fixtures", env={"TMP_SWEEP_SKILL_EVAL_CMD": str(stub)})
+    p_run = sweep("--prune-fixtures", env={"TMP_SWEEP_AGENT_EXPERIMENTS_CMD": str(stub)})
     ok("T12 run exit", 0, p_run.returncode)
     ok("T12 calls", ["fixture prune --days 3 -n", "fixture prune --days 3"],
        log.read_text().strip().splitlines())
@@ -302,7 +302,7 @@ if want("T14"):  # default no-flag branch runs cleanly in dry-run with isolated 
     tm_stub.write_text("#!/bin/sh\nexit 1\n")
     tm_stub.chmod(0o755)
     p = sweep("-n", env={"HOME": str(fake_home),
-                         "TMP_SWEEP_SKILL_EVAL_CMD": str(se_stub),
+                         "TMP_SWEEP_AGENT_EXPERIMENTS_CMD": str(se_stub),
                          "TMP_SWEEP_THIN_CMD": str(tm_stub)})
     ok("T14 default dry exit", 0, p.returncode)
     ok("T14 reports stale .next", True, "next:main/idle/application/.next" in p.stdout)

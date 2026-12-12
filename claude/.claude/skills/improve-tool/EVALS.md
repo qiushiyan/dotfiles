@@ -1,7 +1,7 @@
-# Replay a finding through skill-evals
+# Replay a finding through agent-experiments
 
-Start in `~/dev/skill-evals` on mini2. Pull before reading cases. Follow
-`~/dev/skill-evals/docs/experiments.md` for study design and recovery. Write
+Start in `~/dev/agent-experiments` on mini2. Pull before reading cases. Follow
+`~/dev/agent-experiments/docs/experiments.md` for study design and recovery. Write
 the regression case before editing. Preserve the failure the user cares
 about even if the first check misses it.
 
@@ -9,7 +9,7 @@ Try a new measure on saved outputs (§ Inspect saved work in the guide)
 or a small pilot. A decisive regression test needs no pilot. Preserve surprises
 outside the key, keep original scores and use fresh episodes for confirmation.
 
-Preview with `./skill-eval plan TOOL --arm A --arm B --case X --case Y -n 1`.
+Preview with `./agent-experiments plan TOOL --arm A --arm B --case X --case Y -n 1`.
 Offer the everyday worker and a common judge from another family. Agree on
 scope and models before spending, including calibration. Show session and
 grade counts and providers receiving private content, including nested calls.
@@ -17,7 +17,7 @@ Carry agreed choices through retries. Ask before expanding scope or changing
 models. To freeze the agreed plan, repeat the preview with
 `--model WORKER --judge JUDGE --out DIR` in an empty destination.
 Record criteria, regressions and stopping rule in `DIR/protocol.md`.
-Launch with `./skill-eval run --plan DIR`.
+Launch with `./agent-experiments run --plan DIR`.
 
 ## A finding becomes a case first
 
@@ -31,7 +31,7 @@ Launch with `./skill-eval run --plan DIR`.
    sessions until it passes, and pass its directory as the revision.
    `WORKTREE` is the skill in the checkout `tool.json` names.
 4. **Check that the case can discriminate.** For a task requiring action,
-   `./skill-eval calibrate TOOL --case X --model WORKER --judge JUDGE`
+   `./agent-experiments calibrate TOOL --case X --model WORKER --judge JUDGE`
    runs a reader and a reference rollout. If reading suffices, check the
    outcome. If `red` passes, the failure may be intermittent. For a review,
    reading is the job. Use a hinted control instead.

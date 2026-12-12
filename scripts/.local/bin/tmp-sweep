@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """tmp-sweep — reclaim disposable scratch, stale Next.js builds, and old
-skill-evals fixtures once nothing has touched or held them open.
+agent-experiments fixtures once nothing has touched or held them open.
 
 Default daily run (no target flags) sweeps:
   1. User temp dir (getconf DARWIN_USER_TEMP_DIR): test/eval temp leftovers
@@ -10,7 +10,7 @@ Default daily run (no target flags) sweeps:
   3. Next.js build caches (.next and .next-*) under ~/dev/.worktrees and
      ~/dev/planlab/main after 3 untouched days (skipped whenever the cache or
      its parent app directory is open/cwd in lsof).
-  4. ~/dev/skill-evals/local-fixtures: delegates to `skill-eval fixture prune
+  4. ~/dev/agent-experiments/local-fixtures: delegates to `agent-experiments fixture prune
      --days 3` (which owns fixture lock/recipe semantics) when present.
   5. Time Machine local snapshot thinning guard: when a Time Machine backup
      destination is configured (e.g. mini2's T7) and real free space on
@@ -27,7 +27,7 @@ Usage: tmp-sweep [-n] [--root DIR] [--private-tmp DIR] [--next-root DIR]...
   --root DIR           sweep DIR with the user-temp prefix rules
   --private-tmp DIR    sweep claude-<uid> and planlab-lane-*-dev under DIR
   --next-root DIR      sweep stale .next* caches under DIR (repeatable)
-  --prune-fixtures     delegate to `skill-eval fixture prune --days 3`
+  --prune-fixtures     delegate to `agent-experiments fixture prune --days 3`
   --thin-below-gib N   thin local snapshots when free space < N GiB (0 disables)
 Prints a line per entry deleted (or that would be) and a total. Exit 0, or
 2 when a root argument is unusable or lsof fails.
@@ -334,8 +334,8 @@ def next_cache_candidates(next_roots):
 
 def run_fixture_prune(dry):
     cmd = os.environ.get(
-        "TMP_SWEEP_SKILL_EVAL_CMD",
-        os.path.join(os.path.expanduser("~"), "dev", "skill-evals", "skill-eval"),
+        "TMP_SWEEP_AGENT_EXPERIMENTS_CMD",
+        os.path.join(os.path.expanduser("~"), "dev", "agent-experiments", "agent-experiments"),
     )
     if not cmd or not os.access(cmd, os.X_OK):
         return

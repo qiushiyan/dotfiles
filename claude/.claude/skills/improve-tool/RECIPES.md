@@ -2,7 +2,7 @@
 
 Read just the section that helps with the uncertainty you have now.
 Combine methods, return when a result surprises you, or invent a better
-check. The study paths below start at `~/dev/skill-evals/`. Name the source
+check. The study paths below start at `~/dev/agent-experiments/`. Name the source
 when reporting a result. Distinguish user history, replays and synthetic
 tasks. Keep real data and adapted probes in the private study directory.
 

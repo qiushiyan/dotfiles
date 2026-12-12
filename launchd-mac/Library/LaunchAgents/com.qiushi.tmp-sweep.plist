@@ -8,7 +8,7 @@
   <!-- Daily sweep of untouched, unopened scratch and rebuildable caches:
        test/eval leftovers in $TMPDIR and /private/tmp (claude-*, inactive
        planlab-lane-*-dev) after 2 days; inactive worktree .next* caches after
-       3 days; delegates skill-evals/local-fixtures pruning to `skill-eval
+       3 days; delegates agent-experiments/local-fixtures pruning to `agent-experiments
        fixture prune --days 3`; and thins Time Machine local snapshots below
        150 GiB when a backup destination is configured. scripts/.local/bin/tmp-sweep. -->
   <key>ProgramArguments</key>
