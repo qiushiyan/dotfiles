@@ -1,7 +1,9 @@
-# Documents skill-sync copies verbatim from this repository into other checkouts.
+# Documents `skill-sync --documents` copies verbatim from this repository into
+# other checkouts. Unscoped `skill-sync` audits them read-only without writing;
+# checkouts behind an upstream that already holds the exact bytes are skipped.
 # `source` is relative to the dotfiles root; `repo` is a checkout root (its
 # `.git` may be a directory or a worktree file); `path` is relative to that root.
-# An absent checkout is skipped with a notice; a present one is kept in sync.
+# An absent checkout is skipped with a notice.
 documents:
   - source: docs/documentation-standards.md
     destinations:

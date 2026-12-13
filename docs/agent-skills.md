@@ -211,9 +211,14 @@ names the Claude settings to read. What Codex ends up with:
 - **Project-local settings stay local**, and `name-only` has no Codex
   equivalent.
 
-The same command broadcasts shared documents:
+The same command audits shared broadcast documents:
 `scripts/.local/share/dotfiles/documents.yaml` lists each source and the
-checkouts that carry a verbatim copy. A scope flag runs only the job it names
+checkouts that carry a verbatim copy. Default `skill-sync` and `skill-sync --check`
+check those destinations read-only, reporting drift without mutating external
+checkouts or failing dotfiles checks; run `skill-sync --documents` to copy them.
+A checkout behind its tracked upstream (`@{u}`) is skipped when upstream already
+holds the exact bytes, so stale main checkouts are not dirtied after a doc lands
+from a worktree or another machine. A scope flag runs only the job it names
 (`skill-sync --help`). The trap: `--skills-dir` alone on the shared tree
 translates frontmatter without the policy manifest, so it can restore an
 automatic default despite a global manual-only override; use the default run

@@ -259,9 +259,18 @@ class SkillSyncTest(unittest.TestCase):
         self.assertEqual(config.read_bytes(), original)
         result = self.run_script(self.script)
         self.assertIn("1 skills checked; 1 metadata files updated", result.stdout)
-        self.assertIn("1 documents checked; 1 copies updated", result.stdout)
+        self.assertIn("1 documents audited; 1 external drift.", result.stdout)
+        self.assertIn("external drift:", result.stdout)
         self.assertIn("allow_implicit_invocation: false", metadata.read_text())
+        self.assertFalse((self.sentinel / "docs/standard.md").exists(),
+                         "an unscoped run must not mutate external checkouts")
+        check = self.run_script(self.script, "--check")
+        self.assertIn("external drift:", check.stdout)
+        self.run_script(self.script, "--documents", "--check", expected=1)
+        docs = self.run_script(self.script, "--documents")
+        self.assertIn("1 documents checked; 1 copies updated.", docs.stdout)
         self.assertTrue((self.sentinel / "docs/standard.md").exists())
+        self.run_script(self.script, "--documents", "--check")
         self.run_script(self.script, "--check")
 
     def test_check_apply_reenable_and_idempotency(self):
@@ -338,6 +347,38 @@ class SkillSyncTest(unittest.TestCase):
         self.assertIn(f"skipped {absent}: checkout absent", result.stdout)
         self.assertTrue((present / "docs/standard.md").exists())
         self.assertFalse(absent.exists())
+        self.run_script(script, "--documents", str(manifest), "--check")
+
+    def test_behind_checkout_already_synced_on_upstream_is_skipped(self):
+        repo, script = self.repo, self.script
+        origin = self.base / "origin.git"
+        work = self.base / "work"
+        env = {
+            **os.environ,
+            "GIT_AUTHOR_NAME": "Test", "GIT_AUTHOR_EMAIL": "test@example.com",
+            "GIT_COMMITTER_NAME": "Test", "GIT_COMMITTER_EMAIL": "test@example.com",
+        }
+        subprocess.run(["git", "init", "--bare", "-b", "main", str(origin)], check=True, capture_output=True)
+        subprocess.run(["git", "clone", str(origin), str(work)], check=True, capture_output=True)
+        (work / "docs").mkdir()
+        (work / "docs/standard.md").write_text("# Standard\n\nOld rule.\n")
+        subprocess.run(["git", "-C", str(work), "add", "docs/standard.md"], check=True, env=env)
+        subprocess.run(["git", "-C", str(work), "commit", "-m", "old"], check=True, env=env, capture_output=True)
+        subprocess.run(["git", "-C", str(work), "push", "-u", "origin", "main"], check=True, capture_output=True)
+        # Land the updated standard on origin/main, leaving local main behind.
+        other = self.base / "other"
+        subprocess.run(["git", "clone", str(origin), str(other)], check=True, capture_output=True)
+        (other / "docs/standard.md").write_bytes((repo / "docs/standard.md").read_bytes())
+        subprocess.run(["git", "-C", str(other), "add", "docs/standard.md"], check=True, env=env)
+        subprocess.run(["git", "-C", str(other), "commit", "-m", "new"], check=True, env=env, capture_output=True)
+        subprocess.run(["git", "-C", str(other), "push"], check=True, capture_output=True)
+        subprocess.run(["git", "-C", str(work), "fetch", "origin"], check=True, capture_output=True)
+
+        manifest = self.manifest(repo, [(work, "docs/standard.md")])
+        result = self.run_script(script, "--documents", str(manifest))
+        self.assertIn("already synced on origin/main", result.stdout)
+        self.assertEqual((work / "docs/standard.md").read_text(), "# Standard\n\nOld rule.\n",
+                         "behind checkout must not be dirtied when upstream already matches")
         self.run_script(script, "--documents", str(manifest), "--check")
 
     def test_invalid_manifest_aborts_every_job_before_writes(self):

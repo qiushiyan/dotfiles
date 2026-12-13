@@ -16,6 +16,7 @@ import json
 import os
 from pathlib import Path
 import stat
+import subprocess
 import sys
 import tempfile
 import tomllib
@@ -254,13 +255,34 @@ def checkout_root(value, manifest):
     return repo.resolve(strict=True)
 
 
+def upstream_matches(root, relative, expected):
+    """Return the upstream ref name if the checkout's tracked upstream already
+    holds `expected` at `relative`, else None. Local git object lookup only."""
+    upstream = subprocess.run(
+        ["git", "-C", str(root), "rev-parse", "--abbrev-ref", "--symbolic-full-name", "@{u}"],
+        capture_output=True, text=True, check=False,
+    )
+    if upstream.returncode != 0:
+        return None
+    ref = upstream.stdout.strip()
+    if not ref:
+        return None
+    blob = subprocess.run(
+        ["git", "-C", str(root), "show", f"{ref}:{relative.as_posix()}"],
+        capture_output=True, check=False,
+    )
+    if blob.returncode == 0 and blob.stdout == expected:
+        return ref
+    return None
+
+
 def plan_documents(manifest, repo, reserved):
     """Plan verbatim copies. `reserved` holds outputs another job already owns."""
     data = mapping(manifest.read_text(), manifest)
     if set(data) != {"documents"} or not isinstance(data["documents"], CommentedSeq):
         raise ValueError(f"{manifest}: expected one top-level key, documents, holding a list")
     sources = {}
-    copies = []  # (source, destination) pairs, resolved
+    copies = []  # (source, root, relative, resolved) tuples
     skipped = []
     for item in data["documents"]:
         if not isinstance(item, CommentedMap) or set(item) != {"source", "destinations"}:
@@ -293,13 +315,13 @@ def plan_documents(manifest, repo, reserved):
             resolved = target.parent.resolve() / target.name
             if not resolved.is_relative_to(root):
                 raise ValueError(f"{target}: destination resolves outside {root}")
-            copies.append((source, resolved))
+            copies.append((source, root, relative, resolved))
     if not sources:
         raise ValueError(f"{manifest}: no documents listed")
     # Every source and output is known before any write is planned, so a copy
     # can neither feed another copy nor overwrite a file another job owns.
     outputs = set(reserved)
-    for source, resolved in copies:
+    for source, _, _, resolved in copies:
         if resolved in sources or resolved in reserved:
             raise ValueError(f"{resolved}: a destination may not be a source or a metadata file")
         if resolved in outputs:
@@ -309,11 +331,16 @@ def plan_documents(manifest, repo, reserved):
         if source in reserved:
             raise ValueError(f"{source}: a metadata file may not be a source")
     changes = {}
-    for source, resolved in copies:
+    behind = []
+    for source, root, relative, resolved in copies:
         before = resolved.read_bytes() if resolved.exists() else None
         if before != sources[source]:
+            ref = upstream_matches(root, relative, sources[source])
+            if ref is not None:
+                behind.append((resolved, ref))
+                continue
             changes[resolved] = Change(before, sources[source], not resolved.is_relative_to(repo))
-    return changes, len(sources), skipped
+    return changes, len(sources), skipped, behind
 
 
 def render_rule_block(body, manifest_rel, source_rel):
@@ -574,19 +601,20 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, epilog=(
         "Requires uv (dependencies are cached). Exit: 0 synchronized, "
         "1 drift with --check or a skill over its budget, 2 invalid input or "
-        "write failure. With no scope "
-        "flag all jobs run on this repository's skill trees and manifests; "
-        "a scope flag runs only the jobs it names. Destinations outside this "
-        "repository are reported for review and commit there."
+        "write failure. With no scope flag, dotfiles-owned jobs run and "
+        "documents.yaml is audited read-only without mutating external "
+        "checkouts; pass --documents to copy broadcast documents. A scope "
+        "flag runs only the jobs it names."
     ))
     parser.add_argument("--check", action="store_true", help="report drift without writing")
     parser.add_argument("--skills-dir", action="append", type=Path, help=(
         "scan immediate skill folders here; repeat for multiple roots. "
         "Defaults to dotfiles' personal and repository-local Claude skill trees."
     ))
-    parser.add_argument("--documents", type=Path, metavar="MANIFEST", help=(
-        "copy the documents this manifest lists into their checkouts. "
-        f"Defaults to {MANIFEST} in dotfiles."
+    parser.add_argument("--documents", nargs="?", const="", default=None, metavar="MANIFEST", help=(
+        "copy the documents this manifest lists into their checkouts "
+        f"(defaults to {MANIFEST} in dotfiles when given with no path). "
+        "An unscoped run audits them read-only without writing."
     ))
     parser.add_argument("--policy", type=Path, metavar="MANIFEST", help=(
         "apply Claude global overrides and Codex exclusions/manual policies; "
@@ -610,7 +638,11 @@ def main():
     default_roots = [repo / "claude/.claude/skills", repo / ".claude/skills",
                      repo / "scripts/.local/share/dotfiles/planlab-skills"]
     roots = args.skills_dir or ([] if scoped and args.policy is None else default_roots)
-    manifest = args.documents or (None if scoped else repo / MANIFEST)
+    write_documents = args.documents is not None
+    if args.documents is not None:
+        manifest = repo / MANIFEST if args.documents == "" else Path(args.documents)
+    else:
+        manifest = None if scoped else repo / MANIFEST
     rules = args.rules or (None if scoped else repo / RULES_MANIFEST)
     if rules is not None and args.rules is None and not rules.exists():
         rules = None
@@ -655,12 +687,20 @@ def main():
             rule_changes, count, outputs = plan_rules(rules.expanduser().resolve(strict=True), repo, outputs)
             changes.update(rule_changes)
             summaries.append((count, "rule targets checked", len(rule_changes), "rule files"))
+        external_drift = []
         if manifest is not None:
-            doc_changes, count, skipped = plan_documents(manifest.expanduser().resolve(strict=True), repo, outputs)
-            changes.update(doc_changes)
+            doc_changes, count, skipped, behind = plan_documents(
+                manifest.expanduser().resolve(strict=True), repo, outputs)
             for root in skipped:
                 print(f"skipped {root}: checkout absent")
-            summaries.append((count, "documents checked", len(doc_changes), "copies"))
+            for path, ref in behind:
+                print(f"skipped {path}: already synced on {ref} (checkout behind; pull to update)")
+            if write_documents:
+                changes.update(doc_changes)
+                summaries.append((count, "documents checked", len(doc_changes), "copies"))
+            else:
+                external_drift = list(doc_changes)
+                summaries.append((count, "documents audited", len(external_drift), "external drift"))
         for path, change in changes.items():
             if change.delete:
                 if not args.check:
@@ -683,9 +723,14 @@ def main():
                 note = (" [runtime metadata: policy tracked in dotfiles]" if path.is_relative_to(runtime)
                         else " [external: review/commit in owning repository]")
             print(f"{verb} {path}" + note)
+        for path in external_drift:
+            print(f"external drift: {path} (run skill-sync --documents to copy)")
         status = "need synchronization" if args.check else "updated"
         for count, checked, changed, noun in summaries:
-            print(f"{count} {checked}; {changed} {noun} {status}.")
+            if noun == "external drift":
+                print(f"{count} {checked}; {changed} {noun}.")
+            else:
+                print(f"{count} {checked}; {changed} {noun} {status}.")
         for line in audit:
             print(f"audit: {line}")
         for violation in violations:
