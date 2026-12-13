@@ -1098,3 +1098,21 @@ Session `mini2:antigravity-cli:8fa149a3`.
 **Cold-read check** (one read-only subagent on 3 scenarios: dirty repo / unignored `.hillclimb/` in Planlab, obvious `O(N^2)` bypass, and multi-compaction `/goal` cleanup). Four catches folded in before shipping: require a clean tracked tree and explicit file staging (`never git add -A`) before `git reset --hard`; exclude `.hillclimb/` locally via `git rev-parse --git-path info/exclude` (or outside the repo); reserve held-out splits for milestone/final checks so they do not turn into per-round selection leakage; and separate `$0` with `---` while clarifying target stop and direct-fix bypass bounds.
 
 **Next pass compares** `hillclimb` expansions against hand-typed empirical-optimization / benchmark-loop asks and checks whether multi-compaction `/goal` climbs drift on `.hillclimb/decisions.tsv` enough to warrant adding the advisory `hc_log.py` helper later.
+
+## 2026-12-13 — `peer-consult` and `peer-review` added for neighbouring Rex panes
+
+Session `mini2:antigravity-cli:2429a13b`.
+
+**Corpus.** Obelisk across `mini2`, `mac`, and `mini` (human user turns mentioning neighbour/other/sibling/same Rex pane, excluding envoy briefs and overnight research prompts, plus Rex/Obelisk/sleep tool calls in matched sessions).
+
+**Found.** Six distinct episodes in nine days on `mini2` (`12-04` `e5007bb3`, `12-06` `6537fec6`, `12-08` `e3a48515`/`aa6e202b`, `12-09` `7dd78158`/`5d3adc44`, `12-10` `5474d6f0`/`0863fbbe`, `12-13` `2429a13b`), plus `12-12` (`e4c7bd73`) locating a neighbour's Claude session ID:
+- **Two recurring moments:** design/plan convergence with an already-open neighbour pane (6/6 episodes, hand-typed as 2–4 sentences each time), and optional post-implementation/post-doc holistic review with that same warm neighbour (5/6 episodes).
+- **Five recurring mechanical frictions:** (1) 4–6 shell calls rediscovering `rex __internal skill` and `--help` in 6/6 sessions; (2) alt-screen/scrollback truncation on `rex capture` driving ad-hoc JSONL grepping or multi-round Obelisk lookups in 5/6 sessions; (3) 8–10 chained `schedule` timers (`12-06`) or brittle TUI footer scraping (`grep 'esc to cancel'`, `12-04`/`12-10`) in 6/6 sessions; (4) simultaneous two-way `rex send` collisions and repo-edit risk (`12-08`/`12-09`); (5) premature Round 1 agreement needing an explicit blind-spot attack round (`12-10`).
+- **What worked cleanly (`12-08`, `12-09`, `12-13`):** file-based exchange in `/tmp/peer-<id>/` with single-line `rex send --submit` pointers, explicit read-only + `.done` + no-rex-send-back rules, and one background wait loop.
+
+**Changed.**
+- `claude/.claude/skills/consult/PEER.md`: single shared protocol doc (verified `rex whoami` + `rex block ls` jq discovery, one-glance `rex capture` without transcript hunting, file exchange + `.done`/size-stable background wait, `discuss` route, and `review` route). Placed beside `consult/SKILL.md` so it adds zero always-loaded skill description words.
+- Global `tabtype/.config/tabtype/config.toml`: added thin `peer-consult` and `peer-review` snippets pointing to `~/.agents/skills/consult/PEER.md`, each with `$0` for extra steering.
+- `claude-steps/.config/claude-steps/config.toml`, `tabtype/DESIGN.md`, and `docs/session-pipeline.md`: registered both keys under `consult` and `review` and documented their routes and stop conditions.
+
+**Next pass compares** `peer-consult` and `peer-review` expansions against hand-typed "neighbour pane" asks, and checks whether sessions using them eliminate `rex __internal skill` / `--help` / JSONL-hunting / timer-chain overhead.

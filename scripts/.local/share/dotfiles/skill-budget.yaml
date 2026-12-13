@@ -24,7 +24,9 @@ skills:
   # raised 2026-11-17 on the user's word: GPT-6.2 Astra runs on high, a spelled-out Astra ID too (+6 body, +6 total)
   # raised 2026-11-20 on the user's word: fable is the voice when none is named (+7 body, +7 total)
   # raised 2026-12-01: VOICE.md judges model text by the house rules' pass (+3 total)
-  consult: {body: 1006, total: 3329}
+  # raised 2026-12-13 on the user's go: PEER.md holds the shared Rex neighbour-pane
+  # discuss/review protocol pointed to by peer-consult and peer-review snippets (+630 total)
+  consult: {body: 1006, total: 3959}
   # raised 2026-11-17 on the user's word: GPT-6.2 Astra runs on high, a spelled-out Astra ID too (+6 body, +6 total)
   distill-docs: {body: 2232, total: 2232}
   distill-handoffs: {body: 2737, total: 2737}

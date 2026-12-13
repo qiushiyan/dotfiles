@@ -32,7 +32,7 @@ color = "yellow"
 [[label]]
 name = "consult"
 skills = ["consult"]
-snippets = ["consult-design", "consult-then-build", "consult-docs"]
+snippets = ["consult-design", "consult-then-build", "consult-docs", "peer-consult"]
 jobs = ["consult-"]
 color = "blue"
 
@@ -55,7 +55,7 @@ color = "blue"
 [[label]]
 name = "review"
 skills = ["review"]
-snippets = ["review-verify", "loopy-review-verify", "itell-review-verify", "review-then-closeout", "strategic-review-brief"]
+snippets = ["review-verify", "loopy-review-verify", "itell-review-verify", "review-then-closeout", "strategic-review-brief", "peer-review"]
 jobs = ["review-"]
 count_commits = true
 color = "magenta"

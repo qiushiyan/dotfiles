@@ -62,6 +62,9 @@ git/PR state directly.
    - **Heavy:** `consult-design` (or "consult with fable and astra") —
      settles the high-level design and implementation tenets and returns
      with decisions.
+   - **Peer pane (lightweight):** `peer-consult` (`~/.agents/skills/consult/PEER.md`)
+     when a second agent pane is already open in the same Rex tab — converges
+     over files into one hybrid proposal without changing repo files.
    - **UI / UX look-and-feel:** `emil-prototype` builds variants (on
      planlab's `pl-prototype-bar`) and stops for the user's pick;
      `emil-finish` builds the pick. `emil-improve` is for a known UI change
@@ -81,7 +84,8 @@ git/PR state directly.
    `pl-verify`; itell uses `itell-review-verify` on its `verify` lane):
    review round while proving intended behaviour where it runs. Fold
    confirmed findings ("fold it in"); substantive fixes get a second round.
-   Planlab's `verify` runs verification alone.
+   Planlab's `verify` runs verification alone; `peer-review` runs a holistic
+   post-build review with an already-open neighbouring Rex pane.
 6. **Prompt check** (when the diff touches prompts, skills, snippets, tool
    descriptions/results, or `CLAUDE.md`): `loopy-prompt-check` in planlab,
    `prompt-check` elsewhere.

@@ -43,6 +43,12 @@ hardcoded so `/consult`'s default or `$0` chooses the voices) and carries its
 future-readiness lens as prose so voices judge holistically rather than filling
 a form.
 
+`peer-consult` and `peer-review` are thin route pointers to
+`~/.agents/skills/consult/PEER.md` (one home for the Rex discovery, file-handoff
+and wait mechanics, zero always-loaded skill overhead): each names its route
+(`discuss` or `review`) and stop condition, assuming the user already opened
+the neighbouring pane in the same Rex tab.
+
 `closeout` and `review-then-closeout` cross several owners, so they carry the
 order between them as numbered steps and leave each step to its owner: the
 docs pass to `update-docs`, a conflict to `resolving-merge-conflicts`, the
@@ -100,6 +106,8 @@ go-cli-maintain      → at its report: each finding fixed and verified, or put 
 consult-design       → at the synthesis; the user decides what follows
 consult-then-build   → at the finished build, unless the round leaves what a default cannot settle
 consult-docs         → at its report after folding confirmed findings locally (no push, PR or brief sync)
+peer-consult         → at one converged hybrid proposal and genuine unresolved forks, repo unchanged
+peer-review          → at its report after verifying and folding confirmed fixes locally (no push, PR or sync)
 implement-spec       → at the finished build
 implement-now        → at the finished build, or at a settled decision the code proves wrong
 be-ambitious         → at its directions and its questions, the repository unchanged

@@ -105,6 +105,16 @@ The bar is not completeness or polish: are the goals and mental model clear enou
 Judge each finding against the code, data and artifacts themselves, fold in what holds up (keep edits local — no push, PR or `brief sync` until I ask), and stop at your report: what changed, what you rejected and why, and any judgment call that waits on me. $0'''
 
 [[snippets]]
+key = "peer-consult"
+expand = '''
+Read ~/.agents/skills/consult/PEER.md and run its discuss route with the neighbour pane in this Rex tab (assume it already finished its pass). Converge on one hybrid proposal without changing repo files; stop at the proposal and any genuine disagreements for me. $0'''
+
+[[snippets]]
+key = "peer-review"
+expand = '''
+Read ~/.agents/skills/consult/PEER.md and run its review route with the neighbour pane in this Rex tab on the changes this session made. Verify each finding, fold confirmed fixes locally (no push, PR or external sync), and stop at your report. $0'''
+
+[[snippets]]
 key = "spike-check"
 expand = '''
 Before we commit to this approach, settle what it rests on with throwaway spikes: read ~/dotfiles/claude/.claude/skills/spike/SKILL.md and treat this as its design moment, for each assumption the approach would fail without rather than only the costliest one. Report the verdicts and what they change in the approach; the build starts after I've read them.'''
