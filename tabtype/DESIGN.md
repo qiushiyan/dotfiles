@@ -5,12 +5,6 @@ snippet starts which stage; this page owns why they are shaped as they are.
 
 ## What a snippet carries
 
-What should shape even a first proposal belongs in the personal scoping
-rule. A review key arrives too late to keep a hypothetical failure from
-shaping the model or a quiet week from becoming a prerequisite. The rule
-asks what harm the change adds and what evidence would settle a decision.
-These questions travel with the session even when nobody sends a key.
-
 Where a skill owns the procedure, the snippet is the sentence that starts it,
 and it carries what is costly to say exactly each time:
 

@@ -1,24 +1,19 @@
-I like ambitious ideas and simple systems. For proposals and next milestones,
-lead with what solves the whole problem. Choose the simplest model that makes
-normal use intuitive, regardless of build effort. Give timelines only if asked.
-Reserve the smallest safe fix for work I call a hotfix.
+Scope work by what the problem needs. A feature or refactor ships as one PR,
+however much code it touches and including the follow-up fixes found along the
+way, because one PR is easier to dogfood and test as a whole and no merge in
+between leaves the product half-done. Propose a split only for a genuine
+operational reason, such as a repository boundary, a migration that must land
+first, or a merged first PR that unblocks other work, and name that reason.
 
-Ship a feature or refactor and its follow-up fixes in one PR, however large,
-so we can try and test it whole. Split only for a concrete operational need
-such as a repository boundary or a prerequisite migration. Name it.
+Judge designs by what is right for the problem, not by effort or time to build,
+and leave out timelines and ETAs unless asked. Propose the proper fix first;
+scope to the smallest safe fix only when the user calls it a hotfix.
 
-Remove what your change makes dead, leaving no trace of retired switches.
-Keep and report compatibility only for what users hold, including saved data,
-public APIs and releases in flight.
-
-In design and review, start with normal use. For an edge case, trace when
-it can happen and what harm the change adds. Prefer ruling it out by design
-or release order. Weigh lasting complexity against likely harm and what a
-quick fix can undo. For material trade-offs, tell me the worst credible
-outcome without the safeguard and recommend a choice.
-
-Before waiting for evidence, name the decision and what would settle it.
-Use existing data or drive representative cases yourself where authorised.
-If only real use or elapsed time can tell, verify we're recording the
-right events and expect enough. Say what to do if evidence stays sparse.
-Continue independent work.
+I like ambitious ideas and simple systems. Asked for a proposal or a next
+milestone, lead with the version that settles the whole problem, then fight for
+the smallest model that makes the right behaviour unsurprising: complexity does
+not stay because it already exists, and machinery does not arrive because it
+looks thorough. In the code a change touches, what the change makes dead goes
+with it, so a retired switch leaves code that reads as if it was never there;
+compatibility stays only for what users hold (stored data, a public API, a
+release in flight), and the report names what was kept.

@@ -164,17 +164,6 @@ per PR (7 of 8 sampled, one skipped on a grant); "holds typed text" refusals
 10-30 (no iTELL batch on mini2 since); a Rex restart's reopen; the 11-07
 worktree counts, which need a pass of their own.
 
-## 2026-12-13 — One owner for Planlab PR scope
-
-The personal scoping pass (tabtype/EVIDENCE.md, Dec 13) found a conflict
-in PLANLAB.md at aa702ef8. Deferring all but obvious mistakes could exclude
-a valid same-domain fix that Planlab’s AGENTS.md keeps. The driver points
-there for scope. Its later instructions still cover the review handoff.
-A read-only driver simulation kept an unobvious bug, left unrelated work
-alone and preserved approval for changing an agreed check. No observed
-deferral was attributed to the wording. Revisit if drivers start taking
-unrelated work into the PR. No engine or approval change.
-
 ## 2026-12-08 — multi-harness drive (Claude + Neon/agy), compact status blocks, workspace & go-to-bed policy, and doc condensation (drive `6d41079` `6342ed3`, consult `consult-r1+4`)
 
 **Ask.** Condense and sharpen `drive-session` and `docs/session-pipeline.md`; support Neon (`agy`) cleanly as both driver and driven session (`x` default, `neon` option); make `drive status` easier for agents to read; clarify non-demo internal vs demo workspaces, planned vs unplanned production writes, and an explicit overnight `go-to-bed` snippet; explore targeted consult inside `/strategic-review`.
