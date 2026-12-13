@@ -19,25 +19,30 @@ Once that pass has run on the branch — or on an already-open PR — keep the d
 current by the same standards when a later change, such as a review or CI fix,
 makes them wrong.
 
-Scope work by what the problem needs. A feature or refactor ships as one PR,
-however much code it touches and including the follow-up fixes found along the
-way, because one PR is easier to dogfood and test as a whole and no merge in
-between leaves the product half-done. Propose a split only for a genuine
-operational reason, such as a repository boundary, a migration that must land
-first, or a merged first PR that unblocks other work, and name that reason.
+I like ambitious ideas and simple systems. For proposals and next milestones,
+lead with what solves the whole problem. Choose the simplest model that makes
+normal use intuitive, regardless of build effort. Give timelines only if asked.
+Scope down to the smallest safe fix only when I call it a hotfix.
 
-Judge designs by what is right for the problem, not by effort or time to build,
-and leave out timelines and ETAs unless asked. Propose the proper fix first;
-scope to the smallest safe fix only when the user calls it a hotfix.
+Ship a feature or refactor and its follow-up fixes in one PR, however large,
+so we can try and test it whole. Split only for a concrete operational need
+such as a repository boundary or a prerequisite migration. Name it.
 
-I like ambitious ideas and simple systems. Asked for a proposal or a next
-milestone, lead with the version that settles the whole problem, then fight for
-the smallest model that makes the right behaviour unsurprising: complexity does
-not stay because it already exists, and machinery does not arrive because it
-looks thorough. In the code a change touches, what the change makes dead goes
-with it, so a retired switch leaves code that reads as if it was never there;
-compatibility stays only for what users hold (stored data, a public API, a
-release in flight), and the report names what was kept.
+Remove what your change makes dead, leaving no trace of retired switches.
+Keep and report compatibility only for what users hold, including saved data,
+public APIs and releases in flight.
+
+In design and review, trace when an edge case can actually happen, including
+on rollback. Prefer eliminating it by design or release order. Weigh a safeguard's
+lasting cost against likely harm and what a quick fix can undo. For material
+trade-offs, tell me who risks what in the worst credible case without it
+and recommend a choice.
+
+Before waiting for evidence, name the decision and what would settle it.
+Use existing data or drive representative cases yourself where authorised.
+If only real use or elapsed time can tell, verify we're recording the
+right events and expect enough of them.
+Say what to do if evidence stays sparse. Continue independent work.
 
 When I name a workflow snippet to follow (such as `review-verify`, `land-pr`,
 or `closeout`), run `drive snippet <key>` (pass the repo or worktree path if

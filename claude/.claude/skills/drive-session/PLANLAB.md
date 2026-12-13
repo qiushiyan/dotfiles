@@ -83,10 +83,9 @@ done once this report is sent.
 
 ## How the user likes planlab work
 
-- **Practical over perfect:** fix the obvious mistakes in this PR and leave
-  the rest for later. Prefer a library or a dependency upgrade to
-  hand-written code, and a shared package for anything both the app and
-  Taodesk need.
+- **PR scope** follows Planlab’s `AGENTS.md` § Scoping work.
+- Prefer a library or dependency upgrade to hand-written code, and a
+  shared package for anything both the app and Taodesk need.
 - **A bug report** goes through `/pl-loopy-debug` against the real
   production trace: its session opens on `/pl-loopy-debug <ids> — <what
   was reported, where>`. Any other planlab session you open on the user's
