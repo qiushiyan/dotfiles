@@ -374,7 +374,7 @@ among them (`~/dev/slackkit/docs/digest/operations.md` § Where it runs,
   tick; `docs/recovery.md` § Local snapshots; `docs/git-performance.md`). The
   daily snapshot is the mini's only backup.
 - **gazette** (`~/dev/gazette`, run from its clone here;
-  `~/dev/gazette/docs/operations.md` has the rest). PlanLab's site,
+  `~/dev/gazette/docs/operations.md` has the rest). Planlab's site,
   `com.qiushi.gazette-planlab-site`, keeps serving the editions already
   published, which research PRs link. **The editions are paused:** the four
   agents that make them (`gazette-mirrors`, `gazette-x-digest`,
