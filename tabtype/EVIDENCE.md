@@ -1098,3 +1098,80 @@ Session `mini2:antigravity-cli:8fa149a3`.
 **Cold-read check** (one read-only subagent on 3 scenarios: dirty repo / unignored `.hillclimb/` in Planlab, obvious `O(N^2)` bypass, and multi-compaction `/goal` cleanup). Four catches folded in before shipping: require a clean tracked tree and explicit file staging (`never git add -A`) before `git reset --hard`; exclude `.hillclimb/` locally via `git rev-parse --git-path info/exclude` (or outside the repo); reserve held-out splits for milestone/final checks so they do not turn into per-round selection leakage; and separate `$0` with `---` while clarifying target stop and direct-fix bypass bounds.
 
 **Next pass compares** `hillclimb` expansions against hand-typed empirical-optimization / benchmark-loop asks and checks whether multi-compaction `/goal` climbs drift on `.hillclimb/decisions.tsv` enough to warrant adding the advisory `hc_log.py` helper later.
+
+## 2026-12-13 — When to pay for a safeguard or wait for evidence
+
+**Standing decision.** Put both judgments where a proposal starts, in the
+personal scoping rule. Leave the review's test for a real defect, the
+project's release requirements and the operator's decisions intact.
+
+**Next comparison.** In the next independent migration proposals, read the
+first recommendation and subsequent operator turns together. Does a delay
+identify what would change the decision, how to collect it and what to do
+on sparse traffic? The Dec 13 proposal below needed a correction. Move the
+question to the handoff if repeated failures inherit a fixed interval from
+one. Revisit the rule immediately if it excuses a reachable irreversible
+loss. Count a driver and builder once.
+
+**Scope.** Obelisk, Nov 13 to Dec 13 at 15:35 UTC, Planlab main and linked
+worktrees. Visible user text up to 3,000 characters, excluding meta,
+sidechains, continuation and interruption markers and this session.
+3,507 turns in 506 indexed sessions on mini2 (466 Claude, 25 Codex, 15 agy).
+Mac and mini returned no qualifying turns. Incomplete Codex inventories
+and skipped Claude artifacts limit coverage. These include delegated
+requests and retries. Search terms for rollback, waits, synthetic traffic,
+complexity and follow-up questions selected examples for reading in context.
+No estimate of prevalence or production rollback frequency follows.
+
+**Dec 4 comparisons.** Applying the complexity and docs filters to the
+Planlab Claude subset, dropping agent starts and obvious briefs and relays,
+found 28/251 candidate sessions before Dec 3 at 16:17 UTC and 9/149 after.
+The latter includes a paragraph edit. Different coverage, false positives
+and the earlier 300-session threshold leave the original comparison open.
+Of 11 later candidates mentioning the next milestone, four also mentioned
+ambition, including snippet requests. Two of 149 matched a clarification
+or scenario phrase. Neither answers the cross-project, by-hand comparison.
+No broader scan.
+
+**What changed the decision** (mini2 session prefixes, message suffixes).
+- Search retirement, 95c2c464. The brief at cbfb06a required a working
+  replacement in both regions. After 6c25cf1e the author dropped a warning,
+  citing rare lag and an existing alert. Lag could still occur after migration.
+  The later recommendation at 6e07e9ef wanted quiet weeks. After 63d45552
+  the author distinguished deployment order from elapsed time (97688a71).
+  A previous reader could expose revoked content. Its exclusion mattered.
+  The replacement duration still lacked a sample target. No observed weeks
+  of delay or completed retirement are claimed.
+- Same rollout, 7bae582d (ec366467), 86444802 (6d4fdbf5) and 0f0a437a
+  (dcc921dd). A controlled run exercised 32 searches. Organic use still
+  mattered for the rollout decision. One subsequent analysis estimated
+  zero to five searches in a week on a sparse surface and mapped claims
+  to realistic trials. The operator kept the existing alarm and declined
+  a separate pager. An observation owed after release need not block it.
+- Branching prototype, b67cbe33 (c9417c9e). Weekly adoption was a poor
+  answer to a presentation choice. The author separated correctness tests
+  from team feedback but proposed another calendar window for rollout.
+- Approval design, 709b7bd2 → 17013156 (9b181637). Two requests to
+  prioritize one understandable model reached the builder through driver
+  sends 4 and 5. The builder checked what would be newly approved. This
+  was one decision. In 17ec8f9f (b4a3f6cf) the operator expressly kept a
+  rollback step. A blanket removal rule would get that case wrong.
+
+**Change and checks.** Rule revisions aa702ef8 → 140b894e → bac1fbb1.
+The one-PR and simplicity rationale is shorter to fit the two judgments
+in the same 230 words. Restore the specific split examples if a reader
+rejects a real prerequisite. The driver defers to project scope.
+
+Private agent-experiments cases/scoping (5d3b928), three fictional prompts,
+one fresh Codex reader per version, read-only. All three readers rejected
+the extra renderer, protected old files and excluded unsafe readers.
+The original left a sparse pilot waiting for opportunities. Both revisions
+gave an alternative. The version naming rollback proposed patching an
+older build for a pre-existing date bug. Added the increment check after
+seeing this. The final version asked about added harm and checked the old
+reader against new writes without prescribing a backport. Reconsider an
+explicit rollback cue if a real compatibility boundary goes missing.
+One comparison cannot establish cause or predict live outcomes. Separate
+prompt and parity reviews found the driver conflict and that the cases
+should judge proposed actions. Both fixed. The CLI plan was previewed
+offline. No paid replay, launch, or production exercise.
