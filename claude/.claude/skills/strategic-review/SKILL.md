@@ -141,11 +141,11 @@ its finding's search: fix each hit the kind covers, and report the rest
 with why each stays. "Fold
 these in" and "fold all in" cover every finding you have a recommendation on,
 minors included, since a later session rediscovers what is left, and the
-investigate list: run each item's observation first, build the ones it
-shows are reached, and move to the known limits those it shows are not. An
-item nothing in reach could run stays under investigate, with what stopped
-it and where it can run, such as staging or a real device; one the verdict
-rests on holds the merge. The known limits
+investigate list: run each item's observation first, then reapply
+`BAR.md` § Earned handling to decide which to build and which stay known
+limits. An item nothing in reach could run stays under investigate, with what
+stopped it and where it can run, such as staging or a real device; one the
+verdict rests on holds the merge. The known limits
 stay unbuilt unless the user names one; that a fix is cheap does not earn
 it a place. Findings on a non-trivial UI or UX change are built by
 `emil-design`'s Finish route
@@ -161,8 +161,8 @@ carries its contract rather than the sentence; a finding about naming or
 structure gets no test of its own. Delete or rewrite the tests the lens
 marked.
 
-Your fixes meet the bar you held the PR to: handling a fix adds is earned by
-what reaches it, and a probe you built is not a real caller. The fold is
+Your fixes meet the bar you held the PR to: handling a fix adds meets
+`BAR.md` § Earned handling, and a probe you built is not a real caller. The fold is
 code you wrote, and unread folds have shipped faults, so have it read: a
 `/review` round over its substantive fixes, the house rules' pass
 (`~/dotfiles/claude/.claude/skills/prompt-engineering/SKILL.md`) where it

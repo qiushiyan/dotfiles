@@ -37,31 +37,28 @@ Read each applicable standard in full:
   as what it is. A deadline, abort or size cap bounds the work itself, not
   only the wait for it.
 - **Earned handling.** Handling is a guard, fallback, retry, validator,
-  try/catch, clamp, new state or flag, or a test of one case. It earns its
-  place when something real reaches the case: production data, a log, an
-  external contract, or a reproduction from an input a real caller
-  produces; or a path you traced reaches it and missing it means data loss,
-  a permission breach, a customer-visible wrong or stuck result, or
-  unbounded cost. A test or probe that builds a state nothing real
-  produces shows the mechanism, not that the case occurs; a mocked
-  timeout a contract allows is real. Read it both ways:
-  - *What you ask for.* Each finding that asks for handling carries a
-    `reaches:` line: `traced <caller and path>`, `evidence <what showed
-    it>`, or `none`. A `none` case, or one whose cost is minor, is not a
-    defect whatever its severity would be; it goes to the known limits
-    with what would earn it. A serious case whose reachability you could
-    not settle goes under investigate, with the observation that would
-    settle it. A case something reaches is a finding even when the base
-    already had it; say so in the finding.
-  - *What the PR holds.* Handling the build or an earlier round added
-    without that basis is a finding, and its fix is deletion once you name
-    what already covers the case: the boundary that validates it, the
-    type or invariant that rules it out, the single caller that never
-    produces it. Typical: a check the types already rule out, a try/catch
-    on a trusted path, a fallback that hides an invariant nobody stated,
-    compatibility for a version that never shipped, a primitive guarding
-    its own contract when no caller needs it. Where you cannot name the
-    cover, say so and leave the code.
+  try/catch, clamp, new state or flag, or a test of one case. First establish
+  reachability: production data, a log, an external contract, a reproduction
+  from an input a real caller produces, or a traced path (a test or probe
+  that builds a state nothing real produces shows the mechanism, not that the
+  case occurs; a mocked timeout a contract allows is real). Second, weigh
+  consequence against complexity: a reachable failure warrants handling when
+  omission risks real harm (data loss, permission breach, customer-visible
+  wrong or stuck result, unbounded cost) that justifies the added complexity.
+  Read it both ways:
+  - *What you ask for.* Each finding asking for handling carries a
+    `reaches:` line (`traced <caller and path>`, `evidence <what showed it>`,
+    or `none`), names the trigger and who is affected, and separates base
+    behavior from new harm. Route `none`, minor harm from omission, and
+    acceptable residual risks to known limits with what would earn handling;
+    route unsettled serious cases to investigate with the deciding
+    observation.
+  - *What the PR holds.* Handling added without that basis is a finding, fixed
+    by deletion once you name what covers it: the validating boundary, the
+    type or invariant ruling it out, or the single caller that never produces
+    it (checks types rule out, try/catch on a trusted path, fallbacks hiding
+    an unstated invariant, compatibility for unshipped versions, self-guarding
+    primitives). Without a named cover, say so and leave the code.
 
   <example>
   ```ts

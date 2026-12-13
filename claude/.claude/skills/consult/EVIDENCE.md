@@ -790,3 +790,54 @@ Host behaviour is counted since 10-29 over sessions whose main thread ran
 - **Not run:** `judge-fix-report`, whose fix-and-report half this change
   does not touch; a consult round end to end; a goal brief with a real
   voice.
+
+## 2026-12-13 — proportionate handling, happy-path scoping, and earning waits (scoping + consult/review)
+
+**Goal held constant.** Voices and main sessions still catch real defects,
+data loss, permission leaks, and supported recovery breaks while stopping
+speculative rollback/compat guards and unexamined multi-day waits from
+distorting simple designs.
+
+**Corpus.** Obelisk on `mini2`, `2026-11-01` → `2026-12-13`: 524 substantive
+interactive Planlab sessions and 815 envoy voice sessions (plus 360 EU deploy
+entries / 0 rollback entries over 30d in the discipline-written Loopy
+changelog). Swept 344 human turns across 184 sessions for rollback, wait/soak,
+compat, flag, edge-case, and simplicity pushbacks; read 323 non-snippet turns
+and expanded 30 episodes with preceding/following assistant messages.
+
+**Findings & changes.**
+- **Rollback & compat guards injected by voices/reviews** (`95c2c464`,
+  `b9504a56`, `048f9611`, `aacff227`, `08b6924d`; 15 sessions explicitly
+  designing around `rollback-safe`/`rollback path`, 7 of them voices):
+  `VOICE.md` had treated any missing handling for a state that can happen as a
+  finding, and `review/SKILL.md` repeated `a reachable state with no handling`.
+  Moved the consequence-vs-complexity bar into `VOICE.md` paragraph 3 (name
+  trigger + affected users, separate existing behavior from new harm, omit
+  acceptable residual risks unless `known limits` is requested) and updated
+  `review/SKILL.md` § 4 Ideas to defer to the review bar. Paid for additions
+  by trimming redundant phrasing and dropping the stale companion parenthesis
+  after `codebase-design/SKILL.md`.
+- **Global `scoping.md` & `pr-boundaries.md`:** Replaced `a release in flight`
+  with `clients or jobs that can still run`; added the happy-path /
+  proportionate-safeguard paragraph and the earn-the-wait paragraph; narrowed
+  `pr-boundaries.md` from `release or rollback mechanics` / `a migration that
+  must bake` to release-ordering / completion-dependent seams and dropped
+  `or carries operational risk` from same-branch phases.
+- **Sibling caller:** Updated `drive-session/PLANLAB.md` PR-scope bullet to
+  point to Planlab's `AGENTS.md` § Scoping work.
+
+**Verification.** `skill-sync --check` green (all budgets within limits).
+Two paired cold-reader passes (baseline vs edited on 4 wait/rollback scenarios
+and 5 flag/Bugbot scenarios: 9/9 passed after edits, preserving both
+high-volume shadow and irreversible permission-leak controls). Fresh
+prompt-engineering pass + independent Codex holistic review caught and fixed
+`VOICE.md` placement inside the optional ideas block, `review/SKILL.md`
+reachable-state override, and `pr-boundaries.md` operational-risk phase seam.
+Runtime behaviour in live rounds is untested.
+
+**Open comparison.** Across the next 20 Planlab sessions + consult/review
+rounds after 2026-12-13, count (a) user pushbacks against speculative
+rollback/compat safeguards or unexamined multi-day waits (was 15 explicit
+rollback-safe sessions and 56 wait/soak sessions over 6 weeks) and (b) missed
+genuine permission-leak, data-loss, or supported-recovery defects. Revert or
+tighten if real supported-recovery regressions slip past review.

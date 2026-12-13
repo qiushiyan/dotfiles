@@ -1,9 +1,9 @@
 # PR boundaries — one ambitious PR over a conceptual split
 
-How to draw the boundary between "this PR" and "later work". The default is
-inverted from the traditional small-atomic-PRs instinct: with a well-written
-spec carrying the whole design, a conceptual split's coordination cost
-compounds while the single PR pays design review once.
+How to draw the boundary between "this PR" and "later work". The default
+inverts the small-atomic-PRs instinct: with a well-written spec carrying the
+whole design, a conceptual split's coordination cost compounds while one PR
+pays design review once.
 
 ## The rule
 
@@ -11,13 +11,12 @@ A holistic feature or a holistic refactor ships as **one PR, built in one
 session**, however ambitious. Size alone never forces a split — of the PR or
 of the session.
 
-When the work is genuinely too large for one session, or carries operational
-risk, the first escalation is **phases across sessions on the same branch** —
-still one PR. A phase ends with a handoff that carries the baton; the next
-session implements the remaining phases and reviews the earlier ones. Two
-sessions at most unless there is a really strong reason: a five-phase plan is
-not five sessions, and proposing a fresh session per phase re-creates the
-splitting instinct one level down.
+When the work is genuinely too large for one session, the first escalation is
+**phases across sessions on the same branch** — still one PR. A phase ends
+with a handoff that carries the baton; the next session implements the
+remaining phases and reviews the earlier ones. Two sessions at most without a
+strong reason: a five-phase plan is not five sessions, and proposing a fresh
+session per phase re-creates the splitting instinct one level down.
 
 ## Why
 
@@ -41,9 +40,10 @@ Two conditions, both required:
    refactor counts.
 2. **A concrete constraint benefits from the seam**: a repository or
    ownership boundary (a cross-repo feature is one PR per repo by
-   construction), release or rollback mechanics, an operational step mid-way
-   (an infra apply, a migration that must bake), or a decision that needs
-   the first PR merged and producing evidence.
+   construction), release ordering that requires a separate merge, an
+   operational step mid-way (an infra apply, a migration whose completion the
+   next release requires), or a decision that needs the first PR merged and
+   producing evidence.
 
 Conceptual slicing — "these are separate logical pieces" — satisfies neither
 condition on its own.

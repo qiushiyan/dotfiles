@@ -83,8 +83,8 @@ done once this report is sent.
 
 ## How the user likes planlab work
 
-- **Practical over perfect:** fix the obvious mistakes in this PR and leave
-  the rest for later. Prefer a library or a dependency upgrade to
+- **Scope and dependencies:** follow Planlab's `AGENTS.md` § Scoping work for
+  PR scope and same-domain fixes. Prefer a library or a dependency upgrade to
   hand-written code, and a shared package for anything both the app and
   Taodesk need.
 - **A bug report** goes through `/pl-loopy-debug` against the real

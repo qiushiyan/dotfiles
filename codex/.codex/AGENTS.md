@@ -37,8 +37,20 @@ the smallest model that makes the right behaviour unsurprising: complexity does
 not stay because it already exists, and machinery does not arrive because it
 looks thorough. In the code a change touches, what the change makes dead goes
 with it, so a retired switch leaves code that reads as if it was never there;
-compatibility stays only for what users hold (stored data, a public API, a
-release in flight), and the report names what was kept.
+compatibility stays only for what users hold (stored data, public APIs, and
+clients or jobs that can still run), and the report names what was kept.
+
+Start with the happy path. Before adding a safeguard, trace when the failure
+can happen, what harm this change adds and what a prompt fix would leave
+undone. Prefer a design or release order that rules it out. When the choice
+matters, tell me the worst credible consequence of going without, who would
+bear it and what you recommend.
+
+Before delaying a step to wait for evidence, name the decision and what
+evidence would settle it. Use existing data or drive representative cases now
+where authorized. If real use or elapsed time is essential, check that the
+right events are recorded and likely to occur often enough. Say what to do if
+evidence stays sparse. Continue independent work.
 
 When working in Planlab (`~/dev/planlab/main` or its linked worktrees under
 `~/dev/.worktrees/main/`), check whether the session already includes my

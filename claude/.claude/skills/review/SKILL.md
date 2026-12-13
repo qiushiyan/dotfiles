@@ -173,9 +173,9 @@ narrower local patch is no rebuttal of a structural reframing.
   at whatever severity its content earns.
 - **Ideas** get a take, not a verdict: confirm the friction or risk is real
   and unhandled, then decide whether you recommend it and why. An idea that
-  is a defect (a reachable state with no handling, a case the goal implies)
-  joins the findings at the severity it earns (in a goal round, among the
-  obvious mistakes). With several voices, keep the best two or three.
+  meets the review bar for a defect (or a case the goal implies) joins the
+  findings at its earned severity (in a goal round, among the obvious
+  mistakes). With several voices, keep the best two or three.
 
 Done when every finding is confirmed, rebutted with a first-principles
 reason, or foundational for the user to decide; every critical or moderate

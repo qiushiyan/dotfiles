@@ -1955,3 +1955,33 @@ and `pr-8955`):
 Shipped into `SKILL.md` as step 5 on the user's call, with Fable
 (`claude:claude-fable-5-2`) as the default consultant and an `envoy run` +
 `envoy collect` example.
+
+## 2026-12-13 — Earned handling two-step bar (reachability, then consequence vs complexity)
+
+**Goal held constant.** Strategic reviews still block real defects, data loss,
+permission leaks, and customer-visible wrong results while routing rare,
+low-harm, or unsupported-recovery edge cases to `Known limits, not built`.
+
+**Corpus & findings.** Same `2026-11-01` → `2026-12-13` pass recorded in
+`../consult/EVIDENCE.md` (2026-12-13 entry). In `BAR.md` § Earned handling,
+the closing sentence ("A case something reaches is a finding even when the
+base already had it") let traced low-harm or rare-rollback paths pass as
+findings, and `SKILL.md` § Folding the findings in told folds to build any
+investigated case shown to be reached.
+
+**Changes.**
+- `BAR.md` § Earned handling: split into two explicit steps — establish
+  reachability first, then weigh consequence against added complexity (naming
+  trigger, affected users, and base behavior vs new harm; routing `none`,
+  minor harm from omission, and acceptable residual risks to `Known limits`
+  with what would earn handling).
+- `SKILL.md` § Folding the findings in: have resolved Investigate items and
+  fold fixes reapply `BAR.md` § Earned handling instead of building every
+  reached state.
+
+**Verification.** `skill-sync --check` green; paired cold-reader comparison
+(baseline vs edited) + fresh prompt-engineering pass + independent Codex
+holistic review all verified. Live fold behavior is untested; next pass checks
+whether fold rounds stop adding guards for low-harm/unsupported-rollback cases
+without missing real customer-harm defects (reverse if genuine regressions go
+to Known limits).
