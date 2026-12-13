@@ -33,8 +33,8 @@
 #   cx-<email> [args]      Codex on that account, this session only.
 #                          cx-<local-part> exists when the local part is
 #                          unique, the primary's included; cx-qiushi ≡ ~/.codex
-#   cx-accounts / cx-acc   the account board, Codex page only. (`x-acc` shows
-#                          both vendors; tab switches pages.)
+#   cx-accounts / cx-acc   Codex accounts only. `x-acc` shows Claude Code,
+#                          Codex and Antigravity in one scrolling list.
 #   cx-account-add <email> seed a new home (sessions/ link + shared config),
 #                          then log in once: cx-<email> login
 #
