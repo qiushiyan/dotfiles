@@ -40,6 +40,10 @@ cat > "$SANDBOX/bin/obelisk" <<'EOF'
 printf '%s\n' "$*" >> "$HERE_LOG"
 case "${STUB_HERE:-ok}" in
   error) printf '{"error":"here boom","stack":"Error: here boom\\n    at x"}\n'; exit 1 ;;
+  warnings)
+    echo 'Warning: skipped claude artifact a: Prior Claude root identity cannot be verified' >&2
+    echo 'Warning: incomplete codex source inventory' >&2
+    echo 'Warning: skipped claude artifact b: Prior Claude root identity cannot be verified' >&2 ;;
 esac
 if [ "$1" = --query ]; then printf '{"where":"here","script":%s}\n' "$(jq -Rs . < "$2")"
 else printf '{"where":"here","argv":%s}\n' "$(printf '%s\n' "$@" | jq -R . | jq -cs .)"; fi
@@ -145,6 +149,16 @@ the engine on the other machine|STUB_THERE=error|mini|there boom|mac|here
 the engine here|STUB_HERE=error|mac|here boom|mini|there
 an empty answer there|STUB_THERE=empty|mini|exit 0 with no JSON on stdout|mac|here
 ROWS
+fi
+
+CASE=O4; if want; then
+    fresh mac; export STUB_HERE=warnings
+    run --on mac ./obq-test.mjs
+    ok "O4 the query still answers" "0 here" "$rc $(j '.mac.where')"
+    ok "O4 repeated Claude warnings keep a sample and leave Codex visible" \
+"obq: mac: Warning: skipped claude artifact a: Prior Claude root identity cannot be verified
+obq: mac: Warning: incomplete codex source inventory
+obq: mac: 2 Claude root warnings in total (first shown)" "$err"
 fi
 
 CASE=O6; if want; then

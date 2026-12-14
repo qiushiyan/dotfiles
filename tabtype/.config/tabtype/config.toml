@@ -163,7 +163,12 @@ The reviewer reads the whole diff for correctness, tests, design and claims eith
 
 Lead with the risks that matter most and skip any angle this change does not raise. Name doubts, not reassurances. Keep it under 300 words.
 
-Save the brief in your scratchpad, its first line `Build session: <id>` with the id from `$CLAUDE_CODE_SESSION_ID` (or `$ANTIGRAVITY_CONVERSATION_ID` on Neon), and reply with only this line:
+Save the brief in your scratchpad (use `mktemp` in Codex). Write the first line for your CLI with the variable expanded so the reviewer can look up the build in Obelisk.
+- Claude Code — `Build session: $CLAUDE_CODE_SESSION_ID`
+- Codex — `Build session: codex:$CODEX_THREAD_ID`
+- Neon — `Build session: antigravity-cli:$ANTIGRAVITY_CONVERSATION_ID`
+
+Reply with only this line:
 
 ```
 /strategic-review <PR number> @<the brief's absolute path>

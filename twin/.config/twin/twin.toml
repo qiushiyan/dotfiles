@@ -230,11 +230,11 @@ method = "make-install"
 repo = "twin"
 
 # The engine behind the obelisk skill. The skill is written against one
-# version, so this pin is the one both machines install.
+# version, so every machine installs this pin.
 [tools.obelisk]
 method = "pnpm-global"
 package = "@obelisk-apps/cli"
-version = "0.4.0"
+version = "0.5.0"
 
 [tools.tabtype]
 method = "release-installer"

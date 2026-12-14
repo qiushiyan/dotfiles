@@ -1,30 +1,24 @@
 Before upgrading, read docs/skill-customizations.md in the dotfiles repo
 (the obelisk entry). It owns the customization intent and preservation constraints.
 
-Pinned from tommy0103/obelisk-skill skills/obelisk/ @ 4eb18f4 (2026-12-02,
-built from tommy0103/obelisk@aa894c6). Reviewed and verified byte-identical on
-2026-12-03, excluding this PINNED.txt; ../references/ is a verbatim copy of
-references/ here.
-Installed CLI: @obelisk-apps/cli 0.4.0, npm's latest tag on 2026-12-03 (rc
-still 0.2.6-rc.0); a stable release, upgraded from 0.3.2 that day on all three
-machines. The skill pin and engine version are independent.
+Pinned from tommy0103/obelisk-skill skills/obelisk/ @ fc8e584 (2026-12-09,
+built from tommy0103/obelisk@c470f27). Reviewed and verified byte-identical on
+2026-12-14, excluding this PINNED.txt. ../references/ is a verbatim copy.
+Engine pin: @obelisk-apps/cli 0.5.0, npm's stable latest on 2026-12-14
+(rc still 0.2.6-rc.0). Skill and engine release independently.
 
-The skill delta from 84b5825 (three publishes, 2642f0d to 4eb18f4) documents
-the antigravity-cli provider and helpers throwing on unsupported options.
-0.4.0 ships both, with sessions.started_by and messages.harness_kind.
-../SKILL.md adopts agy as a corpus beside Codex; it keeps the text match for
-continuation and interruption rows, since harness_kind is empty on rows whose
-transcript was deleted before 0.4.0. Known defect: 0.4.0 stops indexing
-Codex once macOS renumbers the disk device (tommy0103/obelisk#353); upgrade
-to the release that closes it. LESSONS.md records the review.
+0.5.0 recovers Codex discovery after device renumbering
+(tommy0103/obelisk#353). The skill delta from 4eb18f4 documents runtime
+help and helper option contracts. See ../LESSONS.md for verification,
+including the separate Claude root warnings on mini2.
 
 Installed via pnpm global only (/Users/qiushi/Library/pnpm/bin), deliberately:
 pnpm's bin directory survives node upgrades where an nvm-scoped npm global does
 not. On 2026-08-24 there were briefly two copies -- an npm global at 0.2.5
 shadowing a pnpm global still at 0.2.2 -- and a version without --nonce loses
 invocation identity silently, so the npm copy was removed rather than kept in
-sync. Do not reinstall with `npm install -g`. The office mini has its own
-pnpm global copy. The version both machines run is the pin in
+sync. Do not reinstall with `npm install -g`. Each machine has its own
+pnpm global copy. The shared pin lives in
 ~/dotfiles/twin/.config/twin/twin.toml ([tools.obelisk]): upgrade by changing
 that pin, then `twin tools install obelisk` on each machine. `twin status`
 names a machine whose installed version differs from it.
@@ -33,7 +27,7 @@ Pin the exact version when upgrading: pnpm's packument cache serves a stale
 `latest` for a day or so after a release, and `pnpm add -g
 @obelisk-apps/cli@latest` installed 0.2.4 while printing "0.2.5 is available".
 
-History: previous pins 84b5825 (2026-11-28), e7c0e35 (2026-11-01), e883398 (2026-10-21), 5b8c789 (2026-10-08), 3e045af (2026-09-23), b164d90 (2026-09-14), 109b8b1 (2026-08-26), 3226391 (2026-08-24). Before that the skill lived in
+History: previous pins 4eb18f4 (2026-12-03), 84b5825 (2026-11-28), e7c0e35 (2026-11-01), e883398 (2026-10-21), 5b8c789 (2026-10-08), 3e045af (2026-09-23), b164d90 (2026-09-14), 109b8b1 (2026-08-26), 3226391 (2026-08-24). Before that the skill lived in
 tommy0103/obelisk skill-doc/ (pin 7c1b478, 2026-08-04). It now ships from its own docs-only repo.
 
 Upgrade the engine during every skill-upgrade pass, even if the skill hash is
@@ -41,7 +35,8 @@ unchanged. Resolve the registry's current version and dist-tags first, note
 whether the selected release is a prerelease, then install that exact version:
 
   pnpm view @obelisk-apps/cli version dist-tags --json
-  pnpm add -g @obelisk-apps/cli@<exact version>
+  # Set the exact version in twin.toml, then on each machine after pulling
+  twin tools install obelisk
   obelisk --version
   type -a obelisk
 

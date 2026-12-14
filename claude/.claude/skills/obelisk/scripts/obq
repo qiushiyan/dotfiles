@@ -128,7 +128,15 @@ for n in "${asked[@]}"; do
   first_err=$(head -n 1 "$t/$n.err" 2>/dev/null | tr -d '\r')
   if [[ $rc == 0 ]] && jq -e -s 'length == 1' "$t/$n.out" >/dev/null 2>&1; then
     jq -c --arg n "$n" '{($n): .}' "$t/$n.out" >"$t/$n.val"
-    [[ -s $t/$n.err ]] && sed "s/^/obq: $n: /" "$t/$n.err" >&2
+    # A single unverified Claude root can repeat this warning thousands of
+    # times. Keep a sample path and the count without burying other warnings.
+    [[ -s $t/$n.err ]] && awk -v host="$n" '
+      /^Warning: skipped claude artifact .*: Prior Claude root identity cannot be verified$/ {
+        if (++skipped > 1) next
+      }
+      { print "obq: " host ": " $0 }
+      END { if (skipped > 1) print "obq: " host ": " skipped " Claude root warnings in total (first shown)" }
+    ' "$t/$n.err" >&2
     answered+=("$n")
   elif [[ $n != "$self" && ( -e $t/$n.cut || $rc == 255 ) ]]; then
     why=$first_err; [[ -e $t/$n.cut ]] && why="no answer within ${cap}s"

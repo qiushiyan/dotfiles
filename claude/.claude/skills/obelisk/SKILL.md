@@ -18,16 +18,17 @@ Every rule here was bought by a logged failure.
 ## Run a query
 
 ```bash
-Q=/tmp/obq-<session-id>.mjs   # <session-id> = the value of $CLAUDE_CODE_SESSION_ID, typed
+Q=/tmp/obq-<session-id>.mjs   # type the UUID printed below
 cat > $Q <<'EOF'
 ...query...
 EOF
 ~/.agents/skills/obelisk/scripts/obq $Q
 ```
 
-Print your session id once (`echo $CLAUDE_CODE_SESSION_ID`; in Codex,
-`$CODEX_THREAD_ID`), then keep one path per session and reuse it every
-round. Include its literal assignment in the tool call, as above, so the
+Print your ID once with `echo "$CODEX_THREAD_ID"` in Codex,
+`echo "$CLAUDE_CODE_SESSION_ID"` in Claude or
+`echo "$ANTIGRAVITY_CONVERSATION_ID"` in agy. Reuse one path per session.
+Include its literal assignment in the tool call, as above, so the
 transcript contains the path Obelisk will look for. The transcript keeps a
 command unexpanded, so type the id, not the variable. Quote the heredoc
 delimiter (`<<'EOF'`) so the shell leaves the `$` and backticks in the JS
@@ -46,9 +47,8 @@ time and prints one object keyed by machine, this machine first:
   in a clause which one was not reached.
 - **A machine whose engine rejected the script** has `{"error": "<message>"}`
   and the call exits 1. Fix the script and run it again.
-- **`obq --on <machine> $Q`** asks one machine. Each other machine takes about
-  four seconds per script whatever it asks, so a round whose ids all came
-  from this machine is quicker with `--on`.
+- **`obq --on <machine> $Q`** asks one machine. Use it for local
+  follow-ups. A peer waiting for invocation identity can add four seconds.
 - **With no other machine configured** the object has one key.
 
 For a quick existence check, use a search nonce you invent and type
@@ -75,15 +75,16 @@ uuid, or file path.
 
 ```js
 const topic = 'English topic terms translated from the request';
-const self = '<your session id, the value of $CLAUDE_CODE_SESSION_ID>';
+const self = '<printed UUID>';
+const mine = id => id === self || id.endsWith(':' + self);
 const scoped = { project: '%-dotfiles' };   // this project's path below home after a % (Query rules); {} sweeps every project
 return {
-  orientation: sessions({ ...scoped, limit: 5 }).filter(s => s.id !== self)
+  orientation: sessions({ ...scoped, limit: 5 }).filter(s => !mine(s.id))
     .map(s => ({ id: s.id, title: s.title, ended_at: s.ended_at })),
   prior_memories: memories({ ...scoped, query: topic, limit: 4 })
     .map(m => ({ id: m.id, path: m.path, summary: m.summary?.slice(0, 240) })),
   evidence: search(topic, { ...scoped, limit: 8, fallback: 'or', snippetTokens: 32, contextLimit: 0 })
-    .filter(h => h.session.id !== self)
+    .filter(h => !mine(h.session.id))
     .map(h => ({ session_id: h.session.id, title: h.session.title,
                  uuid: h.message.uuid, ts: h.message.timestamp,
                  snippet: h.message.text })),
@@ -116,26 +117,22 @@ failure mode.
 
 ## Your own session
 
-Obelisk rebuilds the index before every query, so this conversation competes
-with real history as evidence. Its id is the `$CLAUDE_CODE_SESSION_ID` you
-printed before the first query, the same id as the session's `jsonl_path`
-basename; a Codex session's is `codex:` and its thread id. Filter it out of
-evidence (`self` above, or `AND s.id <> '<id>'` in SQL); what remains is
-history. The filter applies on the other machines too: a session moved
-there keeps its id.
+Obelisk refreshes incrementally. Exclude this conversation on every
+machine with `mine` above. In SQL use `s.id <> :self AND s.id NOT LIKE
+'%:' || :self` with the printed UUID. The literal query path identifies
+the invoking session on its machine (`is_invoking` on hits and sessions,
+`overview().current.session_id`). Until indexed or on collision that
+marker can be null.
 
-The query path doubles as an invocation nonce, so on the machine the session
-runs on obelisk marks the session itself: `is_invoking: true` on `search()`
-hits and `sessions()` rows, and `overview().current.session_id`. The marker
-is `null` while no indexed record holds the literal path or matches collide,
-so rely on the printed id. A script whose path appears nowhere in the tool
-call still resolves, through its text, about 7 s slower.
+For a build brief, pass `codex:<thread UUID>` or
+`antigravity-cli:<conversation UUID>` straight to `messages({ sessionId })`.
+Claude IDs can have a root prefix. Resolve a bare UUID with
+`sessions({ sessionId: uuid })` and use the returned `id` for exact reads.
 
 ## Hot schema
 
-Verified against CLI 0.4.0's installed schema in an isolated database via
-`pragma_table_info` on 2026-12-03. Guessed column names are the top
-historical failure class — trust this list over instinct:
+Verified on CLI 0.5.0 in an isolated database on 2026-12-14.
+Use `help('search')` for options and `help('table:messages')` for columns.
 
 - `sessions(id, title, project, project_path, started_at, ended_at, git_branch, version, message_count, jsonl_path, source, started_by)`
 - `messages(uuid, session_id, type, parent_uuid, timestamp, role, text, content_type, is_meta, model, is_sidechain, agent_id, input_tokens, output_tokens, cwd, skill, turn_duration_ms, source, visibility, harness_kind)`
@@ -146,7 +143,6 @@ historical failure class — trust this list over instinct:
 
 The three traps: it is `tc.name` (not `tool_name`), `tc.input_json` (not
 `input`), `tr.tool_use_id` (not `tool_call_id`). On any doubt, probe first —
-one cheap round beats a failed one:
 ``sql(`SELECT name FROM pragma_table_info('tool_calls')`)``.
 
 Helpers cover the first pass: `overview()`, `memories({ query })`,
@@ -156,11 +152,8 @@ Helpers cover the first pass: `overview()`, `memories({ query })`,
 whole chains or sessions unbounded; `messages()` replaces them. `search()`
 rows are `{ message: { uuid, text, content_type, is_meta, role, timestamp, cwd },
 session: { id, title, project, is_invoking? }, rank, context }`, already
-FTS5-ranked — trust the returned order. Common opts:
-`{ limit, sessionId, project, after, before, cwd, source }`, plus `fallback`,
-`snippetTokens` and `contextLimit` on `search()`. `sessions({ sessionId })`
-also takes an id fragment (its first 8 characters); other helpers need exact
-ids. On `subagents()`
+FTS5-ranked. `sessions({ sessionId })` accepts an ID fragment (e.g. the first
+eight characters). Use exact IDs elsewhere. On `subagents()`
 the `after`/`before` pair bounds overlap (still-active / already-started), not
 start time. `sql()` is the escalation for exact joins and aggregations.
 
@@ -213,12 +206,12 @@ start time. `sql()` is the escalation for exact joins and aggregations.
   an empty is the answer: a `sessionId`-scoped correlation, an exact phrase,
   an existence check.
 - Real user input is `role='user' AND content_type='text'`; `thinking` rows are
-  trace material, never user-visible conclusions. Three more rows wear the
+  trace material, never user-visible conclusions. Other rows wear the
   user role: context-continuation summaries (`text LIKE 'This session is
   being continued%'`), interruption markers (`'[Request interrupted%'`) and
-  a voice's brief (§ Codex and agy sessions) — a "what did the user say"
-  facet excludes all three. Match the first two by text: `harness_kind`
-  misses rows from transcripts deleted before 0.4.0.
+  a voice's brief (§ Codex and agy sessions). Exclude these and Codex's
+  injected `# AGENTS.md instructions for …` blocks from user requests.
+  Match text since older transcripts can lack `harness_kind`.
 - Tool usage is a count over `tool_calls`: `name='Bash' AND input_json LIKE
   '%<cli> %'`, the command read with `JSON.parse(input_json).command` (agy:
   `run_command` and `.CommandLine`; its `read_file`, `edit_file` and
@@ -251,7 +244,8 @@ absent for both.
 
 - **Codex can be interactive or a voice.** Separate the user's requests
   from envoy's `/consult` and `/review` briefs by context. An incomplete
-  Codex inventory warning means recent sessions may be missing.
+  Codex inventory can hide recent sessions. Report that warning and
+  check the machine's CLI against the twin pin before trusting an empty.
   Find a missing voice in envoy's job folder,
   `~/.local/state/envoy/jobs/<job>/<round>/codex-<model>/`: `prompt.md`,
   `result.md`, and `raw.log` for the whole stream.
