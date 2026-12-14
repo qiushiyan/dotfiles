@@ -56,6 +56,15 @@ when the user asks (`drive open --cli neon` in driven batches). It has no
      before any build opens (`loopy-slack-triage`,
      `loopy-initiatives-review`, `loopy-batch-review`, `loopy-batch-notes`
      producing start notes with `opens:` lines); see `PLANLAB-NEXT-BATCH.md`.
+   - Planlab desk session (the user catching up on one track and staying in
+     its designs): `route-recap <topics>` reports where the track stands and
+     stops, marking each session it proposes attended (it shapes the
+     architecture, so the user opens it and sits in its design) or driven;
+     `advise-tabs <tabs>` helps the user answer the attended sessions,
+     sending only on their word; `driver-handoff` writes what a fresh
+     `drive-session` driver cannot read from the tabs and drafts its opener,
+     after which the desk session sends them nothing. It reads tabs with
+     `drive read <block>`, which needs no batch.
 2. **Design.** Chosen by path (§ Choosing the path):
    - **Light:** `consult-then-build` — one consult round with open questions
      on trial, a spike if an assumption cannot be settled by reading, then

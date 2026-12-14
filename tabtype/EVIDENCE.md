@@ -1116,3 +1116,20 @@ Session `mini2:antigravity-cli:2429a13b`.
 - `claude-steps/.config/claude-steps/config.toml`, `tabtype/DESIGN.md`, and `docs/session-pipeline.md`: registered both keys under `consult` and `review` and documented their routes and stop conditions.
 
 **Next pass compares** `peer-consult` and `peer-review` expansions against hand-typed "neighbour pane" asks, and checks whether sessions using them eliminate `rex __internal skill` / `--help` / JSONL-hunting / timer-chain overhead.
+
+## 2026-12-14 — Planlab desk session: `route-recap`, `advise-tabs`, `driver-handoff`
+
+Session `mini2:353796b5`, from mini2 `be1cfc98` (14 Dec) and the track recaps before it; a Fable consult (`consult-r1`) and a peer discussion with an agy pane (`/tmp/peer-desk/`) checked the reading. The laptop's index was not reached.
+
+**Corpus.** Obelisk on `mini2`: user turns asking for a recap of a track, Nov 23 to Dec 14, and the tool calls of `be1cfc98` and the driver it handed to, `fd666cbf`.
+
+**Found.**
+- **Track recaps opened by hand, about 11 in three weeks:** `4a4b85c5`, `be9d2b08`, `443c3f69`, `dd0b9810`, `86444802`, `dc9ce6f7`, `0f0a437a`, `d1b9d632`, agy `8e954529`, `5474d6f0`, `be1cfc98`, each `/pl-loopy-onboarding <track>` and a retyped ask. The user's account: only the topics change; the mindset, the sources and the report are fixed. `loopy-initiatives-review` is a driver's sweep for unfinished work, not this.
+- **What follows a recap varies:** a message to the team, docs and briefs, the work itself, the session becoming the driver, or the user opening sessions and handing them on. Every batch start since 12-05 came out of a recap session, handed over four different ways.
+- **Attending:** the user sits in a session's design when it shapes the architecture or the next milestones, so they can judge those and tell the team; fixes go straight to a driver.
+- **Advising the tabs without driving them happened once in full** (`be1cfc98` 10:52–14:32): cross-tab contradictions, one owner per overlap, a tab at 92% context. It read tabs with 28 `rex capture` calls and hand-parsed transcripts, since `drive read <block>` refused a session driving no batch wherever named drivers drove; fixed in drive `23a1734`.
+- **The hand-off** needed a context file of what reading the tabs cannot show (`~/dev/planlab/drive-context-2026-12-14.md`) and two prompts; typing them into the driver's tab from the desk session hit the pasted-slash-command hook.
+
+**Changed.** Planlab `.tabtype.toml`: `route-recap`, `advise-tabs`, `driver-handoff` (PR #14076). A cold read on three scenarios caught four gaps, folded in before filing: block ids come from `rex block ls -A` (`rex window ls -A` prints window ids, which `drive read` cannot read); `advise-tabs` names its send (`rex send --submit -b`) and keeps the tabs out of any batch; the hand-off file lives in the handoffs clone's `_batches/<date>/`, not a scratchpad a reboot clears, and goes to the driver as an `@` mention; the deploy check is `pl-check-deployed`, once per region. `docs/session-pipeline.md` § The stages, Onboard: the desk session's entry.
+
+**Next pass compares** hand-typed track recaps against `route-recap` expansions (does the user still retype the method?), counts `advise-tabs` uses (drop it if none by the next pass), and checks whether `driver-handoff`'s file carries what the driver's first reply found missing.
