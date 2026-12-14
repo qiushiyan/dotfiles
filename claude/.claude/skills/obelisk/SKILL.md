@@ -124,10 +124,9 @@ the invoking session on its machine (`is_invoking` on hits and sessions,
 `overview().current.session_id`). Until indexed or on collision that
 marker can be null.
 
-For a build brief, pass `codex:<thread UUID>` or
-`antigravity-cli:<conversation UUID>` straight to `messages({ sessionId })`.
-Claude IDs can have a root prefix. Resolve a bare UUID with
-`sessions({ sessionId: uuid })` and use the returned `id` for exact reads.
+For build briefs use `messages({ sessionId })` with the prefixed ID.
+Resolve bare Claude UUIDs with `sessions({ sessionId: uuid })` first
+since the stored ID can include a root prefix.
 
 ## Hot schema
 
@@ -235,12 +234,12 @@ start time. `sql()` is the escalation for exact joins and aggregations.
 
 ## Codex and agy sessions
 
-Both share Claude's tables: Codex as `source='codex'`, ids `codex:<thread
-id>`; agy as `source='antigravity-cli'`, ids `antigravity-cli:<conversation
-id>`, on the laptop and mini2. Searches stay unscoped; when other rows crowd
-out the answer or provenance matters, add `source: 'claude'` (helpers) or
-`AND s.source='claude'` (SQL). Summaries, subagents and workflows may be
-absent for both.
+Codex uses `source='codex'`, IDs `codex:<thread id>`. A subagent's
+thread is its `agent_id`. Look up its parent `session_id` in `messages`
+by `agent_id`, then read `messages({ sessionId, agentId })`.
+agy uses `source='antigravity-cli'`, IDs `antigravity-cli:<conversation id>`.
+Filter by source only for provenance or crowded results. Summaries and
+workflows may be absent.
 
 - **Codex can be interactive or a voice.** Separate the user's requests
   from envoy's `/consult` and `/review` briefs by context. An incomplete
