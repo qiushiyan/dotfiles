@@ -272,7 +272,7 @@ repo = "mytool"
 [tools.obelisk]                # a pnpm global at one version on every machine
 method = "pnpm-global"
 package = "@obelisk-apps/cli"
-version = "0.2.6-rc.0"         # upgrading is changing this pin
+version = "<exact version>"    # use the release verified by the Obelisk skill
 ```
 
 ```bash

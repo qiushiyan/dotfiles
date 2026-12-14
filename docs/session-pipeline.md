@@ -32,10 +32,11 @@ pipeline commit where the tool's `CLAUDE.md` says (usually `main`);
 `~/dotfiles` commits on `main` and its `closeout` skips the merge.
 
 **CLI choice:** `x` (Claude Code) is the default for both build and
-strategic-review sessions; `neon` (Antigravity CLI) is an option for either
-when the user asks (`drive open --cli neon` in driven batches). `neon`
-sessions have no `claude-steps` stage tracking, so check their replies and
-git/PR state directly.
+strategic-review sessions. Manual Codex builds use the same review brief.
+The reviewer needs the thread that did the work, which can differ from
+the root session. `neon` (Antigravity CLI) is an option for either stage
+when the user asks (`drive open --cli neon` in driven batches). It has no
+`claude-steps` stage tracking, so check its replies and git/PR state directly.
 
 1. **Onboard.** `/onboarding <goal>` (itell, duet), `/pl-loopy-onboarding
    <goal>` (planlab's Loopy), or a handoff brief's pointer — ends in an

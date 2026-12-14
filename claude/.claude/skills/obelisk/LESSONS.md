@@ -715,3 +715,38 @@ Verdicts:
 
 The 4 s wait and the `--on` advice stand. Not verified: whether a laptop
 reboot brings the Codex block there too.
+
+## 2026-12-14 — manual Codex builds, skill fc8e584 and engine 0.5.0
+
+The user starts Codex by hand again. On mini2 the build brief for this
+thread resolves as `codex:01a274c7-1625-7db3-a540-2b35306f6e8e`. The
+first visible user row was injected AGENTS.md context. The actual request
+was message 000013. Reading the expanded TabType header through
+`messages({ sessionId })` and searching the prompt both recovered it.
+
+- 0.4.0 warned about incomplete Codex inventory on all three machines.
+  On copies of mini2's index, with the same live source files, 0.4.0 saw
+  286 Codex sessions through December 6 and 0.5.0 saw 377 through December
+  14. Both saw 3,161 Claude and 1,571 agy sessions. The 0.5.0 provider
+  recognizes a renumbered device (tommy0103/obelisk#353). Incremental live
+  refresh matched the copy. No rebuild. No reboot simulated.
+- The typed path resolved the thread and set `is_invoking`. Both the JS
+  and SQL exclusions left three other Codex sessions in dotfiles. A bare
+  Claude UUID found the latest session through `sessions()` but returned
+  an empty message page until given the full root-prefixed ID. 1,365 prior
+  Claude root warnings on mini2 persisted across versions. The wrapper
+  reports their count and a sample, preserving other diagnostics. This
+  leaves the engine's retained history untouched.
+- Temporary HOME, synthetic Claude transcript, CLI 0.5.0. All six schema
+  column sets match. Runtime help works. Named bindings, scalar replace,
+  keyword literals, fragments, pagination and OR fallback passed. Multiple
+  statements, writes, positional bindings, unknown options, negative limits,
+  out-of-range snippet and context sizes and CJK memory queries failed as
+  expected. Missing anchors return null and missing sessions an empty page.
+  The deprecated recent alias accepts a limit. A rejected script through
+  obq returned one error object and status 1. Wrapper suite passed 36 checks.
+- Missing invocation on a complete synthetic index returned immediately.
+  The incomplete mini2 copy took 5.1 s. Keep the typed path and local
+  follow-up advice. The upstream help and option tables supplement the
+  inlined schema. Budget, batching, project scope, memory and voice rules
+  still apply. The handoff check covers retrieval, not reviewer judgment.

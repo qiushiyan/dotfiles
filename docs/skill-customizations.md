@@ -44,14 +44,13 @@ every upstream sentence was adopted. An empty upstream delta needs no body edit.
 
 ## Obelisk
 
-**Purpose:** make session-history retrieval reliable and economical for our
-Claude Code workflow. Codex and Antigravity (`agy`) history share the index,
-but the skill is shaped around Claude's actual friction rather than equal
-coverage of every host. The user starts `agy` by hand and expects to use it
-more; Codex runs only as envoy's consult and review voices, whose job folders
-keep each voice's brief and output. So an engine that indexes `agy` is worth
-one that stops indexing Codex on some machines; Codex started
-by hand again reopens that trade.
+**Purpose:** retrieve the decisions behind work in Claude Code, Codex and
+Antigravity (`agy`). All can be started by hand. Envoy keeps its own
+consult and review briefs and outputs, but a manual build has no such
+fallback. An engine upgrade must keep recent sessions discoverable for
+strategic review. Verify a new prompt by its build ID on an incrementally
+updated index. A successful search of older sessions can hide a stalled
+import.
 
 The customization earns its place through concrete query examples, a small
 working schema, bounded output, batched investigation, and safeguards against
@@ -81,9 +80,9 @@ the query examples unless evidence shows a better way to achieve their goals.
 `obq` leans on engine behaviors an upgrade can change, so an upgrade rechecks
 each and runs `tests/test-obq.sh` from a scratch directory: one JSON document
 on stdout, exit 1 with `{error}` on a rejected script, identity found by the
-typed path, and a wait of about four seconds wherever that identity cannot be
-found. If the wait goes away, the body's advice about `--on` and batching for
-the other machine's sake goes with it.
+typed path, and how long a missing identity delays a query. A complete
+refresh can answer immediately. Check an incomplete one before dropping
+the advice about `--on`.
 
 Sources and receipts: [pin](../claude/.claude/skills/obelisk/.upstream/PINNED.txt),
 [lessons](../claude/.claude/skills/obelisk/LESSONS.md).
