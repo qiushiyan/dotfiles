@@ -148,12 +148,15 @@ or a session's, listed under **Done without asking**:
 Code) is the default (`session-pipeline.md` § The stages). Pass `--cli neon`
 or `--cli codex` only when the user asks for that CLI (e.g. `drive open
 sr-9531 --cli codex --dir ~/dev/planlab/main --goal '…' '/strategic-review
-9531'`); a Codex tab the user started is adopted like any other. `drive`
-displays these sessions as `agy` or `codex`; `drive listen` notes no
-`claude-steps` stage reading (verify via replies, `git`, and `gh pr view`),
-and `--queue`/`--account` are refused. Write a Codex session's skill lines
-as for Claude (`/name …`); drive types them as Codex's `$name …`. Never send
-a Codex session `/new`: drive keeps reading the thread it started on.
+9531'`); a Codex tab the user started is adopted once it has taken a
+prompt. `drive` displays these sessions as `agy` or `codex`; `drive listen`
+notes no `claude-steps` stage reading (verify via replies, `git`, and `gh pr
+view`), and `--queue`/`--account` are refused. Write a Codex session's skill
+lines as for Claude (`/name …`); drive types them as Codex's `$name …`. A
+name Codex has a command for stays that command (`/compact`, and `/review`
+and `/recap`, which start Codex's own review and recap), so send a skill of
+that name as `$name …`. Never send a Codex session `/new`: drive keeps
+reading the thread it started on.
 
 **Overnight grant (`go-to-bed`):** When the user sends `go-to-bed`, record
 it (`drive record grant`), clear open non-critical design asks (`drive
