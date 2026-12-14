@@ -8,7 +8,8 @@ argument-hint: "[which sessions, e.g. windows 1-4] [what each should do; unsaid,
 # Drive sessions
 
 Drive coding-agent sessions in Rex (`x` / Claude Code by default; `neon` /
-Antigravity CLI when named) to their finish while the user is away. What
+Antigravity CLI or `cx` / Codex when named) to their finish while the user
+is away. What
 the user said for a session decides what it runs; anything unsaid follows
 `~/dotfiles/docs/session-pipeline.md` (§ The stages, § Choosing the path, §
 Finishes, § Who decides). Read [`PLANLAB.md`](PLANLAB.md) for planlab,
@@ -143,12 +144,16 @@ or a session's, listed under **Done without asking**:
 - `drive cleanup` after a session's last step (`left by` lines report once,
   never ask).
 
-**Running on Neon (`--cli neon`):** `x` (Claude Code) is the default
-(`session-pipeline.md` § The stages). Pass `--cli neon` only when the user
-asks for Neon (e.g. `drive open sr-9531 --cli neon --dir ~/dev/planlab/main
---goal '…' '/strategic-review 9531'`). `drive` displays these sessions as
-`agy`; `drive listen` notes no `claude-steps` stage reading (verify via
-replies, `git`, and `gh pr view`), and `--queue`/`--account` are refused.
+**Running on Neon or Codex (`--cli neon`, `--cli codex`):** `x` (Claude
+Code) is the default (`session-pipeline.md` § The stages). Pass `--cli neon`
+or `--cli codex` only when the user asks for that CLI (e.g. `drive open
+sr-9531 --cli codex --dir ~/dev/planlab/main --goal '…' '/strategic-review
+9531'`); a Codex tab the user started is adopted like any other. `drive`
+displays these sessions as `agy` or `codex`; `drive listen` notes no
+`claude-steps` stage reading (verify via replies, `git`, and `gh pr view`),
+and `--queue`/`--account` are refused. Write a Codex session's skill lines
+as for Claude (`/name …`); drive types them as Codex's `$name …`. Never send
+a Codex session `/new`: drive keeps reading the thread it started on.
 
 **Overnight grant (`go-to-bed`):** When the user sends `go-to-bed`, record
 it (`drive record grant`), clear open non-critical design asks (`drive
