@@ -13,6 +13,7 @@ entries before 2026-11-24 are there.
 - Personal by where it lives: the skill sits in dotfiles and the overlay links it into the operator's planlab sessions; the team skill keeps its name and stays manual-only (11-24). A rename would have stopped Steward's in-flight closing reads, which resolve the skill in each task's own worktree, as `skill-unusable`.
 - Only what reaches a person waits: a reply to a reporter or a customer, a `#loopy` post recommending `@channel` or genuinely uncertain in value or audience, and a migration gate over customer data. Clear user-facing `#loopy` posts send automatically once live and measured; internal, refactor, shadow, sandbox-only and tooling changes get no `#loopy` post at all (11-24, updated 11-30). In `pl-closeout`'s first week (11-24 → 11-30), 8 of 17 `#loopy` posts were manually deleted—5 of 5 auto-sent internal posts and 3 of 5 driver-sent posts—vs 0 of 7 user-approved posts, alongside 16 explicit `"skip announcement"` turns in 10 days.
 - The trigger and the typed fallback name the skill's file, so a session the overlay did not launch can still run it (11-24).
+- With no region named, a closeout releases EU and US until 3 January 2027 and EU alone from the 4th; held US releases go out on the user's word, 09:00 to 12:00 UK time (12-14, the user's). The date is `US_HELD_FROM` in the check and § Which regions in `domains/app.md`.
 - The check holds the one path → domain map; the skill names domains, never paths (11-24). A path it cannot place leans toward serving, since a needless serving read costs one call and a missed release ships nothing (review r1).
 - drive needs no skill root: the `closeout` key opens on prose, so no step types `/pl-closeout` (11-24, review r1; `skill_roots`, drive `fa0fb23`, reverted).
 
@@ -295,3 +296,29 @@ live closeouts and driven batches after merge.
 - `domains/loopy.md`, `domains/app.md`, `claude/.claude/skills/slack/SKILL.md`, `claude/.claude/skills/slack/voice.md`: ticket-link + Taodesk-vs-bugbot rule, pre-send `"we"`→`"I"`/overclaim/bare-ID check, summarize intent rather than verbatim UI copy, anchor unfamiliar labels/symptoms.
 
 **Verified.** `test_closeout_check.py` (39/39), `skill-sync --check`, live read-only `closeout_check.py 13847`, and `make test`. **Untested:** live closeouts after the change.
+
+## 2026-12-14 — the check reads both regions, and US is held from 4 January
+
+**Ask**, the user's: when they name no region, both before Burns' people start
+on the US stack, EU alone after, with US releases kept to the UK morning.
+Session `1fe178da`.
+
+**Findings.**
+- `closeout_check.py` ran `planlab backstage loopy status --ref` with no
+  region, which answers for EU: "app serves" said nothing of US. It ran 82
+  times in 30 sessions from 12-10 to 12-14.
+- Closeouts had been told "EU only" (#13842, #13859) and "both" (#13776), and
+  EU-only ones left the gap to "the next routine US release", which nobody owns.
+- US use is the US working day: of NextEra staging's runs over 45 days, 96%
+  fell 13:00 to 23:00 UTC, one person's 270 runs around 08:00 left out.
+- AND-1097: a release under an open tab breaks features not yet loaded until a
+  reload; its owner's mitigation for Burns is London mornings.
+
+**Changed.** A ship line per region and surface; US `waits` from the date, with
+its commits and migrations behind EU; `domains/app.md` § Which regions;
+`domains/loopy.md` sends the changelog marker to each region.
+
+**Watch.** UK morning is India's afternoon, and whether Burns' India staff use
+the US stack is unanswered (planlab `docs/loopy/scaling/burns.md`). The rule
+binds these closeouts alone: planlab's `release.yml` still defaults to both.
+Reverse the hold if US is found more than a week behind with nobody asked.

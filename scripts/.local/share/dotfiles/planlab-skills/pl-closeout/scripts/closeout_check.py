@@ -5,8 +5,9 @@
   closeout_check.py --domains
 
 Reads the PR, the paths its merge changed, whether each surface those paths
-reach serves the merge commit, the PR's owed production reads, its saved
-announcement, and what `brief closeout` says of its branch. Each line is
+reach serves the merge commit in each production region, the PR's owed
+production reads, its saved announcement, and what `brief closeout` says of
+its branch. Each line is
 
   <area>  <state>  <what>  [-> <note>]
 
@@ -27,7 +28,9 @@ import os
 import re
 import subprocess
 import sys
+from datetime import date, datetime
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 # (domain, path prefixes, surfaces it serves on). A changed file takes the
 # first domain whose prefix it starts with; order matters. A path the map
@@ -50,6 +53,16 @@ DOMAINS = (
 NOTES = {"loopy": "domains/loopy.md", "app": "domains/app.md", "taodesk": "domains/taodesk.md",
          "bench": "domains/bench.md", "steward": "domains/steward.md", "tooling": "domains/tooling.md"}
 TIMEOUT = 120
+
+# The main app and the Loopy master run in each region, released separately: (`--region` name, label).
+REGIONS = (("eu", "EU"), ("us", "US"))
+# From this UK date a closeout releases EU alone, and US waits for the user's word (domains/app.md
+# § Which regions): Burns & McDonnell's people start on the US stack that week.
+US_HELD_FROM = date(2027, 1, 4)
+
+
+def uk_today():
+    return datetime.now(ZoneInfo("Europe/London")).date()
 
 
 def run(argv, cwd=None):
@@ -89,8 +102,33 @@ def line(area, state, what, note=None):
     return {"area": area, "state": state, "what": what, "note": note}
 
 
-def serving(pr, domains, repo, runner):
-    """A line per surface the merge reaches."""
+def region_ref(region, sha, repo, runner):
+    """What one region's app and master serve against the merge commit, or None when the region could not be read."""
+    _, out, _ = runner(["planlab", "--region", region, "backstage", "loopy", "status", "--ref", sha, "--json"], repo)
+    try:
+        ref = json.loads(out)["ref"]
+    except (ValueError, KeyError, TypeError):
+        return None
+    return ref if isinstance(ref, dict) else None
+
+
+def behind(held, ahead, repo, runner):
+    """", N commits and M migrations behind EU", or "" when git cannot say."""
+    if not held or not ahead:
+        return ""
+    code, out, _ = runner(["git", "rev-list", "--count", f"{held}..{ahead}"], repo)
+    if code != 0 or not out.strip().isdigit():
+        return ""
+    commits = int(out)
+    code, out, _ = runner(["git", "diff", "--name-only", "--diff-filter=A", f"{held}..{ahead}", "--",
+                           "packages/db-schema/prisma/schema/migrations"], repo)
+    migrations = sum(1 for p in out.splitlines() if p.endswith("migration.sql")) if code == 0 else None
+    crossed = "" if migrations is None else f" and {migrations} migration{'' if migrations == 1 else 's'}"
+    return f", {commits} commit{'' if commits == 1 else 's'}{crossed} behind EU"
+
+
+def serving(pr, domains, repo, runner, today=None):
+    """A line per surface the merge reaches, in each region that serves it."""
     surfaces = []
     for name, _, serves in DOMAINS:
         if name in domains:
@@ -98,21 +136,26 @@ def serving(pr, domains, repo, runner):
     lines = []
     sha = pr["mergeCommit"]["oid"]
     if {"app", "master"} & set(surfaces):
-        code, out, err = runner(["planlab", "backstage", "loopy", "status", "--ref", sha, "--json"], repo)
-        try:
-            ref = json.loads(out)["ref"]
-        except (ValueError, KeyError, TypeError):
-            ref = None
-        for surface in ("app", "master"):
-            if surface not in surfaces:
-                continue
-            note = NOTES["loopy" if surface == "master" or "loopy" in domains else "app"]
-            if ref is None or not isinstance(ref.get(surface), dict):
-                lines.append(line("ship", "judge", f"{surface}: serving unread (`planlab backstage loopy status --ref {sha[:11]}`)", note))
-            elif ref[surface].get("contains"):
-                lines.append(line("ship", "done", f"{surface} serves {sha[:11]}"))
-            else:
-                lines.append(line("ship", "owes", f"{surface} does not serve {sha[:11]} yet", note))
+        refs = {region: region_ref(region, sha, repo, runner) for region, _ in REGIONS}
+        is_us_held = (today or uk_today()) >= US_HELD_FROM
+        for region, label in REGIONS:
+            for surface in ("app", "master"):
+                if surface not in surfaces:
+                    continue
+                note = NOTES["loopy" if surface == "master" or "loopy" in domains else "app"]
+                at = (refs[region] or {}).get(surface)
+                if not isinstance(at, dict) or at.get("contains") is None:
+                    lines.append(line("ship", "judge", f"{label} {surface}: serving unread (`planlab --region {region} "
+                                      f"backstage loopy status --ref {sha[:11]}`)", note))
+                elif at["contains"]:
+                    lines.append(line("ship", "done", f"{label} {surface} serves {sha[:11]}"))
+                elif region == "us" and is_us_held:
+                    eu = (refs["eu"] or {}).get(surface)
+                    gap = behind(at.get("target"), eu.get("target") if isinstance(eu, dict) else None, repo, runner)
+                    lines.append(line("ship", "waits", f"{label} {surface} does not serve {sha[:11]}{gap}: "
+                                      "US releases wait for the user's word", NOTES["app"]))
+                else:
+                    lines.append(line("ship", "owes", f"{label} {surface} does not serve {sha[:11]} yet", note))
     for surface in ("taodesk", "bench", "steward"):
         if surface in surfaces:
             lines.append(line("ship", "judge", f"{surface}: a merge does not deploy it; its note says how to ship and confirm", NOTES[surface]))
@@ -197,7 +240,7 @@ def _ref_hint(cards, tickets):
 
 
 def announcement(number, repo, runner, has_runtime=True, cards=(), tickets=()):
-    code, out, err = runner(["planlab", "backstage", "loopy", "announce", "list", "--pr", str(number), "--json"], repo)
+    code, out, err = runner(["planlab", "--region", "eu", "backstage", "loopy", "announce", "list", "--pr", str(number), "--json"], repo)
     try:
         drafts = json.loads(out) if code == 0 else None
     except ValueError:
@@ -222,7 +265,7 @@ def announcement(number, repo, runner, has_runtime=True, cards=(), tickets=()):
             msg = d.get("message") or {}
             posts = d.get("posts") or []
             pid = msg.get("postId") or (posts[-1].get("id") if posts and isinstance(posts[-1], dict) else None)
-            cmd = f"planlab backstage loopy posts settle {pid}" if pid else "planlab backstage loopy posts list"
+            cmd = f"planlab --region eu backstage loopy posts settle {pid}" if pid else "planlab --region eu backstage loopy posts list"
             lines.append(line("tell", "owes", f"announcement {d.get('id')} ({st}) \"{title}\": settle before sending again (`{cmd}`)", NOTES["loopy"]))
         else:
             notify = d.get("notify") or []
@@ -264,7 +307,7 @@ def briefs(branch, repo, runner):
     return lines
 
 
-def check(number, start, home, runner=run):
+def check(number, start, home, runner=run, today=None):
     """(lines, error): every area's lines, or why the PR cannot be closed out yet."""
     repo = checkout(start, home)
     code, out, err = runner(["gh", "pr", "view", str(number), "--json",
@@ -294,7 +337,7 @@ def check(number, start, home, runner=run):
         lines.append(line("ship", "done", "no deployed surface: handoffs and cleanup only"))
     if "tooling" in found:
         lines.append(line("ship", "judge", "tooling serves nowhere; a changed CLI or an owed real use is in its note", NOTES["tooling"]))
-    lines += serving(pr, found, repo, runner)
+    lines += serving(pr, found, repo, runner, today)
     lines += reads(number, repo, runner)
     if "loopy" in found:
         lines.append(line("record", "judge", f"the bug-report causes #{number} fixed, and its changelog marker: the check cannot read these", NOTES["loopy"]))

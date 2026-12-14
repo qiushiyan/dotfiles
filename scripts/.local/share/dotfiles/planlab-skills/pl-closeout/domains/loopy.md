@@ -2,7 +2,9 @@
 
 Loopy serves from the app and the Loopy master. The app's release promotes
 the master when a promote is owed, so ship it as [app.md](app.md) says; a
-master change no app release carries ships with `pl-deploy-loopy-master`.
+master change no app release carries ships with `pl-deploy-loopy-master`, to
+the regions [app.md](app.md) § Which regions gives. The changelog marker goes
+to each region the change activated in, at that region's own time.
 
 The production work is the team's Loopy closeout,
 `.agents/skills/pl-loopy-handoff-distill/SKILL.md` in the checkout. Read its
