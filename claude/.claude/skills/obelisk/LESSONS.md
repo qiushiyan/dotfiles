@@ -737,6 +737,10 @@ was message 000013. Reading the expanded TabType header through
   Claude root warnings on mini2 persisted across versions. The wrapper
   reports their count and a sample, preserving other diagnostics. This
   leaves the engine's retained history untouched.
+- On mini2, Codex child 01a2679c under 01a2677f returned zero rows as
+  a session and a message through the parent with the child's agent ID.
+  Both office machines ran 0.5.0 without Codex inventory warnings. The
+  laptop was unreachable for the upgrade.
 - Temporary HOME, synthetic Claude transcript, CLI 0.5.0. All six schema
   column sets match. Runtime help works. Named bindings, scalar replace,
   keyword literals, fragments, pagination and OR fallback passed. Multiple

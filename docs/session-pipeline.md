@@ -33,8 +33,9 @@ pipeline commit where the tool's `CLAUDE.md` says (usually `main`);
 
 **CLI choice:** `x` (Claude Code) is the default for both build and
 strategic-review sessions. Manual Codex builds use the same review brief.
-The reviewer needs the thread that did the work, which can differ from
-the root session. `neon` (Antigravity CLI) is an option for either stage
+The brief identifies the build conversation. Obelisk groups delegated
+Codex work under its parent, so a child thread alone can look empty.
+`neon` (Antigravity CLI) is an option for either stage
 when the user asks (`drive open --cli neon` in driven batches). It has no
 `claude-steps` stage tracking, so check its replies and git/PR state directly.
 
