@@ -1,13 +1,11 @@
 #!/usr/bin/env bash
 # planlab-tokens — Planlab's Backstage tokens expire 30 days after they are
-# minted and nothing renews them. This reads when each one expires and, on
-# the mini's weekday morning run, DMs a reminder for any due within a week,
-# so a token is replaced before what uses it starts failing.
+# minted and nothing renews them. This reads when each one expires, checks
+# whether the ops wall's token is accepted, and rotates the two production
+# secrets from the clipboard.
 #
 # Usage: planlab-tokens check             each token's label and expiry, and
 #                                         whether the ops wall's is accepted
-#        planlab-tokens check --notify    the LaunchAgent's run: the same,
-#                                         and a Slack DM when one is due
 #        planlab-tokens rotate-eval       put the token on the clipboard into
 #                                         production's `app` secret as its
 #                                         EVAL_SUBMIT_TOKEN line (breakglass)
@@ -23,41 +21,31 @@
 # which `planlab-login-all` renews; `dev` for the file's older shared token;
 # EVAL_SUBMIT_TOKEN; and `infra-dashboard` for the wall), so mint a
 # replacement under the same label: the newest token of each label is the
-# one that counts. Revoke a
-# token nothing uses any more, or it is reminded about every day after it
-# lapses.
+# one that counts.
 #
 # The list says when a token expires, not which token a secret holds: one
 # minted and never rotated in reads as fresh. The wall can be asked, so the
 # check asks it. Its Loopy status answer (http://dashboard/api/loopy-status
 # on the tailnet) names a rejected token, whatever label that token was
-# minted under. A wall that does not answer is said in the check and never
-# DMed.
+# minted under.
 #
 # Due: the newest token of a label expires within 7 days or already has;
-# the file's own token is rejected; the wall says its token is rejected; or
-# no answer has come for 3 days. The DM comes from the Slack app's bot (the
-# `planlab-bot` line of ~/.config/slack/tokens.env) into the DM the morning
-# briefing uses, so it notifies; without that line it goes to your own DM
-# through `slack`, which does not. No token is ever put on a command line.
+# the file's own token is rejected; or the wall says its token is rejected.
+# No token is ever put on a command line.
 #
-# Exit codes: 0 checked, or rotated; 1 a token, request or DM failed;
+# Exit codes: 0 checked, or rotated; 1 a token or request failed;
 # 2 bad arguments.
 set -uo pipefail
 
 ENV_FILE=$HOME/.planlab/.env
 WARN_DAYS=7
-STALE_DAYS=3
-SLACK_WS=planlab
-SLACK_TOKENS=${SLACK_CONFIG_DIR:-$HOME/.config/slack}/tokens.env
-STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/planlab-tokens"
 ROTATE_PROFILE=planlab-prod-breakglass
 ROTATE_REGION=eu-central-1
 WALL_URL=http://dashboard/api/loopy-status
 WALL_LABEL=infra-dashboard
 WALL_SECRET_ID=infra-dashboard-loopy-status-token
 
-usage() { sed -n '2,43p' "$0" | sed 's/^# \{0,1\}//'; }
+usage() { sed -n '2,37p' "$0" | sed 's/^# \{0,1\}//'; }
 die() { printf 'planlab-tokens: %s\n' "$*" >&2; exit 1; }
 # ~ for $HOME. The ~ comes from a variable: bash 5.2+ expands a literal one back to $HOME, and bash 3.2 keeps a backslash before an escaped one.
 tilde() { local t="~"; printf %s "${1/#$HOME/$t}"; }
@@ -123,52 +111,18 @@ where() {
   esac
 }
 
-# dm <text>: from the app's bot into the briefing's DM, which notifies; the
-# bot posts to the user id the user token's auth.test names. Without the
-# bot's line, your own DM through `slack`, which does not notify.
-dm() {
-  local user bot uid body resp
-  user=$(value "$SLACK_TOKENS" "$SLACK_WS")
-  bot=$(value "$SLACK_TOKENS" "$SLACK_WS-bot")
-  if [[ -n $user && -n $bot ]]; then
-    uid=$(printf 'Authorization: Bearer %s\n' "$user" |
-      curl -sS -m 20 -H @- https://slack.com/api/auth.test 2>/dev/null |
-      jq -r 'if .ok then .user_id else empty end' 2>/dev/null)
-    [[ -n $uid ]] || { echo "planlab-tokens: Slack auth.test failed for $SLACK_WS" >&2; return 1; }
-    body=$(jq -n --arg c "$uid" --arg t "$1" '{channel: $c, text: $t, unfurl_links: false}')
-    resp=$(printf 'Authorization: Bearer %s\n' "$bot" |
-      curl -sS -m 20 -H @- -H 'Content-Type: application/json; charset=utf-8' \
-        --data-binary "$body" https://slack.com/api/chat.postMessage 2>/dev/null)
-    if [[ $(printf '%s' "$resp" | jq -r .ok 2>/dev/null) != true ]]; then
-      echo "planlab-tokens: chat.postMessage: $(printf '%s' "$resp" | jq -r '.error // "no answer"' 2>/dev/null)" >&2
-      return 1
-    fi
-    log "DM sent from the app"
-    return 0
-  fi
-  uid=$(slack whoami 2>/dev/null | sed -n "s/^$SLACK_WS: [^(]*(\(U[A-Z0-9]*\)).*/\1/p" | head -1)
-  [[ -n $uid ]] || { echo "planlab-tokens: no Slack identity for $SLACK_WS" >&2; return 1; }
-  printf '%s\n' "$1" | slack post "$uid" -w "$SLACK_WS" --format mrkdwn --text-file - --send >/dev/null || return 1
-  log "DM sent to your own DM, which does not notify (no $SLACK_WS-bot line)"
-}
-
 check() {
-  local notify=$1 raw now out code body rows label exp last wall due="" n=0
+  local raw now out code body rows label exp audience wall due="" n=0 failed=0
   raw=$(value "$ENV_FILE" PLANLAB_BACKSTAGE_TOKEN)
   [[ -n $raw ]] || die "no PLANLAB_BACKSTAGE_TOKEN in $(tilde "$ENV_FILE")"
   split "$raw"
   now=$(date +%s)
-  mkdir -p "$STATE_DIR"
-  # The first run starts the no-answer clock, so a check that has never had
-  # an answer still says so after STALE_DAYS.
-  [[ -s $STATE_DIR/last-answer ]] || echo "$now" > "$STATE_DIR/last-answer"
 
   out=$(list "$SECRET")
   code=${out##*$'\n'}; body=${out%$'\n'*}
   wall=$(ask_wall)
   case $code in
     200)
-      echo "$now" > "$STATE_DIR/last-answer"
       rows=$(printf '%s' "$body" | jq -r '.tokens | group_by(.label // "(no label)") | map(max_by(.createdAt))[]
         | [(.label // "(no label)"),
            (if .expiresAt then (.expiresAt | sub("\\.[0-9]+Z$"; "Z") | fromdateiso8601 | floor | tostring) else "never" end),
@@ -191,11 +145,8 @@ check() {
       due+="• *PLANLAB_BACKSTAGE_TOKEN* in \`~/.planlab/.env\` was rejected: it has expired or been revoked. Renew it first with \`planlab-login-all\`, since this check reads the others with it."$'\n'
       ;;
     *)
-      last=$(cat "$STATE_DIR/last-answer")
       echo "  no token list from $HOST (HTTP $code)"
-      if (( now - last > STALE_DAYS * 86400 )); then
-        due+="• No token list from $HOST since $(date -r "$last" '+%a %-d %b') (now HTTP $code), so expiries are unknown."$'\n'
-      fi
+      failed=1
       ;;
   esac
 
@@ -209,15 +160,13 @@ check() {
     *) echo "  the wall could not ask the app (${wall#other }), so its token is unchecked" ;;
   esac
 
-  if [[ -z $due ]]; then
+  if [[ -n $due ]]; then
+    log "due:"
+    printf '%s' "$due"
+  elif (( ! failed )); then
     log "checked $n tokens on $HOST; none due within $WARN_DAYS days"
-    return 0
   fi
-  log "due:"
-  printf '%s' "$due"
-  [[ $notify == 1 ]] || return 0
-  dm "Planlab tokens to replace. Mint each under the same label at https://$HOST/backstage?tab=apiTokens"$'\n'"${due%$'\n'}" ||
-    die "the reminder was not sent"
+  return "$failed"
 }
 
 # clipboard: RAW, HOST and SECRET from the clipboard's one line. Proven
@@ -293,12 +242,7 @@ rotate_dashboard() {
 }
 
 case ${1:-} in
-  check)
-    case $# in
-      1) check 0 ;;
-      2) [[ $2 == --notify ]] || { usage >&2; exit 2; }; check 1 ;;
-      *) usage >&2; exit 2 ;;
-    esac ;;
+  check) [[ $# -eq 1 ]] || { usage >&2; exit 2; }; check ;;
   rotate-eval) [[ $# -eq 1 ]] || { usage >&2; exit 2; }; rotate_eval ;;
   rotate-dashboard) [[ $# -eq 1 ]] || { usage >&2; exit 2; }; rotate_dashboard ;;
   -h|--help) usage ;;
