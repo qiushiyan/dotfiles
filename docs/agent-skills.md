@@ -134,9 +134,9 @@ according to `scripts/.local/share/dotfiles/rules.yaml`:
   the interactive rules.
 
 Planlab-only rules live in `scripts/.local/share/dotfiles/planlab-rules/`.
-Their generated block in `scripts/.local/share/dotfiles/planlab-overlay.toml`
-reaches Claude, Codex and agy through the overlay (`docs/planlab.md`).
-Edit the source rule and run `skill-sync` then `skill-sync --check`.
+The [overlay](planlab-overlay.md) reads them at launch in the order
+listed in the adjacent `planlab-overlay.toml`. Editing that text needs
+no `skill-sync`.
 
 `grill-with-docs` composes `grilling` with `domain-modeling`; the upstream
 `grill-me` alias adds nothing beyond `grilling`, so it is not installed. When

@@ -282,7 +282,8 @@ do it and report it; when unsure whether a live write lands in a customer's
 workspace or data, ask. Beyond that:
 
 - **Every choice inside the change** once its design is settled:
-  implementation, technical defaults, follow-up cards for work outside it.
+  implementation, technical defaults and follow-up cards for work outside it.
+  In Planlab the owner retains Bench tracking unless explicitly delegated.
 - **Merge and release**, once the stages have run and no design question
   about the change is open: review and verification, the prompt check where
   it applies, the PR settled, the strategic review with its findings folded
@@ -306,7 +307,8 @@ workspace or data, ask. Beyond that:
   retired by the project's closeout (planlab's `pl-closeout`), never by hand.
 - **Reads of production, and writes to the user's sandbox, non-demo
   internal workspaces, and internal systems** such as an issue tracker or
-  the handoffs repository; the report lists what was written (with notice
+  the handoffs repository. The Planlab Bench exception above applies.
+  The report lists what was written (with notice
   for any internal workspace write). A write to a **demo workspace** still
   waits for the user's word, asked only when the sandbox cannot prove it
   (planlab: `CLAUDE.local.md`; a demo broke under an experiment).

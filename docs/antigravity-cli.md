@@ -104,10 +104,9 @@ every subfolder.
 
 So `agy()` in `zsh/.config/zsh/agy.zsh` passes the launch folder as trusted
 through `--settings`. That flag applies to one session and `agy` never saves
-it, so nothing piles up in the settings file. The function covers shells only.
-A headless run (`agy -p`) never asks, so a program that calls the binary
-directly needs nothing. envoy is one: it runs `agy` as a provider, which the
-consult skill dispatches as a Neon voice (`~/dev/envoy/docs/providers.md`).
+it, so nothing piles up in the settings file. A headless run (`agy -p`)
+never asks. Envoy inherits the provider command from the shell to attach
+Planlab context to its Neon voices.
 
 ## Global rules and what stays out of the repository
 
@@ -116,7 +115,8 @@ Global rules reach `agy` through `~/.gemini/config/AGENTS.md`, stowed from the
 from `agents/.agents/rules/` and `scripts/.local/share/dotfiles/rules.yaml`
 (`docs/agent-skills.md` § Shared procedures, global rules, and composed skills).
 Inside Planlab checkouts the shell wrapper stages the shared context
-in `~/.cache/agy-planlab` and attaches it via `--add-dir`. Keeping it
+under `~/.cache/agy-planlab/<digest>/` and attaches it via `--add-dir`
+alongside any Envoy rules directory. Keeping it
 outside the dotfiles checkout prevents agy from inheriting that project's
 instructions. Direct binary launches and commands with their own `--settings`
 rely on the pointer in the global rules (`docs/planlab.md`).

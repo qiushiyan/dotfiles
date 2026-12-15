@@ -322,3 +322,11 @@ its commits and migrations behind EU; `domains/app.md` § Which regions;
 the US stack is unanswered (planlab `docs/loopy/scaling/burns.md`). The rule
 binds these closeouts alone: planlab's `release.yml` still defaults to both.
 Reverse the hold if US is found more than a week behind with nobody asked.
+
+## 15 December 2026 — release routing
+
+PRs #14058 and #14191 prompted checks for shared infrastructure and
+distribution changes. PR #14075 exercised the site boundary. The checker
+now distinguishes an app release from Search, flags distribution checks
+and leaves a site release for explicit approval. These are routing checks.
+No deployment was run. The owner's freeze removes Steward-only work.
