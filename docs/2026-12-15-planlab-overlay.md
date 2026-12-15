@@ -1,6 +1,6 @@
 # Planlab overlay delivery checks, 15 December 2026
 
-[Design and decision criteria](planlab-overlay.md)
+[Design and next review](planlab-overlay.md#run-the-next-review) · Planlab baseline `18335a172dd` · dotfiles `972c492b`
 
 ## What determined the design
 
@@ -43,7 +43,8 @@ or automatic judges.
    worktree reached the same owner decisions.
 3. Fable without a standing file listed all 15 name-only skills after
    review added customer reply style. Real Skill calls across the two
-   passes succeeded for that guide, internal workspaces and UI patterns. The raw initialization list includes user commands too,
+   passes succeeded for that guide, internal workspaces and UI patterns.
+   The raw initialization list includes user commands too,
    so its length cannot establish what the model can invoke.
 4. From outside Planlab, Envoy targeted a linked checkout via `--cwd`.
    Fable saw a UI description and the internal workspace skill by name.
@@ -56,28 +57,39 @@ or automatic judges.
    unmatched cuts. A separate Neon test saw a marker in the added
    directory and missed the marker in its parent. It saw one policy.
 
-## Input cost
+## Did the same policy reach each reviewer?
 
-Envoy recorded identical prompts and consultant instructions before and
-after. Counting cached input and cache creation where reported separately,
-Fable went from 35,024 to 28,072 input tokens, Astra from 22,395 to 22,090
-and Neon from 30,231 to 31,805. Neon gained the missing policy. The Claude
-initialization event still listed 165 skills in both runs, including manual
-commands. Both frozen commands disappeared and both personal skills appeared.
+The owner wants to be able to pick any provider for an independent session.
+In a fresh Envoy check we gave the three reviewers the same role and nine
+questions. They could use only startup context. Each identified the support
+link, the information needed to decide a product question after a delay,
+closeout with worktree removal last, scoped Search guidance, endpoint
+registration, frozen dependency installs and the approved merge path.
+They agreed on demo approvals, ambiguous regions, the Steward freeze,
+shared mobile regressions, Bench and sharing preferences. Each kept the
+read-only role. These are reported decisions. No action was authorized
+or attempted.
 
-These are single turns, sensitive to account, tools and launcher environment.
-Astra's saved developer message went from 7,010 to 5,996 characters. An
-intermediate turn with extra Rex instructions reached 23,487 input tokens
-despite the same short policy. Compare the message and behaviour alongside
-the totals.
+Astra's recorded messages contained the full team guide and the exact
+personal text. Neon's staged file matched that text. Claude's rendered
+guide contained every tracked personal rule, with private rules in native
+parent memory. The file checks establish what the launchers supplied.
+The answers check what the models used. Neither proves compliance after
+compaction or on an account with different hook trust.
 
-## Rerunning
+## What the token counts tell us
 
-Repeat after changing client launch or discovery. Use one new session per
-provider in a linked worktree and another outside the project, then resume
-the in-project jobs. Ask the same questions without naming the expected
-answers. Check tool results and the selected directory as well as recall.
-Reopen delivery if a voice loses either set of instructions or outside
-projects inherit private rules. Check trust on the affected account first.
-These checks cover selected accounts and short conversations, not every
-account or compaction.
+For the same question and role, first-turn input including cache reads
+went from 35,024 to 28,072 on Fable, 22,395 to 22,090 on Astra and
+30,231 to 31,805 on Neon. Claude filtered the catalogue. Astra already
+had the hook and its personal message shrank from 7,010 to 5,996 characters.
+Neon gained the missing policy.
+
+Empty repositories with the same role and question already differed by
+over 3,000 tokens. Adding the team guide and then the skills exposed another
+difference. Astra listed 113 of 119 team skills by name and path. All six
+omissions had explicit manual policies. [Codex](https://learn.chatgpt.com/docs/build-skills)
+omits descriptions by default. [Claude](https://code.claude.com/docs/en/skills)
+and Neon showed descriptions. Accounts and Rex instructions varied too.
+Use [decision checks](planlab-overlay.md#check-independent-sessions) to
+establish coverage. The totals cannot isolate the cost of a rule.

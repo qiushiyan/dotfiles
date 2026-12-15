@@ -4,8 +4,10 @@ Planlab's monorepo (`~/dev/planlab/main`, worktrees under
 `~/dev/.worktrees/main/<branch>`) ships configuration that every engineer's
 agents load: a root `AGENTS.md`, shared skills, and hooks. This repository
 adds a layer that changes what my own sessions get and leaves my colleagues'
-untouched. Read [the overlay design](planlab-overlay.md) for the alternatives,
-tradeoffs and checks before changing delivery. Three rules shape it:
+untouched. [Review the prompt library](planlab-overlay.md#run-the-next-review)
+when the team changes its toolkit, a skill stops loading or the owner takes
+on a domain. [The design](planlab-overlay.md) explains what to preserve
+across providers and when to revisit the architecture. Three rules shape it:
 
 - **Keep the team's instructions current.** Claude cuts named passages at
   launch and reports any that stopped matching. Codex reads the team's files
@@ -43,12 +45,11 @@ tradeoffs and checks before changing delivery. Three rules shape it:
   the overlay.
 - **Codex and agy** get personal context only in the main Planlab checkout
   and its linked worktrees under `~/dev/.worktrees/main/`. If the startup
-  hook is skipped or a launch bypasses the agy wrapper, both rely on the agent following the fallback instruction in
+  hook is skipped or a launch bypasses the agy wrapper, both rely on the
+  agent following the fallback instruction in
   `agents/.agents/rules/planlab-context.md`.
-- **Codex** keeps native discovery. An `AGENTS.override.md` with the
-  personal note would exceed the team's 32 KiB budget on deep paths and
-  truncate scoped instructions. Disabling skills would also remove manual
-  invocation. Personal skills are readable by path, outside the picker.
+- **Codex** keeps native discovery. The personal skills are readable by
+  path, outside the picker. See [the client differences](planlab-overlay.md#what-can-differ-across-clients).
 - **Older checkouts** may lack a reminder switch. The Claude preview
   names any hook that ignores it.
 
@@ -71,7 +72,7 @@ tradeoffs and checks before changing delivery. Three rules shape it:
   Start a fresh session. Codex keys hook trust by the account's config path
   even when the file is shared. Review again if the hook definition changes.
 - **Preview in a checkout.** `planlab-overlay --context` prints the additions,
-  including private rules. `claude-planlab-overlay --show` prints the cuts
+  including private rules. `planlab-overlay --show` prints the cuts
   as a diff, the note, hook switches, visibility groups and references to
   hidden skills. Check guide and personal references first. The team list
   groups callers by target and includes incidental mentions. A file route

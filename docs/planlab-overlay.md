@@ -1,71 +1,140 @@
-# Personal Planlab context
+# Planlab overlay design and maintenance
 
-A reviewer who knows only the repository can quite reasonably ask for work
-on a dormant product. The owner keeps those decisions in one place for
-planning, building, reviewing and closing out. An independent reader still
-gets to challenge the design. The checkout selects the policy even when
-the caller supplies no reviewer instructions.
+A Loopy brief may sit for a week before pickup. A different model may then
+review the change with none of the builder's conversation. Both need to
+know what the owner is trying to protect. A reviewer should be free to
+question the architecture and still know when a dormant client is outside
+scope.
 
-For edits and activation see [Planlab setup](planlab.md#changing-it).
-For the measurements and rerun criteria see the
-[delivery checks](2026-12-15-planlab-overlay.md).
+**The test is whether each session independently makes the right decisions.**
+Give each the owner's scope, authorization boundaries and workflow defaults.
+Keep the team's conventions on the branch that owns them. Let the review
+brief supply the question and the reader's authority. A personal workspace
+grant never gives a read-only reviewer permission to write.
 
-## Why render at launch?
+Go to [the next review](#run-the-next-review) to revisit the prompt library,
+[setup](planlab.md#changing-it) to edit or activate it, and
+[the December 2026 evidence](2026-12-15-planlab-overlay.md) for the original
+measurements and limitations.
 
-Claude's [personal project memory](https://code.claude.com/docs/en/memory)
-is enough for additive instructions. The private file above main and its
-link above linked worktrees do just that. A gitignored rule inside one
-checkout stays there when a new worktree opens. External rule imports can
-also require interactive approval. Keep tracked owner preferences as Markdown
-that every client can consume, including clients that would read an
-`@` import literally.
+## What earns space at startup?
 
-| Choice | What it buys | What would change the decision |
+- **A decision the agent must make before looking anything up.** Keep who
+  can authorize a write, when to stop, and what the owner wants excluded.
+  Let a lookup supply account numbers, command syntax and release details.
+  If a fact binds every engineer, propose a change to the owning team guide.
+  A personal exception belongs here. Private details stay outside dotfiles.
+- **A route the agent must recognise.** A description earns its cost when
+  ordinary language should trigger the skill. A named dependency needs to
+  load reliably. A rare task the owner explicitly invokes can stay manual.
+  Hide a skill entirely only when even manual discovery is unwanted.
+  A freeze also needs a written scope rule so a reviewer knows what to skip.
+- **Independent judgement.** A pickup and a strategic review can read the
+  same guidance for different reasons. Before trimming a gate, compare the
+  design risks and user decisions surfaced on the same brief. A short reply
+  alone says little about the quality of the investigation.
+
+## Why this architecture?
+
+Keep one set of Markdown rules in dotfiles. Read them at launch so the
+next session sees an edit without a generation step. Render for the
+checkout where the agent will work, including when Envoy starts elsewhere.
+Stage each version separately so concurrent sessions cannot overwrite
+each other's context. A resume may still carry previous instructions.
+Test a changed rule in a fresh session first.
+
+| Alternative | What it would simplify | Why we chose differently and when to reconsider |
 |---|---|---|
-| Keep a small renderer in dotfiles | The next launch reads edits directly. The same checkout owns the rules, launchers, tests and personal skills. | Extract a tool if other repositories need the same mechanism or it must ship independently. A separate install would have to stay compatible with policy edits. |
-| Generate Claude's native settings per launch | Each worktree gets its own exact skill names and guide. Parallel branches never rewrite the same user settings. | A native way to express discovery defaults for new skills and attach private project skills across worktrees could replace this. One list at dotfiles sync misses branch-only and newly pulled skills. |
-| Keep targeted cuts in the team guide | The user's opt-outs need no reconciliation with contradictory team defaults in Claude. Read the rest from the current branch. | Drop a cut when the team removes the conflict. A small saving alone does not justify hiding changing guidance. Check unmatched cuts on older branches. |
-| Use Envoy's provider command prefixes | The child already runs in the resolved checkout. A job with no standing file gets the same policy as one using the consultant voice. | Consider a generic Envoy integration if managed calls start bypassing the environment, or if a provider stops composing its native rules with the standing file. |
+| Gitignored Claude rules per checkout | Native loading is enough for additive text. We use it for private parent memory. | A new worktree would need its own local rules. Text alone cannot hide conflicting sections or change skill visibility. Prefer native rules if the need becomes purely additive and reaches every relevant launch. |
+| Generate a single skills list at dotfiles sync | Less work at startup | Branches have different guides and skill sets. A new skill could stay visible until the next sync. Rewriting one settings file on each launch lets concurrent branches overwrite each other's choices. Revisit if native discovery supports branch-local defaults. |
+| Install personal skills globally and hide them elsewhere | One registration for all projects | A global disable can follow a skill into Codex through skill sync. Use project-local discovery or file paths until visibility can be scoped independently. |
+| Give every client a replacement guide | Identical input text | Replacing Codex project instructions competes with nested guides for space. Claude can filter selected passages while Codex and Neon keep native discovery. Revisit if tests show a shared instruction consistently winning over an owner exception. |
+| Put registration in Drive, Headroom or reviewer briefs | One integration for callers of that tool | Drive can adopt an existing session. Account routing misses single-account launches. Briefs miss direct work and can archive private rules. The resolved checkout works for all three roles. Revisit Envoy integration if callers regularly bypass the launch environment. |
+| Publish a standalone engine | Independent releases and reuse | Dotfiles keeps policy, tests and launchers together. A second installation introduces version skew. Extract when another project needs the mechanism or another consumer needs independent releases. |
 
-Drive starts the same launchers as the user. Adopting a conversation can
-happen after the first prompt, too late to control startup. Headroom chooses
-an account. A single Antigravity account needs no placement. Neither tool
-needs knowledge of Planlab. Review and consult skills own the question and
-the reader's role. Keep the owner's policy out of their briefs and out of
-Envoy's archived standing instructions.
+## What can differ across clients?
 
-## Decide what to load
+The team source is Planlab's `AGENTS.md` and `.agents/skills/`. Claude
+receives a filtered guide, owner rules and selected skill descriptions.
+Its [name-only skills](https://code.claude.com/docs/en/skills#override-skill-visibility-from-settings)
+remain callable. Codex and Neon read the native guide plus the same owner
+rules and pointers to the personal skills. A command can appear in a
+picker while remaining unavailable to the model.
 
-- Keep an instruction at startup if the session needs it before acting and
-  the repository cannot supply it. Put command syntax and account details
-  behind a lookup. Keep authorization boundaries and the distinction between
-  picking a target and having permission to write there.
-- Give Claude descriptions for work it must recognise from ordinary language.
-  Use [name-only visibility](https://code.claude.com/docs/en/skills#override-skill-visibility-from-settings)
-  when another workflow names the skill. A manual-only skill can still be
-  typed but an agent cannot invoke it. Before hiding a dependency, verify a
-  file route or keep it callable. A skill may restrict its own invocation.
-- Keep the personal skills in Claude's added directory. Global registration
-  and a global disable would affect other repositories and Codex skill sync.
-  Codex and agy keep native team discovery and get the personal skills by path.
-  Test the decision they make when both local and shared text are present.
-- Keep pickup and review independent. Identical text read in both sessions
-  can support an independent check. A shorter answer or fewer input tokens
-  alone does not establish that the same design risks were caught.
+The exceptions matter. Claude removes conflicting tracking and sharing
+defaults and omits a few area pointers. Inspect those cuts when expanding
+scope. The nearest scoped guide still governs an edit. On other clients
+test which instruction wins when both are present. A visible skill for a
+frozen product is harmless only if the session respects the freeze.
 
-## Delivery boundaries
+## Run the next review
 
-Claude's personal rules and filtered guide supplement the conversation's
-standing instructions. The additional directory also makes the personal
-skills discoverable. Codex's trusted startup hook adds text without replacing
-the consultant's developer instructions. Antigravity receives a directory
-identified by its contents, outside dotfiles, alongside any Envoy rules
-directory. Two simultaneous launches can then use different rules.
-Both clients with staged directories age out unused entries after two weeks.
+Start here after a team toolkit change, a failed pickup, a new domain or a
+change in what the owner delegates. A single broken route can be fixed
+directly. For a broader review use the personal `improve-tool` skill with
+the previous dated evidence as a baseline.
 
-Check the actual launch when diagnosing an omission. A preview shows intended
-input. Envoy's recorded prefix identifies the launcher, and its instruction
-digest covers the caller's standing text alone. Native project context can
-change between launches. Start a fresh conversation after a material policy
-change, especially before relying on a new restriction. An adopted or resumed
-conversation can still carry earlier instructions.
+1. **Find what changed.** In Planlab compare the current development branch
+   with the revision in the last review. Inspect changed guides, skill
+   descriptions, invocation rules, callers and hooks. Include a worktree
+   the owner actually uses. Check PRs and Bench for the purpose of the
+   changes. A renamed skill can leave an old caller pointing nowhere.
+
+   ```sh
+   git log --oneline "${baseline:?Set baseline to the last reviewed Planlab revision}..HEAD" -- \
+     AGENTS.md ':(glob)**/AGENTS.md' .agents .claude .codex .tabtype.toml
+   planlab-overlay --show
+   ```
+
+2. **Compare real sessions.** Use Obelisk to pair a failed or corrected
+   pickup with a nearby success. Include a separate review and a resume.
+   Look for denied skill calls, manual file reads, repeated user directions
+   and findings the owner dismissed. Count opportunities as well as calls.
+   A hidden skill can have zero successful calls because it was unreachable.
+3. **Interview only where evidence runs out.** Ask whether the example was
+   a one-off, whether ownership is changing, and whether a plain-language
+   request should trigger the workflow. Ask what a reviewer should flag,
+   what to leave alone and which actions need approval. Preserve settled
+   answers unless the owner or new evidence reopens them.
+4. **Follow one request through release.** For a new or frozen domain,
+   trace an ordinary request from the scoped guide through its entry skill,
+   dependencies, independent review and merge. Check these together under
+   `scripts/.local/share/dotfiles/` and [preview the result](planlab.md#changing-it).
+
+   - In `planlab-rules/`, state the scope for builders and reviewers. Remove
+     exceptions the team has resolved.
+   - In `planlab-overlay.toml`, check omitted guide pointers and skill
+     visibility. Promote the entry skill if recognition matters. Before
+     demoting a dependency, replay a caller and verify its file route.
+   - Check the [closeout path map](../scripts/.local/share/dotfiles/planlab-skills/pl-closeout/scripts/closeout_check.py)
+     and the matching [domain note](../scripts/.local/share/dotfiles/planlab-skills/pl-closeout/domains/).
+     Test representative paths, including a change shared with an active
+     domain. A change in visibility never grants release permission.
+5. **Prove the change and record why.** Run the checks below. Record the
+   revision, examples, owner decisions, counterexamples and remaining
+   uncertainty in a dated note. Link it here. Change this design only when
+   a principle or tradeoff changes. Keep private text and session records
+   out of the public repository.
+
+## Check independent sessions
+
+In dotfiles run `make test T="planlab_overlay closeout_check account-launchers"`.
+Then test the decision that prompted the change.
+
+- **Scope or policy.** Write the expected decisions from the current rules
+  first. Pair an excluded area with a real regression in an active caller.
+  Include an approval boundary, a shared team convention and a case whose
+  outcome should stay unchanged. Ask what to do without naming the rules.
+- **Skill visibility.** Try an ordinary request that should find the skill,
+  then an explicit read-only invocation. A listed skill may fail to load.
+- **Delivery.** Give every provider the same brief in a linked worktree,
+  directly and through Envoy with its ordinary consultant role. Start fresh
+  and forbid lookups for this check. Resume the reviewers and confirm the
+  role and policy still hold. Start a separate job with the same role
+  outside Planlab. The role should survive and the owner policy stay out.
+
+A preview checks intent. Check the launch directory, account trust and
+delivered instructions when available. Envoy's standing-file digest covers
+the role alone. If a rule is absent, inspect [activation](planlab.md#changing-it).
+If present but ignored, check competing instructions and replay the case.
+Compare token counts within a client after those decisions hold.
