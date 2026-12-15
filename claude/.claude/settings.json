@@ -189,6 +189,10 @@
           {
             "type": "command",
             "command": "~/.claude/hooks/closeout-owed.py"
+          },
+          {
+            "type": "command",
+            "command": "~/.claude/hooks/aws-token-cache-note.py"
           }
         ]
       }
