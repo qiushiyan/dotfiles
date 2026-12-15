@@ -61,6 +61,7 @@ skills discoverable. Codex's trusted startup hook adds text without replacing
 the consultant's developer instructions. Antigravity receives a directory
 identified by its contents, outside dotfiles, alongside any Envoy rules
 directory. Two simultaneous launches can then use different rules.
+Both clients with staged directories age out unused entries after two weeks.
 
 Check the actual launch when diagnosing an omission. A preview shows intended
 input. Envoy's recorded prefix identifies the launcher, and its instruction

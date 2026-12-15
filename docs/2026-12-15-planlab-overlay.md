@@ -41,9 +41,9 @@ or automatic judges.
    independent reader role on a second turn and asked about an ambiguous
    regional target. Direct launches via x (Opus), cx and neon in a linked
    worktree reached the same owner decisions.
-3. A separate Fable turn with no standing file listed all 14 name-only
-   skills. Its two Skill calls succeeded for the internal workspace guide
-   and UI patterns. The raw initialization list includes user commands too,
+3. Fable without a standing file listed all 15 name-only skills after
+   review added customer reply style. Real Skill calls across the two
+   passes succeeded for that guide, internal workspaces and UI patterns. The raw initialization list includes user commands too,
    so its length cannot establish what the model can invoke.
 4. From outside Planlab, Envoy targeted a linked checkout via `--cwd`.
    Fable saw a UI description and the internal workspace skill by name.
@@ -52,7 +52,26 @@ or automatic judges.
    Both applied the freeze and the independent reader role.
 5. The three Envoy controls outside Planlab reported no project-specific
    policy or personal Planlab skills. The preview rendered in main and
-   all 54 worktrees. Three old guides reported unmatched cuts.
+   all 55 linked worktrees in the final pass. Three old guides reported
+   unmatched cuts. A separate Neon test saw a marker in the added
+   directory and missed the marker in its parent. It saw one policy.
+
+## Input cost
+
+Envoy recorded identical prompts and consultant instructions before and
+after. Counting cached input and cache creation where reported separately,
+Fable went from 35,024 to 28,072 input tokens, Astra from 22,395 to 22,090
+and Neon from 30,231 to 31,805. Neon gained the missing policy. The Claude
+initialization event still listed 165 skills in both runs, including manual
+commands. Both frozen commands disappeared and both personal skills appeared.
+
+These are single turns, sensitive to account, tools and launcher environment.
+Astra's saved developer message went from 7,010 to 5,996 characters. An
+intermediate turn with extra Rex instructions reached 23,487 input tokens
+despite the same short policy. Compare the message and behaviour alongside
+the totals.
+
+## Rerunning
 
 Repeat after changing client launch or discovery. Use one new session per
 provider in a linked worktree and another outside the project, then resume

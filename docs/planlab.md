@@ -55,7 +55,8 @@ tradeoffs and checks before changing delivery. Three rules shape it:
 ## Changing it
 
 - **Activate launchers** in a new interactive zsh. Drive uses the same
-  launchers. Envoy inherits `ENVOY_CLAUDE_CMD="planlab-overlay --envoy-claude"`
+  launchers. Check `command -v planlab-overlay headroom` first. With both
+  installed Envoy inherits `ENVOY_CLAUDE_CMD="planlab-overlay --envoy-claude"`
   and `ENVOY_AGY_CMD="planlab-overlay --envoy-agy"`. Restart long-running
   callers or pass those values in their environment. Without them Envoy
   skips Claude filtering and agy's private directory. The wrapper checks
@@ -72,7 +73,9 @@ tradeoffs and checks before changing delivery. Three rules shape it:
 - **Preview in a checkout.** `planlab-overlay --context` prints the additions,
   including private rules. `claude-planlab-overlay --show` prints the cuts
   as a diff, the note, hook switches, visibility groups and references to
-  hidden skills. Check whether each reference still has a usable file path.
+  hidden skills. Check guide and personal references first. The team list
+  groups callers by target and includes incidental mentions. A file route
+  in the same document or a skill that hides itself suppresses that hint.
   For `no match, left in`, compare that branch's guide with main before
   editing a filter. Older branches sometimes lack the passage altogether.
 - **Edit the rules** in `scripts/.local/share/dotfiles/planlab-rules/`.
