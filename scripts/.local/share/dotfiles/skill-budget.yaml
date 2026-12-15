@@ -137,7 +137,7 @@ skills:
   # with its origin and options as today and after, since readers copy the example; the
   # halt exception names its ask and excludes a secret that reached the chat or the page
   # (+111 body, +110 total)
-  drive-session: {body: 2316, total: 11545}
+  drive-session: {body: 2252, total: 11474}
   # raised 2026-11-05: MAINTAIN.md, the recurring maintenance pass over a tool, which
   # sessions had assembled by hand in five waves since 09-29 (tabtype/EVIDENCE.md), and
   # the body's one-line route to it
@@ -252,7 +252,7 @@ skills:
   write-prompt: {body: 712, total: 712}
   # raised 2026-12-04 on the user's go: "what to start next" says whether the next
   # milestone was reconsidered (tabtype/EVIDENCE.md, 2026-12-04) (+41 total)
-  pl-closeout: {body: 467, total: 714}
+  pl-closeout: {body: 448, total: 695}
   exa: {body: 192, total: 192}
   # first record at the committed text (2026-12-07); an earlier draft had been recorded mid-build
   pl-colleague-pr: {body: 929, total: 929}

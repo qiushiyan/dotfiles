@@ -41,10 +41,8 @@ in a review session is another.
 4. **Handoffs.** [handoffs.md](handoffs.md).
 5. **Clean up.** [cleanup.md](cleanup.md).
 
-Each domain the merged paths reach has a note in `domains/`, which the
-check's lines name; a merge that reaches several takes each. A team skill a
-note names that will not load is `.agents/skills/<name>/SKILL.md` in the
-checkout: read it there.
+Follow each release line and any domain note it names. For a team skill
+that won't load, read `.agents/skills/<name>/SKILL.md` in the checkout.
 
 ## What waits for the user
 

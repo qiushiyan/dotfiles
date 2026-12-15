@@ -40,9 +40,14 @@ DOMAINS = (
     ("loopy", ("packages/loopy", "services/loopy", "application/src/lib/loopy/",
                "application/src/universal-index/"), ("app", "master")),
     ("taodesk", ("taodesk/",), ("taodesk",)),
+    ("frozen", ("services/steward/", "bench/src/app/api/steward/", "bench/src/app/steward/",
+                "bench/src/components/steward/", "bench/src/lib/steward/", "bench/tests/api/steward/"), ()),
     ("bench", ("bench/",), ("bench",)),
-    ("steward", ("services/steward/",), ("steward",)),
-    ("infra", ("infra/production/", "infra/terraform/"), ()),
+    ("search-contract", ("packages/search-contract/",), ("app", "master", "search")),
+    ("search", ("services/search/", ".github/workflows/release-search.yml", ".github/workflows/release-search-us.yml"), ("search",)),
+    ("site", ("site/", ".github/workflows/release-site.yml"), ("site",)),
+    ("distro", ("infra/distro/", "distributions/nextera/", ".github/workflows/release-distro.yml"), ("distro",)),
+    ("infra", ("infra/production/", "infra/common/terraform/", "infra/terraform/"), ("infra",)),
     ("tooling", (".agents/", ".claude/", ".tabtype.toml", "scripts/", ".githooks/", "AGENTS.md",
                  "CLAUDE.md", "docs/technical/", "codebase-health/", "bugbot/", "packages/dev-host/",
                  "packages/lane/", "packages/lane-client/", "packages/planlab/", "infra/devpool/",
@@ -51,7 +56,7 @@ DOMAINS = (
     ("docs", ("docs/", "user-docs/", "README.md", "STRUCTURE.md"), ()),
 )
 NOTES = {"loopy": "domains/loopy.md", "app": "domains/app.md", "taodesk": "domains/taodesk.md",
-         "bench": "domains/bench.md", "steward": "domains/steward.md", "tooling": "domains/tooling.md"}
+         "bench": "domains/bench.md", "tooling": "domains/tooling.md"}
 TIMEOUT = 120
 
 # The main app and the Loopy master run in each region, released separately: (`--region` name, label).
@@ -156,7 +161,22 @@ def serving(pr, domains, repo, runner, today=None):
                                       "US releases wait for the user's word", NOTES["app"]))
                 else:
                     lines.append(line("ship", "owes", f"{label} {surface} does not serve {sha[:11]} yet", note))
-    for surface in ("taodesk", "bench", "steward"):
+    if "search" in surfaces:
+        lines.append(line("ship", "judge", "search: for each region with the tier enabled, check the release's "
+                          "Search service result and order (pl-deploy-main-app-prod § F). An app SHA alone "
+                          "does not establish the serving search build. Respect the region hold.", NOTES["app"]))
+    if "site" in surfaces:
+        lines.append(line("ship", "judge", "site: check the live commit. Release only if owed and explicitly approved "
+                          "(.agents/skills/pl-deploy-site/SKILL.md). Public changelog entries also need staff approval."))
+    if "distro" in surfaces:
+        lines.append(line("ship", "judge", "distribution: check the instance and its search tier in infra/distro/README.md. "
+                          "An instance release and an infrastructure apply need separate decisions. "
+                          "EU and US releases do not cover this installation."))
+    if "infra" in surfaces or "distro" in surfaces:
+        lines.append(line("ship", "judge", "Identify each target and any apply or instance release owed. "
+                          "Honor an explicit approval or deferral. Leave unapproved steps to the owner. "
+                          "Merge consent alone does not cover them."))
+    for surface in ("taodesk", "bench"):
         if surface in surfaces:
             lines.append(line("ship", "judge", f"{surface}: a merge does not deploy it; its note says how to ship and confirm", NOTES[surface]))
     return lines
@@ -331,10 +351,10 @@ def check(number, start, home, runner=run, today=None):
     if "unmapped" in found:
         tops = sorted({p.split("/")[0] for p in found["unmapped"]})
         lines.append(line("pr", "judge", "paths no domain names: " + ", ".join(tops) + "; say what they change"))
-    if "infra" in found:
-        lines.append(line("ship", "waits", "infrastructure files changed: an apply is a person's (a Bench task names it)"))
-    if paths and not {"unmapped", "infra"} & set(found) and not any(serves for name, _, serves in DOMAINS if name in found):
+    if paths and not {"unmapped", "frozen"}.intersection(found) and not any(serves for name, _, serves in DOMAINS if name in found):
         lines.append(line("ship", "done", "no deployed surface: handoffs and cleanup only"))
+    if "frozen" in found:
+        lines.append(line("ship", "done", "frozen paths excluded from closeout"))
     if "tooling" in found:
         lines.append(line("ship", "judge", "tooling serves nowhere; a changed CLI or an owed real use is in its note", NOTES["tooling"]))
     lines += serving(pr, found, repo, runner, today)

@@ -217,9 +217,28 @@ if want("C15"):  # each state a source can be in has its line
     ok("C15 posted done, untagged judged", [("tell", "done"), ("tell", "judge")], [x for x in by_area(lines) if x[0] == "tell"])
     ok("C15 a candidate brief is judged", [("handoffs", "judge")], [x for x in by_area(lines) if x[0] == "handoffs"])
     notes = {l["note"] for l in lines if l["area"] == "ship" and l["state"] == "judge"}
-    ok("C15 bench, steward, tooling and taodesk each point at their note", True,
-       {"domains/bench.md", "domains/steward.md", "domains/tooling.md", "domains/taodesk.md"} <= notes)
-    ok("C15 infra waits on a person", True, ("ship", "waits") in by_area(lines))
+    ok("C15 bench, tooling and taodesk each point at their note", True,
+       {"domains/bench.md", "domains/tooling.md", "domains/taodesk.md"} <= notes)
+    ok("C15 no Steward release is routed", False, any("steward" in l["what"] for l in lines if l["area"] == "ship"))
+    ok("C15 infrastructure needs a decision", True, any("apply" in l["what"] and l["state"] != "done" for l in lines))
+
+if want("C24"):
+    frozen = "bench/src/app/api/steward/commands/route.ts"
+    ok("C24 only active Bench paths route to Bench", {"frozen": [frozen], "bench": ["bench/a.ts"]},
+       cc.domains_of([frozen, "bench/a.ts"]))
+    runner, calls = fake(base(**{"gh pr diff": (0, "packages/search-contract/src/operations.ts")}))
+    lines, error = cc.check(12139, SANDBOX, HOME, runner)
+    ok("C24 the contract reaches both callers and the service", {"EU app", "EU master", "search:"},
+       {prefix for prefix in ("EU app", "EU master", "search:") if any(l["what"].startswith(prefix) for l in lines)})
+    for path, domain in (("services/search/x", "search"), ("infra/common/terraform/main.tf", "infra"),
+                         ("infra/distro/x", "distro"), ("site/content/x", "site"),
+                         ("distributions/nextera/src/server.ts", "distro"),
+                         (".github/workflows/release-distro.yml", "distro")):
+        runner, calls = fake(base(**{"gh pr diff": (0, path)}))
+        lines, error = cc.check(12139, SANDBOX, HOME, runner)
+        ok("C24 classify " + path, {domain: [path]}, cc.domains_of([path]))
+        ok("C24 never clear " + path + " by default", ([], True),
+           (ship_done(lines), any(l["area"] == "ship" and l["state"] in ("judge", "waits") for l in lines)))
 
 if want("C18"):  # an @channel draft waits for the owner; an ordinary one is judged
     runner, calls = fake(base(**{"backstage loopy announce": (0, json.dumps([

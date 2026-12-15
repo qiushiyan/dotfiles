@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # In a Planlab checkout: one merged --settings, --add-dir holding the config-cut AGENTS.md and personal skills; the repo config loads; concurrent launches all succeed.
 # Codex and agy share the same personal context only in the main Planlab checkout and its worktrees.
-# covers: zsh/.config/zsh/agy.zsh twin/.config/twin/codex/shared.toml scripts/.local/bin/planlab-overlay scripts/.local/bin/claude-planlab-overlay scripts/.local/share/dotfiles/planlab-overlay.toml scripts/.local/share/dotfiles/planlab-skills/*
+# covers: zsh/.config/zsh/agy.zsh twin/.config/twin/codex/shared.toml scripts/.local/bin/planlab-overlay scripts/.local/bin/claude-planlab-overlay scripts/.local/share/dotfiles/planlab-overlay.toml scripts/.local/share/dotfiles/planlab-skills/* scripts/.local/share/dotfiles/planlab-rules/*
 """Usage: python3 test_planlab_overlay.py [O2 O3 ...]
 
 The cut and keep-set mechanics run on a fixture config (FIXTURE, through
@@ -106,7 +106,7 @@ personal = ["personal-skills/pl-closeout"]
 drop_sections = ["Optional session transcript sharing"]
 drop_paragraphs = ["Track substantive coding work"]
 drop_lines = ["- `hub/AGENTS.md`"]
-note = "## Fixture note"
+rules = ["fixture.md"]
 """
 
 
@@ -127,7 +127,11 @@ def world(case):
     (config / "skills" / "revise-prompt").mkdir(parents=True)
     (home / "personal-skills" / "pl-closeout").mkdir(parents=True)
     (home / "personal-skills" / "pl-closeout" / "SKILL.md").write_text("---\nname: pl-closeout\n---\n")
+    (home / "planlab-rules").mkdir()
+    (home / "planlab-rules/fixture.md").write_text("## Fixture note")
     (home / "overlay.toml").write_text(FIXTURE)
+    subprocess.run(["git", "init", "-q"], cwd=root, check=True,
+                   env=environment(home, config, root))
     return home, root, config
 
 
@@ -171,9 +175,29 @@ if want("O2"):  # inside one: settings and the memory directory lead, the launch
     ok("O2 the rest stays", [True] * 7, [t in memory for t in (
         "Merge a PR only when", "## Dependencies", "Intro line.", "- `packages/loopy/AGENTS.md` — purity.\n",
         "- `delivery-team/demo-materials", "## Shared workflows", "## Fixture note")])
+    for name in ("pl-ui-patterns", "pl-deploy-site", "pl-internal-workspace", "pl-steward",
+                 "pl-deploy-something-new", "pl-local-bugbot-cycle"):
+        path = root / ".claude/skills" / name
+        path.mkdir()
+        (path / "SKILL.md").write_text(f"---\nname: {name}\n---\n")
+    (root / ".claude/skills/pl-pr/SKILL.md").write_text("Use `pl-demo-video-edit`.")
+    (root.parent / "CLAUDE.local.md").write_text("Private marker")
+    preview = subprocess.check_output([sys.executable, "-I", SCRIPT, "--show"], cwd=root,
+                                      env=environment(home, config, root, True), text=True)
+    ok("O2 audit connects a hidden dependency to its caller without exposing private text", (True, False),
+       ("pl-pr/SKILL.md mentions pl-demo-video-edit" in preview, "Private marker" in preview))
     code, args = run(home, config, root, "-p", "x", repository_config=True)
     ok("O2 the repository's config loads and overlays", (0, "--settings", True),
        (code, args[0] if args else None, any(a.startswith("--add-dir=/") for a in args)))
+
+    settings, memory = files(args)
+    overrides = settings["skillOverrides"]
+    ok("O2 UI loads normally and dependencies remain callable", [None, "name-only", "name-only"],
+       [overrides.get(n) for n in ("pl-ui-patterns", "pl-internal-workspace", "pl-local-bugbot-cycle")])
+    ok("O2 new deployment tools stay manual and Steward stays hidden",
+       ["user-invocable-only", "user-invocable-only", "off"],
+       [overrides.get(n) for n in ("pl-deploy-site", "pl-deploy-something-new", "pl-steward")])
+    ok("O2 workspace creation still reaches the team guide", True, "pl-internal-workspace" in memory)
 
 if want("O3"):  # a given --settings is merged in, its keys winning, and leaves the args
     home, root, config = world("O3")
@@ -239,9 +263,11 @@ if want("O14"):  # run the actual Codex hook definition, including its stowed co
     result = session(root / "application")
     ok("O14 main and worktree get the same context", (0, result.stdout),
        (result.returncode, session(worktree).stdout))
-    choices = tomllib.loads((SCRIPT.parents[1] / "share/dotfiles/planlab-overlay.toml").read_text())
+    folder = SCRIPT.parents[1] / "share/dotfiles"
+    choices = tomllib.loads((folder / "planlab-overlay.toml").read_text())
+    rules = [(folder / "planlab-rules" / name).read_text().strip() for name in choices["agents"]["rules"]]
     ok("O14 hook carries shared note, fixture rules and both personal skill paths",
-       True, all(text in result.stdout for text in [choices["agents"]["note"].strip(),
+       True, all(text in result.stdout for text in [*rules,
               local.read_text(), "pl-closeout/SKILL.md", "pl-colleague-pr/SKILL.md"])
        and len(result.stdout.encode()) < hook["additionalContextLimit"])
     ok("O14 Codex never promotes project text or emits Claude launch settings", False,
@@ -258,7 +284,8 @@ if want("O14"):  # run the actual Codex hook definition, including its stowed co
                               cwd=at, capture_output=True, text=True, check=True).stdout.splitlines()
 
     args = launch(worktree, "-p", "a prompt")
-    cache = home / ".cache/agy-planlab"
+    cache = Path(args[3])
+    ok("O14 agy rules scoped below cache", home / ".cache/agy-planlab", cache.parent)
     ok("O14 agy attaches and trusts the private cache", ("--settings", [str(worktree), str(cache)],
        ["--add-dir", str(cache), "-p", "a prompt"]),
        (args[0], json.loads(args[1])["trustedWorkspaces"], args[2:]))
@@ -266,7 +293,31 @@ if want("O14"):  # run the actual Codex hook definition, including its stowed co
     ok("O14 agy stages exactly the context from the Codex hook, privately", (result.stdout, 0o600),
        (guide.read_text(), guide.stat().st_mode & 0o777))
     ok("O14 explicit agy settings bypass the wrapper", ["--settings", "{}"], launch(root, "--settings", "{}"))
+    local.write_text("Changed rules")
+    other = launch(worktree, "-p", "a prompt")
+    ok("O14 simultaneous contexts keep their own rules", (True, True, True),
+       (other[3] != args[3], guide.read_text() == result.stdout,
+        "Changed rules" in (Path(other[3]) / "AGENTS.md").read_text()))
+
+    # Envoy launches a command directly, without zsh functions.
+    headroom = script.with_name("headroom")
+    headroom.write_text(agy.read_text())
+    headroom.chmod(0o700)
+    def envoy(at, provider, *args):
+        return subprocess.check_output([script, "--envoy-" + provider, *args], cwd=at, text=True,
+            env={**env, "PATH": f"{agy.parent}:{env['PATH']}"}).splitlines()
+
+    voice = ["--append-system-prompt-file", "voice.md"]
+    command = envoy(root, "claude", "-p", *voice)
+    ok("O14 headroom gets overlaid Claude and the independent voice", (["launch", "--", "--settings"], voice),
+       (command[:3], command[-2:]))
+    ok("O14 Envoy agy retains both private and voice directories", [other[3], "voice"],
+       [a for a in envoy(worktree, "agy", "--add-dir", "voice") if a in (other[3], "voice")])
     git(root / "application", "init", "-q")
+    ok("O14 nested repo keeps native Claude", ["launch", "--", *voice],
+       envoy(root / "application", "claude", *voice))
+    ok("O14 other agy projects keep their launch unchanged", ["--add-dir", "voice"],
+       envoy(home, "agy", "--add-dir", "voice"))
     for at in [root / "application", home, worktree.parent]:
         result = session(at)
         ok("O14 no private context in other repositories or parent folders", (0, ""), (result.returncode, result.stdout))

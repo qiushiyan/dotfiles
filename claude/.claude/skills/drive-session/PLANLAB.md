@@ -87,12 +87,10 @@ done once this report is sent.
   PR scope and same-domain fixes. Prefer a library or a dependency upgrade to
   hand-written code, and a shared package for anything both the app and
   Taodesk need.
-- **A bug report** goes through `/pl-loopy-debug` against the real
-  production trace: its session opens on `/pl-loopy-debug <ids> — <what
-  was reported, where>`. Any other planlab session you open on the user's
-  word opens on `/pl-loopy-onboarding <their request>`, except a chore
-  that needs no model of Loopy, such as filing a card, which opens on its
-  sentence.
+- Open bugs with `/pl-loopy-debug <ids> — <what was reported, where>` for
+  the real production trace. Open other user requests with
+  `/pl-loopy-onboarding <request>`. A chore needing no Loopy context opens
+  on its own sentence.
 - **Decisions** reach the user on one combined board, each with your
   recommendation.
 - **A changeability or internal-CLI session** is told, in its start note or
@@ -105,16 +103,17 @@ done once this report is sent.
 
 ## Who can be hurt decides what you ask
 
-Read `~/dev/planlab/CLAUDE.local.md` before directing Planlab work. It owns
-production access, workspace identity and permissions, and Backstage approvals,
-including overnight preparation. Apply it to the driver and every session
-you direct, even under `go-to-bed`. If unavailable, hold production and
-workspace actions and tell the user.
+Before directing Planlab work, apply the owner's personal PlanLab scope,
+Bench and workspace rules to the driver and its sessions, even overnight.
+If missing, run `cd ~/dev/planlab/main && ~/.local/bin/planlab-overlay --context`
+in a subshell. If unavailable, hold production and workspace actions and
+tell the user. Use the private file's per-region approval inboxes even when
+a snippet names only EU.
 
 Run these and report them:
 
 - **Production reads** include Backstage and read-only SQL.
-- **Internal systems:** Bench cards; create, rename, and sync handoff briefs.
+- **Internal systems:** create, rename and sync briefs. Update Bench only as assigned.
 - **Clean up review branches** (`pr-<N>-review`) in main after merge.
 - **Leave a Bench card's verifier unnamed** (it closes after a quiet week).
 - **Approve a teammate's reworked PR** as the user after its strategic review

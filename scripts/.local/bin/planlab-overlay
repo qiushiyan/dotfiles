@@ -2,6 +2,9 @@
 """planlab-overlay — personal Planlab instructions and skills for Claude Code, Codex and agy.
 
 Usage:
+  planlab-overlay --envoy-claude <args...>  run Claude through Headroom with the overlay
+  planlab-overlay --envoy-agy <args...>     attach agy rules only in Planlab
+  planlab-overlay --agy <args...>           attach agy project rules and trust the launch folder
   planlab-overlay --context                personal additions for Codex and agy, as plain text
   claude-planlab-overlay <claude args...>   what claude.zsh's _claude_launch runs before headroom
   claude-planlab-overlay --show             in a checkout: what its sessions read, as a diff of
@@ -37,11 +40,10 @@ What the rewritten launch changes, for that session and its subagents:
              A cut that no longer matches leaves its text in and is named on
              stderr.
   skills     Every skill in the checkout's .claude/skills outside the config's
-             keep globs is user-invocable-only (hidden from the model, still a
-             / command). Each of the config's personal skills is linked into
-             the added directory's .claude/skills, which Claude Code loads for
-             an --add-dir directory, so it reaches this operator's planlab
-             sessions alone; a path that holds no SKILL.md is named on stderr. A kept skill gets no override, so it stays as its
+             keep globs defaults to user-invocable-only. Explicit dependencies
+             stay callable by name. Frozen skills are off. Only the added
+             directory links the personal skills. Missing paths are named on
+             stderr. A kept skill gets no override, so it stays as its
              own frontmatter and the checkout's settings.local.json have it
              (pl-close hides itself from the model by design; a launch
              --settings would outrank both). A name the operator's own skills
@@ -103,12 +105,15 @@ def config(path=CONFIG):
         import tomllib  # Python 3.11+; an older python3 first on PATH is a refusal, not a traceback
         data = tomllib.loads(path.read_text())
         skills, agents = data["skills"], data["agents"]
-        lists = [skills["keep"], skills.get("personal", []),
+        lists = [skills["keep"], skills.get("personal", []), agents["rules"],
+                 skills.get("name_only", []), skills.get("off", []),
                  *(agents.get(k, []) for k in ("drop_sections", "drop_paragraphs", "drop_lines"))]
         if not all(isinstance(x, list) and all(isinstance(i, str) for i in x) for x in lists):
             raise TypeError("lists of strings expected")
-        if not isinstance(agents.get("note", ""), str):
-            raise TypeError("note is not a string")
+        rules = [(path.parent / "planlab-rules" / name).read_text().strip() for name in agents["rules"]]
+        if not rules or not all(rules):
+            raise ValueError("missing or empty personal rules")
+        agents["note"] = "\n\n".join(rules)
     except (ImportError, OSError, ValueError, KeyError, TypeError) as error:
         raise Refusal(f"config {path}: {error}")
     data["path"] = path
@@ -128,7 +133,7 @@ def personal_skills(choices):
     return found, missing
 
 
-def personal_context(cwd):
+def in_planlab(cwd):
     """Only send private rules to the main checkout and its own linked worktrees.
 
     A checkout-shaped fixture or a nested Git repository must not qualify.
@@ -137,13 +142,16 @@ def personal_context(cwd):
     dev = Path.home() / "dev"
     main = dev / "planlab" / "main"
     if not (cwd.is_relative_to(main.resolve()) or cwd.is_relative_to((dev / ".worktrees/main").resolve())):
-        return
+        return False
     git = subprocess.run(["git", "rev-parse", "--path-format=absolute", "--git-common-dir"],
-                         capture_output=True, text=True)
-    if git.returncode or git.stdout.strip() != str((main / ".git").resolve()):
-        return
+                         cwd=cwd, capture_output=True, text=True)
+    return git.returncode == 0 and git.stdout.strip() == str((main / ".git").resolve())
 
-    local = main.parent / "CLAUDE.local.md"
+
+def personal_context(cwd):
+    if not in_planlab(cwd):
+        return ""
+    local = Path.home() / "dev/planlab/CLAUDE.local.md"
     rules = local.read_text().strip()
     if not rules:
         raise Refusal(f"{local} is empty")
@@ -161,7 +169,7 @@ def personal_context(cwd):
         parts.append("\n".join(lines))
     if missing:
         parts.append("Personal skills unavailable: " + ", ".join(missing))
-    print("\n\n".join(parts))
+    return "\n\n".join(parts) + "\n"
 
 
 def linked(memory_dir, skills):
@@ -229,10 +237,17 @@ def repository_skills(root):
     return {entry.name for entry in skills.iterdir() if (entry / "SKILL.md").is_file()} if skills.is_dir() else set()
 
 
-def skill_overrides(root, keep, personal=()):
-    names = repository_skills(root)
-    mine = own_skill_names() | set(personal)
-    return {name: "user-invocable-only" for name in sorted(names - mine) if not any(fnmatch.fnmatchcase(name, glob) for glob in keep)}
+def skill_overrides(root, skills, personal=()):
+    names = repository_skills(root) - own_skill_names() - set(personal)
+    overrides = {}
+    for name in sorted(names):
+        if name in skills.get("off", []):
+            overrides[name] = "off"
+        elif name in skills.get("name_only", []):
+            overrides[name] = "name-only"
+        elif not any(fnmatch.fnmatchcase(name, pattern) for pattern in skills["keep"]):
+            overrides[name] = "user-invocable-only"
+    return overrides
 
 
 def given_settings(value):
@@ -322,7 +337,7 @@ def session_view(root, choices, personal):
     memory = (f"These are the project instructions in {agents}, the team's AGENTS.md, with the sections the "
               f"user does not use left out and the user's own note at the end. Relative paths in them are "
               f"relative to {root}.\n\n{text.strip()}\n" + (f"\n{note}\n" if note else ""))
-    return memory, text, misses, skill_overrides(root, choices["skills"]["keep"], personal)
+    return memory, text, misses, skill_overrides(root, choices["skills"], personal)
 
 
 def switch_states(root):
@@ -339,38 +354,70 @@ def switch_states(root):
     return states
 
 
+def audit(root, memory, names, enabled, personal):
+    """Find references whose reader would have to fall back to a file read."""
+    skills = root / ".claude/skills"
+    sources = {"guide": memory}
+    for name in [*enabled, *personal]:
+        folder = personal.get(name, skills / name)
+        for path in [folder / "SKILL.md", *(folder / "domains").glob("*.md")]:
+            sources[str(path.relative_to(folder.parent))] = path.read_text()
+    hidden = names - set(enabled)
+    for source, text in sources.items():
+        refs = set(re.findall(r"(?<![\w-])pl-[a-z0-9-]+", text))
+        for ref in sorted(refs & hidden):
+            yield f"manual or off: {source} mentions {ref}\n"
+
+
 def show(cwd):
-    root = checkout(cwd)
+    root = checkout(cwd) if in_planlab(cwd) else None
     if root is None:
         raise Refusal("not a Planlab checkout")
     choices, personal, missing = config(CLAUDE_CONFIG)
-    _, text, misses, hidden = session_view(root, choices, personal)
+    memory, text, misses, overrides = session_view(root, choices, personal)
     team = (root / "AGENTS.md").read_text()
     out = list(difflib.unified_diff(team.splitlines(keepends=True), text.splitlines(keepends=True),
                                     "team AGENTS.md", "what a session reads", n=1))
-    shown = sorted(repository_skills(root) - set(hidden))
+    names = repository_skills(root)
+    full = sorted(names - overrides.keys())
+    by_name = sorted(k for k, v in overrides.items() if v == "name-only")
     note = choices["agents"].get("note", "").strip()
     out += [f"\n{len(team)} -> {len(text)} characters, then the note:\n\n{note}\n\n",
             *(f"no match, left in: {miss}\n" for miss in misses),
             *(f"{state}\n" for state in switch_states(root)),
             f"personal skills: {' '.join(sorted(personal)) or 'none'}\n",
             *(f"personal skill not found, left out: {miss}\n" for miss in missing),
-            f"{len(shown)} repository skills visible, {len(hidden)} hidden: {' '.join(shown)}\n"]
+            f"Claude project memory: {len(memory)} characters before parent rules\n",
+            f"Default ({len(full)}): {' '.join(full)}\n",
+            f"Name only ({len(by_name)}): {' '.join(by_name)}\n"]
+    for state in ("user-invocable-only", "off"):
+        group = [n for n in overrides if overrides[n] == state]
+        out.append(f"{state} ({len(group)}): {' '.join(group)}\n")
+    out.extend(audit(root, memory, names, full + by_name, personal))
+    private = Path.home() / "dev/planlab/CLAUDE.local.md"
+    if not any((d / "CLAUDE.local.md").resolve() == private.resolve() for d in (cwd, *cwd.parents)):
+        out.append("Claude: private parent link missing or points elsewhere\n")
+    context = personal_context(cwd)
+    if context:
+        out.append(f"Codex hook / agy rules: {len(context.encode())} bytes, {len(context)} characters"
+                   f" including {len(private.read_text())} private characters (contents omitted)\n")
     sys.stdout.write("".join(out))
 
 
 def overlay(args, cwd):
     """(the rewritten args, the one line saying what changed)."""
-    root = checkout(cwd)
+    root = checkout(cwd) if in_planlab(cwd) else None
     if root is None:
         raise Refusal("not a Planlab checkout", quiet=True)
     given, rest = split_args(args)
     choices, personal, missing = config(CLAUDE_CONFIG)
-    memory, _, misses, hidden = session_view(root, choices, personal)
+    memory, _, misses, overrides = session_view(root, choices, personal)
     # The checkout as the shell names it too, when a symlink makes that differ from the resolved path.
-    logical = checkout(Path(os.environ["PWD"])) if os.environ.get("PWD", "").startswith("/") else None
+    # Envoy can change the subprocess cwd without updating PWD.
+    pwd = Path(os.environ.get("PWD", ""))
+    logical = checkout(pwd) if pwd.is_absolute() and pwd.resolve() == cwd else None
     entries = sorted({str(found / ".claude" / "CLAUDE.md") for found in (root, logical) if found})
-    settings = {"claudeMdExcludes": entries, "skillOverrides": hidden,
+    settings = {"claudeMdExcludes": entries, "skillOverrides": overrides,
                 "env": {"CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD": "1"}}
     for value in given:
         settings = merged(settings, given_settings(value))
@@ -385,33 +432,64 @@ def overlay(args, cwd):
     written(memory_dir / "CLAUDE.md", memory)
     linked(memory_dir, personal)
     line = (f"planlab overlay: the team's AGENTS.md with your cuts and note; "
-            f"{len(hidden)} of {len(repository_skills(root))} repository skills hidden")
+            f"{list(overrides.values()).count('name-only')} skills by name, "
+            f"{sum(v != 'name-only' for v in overrides.values())} hidden")
     line += f"; personal skills: {', '.join(sorted(personal))}" if personal else ""
     line += "".join(f"; no match, left in: {miss!r}" for miss in misses)
     line += "".join(f"; personal skill not found, left out: {miss!r}" for miss in missing)
     return ["--settings", str(settings_file), f"--add-dir={memory_dir}", *rest], line
 
 
+def agy_args(args, cwd, envoy):
+    # A caller bringing its own settings owns trust and additional directories.
+    if any(arg.split("=", 1)[0] == "--settings" for arg in args):
+        return args
+    trusted = [str(cwd)]
+    extra = []
+    try:
+        text = personal_context(cwd)
+        if not text and envoy:
+            return args
+        if text:
+            base = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "agy-planlab"
+            folder = base.resolve() / digest(text)
+            folder.mkdir(parents=True, exist_ok=True, mode=0o700)
+            written(folder / "AGENTS.md", text)
+            trusted.append(str(folder))
+            extra = ["--add-dir", str(folder)]
+    except (Refusal, OSError, ValueError) as error:
+        print(f"planlab overlay: agy has no private context ({error})", file=sys.stderr)
+    return ["--settings", json.dumps({"trustedWorkspaces": trusted}), *extra, *args]
+
+
 def main():
     cwd = Path(os.getcwd()).resolve()
+    if sys.argv[1:2] in (["--agy"], ["--envoy-agy"]):
+        os.execvp("agy", ["agy", *agy_args(sys.argv[2:], cwd, sys.argv[1] == "--envoy-agy")])
+    envoy = sys.argv[1:2] == ["--envoy-claude"]
     if sys.argv[1:] in (["--context"], ["--show"]):
         try:
             if sys.argv[1] == "--context":
-                personal_context(cwd)
+                sys.stdout.write(personal_context(cwd))
             else:
                 show(cwd)
             return 0
         except (Refusal, OSError, ValueError) as error:
             print(f"planlab overlay: {error}", file=sys.stderr)
             return 1
+    args = sys.argv[2:] if envoy else sys.argv[1:]
     try:
-        args, line = overlay(sys.argv[1:], cwd)
+        args, line = overlay(args, cwd)
     except (Refusal, OSError, ValueError, UnicodeDecodeError) as error:
         if not getattr(error, "quiet", False):
             print(f"planlab overlay: not applied, so this session gets the team's setup whole ({error})",
                   file=sys.stderr)
-        return 1
-    print(line, file=sys.stderr)
+        if not envoy:
+            return 1
+    else:
+        print(line, file=sys.stderr)
+    if envoy:
+        os.execvp("headroom", ["headroom", "launch", "--", *args])
     sys.stdout.write("".join(arg + "\0" for arg in args))
     return 0
 

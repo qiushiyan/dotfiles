@@ -1,132 +1,27 @@
-# Claude, Codex and agy share the note and the personal skills. Only Claude
-# filters the team's AGENTS.md and skill list. Preview the shared additions
-# with `planlab-overlay --context` in a Planlab checkout.
-#
-# The team's text is cut, never rewritten, so its later edits still arrive. A
-# cut that stops matching leaves that text in and is named when the session
-# starts. To see what a session reads, run `claude-planlab-overlay --show` in
-# a Planlab checkout.
-#
-# An unreadable file leaves the launch with the team's setup whole, and says so.
+# Personal rules are read on each launch. Only Claude filters the team's
+# guide and catalog. See docs/planlab-overlay.md for the tradeoffs.
 
 [skills]
-# Repository skills the model sees; every other one stays a / command only.
-# Globs. A skill hidden by its own frontmatter (pl-close) stays hidden.
+# Full descriptions for discovery. New skills default to manual invocation.
 keep = [
-  # Loopy work, by name: pl-loopy-debug-daily, pl-loopy-debug-workspace and
-  # pl-loopy-skill-review stay / commands, since no session loaded one on its
-  # own (one read in all, Oct 1 - Nov 17 2026); so do pl-loopy-instrumentation
-  # and pl-loopy-skill (none and one typed command, Nov 1 - Dec 3 2026); a new
-  # pl-loopy-* skill starts hidden
-  "pl-loopy-debug", "pl-loopy-handoff", "pl-loopy-handoff-distill",
-  "pl-loopy-onboarding", "pl-loopy-verify",
-  # verifying a branch on the rig that reaches each claim; the stage snippets name it
-  "pl-verify",
-  "pl-deploy-*",
-  # the PR workflow
-  "pl-commit", "pl-tidy", "pl-merge-develop", "pl-squash-migrations", "pl-pr",
-  "pl-handle-code-review", "pl-local-bugbot-cycle", "pl-bugbot", "pl-land", "pl-close",
-  # the team's CLI-tooling hint names it
-  "pl-update-cli",
-  # production reads and migrations my sessions load on their own (3+ sessions each, Oct-Nov 2026)
-  "pl-backstage-db", "pl-planlab-cli", "pl-check-deployed", "pl-prisma-migrate",
-  "pl-cloudwatch-logs", "pl-steward",
-  # reading Bench for context (bench search, meetings context, pages read); hidden,
-  # it was read in 11 sessions while its commands went unused (Oct-Nov 2026)
-  "pl-bench-cli",
-  # publishing reports to Bench Pages, which I started asking for in Nov 2026;
-  # hidden, the one session that published found it only because I named it
-  "pl-bench-pages",
+  "pl-loopy-debug", "pl-loopy-handoff", "pl-loopy-onboarding", "pl-loopy-verify",
+  "pl-verify", "pl-ui-patterns", "pl-deploy-main-app-prod",
+  "pl-commit", "pl-tidy", "pl-merge-develop", "pl-pr", "pl-handle-code-review", "pl-land",
+  "pl-backstage-db", "pl-planlab-cli", "pl-prisma-migrate", "pl-cloudwatch-logs",
+  "pl-bench-cli", "pl-bench-pages",
 ]
-# Claude links these into the added directory. Codex and agy get their
-# descriptions and paths at session start. Paths are relative to this file.
-personal = [
-  # the closeout after a merge, for every domain (docs/planlab.md)
-  "planlab-skills/pl-closeout",
-  # a colleague's PR taken from review to released, the reply included
-  # (docs/planlab.md)
-  "planlab-skills/pl-colleague-pr",
+# Keep explicit workflow dependencies callable without their descriptions.
+name_only = [
+  "pl-loopy-instrumentation", "pl-deploy-loopy-master", "pl-deploy-taodesk", "pl-deploy-bench-prod",
+  "pl-squash-migrations", "pl-local-bugbot-cycle", "pl-bugbot", "pl-check-deployed",
+  "pl-update-cli", "pl-taodesk-tickets", "pl-internal-workspace",
+  "pl-debug-prod-main-app-live", "pl-prototype-bar", "pl-bench-tasks",
 ]
+off = ["pl-steward", "pl-deploy-steward"]
+personal = ["planlab-skills/pl-closeout", "planlab-skills/pl-colleague-pr"]
 
 [agents]
-# A "## <heading>" section, through to the next heading.
-drop_sections = [
-  "Optional session transcript sharing",  # I share transcripts myself
-  "Scheduling corpus capture",            # I record samples myself
-]
-
-# A paragraph, by its opening words.
-drop_paragraphs = [
-  "Track substantive coding work in Bench",   # the note below says how I use Bench
-  "When selecting or creating internal Dev",  # ~/dev/planlab/CLAUDE.local.md names my workspace
-]
-
-# A line, by its start: scoped AGENTS.md pointers for areas I edit at most
-# rarely (no session in hub/ or playgrounds/, 2 of 410 in delivery-team/,
-# Oct 15 - Nov 9 2026).
-drop_lines = [
-  "- `hub/AGENTS.md`",
-  "- `playgrounds/autoandy/AGENTS.md`",
-  "- `delivery-team/",
-]
-
-# Added after the team's text.
-note = """
-## After a PR merges, for this user
-
-When a PR this session worked on merges, whether you merged it or I say it
-merged, closing it out is your next step, not mine: load `pl-closeout` in
-the same turn, without asking, and leave the PR's worktree to it: it
-removes the worktree last.
-
-<!-- BEGIN skill-sync generated rules -->
-<!-- Generated from scripts/.local/share/dotfiles/rules.yaml; edit scripts/.local/share/dotfiles/planlab-rules/*.md and run skill-sync. -->
-
-## Decisions waiting on me, for this user
-
-I often read a turn's stop cold hours later, remembering the product but not the
-session. For each decision waiting on me:
-
-- State what it is in product terms — never session-coined names or code
-  identifiers — and what prompted it (the customer report, Slack thread, Bench
-  card, incident, or what surfaced it).
-- Give each option in one line as what the planner or operator sees today and
-  would see after.
-- State your recommendation, why it beats the other options, and what happens
-  while it waits (for example, that you implemented the recommendation and only
-  merge waits, or that implementation stays parked until I choose).
-
-## Support tickets in Slack posts, for this user
-
-When a session's work originated from or relates to a Planlab Support ticket,
-include its clickable link (`https://support.planlab.ai/staff/t/<REF>`) in any
-Slack announcement, status post, or reply about it (`[<REF>](url)` in `#loopy`
-announcements; `<url|<REF>>` with `slack post --format mrkdwn`).
-<!-- END skill-sync generated rules -->
-
-## Bench, transcripts and corpus samples, for this user
-
-I manage Bench cards, transcript sharing and corpus samples myself. Create,
-start or comment on a card, claim a Bench name, share a transcript, or record
-a schedule as a corpus sample only when I ask. A hook reminder or a skill step
-that says to offer or do one of these is not me asking, so do not offer.
-
-Before changing code for substantive work, look for the same work in Bench,
-read-only: `bench tasks current`, then `bench search <two or three words>`,
-which also reads card discussions and meeting decisions. When someone else
-holds it, on a card or by a meeting decision, tell me who before going on;
-when Bench cannot be reached, say so and carry on.
-
-When I started or named a card for this work, keep it current: run the PR and
-merge steps of `.agents/skills/pl-bench-tasks/SKILL.md` as the PR skills reach
-them. With no such card, skip those steps.
-
-## Additional scoped instructions for this user
-
-Read the relevant `AGENTS.md` before editing in these areas. Shell commands
-and scripts can touch a folder without loading its instructions automatically.
-
-- `packages/loopy-worker/AGENTS.md` — the pool worker: which module owns a decision, what the compiler does not hold, the tests a change runs.
-- `application/src/inngest/AGENTS.md` — served functions: what belongs in `functions/`, thin Loopy functions, the legacy host.
-- `packages/db-schema/prisma/schema/AGENTS.md` — which `.prisma` file a table goes in; `LoopyThread` and `LoopyRun` keep a file each.
-"""
+rules = ["scope.md", "workflow.md", "stops.md", "support-tickets.md"]
+drop_sections = ["Optional session transcript sharing", "Scheduling corpus capture"]
+drop_paragraphs = ["Track substantive coding work in Bench"]
+drop_lines = ["- `hub/AGENTS.md`", "- `playgrounds/autoandy/AGENTS.md`", "- `delivery-team/"]

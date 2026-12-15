@@ -7,17 +7,12 @@ argument-hint: "[which sessions, e.g. windows 1-4] [what each should do; unsaid,
 
 # Drive sessions
 
-Drive coding-agent sessions in Rex (`x` / Claude Code by default; `neon` /
-Antigravity CLI or `cx` / Codex when named) to their finish while the user
-is away. What
-the user said for a session decides what it runs; anything unsaid follows
-`~/dotfiles/docs/session-pipeline.md` (§ The stages, § Choosing the path, §
-Finishes, § Who decides). Read [`PLANLAB.md`](PLANLAB.md) for planlab,
-[`ITELL.md`](ITELL.md) for itell, your driver file ([`SESSION.md`](SESSION.md)
-or [`BOT.md`](BOT.md)), and [`REPORTING.md`](REPORTING.md) for user messages.
-
-Done is every named session finished, parked on something only the user can
-give, or yielded back, and the report written.
+Drive named Rex sessions until finished, parked on a user decision or
+handed back, then report. Follow the user's instructions per session.
+For defaults read `~/dotfiles/docs/session-pipeline.md` (§ The stages,
+Choosing the path, Finishes, Who decides), [PLANLAB.md](PLANLAB.md) or
+[ITELL.md](ITELL.md) for those projects, your driver file
+([SESSION.md](SESSION.md) or [BOT.md](BOT.md)) and [REPORTING.md](REPORTING.md).
 
 ## Your tool
 
@@ -31,10 +26,8 @@ drive read search
 drive listen                                # how a terminal driver (Claude Code or Neon) is woken
 ```
 
-`drive --help` and `<cmd> --help` name flags and fields; refusals, failures,
-and wakes end with `next:` (judge whether it still makes sense). Reach
-sessions only through `drive` — never send keys, closes, or kills via `rex`,
-which skips views and the record. What `drive` cannot do, park and note.
+Check each wake or refusal's `next:` against the session. Use only `drive`.
+Rex bypasses views and records. Park and note steps Drive cannot take.
 
 ## How a drive runs
 
@@ -133,7 +126,7 @@ Follow `session-pipeline.md` § Who decides (and your project file's § Who
 can be hurt) for what asks the user; everything else they hand over is yours
 or a session's, listed under **Done without asking**:
 
-- closeouts after merge/deploy, recommended follow-up cards, non-demo
+- closeouts after merge/deploy, follow-up cards where authorised, non-demo
   internal workspace writes, your own waits;
 - relaunching rejected logins / usage-limited accounts, reopening after a
   Rex restart;
@@ -144,19 +137,13 @@ or a session's, listed under **Done without asking**:
 - `drive cleanup` after a session's last step (`left by` lines report once,
   never ask).
 
-**Running on Neon or Codex (`--cli neon`, `--cli codex`):** `x` (Claude
-Code) is the default (`session-pipeline.md` § The stages). Pass `--cli neon`
-or `--cli codex` only when the user asks for that CLI (e.g. `drive open
-sr-9531 --cli codex --dir ~/dev/planlab/main --goal '…' '/strategic-review
-9531'`); a Codex tab the user started is adopted once it has taken a
-prompt. `drive` displays these sessions as `agy` or `codex`; `drive listen`
-notes no `claude-steps` stage reading (verify via replies, `git`, and `gh pr
-view`), and `--queue`/`--account` are refused. Write a Codex session's skill
-lines as for Claude (`/name …`); drive types them as Codex's `$name …`. A
-name Codex has a command for stays that command (`/compact`, and `/review`
-and `/recap`, which start Codex's own review and recap), so send a skill of
-that name as `$name …`. Never send a Codex session `/new`: drive keeps
-reading the thread it started on.
+**Launch:** default to `x` (Claude Code). Only on request pass `--cli neon`
+(agy) or `--cli codex` (cx). Neither accepts `--queue` or `--account`.
+Without `claude-steps`, verify progress from replies, git and `gh pr view`.
+Adopt a user-started Codex tab after its first prompt. Drive translates
+`/skill` to `$skill` except built-in commands. Send `/compact` as usual,
+but `$review` and `$recap` for the skills. Never send Codex `/new`.
+Drive follows the original thread.
 
 **Overnight grant (`go-to-bed`):** When the user sends `go-to-bed`, record
 it (`drive record grant`), clear open non-critical design asks (`drive
@@ -275,7 +262,7 @@ metrics`; each item must stand alone for a cold reader:
   Unanswered, it builds as recommended and the merge waits.
 
 **Done without asking**
-- Filed QIU-280, a backlog card: importPlan charges each edit row a flat 1 KiB, about a third of its real size.
+- Flagged a follow-up for you. Import estimates count only a third of each row’s size.
 - Kept per-hit ranks out of Search's first milestone, as it recommended. Building them now would add a day. Say so to bring them back.
 
 **Waiting on time**

@@ -1,6 +1,6 @@
 # Shared global and project-scoped rules across coding agent harnesses.
-# Canonical global plain-Markdown files live in `source_dir`; a target may set
-# its own `source_dir` for project-scoped rules (such as Planlab's).
+# Canonical global plain-Markdown files live in `source_dir`; a target can
+# set its own source directory.
 # `skill-sync` projects them into each harness and `skill-sync --check` fails on
 # drift:
 #   - `symlink_dir`: one relative symlink per selected rule file (live immediately)
@@ -38,9 +38,3 @@ targets:
       - docs.md
       - scoping.md
       - planlab-context.md
-  planlab:
-    source_dir: scripts/.local/share/dotfiles/planlab-rules
-    file: scripts/.local/share/dotfiles/planlab-overlay.toml
-    rules:
-      - stops.md
-      - support-tickets.md

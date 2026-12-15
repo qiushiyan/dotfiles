@@ -104,7 +104,8 @@ export HEADROOM_LAUNCHER_FORMAT="x-%s"
 # (The Codex twin lives in codex.zsh.) whence -p, not $+commands: the first
 # $commands lookup hashes every PATH dir, ~3 ms of every shell's startup.
 if whence -p headroom >/dev/null; then
-  export ENVOY_CLAUDE_CMD="headroom launch --"
+  # Envoy sets cwd to the target checkout before running this prefix.
+  export ENVOY_CLAUDE_CMD="planlab-overlay --envoy-claude"
 fi
 # Local parts that never get a short launcher alias: x-<these> are utilities.
 # Purely this file's concern — headroom advertises only the guaranteed
