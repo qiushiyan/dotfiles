@@ -103,7 +103,7 @@ done once this report is sent.
 
 ## Who can be hurt decides what you ask
 
-Before directing Planlab work, apply the owner's personal PlanLab scope,
+Before directing Planlab work, apply the owner's personal Planlab scope,
 Bench and workspace rules to the driver and its sessions, even overnight.
 If missing, run `cd ~/dev/planlab/main && ~/.local/bin/planlab-overlay --context`
 in a subshell. If unavailable, hold production and workspace actions and

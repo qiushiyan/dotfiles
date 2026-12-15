@@ -230,6 +230,9 @@ if want("C24"):
     lines, error = cc.check(12139, SANDBOX, HOME, runner)
     ok("C24 the contract reaches both callers and the service", {"EU app", "EU master", "search:"},
        {prefix for prefix in ("EU app", "EU master", "search:") if any(l["what"].startswith(prefix) for l in lines)})
+    for product, domain in [("backstage", "app"), ("session-replay", "app"), ("future", "unmapped")]:
+        path = f"distributions/{product}/src/x"
+        ok("C24 only known app distributions trigger regional checks " + product, {domain: [path]}, cc.domains_of([path]))
     for path, domain in (("services/search/x", "search"), ("infra/common/terraform/main.tf", "infra"),
                          ("infra/distro/x", "distro"), ("site/content/x", "site"),
                          ("distributions/nextera/src/server.ts", "distro"),
@@ -237,6 +240,8 @@ if want("C24"):
         runner, calls = fake(base(**{"gh pr diff": (0, path)}))
         lines, error = cc.check(12139, SANDBOX, HOME, runner)
         ok("C24 classify " + path, {domain: [path]}, cc.domains_of([path]))
+        if domain == "distro":
+            ok("C24 one distribution decision for " + path, 1, sum(l["area"] == "ship" for l in lines))
         ok("C24 never clear " + path + " by default", ([], True),
            (ship_done(lines), any(l["area"] == "ship" and l["state"] in ("judge", "waits") for l in lines)))
 

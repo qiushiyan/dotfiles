@@ -1,4 +1,4 @@
-## Personal PlanLab scope, including reviews
+## Personal Planlab scope, including reviews
 
 Steward is frozen until I explicitly reopen it. Spend no effort on it, even
 for compatibility with another change. Skip investigation, edits, tests,

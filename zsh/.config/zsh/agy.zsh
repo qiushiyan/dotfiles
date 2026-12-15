@@ -10,11 +10,17 @@
 # agy 1.5.10). So this wrapper trusts the launch folder for that session
 # alone, through --settings, which agy never saves: nothing piles up in the
 # file. Share the same renderer with Envoy, preserving its own --add-dir.
-export ENVOY_AGY_CMD="planlab-overlay --envoy-agy"
+if whence -p planlab-overlay >/dev/null; then
+  export ENVOY_AGY_CMD="planlab-overlay --envoy-agy"
+fi
 
 agy() {
   emulate -L zsh
-  command planlab-overlay --agy "$@"
+  if whence -p planlab-overlay >/dev/null; then
+    command planlab-overlay --agy "$@"
+  else
+    command agy "$@"
+  fi
 }
 
 # Explicit Neon launcher; delegates through agy() so folder trust still applies.

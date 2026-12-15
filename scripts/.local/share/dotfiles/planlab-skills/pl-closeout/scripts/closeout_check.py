@@ -52,7 +52,8 @@ DOMAINS = (
                  "CLAUDE.md", "docs/technical/", "codebase-health/", "bugbot/", "packages/dev-host/",
                  "packages/lane/", "packages/lane-client/", "packages/planlab/", "infra/devpool/",
                  "infra/development/"), ()),
-    ("app", ("application/", "packages/", "distributions/", "services/wiki-relay/"), ("app",)),
+    ("app", ("application/", "packages/", "distributions/backstage/", "distributions/session-replay/",
+             "services/wiki-relay/"), ("app",)),
     ("docs", ("docs/", "user-docs/", "README.md", "STRUCTURE.md"), ()),
 )
 NOTES = {"loopy": "domains/loopy.md", "app": "domains/app.md", "taodesk": "domains/taodesk.md",
@@ -168,14 +169,11 @@ def serving(pr, domains, repo, runner, today=None):
     if "site" in surfaces:
         lines.append(line("ship", "judge", "site: check the live commit. Release only if owed and explicitly approved "
                           "(.agents/skills/pl-deploy-site/SKILL.md). Public changelog entries also need staff approval."))
-    if "distro" in surfaces:
-        lines.append(line("ship", "judge", "distribution: check the instance and its search tier in infra/distro/README.md. "
-                          "An instance release and an infrastructure apply need separate decisions. "
-                          "EU and US releases do not cover this installation."))
     if "infra" in surfaces or "distro" in surfaces:
-        lines.append(line("ship", "judge", "Identify each target and any apply or instance release owed. "
-                          "Honor an explicit approval or deferral. Leave unapproved steps to the owner. "
-                          "Merge consent alone does not cover them."))
+        target = ("Check the instance and its search tier in infra/distro/README.md. "
+                  "EU and US releases do not cover this installation. " if "distro" in surfaces else "")
+        lines.append(line("ship", "judge", target + "Identify each target. Each infrastructure apply and "
+                          "instance release needs separate approval. Honor deferrals and leave unapproved steps to the owner."))
     for surface in ("taodesk", "bench"):
         if surface in surfaces:
             lines.append(line("ship", "judge", f"{surface}: a merge does not deploy it; its note says how to ship and confirm", NOTES[surface]))

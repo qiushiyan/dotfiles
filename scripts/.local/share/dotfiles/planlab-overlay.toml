@@ -14,7 +14,7 @@ keep = [
 name_only = [
   "pl-loopy-instrumentation", "pl-deploy-loopy-master", "pl-deploy-taodesk", "pl-deploy-bench-prod",
   "pl-squash-migrations", "pl-local-bugbot-cycle", "pl-bugbot", "pl-check-deployed",
-  "pl-update-cli", "pl-taodesk-tickets", "pl-internal-workspace",
+  "pl-update-cli", "pl-taodesk-tickets", "pl-customer-reply-style", "pl-internal-workspace",
   "pl-debug-prod-main-app-live", "pl-prototype-bar", "pl-bench-tasks",
 ]
 off = ["pl-steward", "pl-deploy-steward"]

@@ -105,7 +105,11 @@ export HEADROOM_LAUNCHER_FORMAT="x-%s"
 # $commands lookup hashes every PATH dir, ~3 ms of every shell's startup.
 if whence -p headroom >/dev/null; then
   # Envoy sets cwd to the target checkout before running this prefix.
-  export ENVOY_CLAUDE_CMD="planlab-overlay --envoy-claude"
+  if whence -p planlab-overlay >/dev/null; then
+    export ENVOY_CLAUDE_CMD="planlab-overlay --envoy-claude"
+  else
+    export ENVOY_CLAUDE_CMD="headroom launch --"
+  fi
 fi
 # Local parts that never get a short launcher alias: x-<these> are utilities.
 # Purely this file's concern — headroom advertises only the guaranteed

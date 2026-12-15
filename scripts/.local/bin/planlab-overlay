@@ -45,8 +45,7 @@ What the rewritten launch changes, for that session and its subagents:
              directory links the personal skills. Missing paths are named on
              stderr. A kept skill gets no override, so it stays as its
              own frontmatter and the checkout's settings.local.json have it
-             (pl-close hides itself from the model by design; a launch
-             --settings would outrank both). A name the operator's own skills
+             (a launch --settings would outrank both). A name the operator's own skills
              also use is left alone, since overrides are keyed by name.
   --settings Claude Code applies only the last --settings, so one given to
              the launch (--fast's, or typed) is merged into this file, its
@@ -314,10 +313,10 @@ def written(path, text):
     return path
 
 
-def prune(cache):
+def prune(entries):
     """Cached settings and memory directories unused for two weeks."""
     cutoff = time.time() - CACHE_TTL_SECONDS
-    for old in cache.glob("*/*"):
+    for old in entries:
         try:
             if old.lstat().st_mtime >= cutoff:
                 continue
@@ -357,16 +356,34 @@ def switch_states(root):
 def audit(root, memory, names, enabled, personal):
     """Find references whose reader would have to fall back to a file read."""
     skills = root / ".claude/skills"
-    sources = {"guide": memory}
-    for name in [*enabled, *personal]:
-        folder = personal.get(name, skills / name)
-        for path in [folder / "SKILL.md", *(folder / "domains").glob("*.md")]:
-            sources[str(path.relative_to(folder.parent))] = path.read_text()
     hidden = names - set(enabled)
-    for source, text in sources.items():
-        refs = set(re.findall(r"(?<![\w-])pl-[a-z0-9-]+", text))
-        for ref in sorted(refs & hidden):
-            yield f"manual or off: {source} mentions {ref}\n"
+    for name in sorted(hidden):
+        header = (skills / name / "SKILL.md").read_text().split("---", 2)
+        if len(header) == 3 and re.search(r"^disable-model-invocation:\s*true\s*$", header[1], re.M):
+            hidden.remove(name)
+
+    def mentions(text):
+        words = set(re.findall(r"[\w-]+", text))
+        return {ref for ref in words & hidden if f"{ref}/" not in text}
+
+    def scan(folder):
+        for path in sorted(folder.rglob("*.md")):
+            if path.name not in ("DESIGN.md", "EVIDENCE.md", "MEASUREMENTS.md"):
+                for ref in sorted(mentions(path.read_text())):
+                    yield ref, path.relative_to(folder.parent)
+
+    for ref in sorted(mentions(memory)):
+        yield f"guide mentions {ref}\n"
+    for folder in personal.values():
+        for ref, source in scan(folder):
+            yield f"personal: {source} mentions {ref}\n"
+    # Team references are often cross-links or contrasts. Group them by target.
+    callers = {}
+    for name in enabled:
+        for ref, source in scan(skills / name):
+            callers.setdefault(ref, []).append(str(source))
+    for ref, paths in sorted(callers.items()):
+        yield f"team: {ref} from {', '.join(paths)}\n"
 
 
 def show(cwd):
@@ -393,6 +410,7 @@ def show(cwd):
     for state in ("user-invocable-only", "off"):
         group = [n for n in overrides if overrides[n] == state]
         out.append(f"{state} ({len(group)}): {' '.join(group)}\n")
+    out.append("References to hidden skills without a path in the same file:\n")
     out.extend(audit(root, memory, names, full + by_name, personal))
     private = Path.home() / "dev/planlab/CLAUDE.local.md"
     if not any((d / "CLAUDE.local.md").resolve() == private.resolve() for d in (cwd, *cwd.parents)):
@@ -424,7 +442,7 @@ def overlay(args, cwd):
     cache = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "claude-planlab-overlay"
     directory = cache / digest(str(root))
     directory.mkdir(parents=True, exist_ok=True, mode=0o700)
-    prune(cache)
+    prune(cache.glob("*/*"))
     settings_text = json.dumps(settings, indent=1)
     settings_file = written(directory / f"settings-{digest(settings_text)}.json", settings_text)
     memory_dir = directory / f"memory-{digest(memory)}"
@@ -442,8 +460,11 @@ def overlay(args, cwd):
 
 def agy_args(args, cwd, envoy):
     # A caller bringing its own settings owns trust and additional directories.
-    if any(arg.split("=", 1)[0] == "--settings" for arg in args):
-        return args
+    for arg in args:
+        if arg == "--":
+            break
+        if arg.split("=", 1)[0] == "--settings":
+            return args
     trusted = [str(cwd)]
     extra = []
     try:
@@ -455,6 +476,9 @@ def agy_args(args, cwd, envoy):
             folder = base.resolve() / digest(text)
             folder.mkdir(parents=True, exist_ok=True, mode=0o700)
             written(folder / "AGENTS.md", text)
+            # Older shells still use the flat file. Age it out like the digest directories.
+            prune(entry for entry in folder.parent.iterdir()
+                  if entry.name == "AGENTS.md" or re.fullmatch("[0-9a-f]{16}", entry.name))
             trusted.append(str(folder))
             extra = ["--add-dir", str(folder)]
     except (Refusal, OSError, ValueError) as error:

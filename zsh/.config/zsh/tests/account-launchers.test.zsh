@@ -1,6 +1,6 @@
 #!/usr/bin/env zsh
 # Which account each x-*/cx-* launcher hands headroom, and what a launch carries: effort, --fast, overlay args; workspace-trust runs first and never blocks.
-# covers: zsh/.config/zsh/claude.zsh zsh/.config/zsh/codex.zsh
+# covers: zsh/.config/zsh/claude.zsh zsh/.config/zsh/codex.zsh zsh/.config/zsh/agy.zsh
 #
 # A short alias that pointed at the wrong account would start a
 # bypass-permissions session there. Each probe is a `zsh -f` sourcing the
@@ -58,10 +58,10 @@ EOS
 # was started: a launch reads the directory it is in, and the memo of covered
 # directories lands under the sandbox $HOME.
 probe() {
-  env -u XDG_CACHE_HOME HOME="$H" PATH="$SB/bin:/usr/bin:/bin" "$ZSH_BIN" -f -c '
+  env -u XDG_CACHE_HOME -u ENVOY_AGY_CMD -u ENVOY_CLAUDE_CMD HOME="$H" PATH="$SB/bin:/usr/bin:/bin" "$ZSH_BIN" -f -c '
     cd -q -- $3 || exit 1
     log=$2/headroom.log
-    for f in "$1"/{claude,codex}.zsh; do source "$f"; done
+    for f in "$1"/{claude,codex,agy}.zsh; do source "$f"; done
     route() {
       local fn
       for fn; do
@@ -196,6 +196,15 @@ EOS
   unset AL_CWD
 }
 
+test_envoy_prefixes() {
+  sandbox || return 1
+  local show='print -r -- "$ENVOY_CLAUDE_CMD|${ENVOY_AGY_CMD-}"'
+  [[ "$(probe "$show")" == "headroom launch --|" ]] || return 1
+  ln -s /usr/bin/true "$SB/bin/planlab-overlay"
+  [[ "$(probe "$show")" == "planlab-overlay --envoy-claude|planlab-overlay --envoy-agy" ]]
+}
+
+t "Envoy prefixes follow available executables" test_envoy_prefixes
 t "x-* launchers: names and the account each reaches"   test_claude_launcher_names
 t "cx-* launchers: the Codex delta"                      test_codex_launcher_names
 t "session launchers run workspace-trust first"         test_launchers_record_trust_first

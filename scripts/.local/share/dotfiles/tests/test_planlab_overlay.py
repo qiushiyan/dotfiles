@@ -176,24 +176,30 @@ if want("O2"):  # inside one: settings and the memory directory lead, the launch
         "Merge a PR only when", "## Dependencies", "Intro line.", "- `packages/loopy/AGENTS.md` — purity.\n",
         "- `delivery-team/demo-materials", "## Shared workflows", "## Fixture note")])
     for name in ("pl-ui-patterns", "pl-deploy-site", "pl-internal-workspace", "pl-steward",
-                 "pl-deploy-something-new", "pl-local-bugbot-cycle"):
+                 "pl-deploy-something-new", "pl-local-bugbot-cycle", "pl-customer-reply-style", "xer-handling"):
         path = root / ".claude/skills" / name
         path.mkdir()
         (path / "SKILL.md").write_text(f"---\nname: {name}\n---\n")
     (root / ".claude/skills/pl-pr/SKILL.md").write_text("Use `pl-demo-video-edit`.")
+    team = root / ".claude/skills"
+    (team / "pl-pr/route.md").write_text("Load xer-handling. Read [pl-deploy-site](../pl-deploy-site/SKILL.md).")
+    (team / "pl-pr/other.md").write_text("Call pl-deploy-something-new")
+    (team / "pl-deploy-something-new/SKILL.md").write_text("---\ndisable-model-invocation: true\n---\n")
     (root.parent / "CLAUDE.local.md").write_text("Private marker")
     preview = subprocess.check_output([sys.executable, "-I", SCRIPT, "--show"], cwd=root,
                                       env=environment(home, config, root, True), text=True)
     ok("O2 audit connects a hidden dependency to its caller without exposing private text", (True, False),
-       ("pl-pr/SKILL.md mentions pl-demo-video-edit" in preview, "Private marker" in preview))
+       ("team: pl-demo-video-edit from pl-pr/SKILL.md" in preview, "Private marker" in preview))
+    ok("O2 scan sibling guides and skip file routes and self-hidden commands", (True, False, False),
+       tuple("team: " + name + " from " in preview for name in ["xer-handling", "pl-deploy-site", "pl-deploy-something-new"]))
     code, args = run(home, config, root, "-p", "x", repository_config=True)
     ok("O2 the repository's config loads and overlays", (0, "--settings", True),
        (code, args[0] if args else None, any(a.startswith("--add-dir=/") for a in args)))
 
     settings, memory = files(args)
     overrides = settings["skillOverrides"]
-    ok("O2 UI loads normally and dependencies remain callable", [None, "name-only", "name-only"],
-       [overrides.get(n) for n in ("pl-ui-patterns", "pl-internal-workspace", "pl-local-bugbot-cycle")])
+    ok("O2 UI loads normally and dependencies remain callable", [None, "name-only", "name-only", "name-only"],
+       [overrides.get(n) for n in ("pl-ui-patterns", "pl-internal-workspace", "pl-local-bugbot-cycle", "pl-customer-reply-style")])
     ok("O2 new deployment tools stay manual and Steward stays hidden",
        ["user-invocable-only", "user-invocable-only", "off"],
        [overrides.get(n) for n in ("pl-deploy-site", "pl-deploy-something-new", "pl-steward")])
@@ -293,8 +299,18 @@ if want("O14"):  # run the actual Codex hook definition, including its stowed co
     ok("O14 agy stages exactly the context from the Codex hook, privately", (result.stdout, 0o600),
        (guide.read_text(), guide.stat().st_mode & 0o777))
     ok("O14 explicit agy settings bypass the wrapper", ["--settings", "{}"], launch(root, "--settings", "{}"))
+    ok("O14 a literal settings argument after -- keeps agy context", args[:4] + ["--", "--settings"],
+       launch(worktree, "--", "--settings"))
+    expired = cache.parent / ("a" * 16)
+    expired.mkdir()
+    (expired / "AGENTS.md").write_text("obsolete")
+    legacy = cache.parent / "AGENTS.md"
+    legacy.write_text("legacy")
+    for entry in (expired, legacy):
+        os.utime(entry, (1, 1))
     local.write_text("Changed rules")
     other = launch(worktree, "-p", "a prompt")
+    ok("O14 old private cache entries expire", (False, False), (legacy.exists(), expired.exists()))
     ok("O14 simultaneous contexts keep their own rules", (True, True, True),
        (other[3] != args[3], guide.read_text() == result.stdout,
         "Changed rules" in (Path(other[3]) / "AGENTS.md").read_text()))
@@ -313,6 +329,9 @@ if want("O14"):  # run the actual Codex hook definition, including its stowed co
        (command[:3], command[-2:]))
     ok("O14 Envoy agy retains both private and voice directories", [other[3], "voice"],
        [a for a in envoy(worktree, "agy", "--add-dir", "voice") if a in (other[3], "voice")])
+    (home / "overlay.toml").write_text("invalid")
+    ok("O14 failed overlay keeps the native Claude launch and the voice", ["launch", "--", *voice],
+       envoy(root, "claude", *voice))
     git(root / "application", "init", "-q")
     ok("O14 nested repo keeps native Claude", ["launch", "--", *voice],
        envoy(root / "application", "claude", *voice))
