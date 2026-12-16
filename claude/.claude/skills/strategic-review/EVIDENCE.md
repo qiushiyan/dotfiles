@@ -66,11 +66,17 @@ reads that entry first.
 
 ## Open comparisons
 
-**Consult handoff (12-16).** Match new Step 5 jobs to full reviews by
-session ID. Check the first attempt, including the job path, review tree
-and standing instructions. Any repeat of the missing-instructions or
-wrong-job failures below warrants tracing the command that ran. If few
-jobs resume, exercise both checkouts with Envoy's fake providers.
+**Consult handoff (12-16).** Of 32 consultants, 18 returned for review.
+Check the next full reviews against the designs they implemented. Match
+the selected reviewer by Envoy's `resumedFrom` and inspect the first
+attempt for a wrong job, wrong tree or refused instructions. Trace any
+repeat. With few live resumes, use the linked-worktree check below.
+
+**Consult scope (12-16).** Compare the next ten Fable replies with a
+400-word limit to the 31 below. Check for findings outside the fixes
+sent. If the median exceeds the previous maximum or the voice reviews
+unrelated work, inspect the extra text before tightening the brief.
+With fewer replies, report individual departures from scope.
 
 0. **From 12-02, the two that would change a decision.**
    (a) *The kind move, live.* Replays are answered as far as they go
@@ -2000,16 +2006,22 @@ before the report in 32/44, including 10/14 after the 12-13 change. Each
 of those ten merges contained at least one specific suggestion from the
 consult. That measures uptake. The same defect might have been caught
 elsewhere. The median job lasted 4m24s overall and 2m52s in the recent ten.
+Median reply length was 461 words, maximum 588, splitting `result.md`
+on whitespace. The longest reply had a 500-word limit.
+For the 31 asking for 400, the median was 458, the maximum 549 and 27
+exceeded 400.
 
 **Handoff.** A later review continued 18/32 consultant sessions by ID.
 At least 15 of those 18 hit Envoy's refusal to add standing instructions.
 Step 5 had omitted the file that full review supplies. Of the four recent
 continuations, all recovered from that refusal and two also had to find
-the job in another checkout (#14226, #14129). Start with the shared
-`VOICE.md` and use the absolute reference from `envoy collect`. A warm
-reviewer knows the proposal. A cold reader can challenge it independently.
+the job in another checkout (#14226, #14129). The absolute reference
+selects the conversation. Separately, on #13866 both reviewers started
+in the consultant's scratch directory. `--cwd` selects the review tree
+for both. The 18/32 measures reuse. Some folds implement a different
+design and need only a fresh reader.
 
-**Wording rejected.** Replayed the report decision after the saved
+**Wording not adopted.** Replayed one finding per PR after the saved
 consult on three selected PR heads. Each worker saw both versions once
 per PR in separate sessions. Only the paragraph after the consult varied.
 Neon High graded the recommendations against the same criteria with
@@ -2023,10 +2035,11 @@ grades on mini2 under
 | Opus 5.5 | 2/3 | 1/3 |
 | Astra 6.3 | 2/3 | 2/3 |
 
-- **#13817.** Opus kept the path above the fixed root under the current
-  wording. With the extra instruction it named the nested chapter that
-  would vanish from handbook search and recommended dropping the path
-  anyway. Astra preserved the reader's tree both times.
+- **#13817.** Neither baseline reproduced the live failure in the full
+  report. Opus kept the path above the fixed root. With the extra
+  instruction it named the nested chapter that would vanish from
+  handbook search and recommended dropping the path anyway. Astra
+  preserved the reader's tree both times.
 - **#13866.** All four recommended the useful deletion of automatic
   link moves while keeping links to the original activities.
 - **#14224.** None established what stops repeated sign-ins when every
@@ -2036,16 +2049,26 @@ grades on mini2 under
   measure what the report established. To test the combined fix, drive a
   second search during sustained refusal and count sign-ins.
 
-The candidate took longer in all six pairs (median worker seconds 66 →
-118.5). These cases shaped the proposal. Keep the current paragraph.
-Reopen if a replacement preserves nested search, handles repeated refusal
-and still recommends the useful deletion. Test on fresh cases before
-claiming fewer defects in folds.
+**Decision.** Five pairs tied, one lost and none improved. All six took
+longer with the candidate (median worker seconds 66 → 118.5). The agreed
+bar required gains on both failures and no loss. Keep the current text.
+One draw per condition cannot distinguish a wording effect from chance.
+Before comparing another draft, reproduce the live miss with the current
+text, restoring the full report context if needed. Keep #13866 as a check
+on useful deletions and confirm gains on fresh cases.
+
+**Untested.** The replay stopped at the recommendation. It did not test
+carrying accepted advice through implementation (#14125), including the
+largest new mechanism in an existing consult (#14226's split, #14084's
+Open action), isolating mutable scratch installs (#14090), or checking
+that people counted in an owed read can trigger the event (#14049).
 
 **Dispatch verification.** Envoy 0.16.2 resumed Opus with the same
 session ID and instruction digest. The two turns stayed on the issue but
-ran to 628 and 105 words against requests for 400 and 100. With fake
-providers, reproduced both lookup and instruction failures, then ran a
-warm and cold pair in a different directory and checked both archives.
-Also exercised the fallback with absent and changed instructions. The
-live Opus check did not measure an effect on Fable's answers.
+ran to 628 and 105 words against requests for 400 and 100. That check
+cannot establish how Fable will respond. On mini2, run
+`python3 ~/.local/share/agent-experiments/sr-dec16-QyPiqU/smoke/verify.py`.
+With fake providers in linked worktrees it reproduced lookup and
+instruction failures, checked both reviewers' directories, baseline and
+instructions, resumed the pair and selected one member for a split brief.
+Both absent and changed instructions exercised the fallback.

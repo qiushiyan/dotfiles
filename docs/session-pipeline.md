@@ -134,8 +134,8 @@ when the user asks (`drive open --cli neon` in driven batches). It has no
    the reviewer's prompt; a fresh session runs `/strategic-review <PR>` and
    stops at its report. Told to fold, it builds every finding, minors
    included. When the fold implements a fix a consultant helped design,
-   full review pairs that consultant with a fresh reader. The consultant
-   can check follow-through but has a stake in the design.
+   pair that consultant with a fresh reader for full review by default.
+   The consultant can check follow-through but has a stake in the design.
    A design question with a recommendation is built and asked
    (§ Who decides); one without a recommendation stays unbuilt; an unrun
    check the verdict rests on holds the merge and is asked. The merge is a
