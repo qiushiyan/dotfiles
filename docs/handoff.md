@@ -53,10 +53,12 @@ The pointer's last line names the **pickup gate** — `build` or `design`,
 `claude/.claude/skills/handoff/pickup/` — which fixes the receiving session's
 first turn: no edits; a re-grounding written for the user, who picks a brief
 up days after writing it; the brief's premises checked against the code;
-and the next move named, usually `/consult`. `design` puts the problem and
-the approach on trial (a fix brief's claimed cause included) and names the
-end state the recommended step faces; `build` takes the direction as
-settled and tries the premises and the scope.
+and the next move named, usually `/consult`. The
+[design gate](../claude/.claude/skills/handoff/pickup/design.md) tests the
+problem, the approach and any claimed cause against the intended end state.
+After time away, the user should be able to decide from section 7 alone.
+The [build gate](../claude/.claude/skills/handoff/pickup/build.md) takes
+the direction as settled and tests the premises and scope.
 
 `drift`, `show` and `check` accept the pointer's brief path from a checkout of
 its project. What each scans, and how little a clean result covers, is the

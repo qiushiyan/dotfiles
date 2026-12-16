@@ -126,3 +126,24 @@ paired designs preserve the material constraints. Check the next three
 real pickups for duplicate decisions or a scenario narrowing a choice.
 If either occurs, defer to the gate for that format. The earlier comparison
 about cutting the gate remains separate.
+
+## 2026-12-16 — make section 7 stand alone
+
+Moving the decisions up in ten saved replies improved two Neon readings
+and worsened one. All four replies that had drawn clarification requests
+tied. Keep the order. The follow-up Opus design runs did not start.
+
+On those four real questions, readers given just the decision recovered
+10/20 points. Adding the relevant facts and consequences gave 20/20.
+An example with the same facts gave 18/20. Both additions passed all
+four cases when allowed one omission. Keep examples optional. For
+instance, explain why a missed declaration can pass a consistency check
+when both lists omit the same item, and what fails for the user on retry.
+
+Both studies used one Neon draw per case and condition. The additions
+were written knowing the questions. Whether fresh writers anticipate
+them, preserve design quality or save the user reading time is untested.
+For the next comparison, withhold the follow-up from writers and use it
+to grade section 7 alongside the full design. Private results on mini2
+in agent-experiments under `runs/pickup-order-1216/findings.md` and
+`runs/pickup-scenarios-1216/findings.md`.
