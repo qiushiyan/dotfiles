@@ -21,6 +21,7 @@ snippets = [
   "~/.config/claude-steps/retired-snippets.toml",
 ]
 
+# think-holistic and implement-now label historical requests only.
 # The session's first stage: onboarding, the triage a Loopy incident starts at,
 # the morning Slack triage, or a maintenance pass over a tool.
 [[label]]

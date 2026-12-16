@@ -80,6 +80,11 @@ key = "review-then-closeout"
 expand = """
 /review astra full review, then take the branch to a ready-to-merge PR if the round and the verification leave nothing for me to decide: docs synced, PR open against develop and settled. Stop """
 
+[[snippets]]
+key = "review-then-closeout"
+expand = """
+/review astra full review, then close the branch out with a release if the round leaves nothing for me to decide: docs updated, main pushed, the new version published and installed on both mac"""
+
 # drive-session § Sending. A message, never a TabType key.
 [[snippets]]
 key = "build-from-design"

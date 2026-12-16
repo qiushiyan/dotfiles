@@ -178,6 +178,12 @@ checkout was available. On the next driven build without a spec, compare
 the send and its first test with the former snippet. Restore a dedicated
 driver template if free text loses a stop or an agreed decision.
 
+Peer review restored the example of a third-person answer relay. The
+October comparison improved, but later batches regressed (comparison 5).
+The example shows the voice and ask ID to avoid. Keep watching for a
+session that misreads a relay. The build names the test that would fail
+on revert. Review checks an unpinned finding in a scratch copy.
+
 ## 2026-12-08 — multi-harness drive (Claude + Neon/agy), compact status blocks, workspace & go-to-bed policy, and doc condensation (drive `6d41079` `6342ed3`, consult `consult-r1+4`)
 
 **Ask.** Condense and sharpen `drive-session` and `docs/session-pipeline.md`; support Neon (`agy`) cleanly as both driver and driven session (`x` default, `neon` option); make `drive status` easier for agents to read; clarify non-demo internal vs demo workspaces, planned vs unplanned production writes, and an explicit overnight `go-to-bed` snippet; explore targeted consult inside `/strategic-review`.

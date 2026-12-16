@@ -1167,3 +1167,10 @@ to send the same request by hand. Old board openings still match. Checked
 TOML, normalized 80-character heads and drive snippet resolution in the
 global, TabType and Planlab configs. These checks do not measure agent
 behaviour.
+
+Peer review restored steering's repeating shape and clarified that the
+builder names the test that would fail on revert. The board's own matcher
+caught a missing historical opening for TabType's release variant. Restored
+it and checked both Planlab configurations. On the next three Claude
+review requests using the new wording, check for a review skill load.
+If prose bypasses it, try a direct skill path before splitting by harness.

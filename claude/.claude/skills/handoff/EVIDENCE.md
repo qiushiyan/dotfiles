@@ -97,7 +97,9 @@ five new episodes before cutting either; .55 or above reopens the cut.
 A reader who remembers the product should be able to decide from the
 opening. In 29 recent Planlab replies the median decision section began
 after 1,259 words. Tested a short product refresher, recommendation and
-scenario for each choice before the technical case. Kept the live file.
+scenario for each choice before the technical case. Kept design.md
+unchanged. Neither arm included the live Planlab overlay, which asks for
+scenarios in the existing decision section. Their interaction is untested.
 
 Six historical briefs, one Opus 5.5 run per gate and brief, identical
 follow-up asking for the design before consult, one Neon high grade each.
@@ -108,9 +110,11 @@ checks, and three checks changed each way among those decided in both.
 These are single draws. The change in ordering is clear. Equivalent
 design quality is unproven.
 
-A credible new loss was enough to hold. The revised benchmark design
-dropped unpaired samples without showing enough would remain for a
-verdict. The original planned equal histories and a timing check.
+The predeclared veto covered a credible loss in a paired answer. The
+trial also moved the recommendation, dropped the framing verdict and
+relaxed the completion check. It cannot isolate the effect of ordering
+or rule out run variance. The revised benchmark design dropped unpaired
+samples without showing enough would remain for a verdict. The original planned equal histories and a timing check.
 Both versions also reduced an owner decision to one demo. A concrete
 scenario still needs the full scope of the original choice.
 
@@ -118,5 +122,7 @@ Local evidence in agent-experiments runs/decision-brief-1216-b/findings.md
 includes disputed grades. Next compare the same saved analysis with
 only the decisions moved up, using cold readers on actual clarification
 cases. Reopen the gate only if choices become easier to answer and fresh
-paired designs preserve the material constraints. The earlier comparison
+paired designs preserve the material constraints. Check the next three
+real pickups for duplicate decisions or a scenario narrowing a choice.
+If either occurs, defer to the gate for that format. The earlier comparison
 about cutting the gate remains separate.

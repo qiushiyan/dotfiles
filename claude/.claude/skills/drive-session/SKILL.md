@@ -57,9 +57,8 @@ Rex bypasses views and records. Park and note steps Drive cannot take.
 
 ## Each step
 
-Read the whole reply first (a turn can end with a background job running,
-on a question, or mid-sequence). Advance only on finished work: a dispatched
-review is not folded, and a spec with open decisions is not ready to build.
+Read the whole reply. Advance only on finished work. A dispatched review
+still needs its findings addressed. Settle spec decisions before building.
 
 Where a wake shows a transcript, verify the reply against it: if a claimed
 stage has no run (`requested` is only the request) and no account of what
@@ -187,18 +186,22 @@ drive record answer A3 --took moot --source '<what showed it no longer holds>'
 
 ## Sending
 
-Send snippets with trailing text. Land, merge and closeout **always go by
-snippet key in separate steps**. Paraphrasing can drop review stops.
-Write as the user in first person, keeping their words. Omit yourself,
-chat and ask IDs. Agreement grants every recommendation. Name any holds.
+Append instructions to snippets. Send land, merge and closeout **by snippet
+key in separate steps** to preserve stops. Use the user's own words in
+first person. Omit yourself, chat and ask IDs. Agreement accepts all
+recommendations. Name any holds.
 
-Without a spec, send this (keep the opening):
+<example type="avoid">
+Qiushi answered A2. He agrees with all your recommendations.
+</example>
+
+Without a spec, send:
 
 <example>
 Build the settled design end to end. Take your recommendations on open questions.
-Commit at milestones. Stop if code disproves a decision. Pin
-each consequential behaviour with a test that fails on revert. I answer
-design questions before merge.
+Commit at milestones. Stop if code disproves a decision. Apply the revert
+test. For each consequential behaviour, name the test that would fail on
+revert. Add missing tests. I answer design questions before merge.
 </example>
 
 ```bash
