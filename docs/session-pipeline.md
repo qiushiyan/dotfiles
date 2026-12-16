@@ -133,7 +133,10 @@ when the user asks (`drive open --cli neon` in driven batches). It has no
    PR or on an itell driver's judgment). `strategic-review-brief` writes
    the reviewer's prompt; a fresh session runs `/strategic-review <PR>` and
    stops at its report. Told to fold, it builds every finding, minors
-   included. A design question with a recommendation is built and asked
+   included. When the fold implements a fix a consultant helped design,
+   full review pairs that consultant with a fresh reader. The consultant
+   can check follow-through but has a stake in the design.
+   A design question with a recommendation is built and asked
    (§ Who decides); one without a recommendation stays unbuilt; an unrun
    check the verdict rests on holds the merge and is asked. The merge is a
    separate step. Skip only when the change is contained, isolated, touches

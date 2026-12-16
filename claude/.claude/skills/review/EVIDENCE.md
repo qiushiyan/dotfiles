@@ -681,3 +681,10 @@ lesson a voice reads, both templates keep each bullet's task and gate and
 name the lesson by its idea, the fallback for a refused
 `--instructions-file` hands every voice the current file, and `requires:`
 is gone. The case `brief-names-no-lesson` guards it.
+
+## 2026-12-16 — Resume the consultant across checkouts
+
+See `../strategic-review/EVIDENCE.md`, same date. Use the selected
+voice's absolute reference and specify the checkout the pair should
+review. The fallback covers a consult that started without instructions
+as well as a change to the shared file.

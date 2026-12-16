@@ -14,8 +14,9 @@ reads that entry first.
   found 36).
 - **The Tests lens weighs both ways**, and a fold builds its tests from the
   lens, not one per finding (10-09: 0 of 3 → 3 of 3).
-- **No second model consulted from inside the review, and no lens of
-  outside fields** (10-14, 10-17: replays flat on the defects aimed at).
+- **One targeted consult on qualifying draft fixes** (12-08, 12-16).
+  The 10-14 result weighs against a second pass over the whole PR.
+  The separate lens of outside fields stays out (10-17).
 - **The build session writes the review's opening prompt**
   (`strategic-review-brief`; 10-14: its paragraph about doubled the hard
   misses found).
@@ -65,7 +66,11 @@ reads that entry first.
 
 ## Open comparisons
 
-Each is a measurement a pass can run. The first is this log's newest.
+**Consult handoff (12-16).** Match new Step 5 jobs to full reviews by
+session ID. Check the first attempt, including the job path, review tree
+and standing instructions. Any repeat of the missing-instructions or
+wrong-job failures below warrants tracing the command that ran. If few
+jobs resume, exercise both checkouts with Envoy's fake providers.
 
 0. **From 12-02, the two that would change a decision.**
    (a) *The kind move, live.* Replays are answered as far as they go
@@ -1985,3 +1990,62 @@ holistic review all verified. Live fold behavior is untested; next pass checks
 whether fold rounds stop adding guards for low-harm/unsupported-rollback cases
 without missing real customer-harm defects (reverse if genuine regressions go
 to Known limits).
+
+## 2026-12-16 — Keep the fix critique and carry it into review
+
+**Live use.** From 12-08 16:15 UTC through 12-16 around 16:00, 44 completed
+Planlab strategic reviews on mini2 after excluding one mistaken launch.
+Matched the lead's report to Envoy jobs by caller and time. Fable returned
+before the report in 32/44, including 10/14 after the 12-13 change. Each
+of those ten merges contained at least one specific suggestion from the
+consult. That measures uptake. The same defect might have been caught
+elsewhere. The median job lasted 4m24s overall and 2m52s in the recent ten.
+
+**Handoff.** A later review continued 18/32 consultant sessions by ID.
+At least 15 of those 18 hit Envoy's refusal to add standing instructions.
+Step 5 had omitted the file that full review supplies. Of the four recent
+continuations, all recovered from that refusal and two also had to find
+the job in another checkout (#14226, #14129). Start with the shared
+`VOICE.md` and use the absolute reference from `envoy collect`. A warm
+reviewer knows the proposal. A cold reader can challenge it independently.
+
+**Wording rejected.** Replayed the report decision after the saved
+consult on three selected PR heads. Each worker saw both versions once
+per PR in separate sessions. Only the paragraph after the consult varied.
+Neon High graded the recommendations against the same criteria with
+tool results withheld. All 12 grades returned. One Opus account reached
+its limit and the runner retried that slot. Private protocol, answers and
+grades on mini2 under
+`~/.local/share/agent-experiments/sr-dec16-QyPiqU/runs/replay/`.
+
+| Worker | Current | Trace the original case, behaviour at risk and counterexample |
+|---|---|---|
+| Opus 5.5 | 2/3 | 1/3 |
+| Astra 6.3 | 2/3 | 2/3 |
+
+- **#13817.** Opus kept the path above the fixed root under the current
+  wording. With the extra instruction it named the nested chapter that
+  would vanish from handbook search and recommended dropping the path
+  anyway. Astra preserved the reader's tree both times.
+- **#13866.** All four recommended the useful deletion of automatic
+  link moves while keeping links to the original activities.
+- **#14224.** None established what stops repeated sign-ins when every
+  fresh token is refused. Both revised answers retained the outage policy,
+  which could already pause later searches at the review head. A separate
+  change in the fold excluded rejected tokens from that pause. The grades
+  measure what the report established. To test the combined fix, drive a
+  second search during sustained refusal and count sign-ins.
+
+The candidate took longer in all six pairs (median worker seconds 66 →
+118.5). These cases shaped the proposal. Keep the current paragraph.
+Reopen if a replacement preserves nested search, handles repeated refusal
+and still recommends the useful deletion. Test on fresh cases before
+claiming fewer defects in folds.
+
+**Dispatch verification.** Envoy 0.16.2 resumed Opus with the same
+session ID and instruction digest. The two turns stayed on the issue but
+ran to 628 and 105 words against requests for 400 and 100. With fake
+providers, reproduced both lookup and instruction failures, then ran a
+warm and cold pair in a different directory and checked both archives.
+Also exercised the fallback with absent and changed instructions. The
+live Opus check did not measure an effect on Fable's answers.
