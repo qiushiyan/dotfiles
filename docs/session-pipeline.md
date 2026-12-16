@@ -74,9 +74,9 @@ when the user asks (`drive open --cli neon` in driven batches). It has no
    - **Heavy:** `consult-design` (or "consult with fable and astra") —
      settles the design, implementation tenets and acceptance criteria.
      Its decision brief shows what each option changes for whom and
-     recommends one. Both consult snippets ask for a walk through the
-     next change on repeatable patterns, parallel paths and recurring
-     faults, including what catches an omitted edit.
+     recommends one. Both consult snippets use the repeating shape rule in
+     `~/.config/lessons/codebase-design/steering.md`. Walk the next change
+     and identify what catches a missed edit.
    - **Peer pane (lightweight):** `peer-consult` (`~/.agents/skills/consult/PEER.md`)
      when a second agent pane is already open in the same Rex tab — converges
      over files into one hybrid proposal without changing repo files.
@@ -91,8 +91,10 @@ when the user asks (`drive open --cli neon` in driven batches). It has no
 4. **Build.** Heavy: `/compact`, then `implement-spec` (rebuilds model from
    the committed spec). For a settled design without a spec, ask directly
    to build it, commit at milestones and stop if code disproves a decision.
-   Apply the revert test to consequential behaviour. Keep the test and
-   revert the change to see it fail.
+   For each consequential behaviour, name the test that would fail on
+   revert. Add or extend one if needed. When review flags unpinned
+   behaviour, verify the finding in a scratch copy with the test in
+   place and only the behaviour reverted.
    Empirical optimization (opt-in): `hillclimb` when tuning against a
    repeatable metric whose answer cannot be read directly from code (search
    ranking, noisy perf/latency tradeoffs, eval-driven prompt/skill tuning);

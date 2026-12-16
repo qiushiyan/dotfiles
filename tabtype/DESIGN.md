@@ -78,13 +78,13 @@ returning cold can see what each option changes for the person affected
 and which one the round recommends. The Planlab overlay asks for the
 scenario and what can proceed while a decision waits.
 
-Both design consults ask the agent to walk the next change when others
-will copy a pattern, two paths coexist or a fault repeats or spans sites.
-The check is concrete. If the next engineer misses an edit, what catches
-it? At build time the revert test asks whether undoing the implementation
-breaks a test for the behaviour that matters.
+For a repeating shape (`~/.config/lessons/codebase-design/steering.md`),
+both design consults ask the agent to walk the next change. What catches
+a missed edit? At build time the revert test identifies what test would
+fail if the implementation were undone. Review flags unpinned behaviour.
 
-Questions route by ownership:
+The design pickup gate (`handoff/pickup/design.md` §7) routes questions
+by ownership.
 
 ```text
 product/direction fork                 → ask the user, with recommendation
@@ -92,7 +92,8 @@ implementation choice                  → decide and record
 technical unknown that preserves shape → park for consultation, with working answer
 ```
 
-The parked list is what `consult-then-build` puts on trial.
+`consult-then-build` takes the remaining technical questions into the round
+with proposed defaults.
 
 `be-ambitious` opens a brainstorm before a direction is settled. Its
 questions are prose, followed where they open something up, because a list
