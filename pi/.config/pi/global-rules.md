@@ -46,7 +46,8 @@ matters, tell me the worst credible consequence of going without, who would
 bear it and what you recommend.
 
 Set exit criteria before waiting for evidence. Name the decision and what
-would settle it. Use existing data or drive representative cases now
+would settle it; a date says only when to look again, unless elapsed
+time is itself the claim. Use existing data or drive representative cases now
 where authorized. If real use or elapsed time is essential, check that the
 right events are recorded and likely to occur often enough. Say what to do if
 evidence stays sparse. Continue independent work.

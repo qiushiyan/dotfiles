@@ -263,10 +263,10 @@ Use recaps, `drive log` and `drive metrics`. Each item stands alone.
 
 **Done without asking**
 - Flagged a follow-up for you. Import estimates count only a third of each row’s size.
-- Kept per-hit ranks out of Search's first milestone, as it recommended. Building them now would add a day. Say so to bring them back.
+- Kept per-hit ranks out of Search's first milestone, as it recommended. Say so to bring them back.
 
-**Waiting on time**
-- Thu 22 Oct: #9255's production read of the lane ceiling.
+**Waiting on evidence**
+- #9255's lane-ceiling read: 1 of 3 pool runs at the ceiling. Look again Thu 22 Oct.
 </example>
 
 - **Needs you:** decisions and held merges. Give origin, why now, each
@@ -275,7 +275,7 @@ Use recaps, `drive log` and `drive metrics`. Each item stands alone.
   Say when nothing waits.
 - **Done without asking:** actions/defaults taken (with passed-over
   options) and anything left in place with why.
-- **Waiting on time:** dated reads/checks.
+- **Waiting on evidence:** what settles each, its progress, when to look again.
 - **Per session** (window + label): outcome (finished/parked/yielded/halted),
   quoted recap (trimmed of items already in Needs you / Done), stages sent,
   defaults taken, and anything touching user-owned state.

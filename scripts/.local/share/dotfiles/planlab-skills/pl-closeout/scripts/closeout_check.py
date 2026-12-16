@@ -180,6 +180,11 @@ def serving(pr, domains, repo, runner, today=None):
     return lines
 
 
+def look_again(read):
+    """The read's own `Look again:` (owed_reads.py's `lookAgain`), or the ask to name one."""
+    return f"look again {read['lookAgain']}" if read.get("lookAgain") else "when to look again"
+
+
 def reads(number, repo, runner):
     code, out, err = runner(["python3", ".agents/skills/pl-loopy-handoff-distill/scripts/owed_reads.py",
                         "--pr", str(number), "--json"], repo)
@@ -202,9 +207,11 @@ def reads(number, repo, runner):
         elif read.get("state") == "for a person":
             lines.append(line("check", "waits", f"read {name}: a person's to waive"))
         elif verdicts:
-            lines.append(line("check", "waits", f"read {name}: last verdict {verdicts[-1]}; take it again once its clause can be seen", NOTES["loopy"]))
+            lines.append(line("check", "waits", f"read {name}: last verdict {verdicts[-1]}; take it again once its clause can be seen, "
+                              f"else report the clause, how far it has got and {look_again(read)}", NOTES["loopy"]))
         else:
-            lines.append(line("check", "judge", f"read {name}: open; take it if its ready-when holds, else report what releases it", NOTES["loopy"]))
+            lines.append(line("check", "judge", f"read {name}: open; take it if its ready-when holds, else report its exit criterion, "
+                              f"how far it has got and {look_again(read)}", NOTES["loopy"]))
     return lines
 
 

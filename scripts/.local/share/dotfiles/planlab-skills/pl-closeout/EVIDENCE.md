@@ -330,3 +330,15 @@ distribution changes. PR #14075 exercised the site boundary. The checker
 now distinguishes an app release from Search, flags distribution checks
 and leaves a site release for explicit approval. These are routing checks.
 No deployment was run. The owner's freeze removes Steward-only work.
+
+## 2026-12-16 — a read short of its criterion reports progress and when to look again
+
+Owed reads waited on days that stood in for a sample (78 of about 115
+windowed markers were days alone; receipts in Planlab's
+`.agents/skills/pl-loopy-handoff/EVIDENCE.md`, the 12-16 entry, which also
+moves the writer to exit criteria with `Look again:` and `If short:`). Area 2
+and the check now report an unmet read's criterion, how far it has got and
+its `Look again`, taken from `owed_reads.py`'s `lookAgain` when the marker
+has one; the partial branch says the same. `test_closeout_check.py` C1 pins
+both forms. Next pass: whether closeout reports carry progress counts rather
+than a date alone.

@@ -33,8 +33,8 @@ in a review session is another.
    that takes is this session's to run, as the domain note says.
 2. **Check in production.** Take each owed read whose condition holds,
    usually one conversation driven on `planlab-dev-qiushi`, and post its
-   verdict on the PR. A read whose condition does not hold yet goes in the
-   report with the fact that releases it.
+   verdict on the PR. An unready read goes in the report with its exit
+   criterion, progress and when to look again.
 3. **Record and tell.** The production records the merge made true, the
    Bench card when the user started one for this work, and the people the
    change is for.

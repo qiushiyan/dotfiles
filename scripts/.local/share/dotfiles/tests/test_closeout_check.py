@@ -77,7 +77,7 @@ def base(**over):
         "backstage loopy status": (0, json.dumps({"ref": {"app": {"contains": True}, "master": {"contains": False}}})),
         "owed_reads.py": (0, json.dumps({"reads": [
             {"name": "driven", "state": "open", "history": []},
-            {"name": "week", "state": "open", "history": [{"verdict": "partial"}]},
+            {"name": "week", "state": "open", "history": [{"verdict": "partial"}], "lookAgain": "5 days after it serves"},
             {"name": "old", "state": "closed", "history": [{"verdict": "confirmed"}]}]})),
         "backstage loopy announce": (0, json.dumps([{"id": "a1", "state": "draft", "title": "Loopy remembers", "notify": ["U1"]}])),
         "brief closeout": (0, json.dumps({"anchor": {"slug": "loopy/memory-saves"}, "candidates": [],
@@ -101,6 +101,9 @@ if want("C1"):  # a Loopy merge: both surfaces on the merge commit, reads by ver
        [x for x in by_area(lines) if x[0] == "ship"])
     ok("C1 reads: unjudged, waiting on a clause, done",
        [("check", "judge"), ("check", "waits"), ("check", "done")], [x for x in by_area(lines) if x[0] == "check"])
+    checks = {l["what"].split(":")[0]: l["what"] for l in lines if l["area"] == "check"}
+    ok("C1 a read short of its criterion carries its own look-again, or asks for one",
+       (True, True), ("look again 5 days after it serves" in checks["read week"], "when to look again" in checks["read driven"]))
     ok("C1 the spent brief owes", True, ("handoffs", "owes") in by_area(lines))
     held = [l for l in lines if l["area"] == "cleanup"]
     ok("C1 the checkout's command owes and the branch's hold is judged", [("cleanup", "owes"), ("cleanup", "judge")],

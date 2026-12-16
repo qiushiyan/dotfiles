@@ -164,6 +164,15 @@ per PR (7 of 8 sampled, one skipped on a grant); "holds typed text" refusals
 10-30 (no iTELL batch on mini2 since); a Rex restart's reopen; the 11-07
 worktree counts, which need a pass of their own.
 
+## 2026-12-16 — waiting on evidence, not on time
+
+The report's "Waiting on time" listed dated reads, matching owed reads that
+waited on days alone (78 of about 115 windowed markers; Planlab's
+`pl-loopy-handoff/EVIDENCE.md`, 12-16). It is now "Waiting on evidence": what
+settles each item, how far it has got and when to look again; a hold a date
+releases says so. `--until` keeps meaning when to look again. Untested on a
+driven batch: the next driver report shows whether items carry progress.
+
 ## 2026-12-16 — build from a settled conversation
 
 Retiring implement-now left two driver callers, Planlab and iTELL.
