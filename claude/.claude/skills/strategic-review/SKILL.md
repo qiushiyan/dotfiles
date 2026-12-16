@@ -71,23 +71,25 @@ then. [Folding the findings in](#folding-the-findings-in) says how to build it.
    same confidence as real ones. Every finding a reviewer reported reaches
    the report or is dropped here with its reason. Say which findings rest on
    reading alone.
-5. **Conditional consult on high-impact fixes.** Skip when your verified
-   report holds only local bug fixes, test gaps, or wording cleanups — do
-   not re-review the PR twice. Run **one** targeted consult only if a
-   verified draft fix reshapes a module boundary, shared contract, or
+5. **Consult on high-impact fixes.** Skip reports with only local bug
+   fixes, test gaps or wording cleanups. Run **one** targeted consult
+   only if a verified fix reshapes a module boundary, shared contract, or
    cross-package architecture, reverses a spec'd or user-settled decision,
    or orders a production migration, cutover, or multi-step rollout.
 
-   Fable (`claude:claude-fable-5-2`) is the default consultant for
-   strategic review (use `codex:gpt-6.3-astra:high` when another voice is
-   named). Write a brief with only the qualifying finding(s), your proposed
-   fix, and `file:line` citations, asking *"Break this fix: what caller,
+   Default to Fable. Use `codex:gpt-6.3-astra:high` when another voice is named.
+   Brief it only on qualifying findings, proposed fixes and `file:line`
+   citations, asking *"Break this fix: what caller,
    invariant, or rollout ordering does it break, and is there a simpler
    reshape that deletes a concept? Answer in <= 400 words citing file:line;
    do not re-review the rest of the PR."*
 
+   Run from the PR checkout. Keep the absolute `@` reference on
+   `resume:` for the fold's `/review`.
+
    ```sh
    envoy run sr-fix-consult --with claude:claude-fable-5-2 \
+     --instructions-file ~/.agents/skills/consult/VOICE.md \
      --prompt-file <scratchpad>/sr-fix-consult.md --timeout-min 15
    envoy collect sr-fix-consult
    ```

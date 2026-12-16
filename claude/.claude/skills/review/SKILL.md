@@ -35,11 +35,12 @@ envoy run review-r1 --with claude:claude-fable-5-2 --prompt-file <brief> \
   --instructions-file ~/.agents/skills/consult/VOICE.md --baseline <base-sha> --timeout-min 60
 ```
 
-A full round after a consult seats the consult's voice warm beside a cold
-voice (step 3), here a fable consult with astra named for the review:
+Full review pairs the returning consultant with a cold voice (step 3).
+Here the user named Astra to review alongside the fold's Fable consultant.
 
 ```sh
-envoy run review-r1 --with @consult-r1/claude-claude-fable-5-2 --with codex:gpt-6.3-astra:high --prompt-file <brief> \
+envoy run review-r1 --with @/path/to/sr-fix-consult --with codex:gpt-6.3-astra:high \
+  --cwd <review-checkout> --prompt-file <brief> \
   --instructions-file ~/.agents/skills/consult/VOICE.md --baseline <base-sha> --timeout-min 60
 ```
 
@@ -108,12 +109,11 @@ voice holds the design, which is what goal must judge without.
 design this range implements? With no consult, one cold voice. With one, the
 consult session continued beside a cold voice:
 
-- **Name the member** whose position the implementation followed, as the
-  consult's synthesis recorded it: `@consult-r1` for a one-voice consult,
-  `@consult-r1/<member name>` from a fan-out, where `@consult-r1` alone
-  would continue every member and seat no cold voice. Name the latest round:
-  after a round 2, `@consult-r2/…`. Seating every member warm is the user's
-  call, one `--with` each.
+- **Resume the voice whose advice the build followed.** Copy the absolute
+  `@` reference from the latest round's `envoy collect` output (`resume:`).
+  Short names depend on the checkout. For a fan-out use the member's
+  line. The group reference resumes everyone without a cold voice.
+  Seat all members warm only on request, one `--with` each.
 - **The cold voice is the one the user names, or fable with none named.**
   Two voices of one model mostly find the same things, so the stage
   snippets name astra for a review after a fable consult.
@@ -252,10 +252,11 @@ A warm voice beside a cold one on a goal brief takes each brief as
 `<voice>=<brief>`, still one job:
 
 ```sh
-envoy run review-r1 --with @consult-r1/codex-gpt-6.3-astra=<full-brief> --with claude:claude-fable-5-2=<goal-brief> \
-  --instructions-file ~/.agents/skills/consult/VOICE.md --baseline <base-sha> --timeout-min 60
+envoy run review-r1 --with @/path/to/consult-r1/codex-gpt-6.3-astra=<full-brief> --with claude:claude-fable-5-2=<goal-brief> \
+  --cwd <review-checkout> --instructions-file ~/.agents/skills/consult/VOICE.md --baseline <base-sha> --timeout-min 60
 ```
 
-If envoy refuses `--instructions-file` beside a warm voice, VOICE.md changed
-since that consult. Drop the flag and open every brief with VOICE.md's
-path: the cold voice needs the rules, the warm one the current lessons.
+If Envoy refuses new or changed standing instructions, omit
+`--instructions-file` and start each brief with “Read
+`~/.agents/skills/consult/VOICE.md` first.” The warm voice keeps its
+original instructions, if any.
