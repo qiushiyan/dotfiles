@@ -62,7 +62,7 @@ lists the decisions that stand and the comparisons still open.
 | lessons and standards | the depth behind a lens |
 | `finding-classes.md` | tags for counting what reviews keep catching |
 | the pipeline doc, `drive-session` | when a review runs, who decides, who sends the fold |
-| the build snippets (`consult-then-build`, `implement-now`, same file) | what nearly every report carries, such as wiring no test pins |
+| `consult-then-build` and the no-spec build message in `drive-session/SKILL.md` | what nearly every report carries, such as wiring no test pins |
 
 A lens with a move the reviewer makes gets applied: the walk of the next
 change shows in most reports since it shipped. A standard that is only

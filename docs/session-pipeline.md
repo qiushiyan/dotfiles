@@ -41,9 +41,10 @@ when the user asks (`drive open --cli neon` in driven batches). It has no
 
 1. **Onboard.** `/onboarding <goal>` (itell, duet), `/pl-loopy-onboarding
    <goal>` (planlab's Loopy), or a handoff brief's pointer — ends in an
-   analysis asking its product questions. `think-holistic` serves where no
-   onboarding skill exists; `be-ambitious` (sent by hand on the user's word)
-   opens a direction brainstorm without changing code. Special entries:
+   analysis asking its product questions. Without an onboarding skill,
+   ask for a direction grounded in the code and stop before edits.
+   `be-ambitious` (sent by hand on the user's word) opens a direction
+   brainstorm without changing code. Special entries:
    - Personal Go tool maintenance: `go-cli-maintain`
      (`claude/.claude/skills/go-cli/MAINTAIN.md`) — its report holds
      verified fixes, so go straight to `review-then-closeout` unless a
@@ -71,8 +72,11 @@ when the user asks (`drive open --cli neon` in driven batches). It has no
      the build (stages 3 and 4 inside it), stopping only when a default
      cannot settle it.
    - **Heavy:** `consult-design` (or "consult with fable and astra") —
-     settles the high-level design and implementation tenets and returns
-     with decisions.
+     settles the design, implementation tenets and acceptance criteria.
+     Its decision brief shows what each option changes for whom and
+     recommends one. Both consult snippets ask for a walk through the
+     next change on repeatable patterns, parallel paths and recurring
+     faults, including what catches an omitted edit.
    - **Peer pane (lightweight):** `peer-consult` (`~/.agents/skills/consult/PEER.md`)
      when a second agent pane is already open in the same Rex tab — converges
      over files into one hybrid proposal without changing repo files.
@@ -85,7 +89,10 @@ when the user asks (`drive open --cli neon` in driven batches). It has no
    via consult, and ends with any decisions of its own (written into the
    spec before building).
 4. **Build.** Heavy: `/compact`, then `implement-spec` (rebuilds model from
-   the committed spec). Light / settled conversation: `implement-now`.
+   the committed spec). For a settled design without a spec, ask directly
+   to build it, commit at milestones and stop if code disproves a decision.
+   Apply the revert test to consequential behaviour. Keep the test and
+   revert the change to see it fail.
    Empirical optimization (opt-in): `hillclimb` when tuning against a
    repeatable metric whose answer cannot be read directly from code (search
    ranking, noisy perf/latency tradeoffs, eval-driven prompt/skill tuning);
@@ -162,9 +169,10 @@ risk is the evidence:
 - **Light:** a contained feature or fix; nearly every personal tool.
 
 A batch that `drive-session` starts with unsettled designs decides later:
-every session runs `consult-design`, each then takes `/write-spec` or
-`implement-now` on its own recommendations, and the user sees all the
-designs at once; a merge waits only for a design question still open
+each session runs `consult-design` and takes `/write-spec` or the build
+message in `drive-session/SKILL.md` § Sending. The driver keeps settled
+answers and takes recommendations on open questions. The user sees all
+designs together. A merge waits only for a design question still open
 (`PLANLAB.md` § The design checkpoint, and its iTELL form in `ITELL.md`).
 
 ## Spikes

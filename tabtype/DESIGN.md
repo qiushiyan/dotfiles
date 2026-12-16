@@ -31,7 +31,7 @@ arguments.
 `go-cli-maintain` is a pointer and a stop alone: `go-cli/MAINTAIN.md` owns
 the pass, so the method changes there without touching the key.
 
-`think-holistic`, `be-ambitious` and `next-milestone` have no skill behind
+`be-ambitious` and `next-milestone` have no skill behind
 them, so each carries its whole method. So does `strategic-review-brief`,
 whose reader is the build session rather than a skill. It asks for the builder's doubts and forbids its reassurances:
 the review judges the work on its own, and a brief that says what is done
@@ -73,11 +73,16 @@ instead, and what the next pass compares.
 
 ## Analysis and questions
 
-`think-holistic` fights a cold start: read the code, reframe the problem,
-compare approaches that differ in kind, then account for hot-path and
-user-surface risk. Its reply is one write-up that leads with the problem and
-the recommended direction; questions travel in it with recommendations, and
-the analysis proceeds on those.
+After onboarding, `consult-design` ends in a decision brief. A reader
+returning cold can see what each option changes for the person affected
+and which one the round recommends. The Planlab overlay asks for the
+scenario and what can proceed while a decision waits.
+
+Both design consults ask the agent to walk the next change when others
+will copy a pattern, two paths coexist or a fault repeats or spans sites.
+The check is concrete. If the next engineer misses an edit, what catches
+it? At build time the revert test asks whether undoing the implementation
+breaks a test for the behaviour that matters.
 
 Questions route by ownership:
 
@@ -109,7 +114,6 @@ consult-docs         → at its report after folding confirmed findings locally 
 peer-consult         → at one converged hybrid proposal and genuine unresolved forks, repo unchanged
 peer-review          → at its report after verifying and folding confirmed fixes locally (no push, PR or sync)
 implement-spec       → at the finished build
-implement-now        → at the finished build, or at a settled decision the code proves wrong
 be-ambitious         → at its directions and its questions, the repository unchanged
 next-milestone       → at its recommendation; the sequence and the brief change on the user's pick
 closeout             → once the branch is removed, or at a failing check with the merge unpushed
