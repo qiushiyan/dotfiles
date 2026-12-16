@@ -17,11 +17,12 @@ LAUNCHERS = {
 
 # x can also resolve to an X11 executable if the shell setup is missing.
 LAUNCH = '''
-if (( ! $+functions[$1] )); then
+if (( $+functions[$1] )); then
+    "$@"
+else
     print -u2 "start-session: missing zsh function $1"
-    exit 1
+    false
 fi
-"$@"
 '''
 
 
@@ -40,8 +41,17 @@ def pickup(args):
     doc = json.loads(raw)
     directory = doc.get("dir") if isinstance(doc, dict) else None
     if not isinstance(directory, str) or not os.path.isabs(directory):
-        sys.exit("start-session: expected an absolute dir from brief start --json")
+        raise ValueError("expected an absolute dir from brief start --json")
     os.chdir(directory)
+    if args.pickup:
+        # A saved pickup can outlive a branch switch. Check this exact
+        # checkout, even if its parent is another Git repository.
+        branch = doc.get("branch")
+        head = subprocess.run(["git", "--git-dir=.git", "symbolic-ref", "-q", "HEAD"],
+                              stdout=subprocess.PIPE, text=True)
+        if not branch or head.returncode or head.stdout.strip() != f"refs/heads/{branch}":
+            raise ValueError(f"cannot confirm saved branch {branch!r} in {directory}. "
+                             "Repeat the pickup from the project checkout.")
     return doc.get("pointer")
 
 
@@ -68,19 +78,27 @@ def main():
     args = parser.parse_args()
     if not sys.stdin.isatty() or not sys.stdout.isatty():
         parser.error("run in a terminal so the agent stays interactive")
-    prompt = args.prompt if args.prompt is not None else pickup(args)
-    if not isinstance(prompt, str) or not prompt.strip() or "\0" in prompt:
-        parser.error("expected a nonempty prompt or brief pointer")
-
-    # Use the same login-shell functions as a hand launch, including the
-    # account, trust and project setup. Never interpolate a prompt into code.
-    if args.cli == "codex":
-        prompt = codex_prompt(prompt)
-    os.execl("/bin/zsh", "zsh", "-lic", LAUNCH, "start-session", *LAUNCHERS[args.cli], prompt)
+    # As the terminal's initial process we have no shell to return to.
+    # A hand launch from an existing prompt should return its exit status.
+    initial = os.getsid(0) == os.getpid()
+    command = LAUNCH + ("exec /bin/zsh -l" if initial else "")
+    try:
+        prompt = args.prompt if args.prompt is not None else pickup(args)
+        if not isinstance(prompt, str) or not prompt.strip():
+            raise ValueError("expected a nonempty prompt or brief pointer")
+        if args.cli == "codex":
+            prompt = codex_prompt(prompt)
+        # Pass the prompt as data to the user's managed login-shell function.
+        os.execl("/bin/zsh", "zsh", "-lic", command, "start-session", *LAUNCHERS[args.cli], prompt)
+    except (OSError, ValueError) as error:
+        print(f"start-session: {error}", file=sys.stderr)
+        if not initial:
+            sys.exit(1)
+    except SystemExit:
+        if not initial:
+            raise
+    os.execl("/bin/zsh", "zsh", "-l")
 
 
 if __name__ == "__main__":
-    try:
-        main()
-    except (OSError, ValueError) as error:
-        sys.exit(f"start-session: {error}")
+    main()

@@ -1,43 +1,39 @@
 ---
 name: start-session
-description: Start one or more interactive coding sessions in Rex from briefs or opening prompts, then leave them with the user.
+description: Use when the user asks to start interactive coding sessions in Rex from briefs or prompts and leave them for the user to take over.
 argument-hint: "[briefs or prompts] [optional CLI and Rex layout]"
 ---
 
 # Start sessions
 
-Read the **rex** skill. Open one tab per task unless the user wants a
-new session, splits or another layout. Preserve the planning pane. Identify
-the target explicitly when the caller's location is unknown.
+Read the **rex** skill. Open a background tab per task unless asked for
+a different layout. Target the intended session explicitly. Start literal
+prompts in the requested checkout (default main). Writers move to separate
+worktrees before building.
 
-Start in the project checkout. Pass these as separate arguments after
-Rex's `--`. The launcher opens its own login shell.
+**Place briefs before opening panes**, one at a time per repository.
+From the project checkout, for each slug or path:
 
 ```sh
-start-session --brief fix-search
+file=$(mktemp) && echo "$file" &&
+  ~/.local/bin/brief start --json -- "$slug" >"$file" &&
+  rex window new "$name" -s "$session" -c "$PWD" --focus=false --json -- \
+    start-session --pickup "$file"
+```
+
+Report refusals and continue independent tasks. Remove each temporary
+file after startup or a confirmed failure. Placement leaves the clipboard
+alone. From a terminal by hand, `start-session --brief "$slug"` combines both steps.
+
+For a literal prompt, use one argument. Examples after Rex's `--`:
+
+```sh
 start-session '/pl-loopy-onboarding topic-and-requirements'
-start-session --cli codex --brief fix-search
 start-session --cli neon 'Brainstorm the next milestone. Leave the checkout unchanged.'
 ```
 
-- Use `x` unless asked for Codex (`--cli codex`, via `cx`) or Neon
-  (`--cli neon`). Quote the whole prompt. Codex gets a leading local
-  skill as `$name`.
-- `--brief` takes a slug, fragment or path. It places the worktree and
-  passes the full pickup prompt without using the clipboard. A literal
-  prompt stays in the chosen directory. Give concurrent writers separate
-  checkouts.
-- To inspect a pickup first, run the following in the project. This
-  **places the worktree**. Pass `start-session --pickup "$file"` as the
-  new command with the actual absolute filename, then remove the temporary
-  file once the agent has started.
+Default to `x`. Use `--cli codex` or `--cli neon` for either input.
 
-  ```sh
-  file=$(mktemp) && echo "$file" &&
-    ~/.local/bin/brief start --json -- "$slug" >"$file" &&
-    jq '{dir, pointer, blocked_by}' "$file"
-  ```
-
-Verify the intended first turn in each returned pane. Check before retrying
-to avoid duplicates. Report the layout and any failed pickups, dialogs or
-uncertain deliveries. Stop there. Leave later turns to the user.
+Check each submitted prompt with `drive read "$block" --user` (no batch).
+Capture the pane for dialogs or ambiguous reads. Report failures and
+uncertain deliveries without resending. Leave subsequent turns to the user.

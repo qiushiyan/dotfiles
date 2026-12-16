@@ -2,12 +2,14 @@
 # One pickup, one interactive prompt, in the placed checkout through the managed launchers.
 # covers: scripts/.local/bin/start-session zsh/.config/zsh/claude.zsh zsh/.config/zsh/codex.zsh zsh/.config/zsh/agy.zsh
 
+import fcntl
 import json
 import os
 from pathlib import Path
 import pty
 import subprocess
 import tempfile
+import termios
 import unittest
 
 ROOT = Path(__file__).resolve().parents[5]
@@ -20,14 +22,18 @@ class StartSession(unittest.TestCase):
     def setUp(self):
         scratch = tempfile.TemporaryDirectory()
         self.addCleanup(scratch.cleanup)
-        self.home = Path(scratch.name).resolve()
-        self.checkout = self.home / "placed worktree"
+        root = Path(scratch.name).resolve()
+        self.home = root / "home"
+        self.project = root / "project"
+        self.project.mkdir()
+        self.checkout = root / "placed worktree"
         self.checkout.mkdir()
         self.bin = self.home / ".local/bin"
         self.bin.mkdir(parents=True)
         self.log = self.home / "launched"
         self.pickup = self.home / "pickup.json"
-        self.pickup.write_text(json.dumps({"dir": str(self.checkout), "pointer": POINTER}))
+        self.pickup.write_text(json.dumps({"dir": str(self.checkout), "pointer": POINTER,
+                                           "branch": "feat/demo"}))
         # No inherited agent, Rex or account state. Pin PATH after login startup.
         (self.home / ".zshrc").write_text('''
 path=("$HOME/.local/bin" /usr/bin /bin)
@@ -46,18 +52,38 @@ cat "$HOME/pickup.json"
         path.write_text("#!/bin/sh\n" + script + "\n")
         path.chmod(0o755)
 
-    def launch(self, *args, code=0):
+    def git(self, *args):
+        subprocess.run(["git", *args], cwd=self.checkout, check=True,
+                       env={"HOME": str(self.home), "PATH": "/usr/bin:/bin",
+                            "GIT_CONFIG_SYSTEM": "/dev/null"})
+
+    def launch(self, *args, code=0, pane=False, redirect=False):
         master, slave = pty.openpty()
         self.addCleanup(os.close, master)
         self.addCleanup(os.close, slave)
+
         result = subprocess.run(
-            [START, *args], cwd=self.home, stdin=slave, stdout=slave,
+            [START, *args], cwd=self.project, stdin=slave,
+            stdout=subprocess.PIPE if redirect else slave, start_new_session=pane,
+            preexec_fn=(lambda: fcntl.ioctl(0, termios.TIOCSCTTY, 0)) if pane else None,
             env={"HOME": str(self.home), "MODULES": str(ROOT / "zsh/.config/zsh"),
                  "PATH": "/usr/bin:/bin", "TERM": "dumb"},
             stderr=subprocess.PIPE, text=True, timeout=10,
         )
         self.assertEqual(result.returncode, code, result.stderr)
         return result.stderr
+
+    def test_no_headless_pickup(self):
+        self.launch("--brief", "demo", redirect=True, code=2)
+        self.assertFalse((self.home / "calls").exists())
+        self.assertFalse(self.log.exists())
+
+    def test_terminal_returns_to_worktree_shell(self):
+        with (self.home / ".zshrc").open("a") as rc:
+            rc.write('if [[ -f "$HOME/launched" ]]; then pwd > "$HOME/returned"; exit 0; fi\n')
+        self.launch("--brief", "demo", pane=True)
+        self.assertTrue(self.log.exists())
+        self.assertEqual((self.home / "returned").read_text().strip(), str(self.checkout))
 
     def test_brief(self):
         self.launch("--brief", "demo")
@@ -67,6 +93,7 @@ cat "$HOME/pickup.json"
             "--", POINTER, ""])
 
     def test_codex_resolves_in_placed_checkout_without_repeating_pickup(self):
+        self.git("init", "-q", "-b", "feat/demo")
         skill = self.checkout / ".agents/skills/example/SKILL.md"
         skill.parent.mkdir(parents=True)
         skill.touch()
@@ -76,18 +103,32 @@ cat "$HOME/pickup.json"
             str(self.checkout), "headroom", "launch", "--vendor", "codex", "--", "--",
             "$" + POINTER[1:], ""])
 
+    def test_saved_pickup_after_branch_switch(self):
+        self.git("init", "-q", "-b", "feat/demo")
+        self.git("switch", "-q", "-c", "unrelated")
+        self.launch("--pickup", self.pickup, code=1)
+        self.assertFalse(self.log.exists())
+
+    def test_codex_translates_only_installed_skills(self):
+        skill = self.home / ".agents/skills/example/SKILL.md"
+        skill.parent.mkdir(parents=True)
+        skill.touch()
+        self.launch("--cli", "codex", LINE)
+        self.assertEqual(self.log.read_text().split("\0")[-2], "$" + LINE[1:])
+        self.log.unlink()
+        self.launch("--cli", "codex", "/unknown question")
+        self.assertEqual(self.log.read_text().split("\0")[-2], "/unknown question")
+
     def test_neon_literal(self):
         self.launch("--cli", "neon", LINE)
         self.assertFalse((self.home / "calls").exists())
         self.assertEqual(self.log.read_text().split("\0"), [
-            str(self.home), "agy", "--model", "gemini-4-neon", "--prompt-interactive", LINE, ""])
+            str(self.project), "agy", "--model", "gemini-4-neon", "--prompt-interactive", LINE, ""])
 
     def test_no_launch_on_refusal_or_incomplete_placement(self):
         self.assertIn("candidates", self.launch("--brief", "ambiguous", code=2))
         self.checkout.rmdir()
         self.launch("--brief", "demo", code=1)
-        self.pickup.write_text('{"dir": "", "pointer": "wrong place"}')
-        self.launch("--pickup", self.pickup, code=1)
         self.assertFalse(self.log.exists())
 
 
