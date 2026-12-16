@@ -280,13 +280,13 @@ if want("O14"):  # run the actual Codex hook definition, including its stowed co
        "Intro line." in result.stdout or "--settings" in result.stdout or (home / ".cache").exists())
     # Exercise the actual zsh wrapper with only the vendor binary replaced.
     agy = script.with_name("agy")
-    agy.write_text('#!/bin/sh\nprintf "%s\\n" "$@"\n')
+    agy.write_text('#!/bin/sh\necho "$PWD" > "$HOME/agy-cwd"\nprintf "%s\\n" "$@"\n')
     agy.chmod(0o700)
     wrapper = SCRIPT.parents[3] / "zsh/.config/zsh/agy.zsh"
 
     def launch(at, *args):
         return subprocess.run(["/bin/zsh", "-f", "-c", 'source "$1"; shift; agy "$@"', "test",
-                               str(wrapper), *args], env={**env, "PATH": f"{agy.parent}:{env['PATH']}"},
+                               str(wrapper), *args], env={**env, "PWD": str(at), "PATH": f"{agy.parent}:{env['PATH']}"},
                               cwd=at, capture_output=True, text=True, check=True).stdout.splitlines()
 
     args = launch(worktree, "-p", "a prompt")
@@ -299,6 +299,11 @@ if want("O14"):  # run the actual Codex hook definition, including its stowed co
     ok("O14 agy stages exactly the context from the Codex hook, privately", (result.stdout, 0o600),
        (guide.read_text(), guide.stat().st_mode & 0o777))
     ok("O14 explicit agy settings bypass the wrapper", ["--settings", "{}"], launch(root, "--settings", "{}"))
+    alias = home / "linked"
+    alias.symlink_to(worktree)
+    through_link = launch(alias, "--prompt-interactive", "a prompt")
+    ok("O14 agy's PWD matches the trusted checkout through a symlink",
+       json.loads(through_link[1])["trustedWorkspaces"][0], (home / "agy-cwd").read_text().strip())
     ok("O14 a literal settings argument after -- keeps agy context", args[:4] + ["--", "--settings"],
        launch(worktree, "--", "--settings"))
     expired = cache.parent / ("a" * 16)

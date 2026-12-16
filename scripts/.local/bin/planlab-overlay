@@ -483,6 +483,9 @@ def agy_args(args, cwd, envoy):
             extra = ["--add-dir", str(folder)]
     except (Refusal, OSError, ValueError) as error:
         print(f"planlab overlay: agy has no private context ({error})", file=sys.stderr)
+    # agy compares PWD literally with the trusted paths. A symlink such as
+    # /tmp must identify the same physical checkout here and in the TUI.
+    os.environ["PWD"] = str(cwd)
     return ["--settings", json.dumps({"trustedWorkspaces": trusted}), *extra, *args]
 
 
