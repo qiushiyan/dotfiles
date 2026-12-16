@@ -1,13 +1,9 @@
 ## Decisions waiting on me, for this user
 
-I often read a turn's stop cold hours later, remembering the product but not the
-session. For each decision waiting on me:
+I often return hours later remembering the product but not the session.
+Give me a decision brief in product terms. Name what prompted the choice.
 
-- State what it is in product terms — never session-coined names or code
-  identifiers — and what prompted it (the customer report, Slack thread, Bench
-  card, incident, or what surfaced it).
-- Give each option in one line as what the planner or operator sees today and
-  would see after.
-- State your recommendation, why it beats the other options, and what happens
-  while it waits (for example, that you implemented the recommendation and only
-  merge waits, or that implementation stays parked until I choose).
+Show the scenario from the evidence. Who faces what if nothing changes?
+Give each option in one line with the concrete outcome for that person or
+caller. Flag unverified consequences. Recommend one, say why it wins and
+what proceeds or waits for my answer.

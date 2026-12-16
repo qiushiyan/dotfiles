@@ -164,6 +164,20 @@ per PR (7 of 8 sampled, one skipped on a grant); "holds typed text" refusals
 10-30 (no iTELL batch on mini2 since); a Rex restart's reopen; the 11-07
 worktree counts, which need a pass of their own.
 
+## 2026-12-16 — build from a settled conversation
+
+Retiring implement-now left two driver callers, Planlab and iTELL.
+Both now send the same no-spec message in § Sending. Preserve settled
+answers, apply recommendations only to open questions and hold the
+corresponding merge. A cold read caught an unconditional merge hold
+and a revert test the builder would have to guess. Corrected both.
+The board recognizes the message's opening and retains historical keys.
+
+Checked the message against the board and read both paths. No iTELL
+checkout was available. On the next driven build without a spec, compare
+the send and its first test with the former snippet. Restore a dedicated
+driver template if free text loses a stop or an agreed decision.
+
 ## 2026-12-08 — multi-harness drive (Claude + Neon/agy), compact status blocks, workspace & go-to-bed policy, and doc condensation (drive `6d41079` `6342ed3`, consult `consult-r1+4`)
 
 **Ask.** Condense and sharpen `drive-session` and `docs/session-pipeline.md`; support Neon (`agy`) cleanly as both driver and driven session (`x` default, `neon` option); make `drive status` easier for agents to read; clarify non-demo internal vs demo workspaces, planned vs unplanned production writes, and an explicit overnight `go-to-bed` snippet; explore targeted consult inside `/strategic-review`.

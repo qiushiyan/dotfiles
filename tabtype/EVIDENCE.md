@@ -3,6 +3,14 @@
 One entry per mining pass over how the snippets are used; counts are written
 so the next pass can re-run them.
 
+## Standing decision and next comparison
+
+Keep stop points in the snippets. Name an operation the receiving skill
+already teaches and spell out the observable result when a harness may
+miss that skill. On the next no-spec builds, compare review requests for
+a missing regression test against the previous build prompt. Restore its
+explicit explanation if builders skip the test because the cue was unclear.
+
 ## 2026-10-04 — what is expanded, and what is typed by hand instead
 
 Session `77644487`. Its scratchpad is temporary; the query scripts survive in
@@ -1133,3 +1141,29 @@ Session `mini2:353796b5`, from mini2 `be1cfc98` (14 Dec) and the track recaps be
 **Changed.** Planlab `.tabtype.toml`: `route-recap`, `advise-tabs`, `driver-handoff` (PR #14076). A cold read on three scenarios caught four gaps, folded in before filing: block ids come from `rex block ls -A` (`rex window ls -A` prints window ids, which `drive read` cannot read); `advise-tabs` names its send (`rex send --submit -b`) and keeps the tabs out of any batch; the hand-off file lives in the handoffs clone's `_batches/<date>/`, not a scratchpad a reboot clears, and goes to the driver as an `@` mention; the deploy check is `pl-check-deployed`, once per region. `docs/session-pipeline.md` § The stages, Onboard: the desk session's entry.
 
 **Next pass compares** hand-typed track recaps against `route-recap` expansions (does the user still retype the method?), counts `advise-tabs` uses (drop it if none by the next pass), and checks whether `driver-handoff`'s file carries what the driver's first reply found missing.
+
+
+## 2026-12-16 — name the operation and retire two keys
+
+In the mini2 Planlab sample of 29 pickup replies with a full opening
+(Dec 7–16, 28 briefs), 26 put the decision section more than 1,000 words
+in. There were also 26 matching consult requests, 18 from driver sends
+and eight inline. The repeated wording was largely ours. Repetition
+alone does not show a user preference. In 01a27a93 a user corrected a
+built-in review to the review skill with Astra. The initiating snippet
+is unknown.
+
+The consult snippets ask to walk the next change on all three existing
+triggers. The build names review's revert test and explains the failure
+to look for. The decision brief asks for consequences and a recommendation
+even where personal stop rules are absent. Name the review skill directly
+so a slash command cannot take over. Keep Planlab's real-stack spike and
+review checks in its project overrides.
+
+The user retired think-holistic and implement-now. Keep the first's
+grounded analysis in onboarding and the second's test, stop and defaults
+in the no-spec driver message. Bring back a key only on a renewed need
+to send the same request by hand. Old board openings still match. Checked
+TOML, normalized 80-character heads and drive snippet resolution in the
+global, TabType and Planlab configs. These checks do not measure agent
+behaviour.

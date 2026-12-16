@@ -187,19 +187,18 @@ drive record answer A3 --took moot --source '<what showed it no longer holds>'
 
 ## Sending
 
-Every word a session receives is instruction. Send the user's snippets with
-trailing text; stages that stop or hold (land, merge, closeout) **always go
-by snippet key in their own step** (paraphrasing drops stops and merges
-unreviewed). Write everything else in first person as the user — their
-words where given, no mention of you, chat, or ask IDs. Agreeing to
-recommendations grants all of them, so explicitly name what stays held.
+Send snippets with trailing text. Land, merge and closeout **always go by
+snippet key in separate steps**. Paraphrasing can drop review stops.
+Write as the user in first person, keeping their words. Omit yourself,
+chat and ask IDs. Agreement grants every recommendation. Name any holds.
 
-<example type="avoid">
-Qiushi's answers to the design checkpoint (A2): he agrees with all your recommendations.
-</example>
+Without a spec, send this (keep the opening):
 
 <example>
-I agree with your recommendations. I don't understand this area deeply, but it reads as a valid proposal. Write the spec.
+Build the settled design end to end. Take your recommendations on open questions.
+Commit at milestones. Stop if code disproves a decision. Pin
+each consequential behaviour with a test that fails on revert. I answer
+design questions before merge.
 </example>
 
 ```bash
@@ -245,12 +244,10 @@ drive send pool-drain@… '/strategic-review 9531 @/tmp/sr-prompt.md'   # @ atta
 
 ## Report
 
-At finish or a user-gated stop, send `recap`, wait for it, then `drive
-close` (if done) or `drive park` on its ask/`--until` (if merge/release
-remains — `recap` always goes before `park`). Post-merge owed reads are
-recorded at closeout (`PLANLAB.md` § After the PR). Sessions parked only on
-a hold recap at finish. Build reports from recaps, `drive log`, and `drive
-metrics`; each item must stand alone for a cold reader:
+At finish or a user-gated stop, send `recap` and wait before `drive close`
+or `drive park` on the ask or `--until`. Sessions parked only on a hold
+recap at finish. Closeout records owed reads (PLANLAB.md § After the PR).
+Use recaps, `drive log` and `drive metrics`. Each item stands alone.
 
 <example>
 **Needs you**
@@ -269,10 +266,10 @@ metrics`; each item must stand alone for a cold reader:
 - Thu 22 Oct: #9255's production read of the lane ceiling.
 </example>
 
-- **Needs you:** decisions or held merges across sessions — what it is,
-  origin (what broke or who asked), why now, each option in one line as
-  user-visible before/after (or "nobody notices"), recommendation, and what
-  happens unanswered (or say nothing waits).
+- **Needs you:** decisions and held merges. Give origin, why now, each
+  option's before/after in one line, recommendation and what proceeds
+  unanswered. Include the text of messages the user must send.
+  Say when nothing waits.
 - **Done without asking:** actions/defaults taken (with passed-over
   options) and anything left in place with why.
 - **Waiting on time:** dated reads/checks.

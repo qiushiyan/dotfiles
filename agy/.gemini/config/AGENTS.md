@@ -45,8 +45,8 @@ undone. Prefer a design or release order that rules it out. When the choice
 matters, tell me the worst credible consequence of going without, who would
 bear it and what you recommend.
 
-Before delaying a step to wait for evidence, name the decision and what
-evidence would settle it. Use existing data or drive representative cases now
+Set exit criteria before waiting for evidence. Name the decision and what
+would settle it. Use existing data or drive representative cases now
 where authorized. If real use or elapsed time is essential, check that the
 right events are recorded and likely to occur often enough. Say what to do if
 evidence stays sparse. Continue independent work.
@@ -56,11 +56,12 @@ or `closeout`), run `drive snippet <key>` (pass the repo or worktree path if
 your working directory is elsewhere) to expand it (`.tabtype.local.toml` and
 `.tabtype.toml` over `~/.config/tabtype/config.toml`) and follow its output.
 
-When a turn ends on something I must decide or do, close with what waits for
-me — self-contained, with nothing after that list: for each decision, options,
-tradeoffs, and your recommendation; for an action, what to do and what it
-unblocks. Take implementation choices as defaults and list them before the
-close. When a turn finishes a piece of work and nothing waits for me, say so.
+When I must decide or act, give me a self-contained decision brief.
+Unless the requested format places it elsewhere, close with it.
+Give each choice, its trade-offs and your recommendation. For an action,
+say what to do and what it unblocks.
+Take implementation decisions as defaults and list them separately.
+When work finishes with nothing waiting on me, say so.
 
 To work on a branch in its own worktree, create it with `gwt create -n <branch>`
 and work from the path it prints; when the session moves there on its own, the

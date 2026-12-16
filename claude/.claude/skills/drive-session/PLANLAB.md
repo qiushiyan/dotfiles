@@ -8,14 +8,11 @@ they ask what the next batch should work on, follow
 
 ## The design checkpoint
 
-When a batch starts sessions whose design is not settled, the user sees
-every design in one report, once all of them have reached it. A session
-that recommends an answer builds on it, since a night parked at its design
-costs more than the rare rebuild, and only its merge waits for the user's
-word. A session handed over already past its design goes straight on.
+Show all unsettled designs together once every session reaches this
+checkpoint. Build on recommendations. Hold a merge while its design questions remain open.
+A rare rebuild costs less than parking overnight. Skip settled designs.
 
-After onboarding, every such session gets the same design stage, whatever
-its path:
+After onboarding, send each unsettled session the same design stage:
 
 ```bash
 drive send summary-decisions@… --snippet consult-design   # astra and fable settle the design; it ends with its decisions
@@ -45,7 +42,7 @@ Choosing the path):
 ```bash
 drive record ask summary-decisions --question '…' --recommendation '…' --if-unanswered 'It builds as recommended; the merge waits for your answer.'
 drive send summary-decisions@… '/write-spec Go with your recommendations. I answer the design questions before the merge.'   # spec: then /compact, then implement-spec
-drive send summary-decisions@… --snippet implement-now 'I answer the design questions before the merge.'                   # no spec: builds from the settled design
+# Without a spec send the build message in SKILL.md § Sending.
 ```
 
 A question with no recommendation holds only the work that depends on it;

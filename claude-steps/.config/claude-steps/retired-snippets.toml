@@ -1,4 +1,4 @@
-# Openings of snippets that were renamed or reworded, read by claude-steps
+# Openings of old snippets and the current driver message, read by claude-steps
 # alone (TabType and drive never list this file), so sessions that pasted
 # the earlier text still show their step. Each holds only the head the board
 # matches on. loopy-review-verify and loopy-verify became review-verify and
@@ -49,3 +49,38 @@ expand = """
 key = "review-then-closeout"
 expand = """
 /review fable full review, then take the branch to a ready-to-merge PR if the round and the verification leave nothing for me to decide: docs synced, PR open against develop and settled. Stop there: a"""
+
+[[snippets]]
+key = "think-holistic"
+expand = """
+This is an analysis pass: the deliverable is a direction I can approve, grounded in the code as it is today, and the code stays unchanged until I do. Lead your write-up with the problem as you"""
+
+[[snippets]]
+key = "consult-design"
+expand = """
+Agreeing with the general direction. Now run consult with fable and astra; settle the high-level design, the implementation tenets and what done means. Read ~/.agents/skills/codebase-design/SK"""
+
+[[snippets]]
+key = "implement-now"
+expand = """
+Decisions are settled as above; where I left one open, take your recommendation. Implement end to end from what we settled, committing at major milestones. Stop and flag it if a settled decisi"""
+
+[[snippets]]
+key = "review-verify"
+expand = """
+/review astra full review. While you are waiting, re-prove the intended behavior with throwaway spikes — read ~/dotfiles/claude/.claude/skills/spike/SKILL.md and treat this as its verification"""
+
+[[snippets]]
+key = "review-then-closeout"
+expand = """
+/review astra full review, then close the branch out if the round leaves nothing for me to decide: docs updated, main pushed, the new build installed on both machines, the feature branch gone."""
+
+[[snippets]]
+key = "review-then-closeout"
+expand = """
+/review astra full review, then take the branch to a ready-to-merge PR if the round and the verification leave nothing for me to decide: docs synced, PR open against develop and settled. Stop """
+
+# drive-session § Sending. A message, never a TabType key.
+[[snippets]]
+key = "build-from-design"
+expand = "Build the settled design end to end. Take your recommendations on open questions."

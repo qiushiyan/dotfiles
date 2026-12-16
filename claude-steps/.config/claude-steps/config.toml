@@ -45,7 +45,7 @@ color = "green"
 # round (so consult-then-build stands under both), or an opt-in hill climb.
 [[label]]
 name = "build"
-snippets = ["implement-spec", "implement-now", "consult-then-build", "hillclimb"]
+snippets = ["implement-spec", "implement-now", "build-from-design", "consult-then-build", "hillclimb"]
 count_commits = true
 color = "blue"
 
