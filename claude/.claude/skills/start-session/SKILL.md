@@ -6,13 +6,12 @@ argument-hint: "[briefs or prompts] [optional CLI and Rex layout]"
 
 # Start sessions
 
-Read the **rex** skill. Open a background tab per task unless asked for
-a different layout. Target the intended session explicitly. Start literal
-prompts in the requested checkout (default main). Writers move to separate
-worktrees before building.
+Read the **rex** skill. Use the selected recap lines as written.
+Default to one named background tab per task. Honor requested layouts
+and target explicitly.
 
-**Place briefs before opening panes**, one at a time per repository.
-From the project checkout, for each slug or path:
+For `brief start <slug>`, **place before opening**, serially per project.
+From the project checkout:
 
 ```sh
 file=$(mktemp) && echo "$file" &&
@@ -21,19 +20,21 @@ file=$(mktemp) && echo "$file" &&
     start-session --pickup "$file"
 ```
 
-Report refusals and continue independent tasks. Remove each temporary
-file after startup or a confirmed failure. Placement leaves the clipboard
-alone. From a terminal by hand, `start-session --brief "$slug"` combines both steps.
+Remove your temporary file after startup or confirmed failure. Continue
+independent tasks after refusals.
 
-For a literal prompt, use one argument. Examples after Rex's `--`:
+Pass literal prompts as one argument in the requested checkout (default
+main). Writers move to separate worktrees before building.
 
 ```sh
 start-session '/pl-loopy-onboarding topic-and-requirements'
-start-session --cli neon 'Brainstorm the next milestone. Leave the checkout unchanged.'
 ```
 
-Default to `x`. Use `--cli codex` or `--cli neon` for either input.
+Default to `x`. Both forms accept `--cli codex` or `--cli neon`.
 
-Check each submitted prompt with `drive read "$block" --user` (no batch).
-Capture the pane for dialogs or ambiguous reads. Report failures and
-uncertain deliveries without resending. Leave subsequent turns to the user.
+Once up, check `drive read "$block" --user` (no batch). Codex gets local
+`/skill` as `$skill`. A prompt can appear before permission clears.
+Check state and capture dialogs or ambiguous panes.
+
+Report each tab's task, CLI, checkout and state. Flag uncertain deliveries
+without resending. Leave subsequent turns to the user.
