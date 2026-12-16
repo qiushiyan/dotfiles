@@ -11,10 +11,9 @@ follows it while the user is away.
 
 To have a planning session open the work and leave the next turn to the
 user, ask for [`/start-session`](../claude/.claude/skills/start-session/SKILL.md).
-The skill uses Rex to arrange tabs or splits and checks each first turn.
-`scripts/.local/bin/start-session` runs in one terminal and accepts a
-[brief](handoff.md#the-next-sessions-first-prompt) or a literal prompt.
-The planning session can mix both in one request without taking on a batch.
+The planner can mix briefs and literal prompts in one request. See
+[Starting attended coding sessions](start-session.md) for how Rex places
+them and how to check which prompts arrived.
 
 Other homes:
 

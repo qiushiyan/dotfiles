@@ -103,7 +103,10 @@ cannot help either, since it records repository roots and `agy` asks again in
 every subfolder.
 
 So `agy()` in `zsh/.config/zsh/agy.zsh` passes the launch folder as trusted
-through `--settings`. That flag applies to one session and `agy` never saves
+through `--settings`. The launcher's working directory and the trusted path
+must agree even through a symlink. Otherwise an [attended launch](start-session.md)
+can record its first prompt and still wait at the trust dialog.
+That flag applies to one session and `agy` never saves
 it, so nothing piles up in the settings file. A headless run (`agy -p`)
 never asks. Envoy inherits the provider command from the shell to attach
 Planlab context to its Neon voices.

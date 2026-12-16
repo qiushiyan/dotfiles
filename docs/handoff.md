@@ -43,12 +43,11 @@ command and pickup gate last. The agent reads the brief itself. Its paths
 are repo-relative so they survive the worktree switch. Its prose calls
 itself "this brief" because it outlives its filename.
 
-For an attended session, `start-session --brief <slug>` opens the agent
-in that worktree with the full pointer as its first prompt. For a driven
-session, use `drive open --brief` or a start note's `opens: brief <slug>`.
-Both launchers use `brief start --json`, which leaves the clipboard alone.
-Saving that output for inspection already places the worktree. Use
-`start-session --pickup <file>` to launch from the same result.
+For an [attended session](start-session.md), `start-session --brief <slug>`
+opens the agent in that worktree with the full pointer as its first prompt.
+For a driven session, use `drive open --brief` or a start note's
+`opens: brief <slug>`. Both paths use `brief start --json`, which leaves
+the clipboard alone.
 
 The pointer's last line names the **pickup gate** — `build` or `design`,
 `claude/.claude/skills/handoff/pickup/` — which fixes the receiving session's
