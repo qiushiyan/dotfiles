@@ -181,8 +181,10 @@ def serving(pr, domains, repo, runner, today=None):
 
 
 def look_again(read):
-    """The read's own `Look again:` (owed_reads.py's `lookAgain`), or the ask to name one."""
-    return f"look again {read['lookAgain']}" if read.get("lookAgain") else "when to look again"
+    """The read's own `Look again:` and `If short:` (owed_reads.py's `lookAgain`, `ifShort`), or the ask
+    to name when; past that date its fallback is taken, or a new plan given (distill § The owed reads)."""
+    when = f"look again {read['lookAgain']}" if read.get("lookAgain") else "when to look again"
+    return when + (f"; once passed, if short: {read['ifShort']}" if read.get("ifShort") else "")
 
 
 def reads(number, repo, runner):

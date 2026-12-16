@@ -338,7 +338,8 @@ windowed markers were days alone; receipts in Planlab's
 `.agents/skills/pl-loopy-handoff/EVIDENCE.md`, the 12-16 entry, which also
 moves the writer to exit criteria with `Look again:` and `If short:`). Area 2
 and the check now report an unmet read's criterion, how far it has got and
-its `Look again`, taken from `owed_reads.py`'s `lookAgain` when the marker
-has one; the partial branch says the same. `test_closeout_check.py` C1 pins
-both forms. Next pass: whether closeout reports carry progress counts rather
+its `Look again` and, once that has passed, its `If short`, taken from
+`owed_reads.py`'s `lookAgain` and `ifShort` when the marker has them; the
+partial branch says the same. `test_closeout_check.py` C1 pins both forms
+and a read with neither (a neighbour review caught the fallback missing). Next pass: whether closeout reports carry progress counts rather
 than a date alone.
