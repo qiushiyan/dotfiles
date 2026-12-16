@@ -183,7 +183,7 @@ skills:
   # raised 2026-11-20 on the user's word: fable is the voice when none is named, astra cold
   # beside a warm fable, so the default and the other-family rule agree (+19 body, +19 total)
   # raised 2026-12-01: BRIEF-TEMPLATE's model-facing bullet names the house rules by path (+2 total)
-  review: {body: 2264, total: 6324}
+  review: {body: 2253, total: 6313}
   spike: {body: 722, total: 722}
   # raised 2026-10-28: an unread fold-in shipped faults CI and bots then found in 5 of 11
   # folds; a wholesale cut to 1,615 words regressed its eval cases (EVIDENCE.md)

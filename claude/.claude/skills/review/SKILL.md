@@ -27,19 +27,19 @@ review", "fable full review, then closeout". With no voice named, it is fable.
 | **astra**, "codex" | `codex:gpt-6.3-astra:high` | `codex-gpt-6.3-astra` |
 | **neon**, "gemini" | `agy:gemini-4-neon:high` | `agy-gemini-4-neon` |
 
-One cold voice is a goal round (45-minute cap) or a full round with no
-consult this session (60):
+Use one cold voice for goal (45 minutes) or full without a relevant
+consult (60).
 
 ```sh
 envoy run review-r1 --with claude:claude-fable-5-2 --prompt-file <brief> \
   --instructions-file ~/.agents/skills/consult/VOICE.md --baseline <base-sha> --timeout-min 60
 ```
 
-Full review pairs the returning consultant with a cold voice (step 3).
-Here the user named Astra to review alongside the fold's Fable consultant.
+After a relevant consult, full review pairs the consultant with a cold
+voice (step 3). Here the user requested Astra after a Fable consult.
 
 ```sh
-envoy run review-r1 --with @/path/to/sr-fix-consult --with codex:gpt-6.3-astra:high \
+envoy run review-r1 --with @/path/to/consult-job --with codex:gpt-6.3-astra:high \
   --cwd <review-checkout> --prompt-file <brief> \
   --instructions-file ~/.agents/skills/consult/VOICE.md --baseline <base-sha> --timeout-min 60
 ```
@@ -105,13 +105,13 @@ round (`review-r1`, then `review-r2`), and return.
 **goal** is one cold voice, single turn, never a fan-out on its own: a warm
 voice holds the design, which is what goal must judge without.
 
-**full** follows one question: did a consult in this session weigh the
-design this range implements? With no consult, one cold voice. With one, the
-consult session continued beside a cold voice:
+**full** adds a warm voice if a consult in this session weighed the
+design this range implements.
 
-- **Resume the voice whose advice the build followed.** Copy the absolute
-  `@` reference from the latest round's `envoy collect` output (`resume:`).
-  Short names depend on the checkout. For a fan-out use the member's
+- **Resume the voice whose advice the build followed.** Copy its absolute
+  `@` reference from the consult's last `envoy collect` (`resume:`).
+  Short names depend on the checkout. Without `--cwd`, both voices
+  inherit the resumed job's directory. For a fan-out use the member's
   line. The group reference resumes everyone without a cold voice.
   Seat all members warm only on request, one `--with` each.
 - **The cold voice is the one the user names, or fable with none named.**
