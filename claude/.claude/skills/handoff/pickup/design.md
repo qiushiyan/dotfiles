@@ -171,14 +171,14 @@ line.
   *Parked*, each with your working answer; the consult or a review round
   resolves them. Omit the list when it is empty.
 
-Write each fork as if briefing a CEO who decides from your words alone,
-not from the code or the session behind them: why it matters now, what it
-means in plain product terms, the options with what each implies for the
-real user, and your recommendation. A term section 1 did not introduce is
-introduced again where the user must act on it — a question, the
-recommendation — since the vocabulary sections 2–6 built is yours, and a
-line that leans on it comes back as "what does this mean?" instead of a
-decision.
+**Make each choice answerable from the decision section alone.** Name the
+affected person, the consequence that differs between options, and the
+evidence or assumption behind it. If a sequence of actions is hard to
+follow, walk through one example.
+
+Explain in plain product terms why the choice matters now and which option
+you recommend. Define any term the reader needs here, even if you used it
+earlier.
 
 <example>
 **Q2 — When a schedule import partially fails, do we save the good rows or reject the file?** This decides what a user sees after uploading a 500-task file with 3 bad rows. Save-partial gets them working immediately but they may not notice the 3 missing tasks; reject-whole is safe but turns one typo into a blocked afternoon. Recommendation: save-partial with a banner naming the failed rows — the blocked afternoon is the worse failure.
