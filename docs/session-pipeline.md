@@ -9,6 +9,13 @@ each kind of project, and who decides what. The user follows it by
 habit; `drive-session` (`claude/.claude/skills/drive-session/SKILL.md`)
 follows it while the user is away.
 
+To have a planning session open the work and leave the next turn to the
+user, ask for [`/start-session`](../claude/.claude/skills/start-session/SKILL.md).
+The skill uses Rex to arrange tabs or splits and checks each first turn.
+`scripts/.local/bin/start-session` runs in one terminal and accepts a
+[brief](handoff.md#the-next-sessions-first-prompt) or a literal prompt.
+The planning session can mix both in one request without taking on a batch.
+
 Other homes:
 
 - **Prompt text:** the global `tabtype/.config/tabtype/config.toml` and a
@@ -59,8 +66,8 @@ when the user asks (`drive open --cli neon` in driven batches). It has no
      producing start notes with `opens:` lines); see `PLANLAB-NEXT-BATCH.md`.
    - Planlab desk session (the user catching up on one track and staying in
      its designs): `route-recap <topics>` reports where the track stands and
-     stops, marking each session it proposes attended (it shapes the
-     architecture, so the user opens it and sits in its design) or driven;
+     stops, marking each session it proposes attended (the user shapes
+     the design) or driven. On request, `/start-session` opens the chosen work.
      `advise-tabs <tabs>` helps the user answer the attended sessions,
      sending only on their word; `driver-handoff` writes what a fresh
      `drive-session` driver cannot read from the tabs and drafts its opener,

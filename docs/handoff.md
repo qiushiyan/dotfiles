@@ -37,14 +37,18 @@ places and removes it for `brief closeout`'s cleanup commands
 
 ## The next session's first prompt
 
-`brief start <slug>` places the worktree and gives the receiving agent a
-pointer: invocation and goal, brief path, literal drift command, and pickup
-gate last. A driven session gets the same pointer without anyone retyping
-it: `drive open --brief`, or a start note's `opens: brief <slug>`, runs
-`brief start --json` and opens the session in the worktree on it. The
-agent reads the brief itself. Its paths are repo-relative so
-they survive the worktree switch; its prose calls itself "this brief" because
-it outlives its filename.
+`brief start <slug>` places the worktree and copies a pointer to the
+clipboard. It gives the invocation and goal, brief path, literal drift
+command and pickup gate last. The agent reads the brief itself. Its paths
+are repo-relative so they survive the worktree switch. Its prose calls
+itself "this brief" because it outlives its filename.
+
+For an attended session, `start-session --brief <slug>` opens the agent
+in that worktree with the full pointer as its first prompt. For a driven
+session, use `drive open --brief` or a start note's `opens: brief <slug>`.
+Both launchers use `brief start --json`, which leaves the clipboard alone.
+Saving that output for inspection already places the worktree. Use
+`start-session --pickup <file>` to launch from the same result.
 
 The pointer's last line names the **pickup gate** — `build` or `design`,
 `claude/.claude/skills/handoff/pickup/` — which fixes the receiving session's
