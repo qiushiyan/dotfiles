@@ -1,34 +1,33 @@
 ---
 name: emil-design
-description: UI work through Emil Kowalski's aiforui skills, from prototyped variants to the ship check. Use when the user asks for emil-design, or names the emil or aiforui skills.
+description: Use when the user names emil-design, Emil’s UI skills or aiforui to borrow a pattern, explore designs, improve or review UI.
 ---
 
-# Design a UI change with Emil's skills
+# Use Emil’s UI skills
 
-## The skills
+Read `~/dev/aiforui-skills/README.md` through **Choosing skills**. Search its
+cluster or project headings only as needed. Read selected skills and required
+siblings at `~/dev/aiforui-skills/<name>/SKILL.md`. They aren't installed.
+Keep `~` in handoffs and paid text private.
 
-Read `~/dev/aiforui-skills/README.md` § Choosing skills first. For unfamiliar
-cases search `MAP.md` beside it. Read each selected skill and required sibling
-by path at `~/dev/aiforui-skills/<name>/SKILL.md`. They aren't installed.
-Keep `~` in handoffs across machines. Keep paid text private.
-
-Find a working example nearby. Name what to borrow and why. Project tokens,
-components and design decisions win. Report conflicts. If screens repeatedly
-drift, trace the shared component and its allowed overrides before proposing
-a system review. Add transferable project lessons to the private README.
+Use a working neighbor to show what to borrow and why. Project components,
+tokens and decisions win. Report conflicts. Record transferable project
+lessons under the matching README heading when edits are in scope.
 
 ## 1. Pick the route
 
-Decide from the request; when it is unclear, prototype.
+- **Reference** for a question, a pattern within another task or a read-only
+  review. Give the relevant rule, how it fits here and a check, or return
+  findings in the caller’s format. Resume the caller’s task. Stop this
+  workflow here.
+- **Prototype** when design direction is open or unclear. Steps 2 to 6.
+- **Improve** for a known change or “no prototype”. Step 2, build directly,
+  then step 6.
+- **Finish** to implement a pick or close on built work. Step 5 for a live
+  prototype, then step 6. Reproduce and fix assigned findings first.
 
-- **Prototype:** the direction is open. Steps 2 to 6.
-- **Improve:** the user knows the change or says no prototype. Step 2,
-  then build with the narrowest matching skill and continue to step 6.
-- **Finish:** the user has picked a variant, or the UI is already built, as in
-  an open PR. Step 5 if a prototype is still up, then step 6.
-
-Include requested skills. Beyond the prototype loadout, apply one or two
-at a time. Compare the same action before and after each pass.
+Use requested skills. Otherwise start with one or two per pass, plus required
+prototype skills. Compare the same action after each change.
 
 ## 2. Look at it live, then split the findings
 
@@ -36,10 +35,7 @@ Walk the UI as its users do before reading code: the real roles and data,
 desktop and 390px wide, and the worst content (the longest name, forty rows,
 the empty state).
 
-Describe the failure as an action and an observable result. For overflow
-try `emil-break-ui`, for jumps on load `emil-fix-layout-shift`, for motion
-that breaks on rapid reversal `emil-interrupt-ui`. Keep probes in scope.
-Record timing issues in motion. Replay the failing action after the fix.
+Record timing issues in motion. Keep probes within scope.
 
 **Prototype only.** Fix what holds across directions first. For each open
 decision, name the directions you would build. Recommend a default for
@@ -50,9 +46,9 @@ before building variants.
 ## 3. Prototype
 
 Run `emil-prototype` (the course's; the personal `prototype` is for logic and
-state models) with the README's adjustments. Where the project has its own
-harness, such as planlab's `pl-prototype-bar`, use it instead of `PICKER.md`
-and meet its conditions for rendering.
+state models) with README § emil-prototype in practice. Use the project’s
+harness where available, such as Planlab’s `pl-prototype-bar`, and meet its
+conditions for rendering.
 
 Put a choice that cuts across variants, such as a font or a nav mode, on the
 control panel beside the numbers, with a button that copies the settings, so
@@ -99,7 +95,7 @@ On the integrated diff (or the PR if unchanged), replay the original action
 with the worst content. Check what the user can now do.
 
 1. `emil-ui-polish`.
-2. `emil-ui-review`. Fix its blocking and should-fix findings.
+2. `emil-ui-review`. Fix blockers and should-fixes in scope. Report the rest.
 3. `emil-prep-for-prod <changed paths>`, reading its lanes yourself: at this
    scope its subagent fan-out costs more than it finds.
 

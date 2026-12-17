@@ -163,3 +163,34 @@ detail, which moved to the README, so a plain `/emil-design` there gets it too.
 Cut as a deletion to watch: "Then wait for the choice" at the end of step 4,
 which repeats `emil-prototype` Phase 6's stop. Bring back if a run moves on
 from the comparison table without the user's pick. All by reading.
+
+## 2026-12-17 · Selecting a skill without starting a design project
+
+Obelisk across all three machines, October 27 through December 17. Counted
+successful tool results with recognizable skill front matter from November 1,
+grouped by session prefix, excluding obvious setup and experiment work.
+Index gaps, truncated results and delegated reads make these lower-confidence
+signals of exposure. A top-level user message naming the collection or an
+Emil skill can be a pasted instruction. Neither signal proves application.
+
+| Period | Sessions | Top-level mentions | Prototype reads | UI review reads |
+|---|---:|---:|---:|---:|
+| Nov 1–7 | 22 | 21 | 15 | 12 |
+| Nov 8–26 | 25 | 13 | 5 | 21 |
+| Nov 27–Dec 17 | 27 | 9 | 1 | 22 |
+
+Of the recent 27, 24 surfaced fewer than five distinct course skills and
+18 targeted README sections. Keep selection small per pass. A total cap
+would cut across the search palette study (mini2 200977cc, nine skills
+over several stages). Separate borrowing and read-only review from building.
+The strategic-review reader in mini2 0c84d841 targeted the project exceptions
+by heading. The Improve request in mini2 ba83f015 sought a Planlab note
+after reading the guide. Preserve section addresses and group project notes.
+
+Cold reads covered borrowing tooltip guidance, comparing and mixing live
+Loopy variants, a known list jump and assigned drawer fixes. The parity
+read caught the missing stationary-pointer check. Restored it in the first
+table. Clarified the scope of fixes. These checks establish interpretation
+only. Watch for a Reference run entering preview or an implementation stopping
+at advice. Revisit the compact catalog if readers need the signed-in pairing
+details to pick between skills despite the local overlap guide.
