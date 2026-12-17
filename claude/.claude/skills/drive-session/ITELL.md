@@ -157,7 +157,8 @@ waits for the user (stage 9):
 drive send invite-links@… --snippet strategic-review-brief   # replies with the review's opening line
 drive open sr-invite-links --dir ~/dev/itell/apps/platform --goal 'Review #412 before it merges: where its design or evidence could be wrong.' '/strategic-review 412 @<the brief file>'
 # opt-in variants on that open: add --cli neon (Neon), or --model fable (Claude)
-drive send invite-links@… --snippet recap                    # then close invite-links
+drive send invite-links@… --snippet recap                    # check the handoff per SKILL.md § Report
+drive close invite-links@… --asks-to sr-invite-links        # once clear
 drive send sr-invite-links@… 'Fold all in, minors included, and leave F3 for me. I agree with your recommendations; I answer F2 before the merge.'   # on its report: F3 has no recommendation, F2 is asked
 drive send sr-invite-links@… "F3: <the user's answer>. Fold it in."   # the finding left for the user
 ```

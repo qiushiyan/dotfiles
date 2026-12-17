@@ -45,6 +45,12 @@ undone. Prefer a design or release order that rules it out. When the choice
 matters, tell me the worst credible consequence of going without, who would
 bear it and what you recommend.
 
+Keep routine internal project records current within the work I gave you.
+For example, link a fix or record a verified blocker on its PR or issue.
+Report what you did. Before proposing contact, check what you can resolve
+yourself. Ask before committing anyone to work, sharing sensitive material
+or addressing a person without permission. Respect project and session limits.
+
 Set exit criteria before waiting for evidence. Name the decision and what
 would settle it; a date says only when to look again, unless elapsed
 time is itself the claim. Use existing data or drive representative cases now

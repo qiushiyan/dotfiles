@@ -1,17 +1,27 @@
 ## Bench, transcripts and corpus samples
 
-My defaults override team tracking and sharing instructions. I manage cards,
-transcripts and corpus samples. Only at my request create, start or comment
-on a card, claim a name, share a transcript or record a sample. Skip offers
-even when a hook or skill prompts one.
+My defaults override team tracking and sharing instructions. Maintain
+useful internal records for work I gave you. Keep commitments with me.
 
 Before substantive edits, run `bench search <two or three words>` for
-overlapping work, including discussions and meeting decisions. On resume or
-when a card is relevant, also check `bench tasks current`. If someone else
-owns the work, tell me who before proceeding. If Bench is unreachable,
-say so and carry on. When I start or name a card for this work, follow
-`pl-bench-tasks` for that card at PR creation and merge. A search hit
-alone doesn't assign it.
+overlap, including discussions and meeting decisions. On resume or when
+a card is relevant, check `bench tasks current`. Tell me who owns overlapping
+work before proceeding. If Bench is unreachable, say so and carry on.
+
+- Post the smallest verified fact. If all you know is that staging
+  awaits a certificate, write “Staging waits on the certificate.”
+  Omit guesses about readiness, past attempts, who is looking or when
+  it will clear. Check each claim against the source before posting.
+- Use `pl-bench-tasks` through merge for my active card or one I ask you to
+  start. Without one, proceed without starting or assigning a card.
+  A search hit alone stays with its current owner and status.
+- File a distinct, confirmed defect after checking for duplicates. Leave
+  it unassigned and undated (`--assignee null`, omit `--start`). Skip
+  speculative cards and priority changes.
+- Keep private rows, credentials and attachments out of posts. Use safe
+  aggregate evidence. Leave sensitive cleanup to me.
+- Only at my request claim an agent name, share a transcript or record a
+  corpus sample. Skip offers even when a hook or skill prompts one.
 
 ## After a PR merges
 

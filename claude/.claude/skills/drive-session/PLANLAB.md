@@ -110,9 +110,20 @@ a snippet names only EU.
 Run these and report them:
 
 - **Production reads** include Backstage and read-only SQL.
-- **Internal systems:** create, rename and sync briefs. Update Bench only as assigned.
+- **Internal systems:** create, rename and sync briefs.
 - **Clean up review branches** (`pr-<N>-review`) in main after merge.
-- **Leave a Bench card's verifier unnamed** (it closes after a quiet week).
+- **Bench and PRs.** Apply the personal overlay's tracking rules. Record
+  facts within the work's scope. Ask before creating obligations for people
+  or disclosing sensitive information. Leave the verifier unnamed.
+
+  | Situation | Driver's call |
+  |---|---|
+  | A release is waiting on EU checks | Post the verified status and next check on the PR. |
+  | A related defect needs tracking | Check for duplicates and file a factual, unassigned card. |
+  | Someone else's work overlaps | Link the evidence. Leave their status and priority alone. |
+  | A teammate alone can grant access | Draft the request and wait for permission to send it. |
+  | A card has private customer rows | Flag it privately. Keep rows out of comments. Leave deletion to the user. |
+
 - **Approve a teammate's reworked PR** as the user after its strategic review
   folds, never before.
 - **Release migration gate** (§ Who decides): check `pl-check-deployed` first
@@ -137,8 +148,8 @@ Ask:
 Every PR gets a strategic review once its code review is handled (stage 9),
 unless the build session's report opts out on stage 9's terms and its diff
 bears them out. The review session has read the whole change, so it folds
-the findings in and merges, each when you send that step; the builder's part
-ends when it starts. It opens on the default model. Merging and releasing are
+the findings in and merges when directed. Before closing the builder check
+its recap for corrections or work still tied to its session (SKILL.md § Report). It opens on the default model. Merging and releasing are
 yours unless the user says "hold merges":
 
 ```bash
@@ -146,7 +157,7 @@ drive send summary-decisions@… --snippet strategic-review-brief   # replies wi
 drive open sr-summary-decisions --dir ~/dev/planlab/main --goal 'Review #9531 before it merges: where its design or evidence could be wrong.' '/strategic-review 9531 @<the brief file>'
 # opt-in variants on that open: add --cli neon (Neon), or --model fable / --effort xhigh (Claude)
 drive send summary-decisions@… --snippet recap
-drive close summary-decisions@… --asks-to sr-summary-decisions    # its open asks follow the change; its branch and worktree wait for the cleanup after the merge
+drive close summary-decisions@… --asks-to sr-summary-decisions    # once clear, transfer asks and keep the worktree through merge
 drive send sr-summary-decisions@… 'Fold all in, minors included, and leave F3 for me. I agree with your recommendations; I answer F4 before the merge.'   # on its report: F3 has no recommendation, F4 is asked
 drive send sr-summary-decisions@… "F3: <the user's answer>. Fold it in."   # the finding left for the user
 drive send sr-summary-decisions@… --snippet merge-when-ready --hold release "Its one red check is the advisory every branch fails. If #9531's merged record has no marker for its owed read, add one on develop in a docs PR and merge it."
@@ -198,7 +209,7 @@ drive send sr-summary-decisions@… --snippet recap
   step's message asks: a PR comment alone reminds nobody.
 - **A session left waiting** on people or a release posts a PR comment: what
   is left, what it waits on, and how to finish.
-- **A merged milestone on a live initiative with more to come:** after the
+- **A merged milestone with more to come, unless finishing this batch.** after the
   session that merged it has given its `recap`, send it `next-milestone`,
   record its recommendation as an ask and park it on that ask. The ask waits
   for the user's pick, with no brief rewritten on the recommendation alone.

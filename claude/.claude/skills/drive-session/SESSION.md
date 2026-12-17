@@ -62,5 +62,6 @@ What the user types here is their word: record an answer or a grant first
 your turn's last message when they come back, often hours later, and the
 page in the meantime. So a stop goes on record as an ask the moment you
 decide it, and a turn that leaves them something ends on it, in SKILL.md §
-Report's shape. Put every question in that message and on record: a
-question tool waits for an answer nobody is there to give.
+Report's shape. Put new questions in that message and all outstanding ones
+in a requested summary or final report. Skip the interactive question tool
+because the user may be away.

@@ -36,7 +36,7 @@ in a review session is another.
    verdict on the PR. An unready read goes in the report with its exit
    criterion, progress and when to look again.
 3. **Record and tell.** The production records the merge made true, the
-   Bench card when the user started one for this work, and the people the
+   Bench card under the personal Planlab tracking rules, and the people the
    change is for. Burns work also updates or creates its #burnsgrind card
    through `pl-burnsgrind`, at the user's standing request.
 4. **Handoffs.** [handoffs.md](handoffs.md).

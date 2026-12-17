@@ -160,6 +160,36 @@ key = "prompt-check"
 expand = '''
 Review and revise the model-facing surfaces this session touched — prompts, skill bodies, CLAUDE.md, snippets, tool descriptions, results and errors — with ~/dotfiles/claude/.claude/skills/revise-prompt/SKILL.md.'''
 
+[[snippets]]
+key = "blind-pair"
+expand = '''
+Use the start-session skill to open two fresh sessions side by side in one new Rex tab, Claude and Codex unless I specify otherwise. Use my tab name if given. Give both the same checkout, evidence and verbatim question. Prefix both with “Investigate independently, read only. No peer contact, edits, delegation or external actions. Stop at your recommendation and evidence.” Verify both deliveries and leave the panes to me. My question follows. $0'''
+
+[[snippets]]
+key = "help-me-reply"
+expand = '''
+Read the thread and check the facts. What does this person need from me? If I can resolve it without a message, tell me how. Otherwise draft a short reply in my voice for that audience and channel. Flag any claim to check or commitment I would make. Leave it unsent. $0'''
+
+[[snippets]]
+key = "what-changed-for-me"
+expand = '''
+Show me how I use this now. Walk one real task before and after, including what I type or click, what happens automatically, what still needs me and where I see the result. Distinguish what you tried from what you expect. $0'''
+
+[[snippets]]
+key = "revisit"
+expand = '''
+Help me recover the idea behind this. Start with the problem we faced and the choice we made. Walk one concrete example through it, then show what has changed and whether the choice still holds. Check the sources and stop at the explanation. $0'''
+
+[[snippets]]
+key = "finish-batch"
+expand = '''
+Finish this batch. Keep the agreed work, its fixes, checks and reviews. Leave new work in handoffs and skip next-milestone asks. If I add an item, admit just that one. Record the limit. Keep existing approval and merge rules. $0'''
+
+[[snippets]]
+key = "push-and-twin"
+expand = '''
+Finish just this work in my personal repos on main. Keep docs current, check the result and commit only our changes. Push each green main with no unrelated commits, then run `twin sync` naming only those repos. Report what installed and what remains. Leave other branches and worktrees alone. $0'''
+
 # ── Re-orient ─────────────────────────────────────────
 # The last stage of a driven session, and a by-hand catch-up on any session.
 # Its views follow HumanLayer's show-me skill (/show-me).
@@ -187,16 +217,14 @@ Treat this session's work as landed. Before the next milestone's session starts,
 Reply with the milestone you recommend, what would show it worked and what you would test first that could kill it, and what it drops or overtakes from the plan. Change nothing in the repository yet. Once I agree, update the track's sequence and write or rewrite the brief with the project's handoff skill. $0'''
 
 # ── Closeout ───────────────────────────────────────────
-# Both carry the same numbered closeout: an edit to one is an edit to the other.
-# ~/dev/tabtype/.tabtype.local.toml replaces both keys there, with a release as
-# the install.
+# Review resolves closeout in the target project, including TabType's release.
 [[snippets]]
 key = "closeout"
 expand = '''
-/update-docs for the work this branch finished, then close the branch out: main pushed, the new build installed on both machines, the feature branch gone. This is one of my own tools, so it merges locally with no PR.
+/update-docs for the work this branch finished, then close the branch out: main pushed, the new build installed on all enrolled machines, the feature branch gone. This is one of my own tools, so it merges locally with no PR.
 
 1. **Docs.** What the docs pass would stop to ask is approved in advance where the project's doc bindings allow it, except settling a doc/code disagreement by changing the described design: leave that one alone and name it in the report. Commit the docs.
-2. **Merge.** In the main checkout, bring main level with origin, merge the branch, and run the project's checks on the result before pushing, because the push is what both machines build from. Resolve a conflict with the resolving-merge-conflicts skill and say what it traded off; stop with the merge unpushed if a check fails. Then push main.
+2. **Merge.** In the main checkout, bring main level with origin, merge the branch, and run the project's checks on the result before pushing, because the push is what all enrolled machines build from. Resolve a conflict with the resolving-merge-conflicts skill and say what it traded off; stop with the merge unpushed if a check fails. Then push main.
 3. **Install.** Run `twin sync` naming this repo as its target (bare, it syncs the repository the shell stands in, or every repository from outside one) and report its closing status block. An info line there about this branch is cleared by step 4.
 4. **Remove the branch.** Run `gwt remove` on the feature branch from the main checkout, since it refuses the worktree it is run from; it takes the worktree with it. Any other refusal means keep the branch and say why.
 
@@ -205,16 +233,7 @@ Work already on main skips the merge in step 2 and all of step 4, and its docs p
 [[snippets]]
 key = "review-then-closeout"
 expand = '''
-Run a full review with astra through the review skill, then close the branch out if the round leaves nothing for me to decide: docs updated, main pushed, the new build installed on both machines, the feature branch gone. This is one of my own tools, so it merges locally with no PR.
-
-Fix what you confirm and build the ideas you would take, as the skill says, and run its second round first when the fixes were substantive. The closeout runs only if the skill's report would open by saying nothing needs me: a finding you judge foundational stops you at that report, and so does an objection to the design that you rebutted, which I should hear before a merge settles it. With nothing for me, continue:
-
-1. **Docs.** Run the update-docs skill for the work this branch finished, the review's fixes included. What it would stop to ask is approved in advance where the project's doc bindings allow it, except settling a doc/code disagreement by changing the described design: leave that one alone and name it in the report. Commit the docs.
-2. **Merge.** In the main checkout, bring main level with origin, merge the branch, and run the project's checks on the result before pushing, because the push is what both machines build from. Resolve a conflict with the resolving-merge-conflicts skill and say what it traded off; stop with the merge unpushed if a check fails. Then push main.
-3. **Install.** Run `twin sync` naming this repo as its target (bare, it syncs the repository the shell stands in, or every repository from outside one) and report its closing status block. An info line there about this branch is cleared by step 4.
-4. **Remove the branch.** Run `gwt remove` on the feature branch from the main checkout, since it refuses the worktree it is run from; it takes the worktree with it. Any other refusal means keep the branch and say why.
-
-Work already on main skips the merge in step 2 and all of step 4, and its docs pass covers this session's commits. $0'''
+Run a full review with astra through the review skill. Fix confirmed findings, build the ideas you accept, and run the second round for substantive fixes. Stop at the report if anything needs me, including a foundational finding or a design objection you rebutted. Otherwise run `drive snippet closeout` in this project's checkout and follow it for the whole branch including review fixes. $0'''
 
 [settings]
 scan_depth = 5

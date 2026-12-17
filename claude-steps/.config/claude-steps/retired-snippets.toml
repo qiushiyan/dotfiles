@@ -101,3 +101,10 @@ I am handing the sessions named below to a fresh driver (the drive-session skill
 [[snippets]]
 key = "build-from-design"
 expand = "Build the settled design end to end. Take your recommendations on open questions."
+
+# Personal tools and TabType before review delegated to the project closeout.
+
+[[snippets]]
+key = "review-then-closeout"
+expand = """
+run a full review with astra through the review skill, then close the branch out"""

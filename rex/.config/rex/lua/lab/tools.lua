@@ -71,6 +71,37 @@ define{
   end,
 }
 
+-- Drive serves each machine's own batches. Resolve the pane's host even
+-- when the app is on another machine. A remote client gets a copied URL.
+local pages = {
+  mac = "https://qiushis-macbook-pro.tailf7adf1.ts.net:8444/",
+  mini2 = "https://qiushi-mini-2.tailf7adf1.ts.net:8444/",
+}
+
+define{
+  name = "drive_page",
+  title = "Open Drive decisions",
+  args = action.schema({ other = { type = "boolean" } }),
+  run = function(ctx, args)
+    local machine = host.run_there('cat "$HOME/.config/machine"')
+    if not pages[machine] then
+      local reason = "Select a Mini 2 or laptop session to open Drive"
+      feedback.notify("Drive", reason)
+      return { opened = false, reason = reason }
+    end
+    if args.other then machine = machine == "mac" and "mini2" or "mac" end
+    local url = pages[machine]
+    if not ctx.server and not host.client_is_local(ctx.client_id) then
+      local sid, bid = action.block(ctx, args)
+      feedback.osc52(sid, bid, url)
+      feedback.toast(sid, bid, "ok", "Copied Drive URL", url)
+      return { copied = url }
+    end
+    shell.open(url)
+    return { opened = url }
+  end,
+}
+
 -- The URL gopen would open for the checkout in DIR, run on the session's
 -- host, or nil.
 local function gopen_url(dir)

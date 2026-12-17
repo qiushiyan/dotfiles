@@ -55,6 +55,13 @@ Rex bypasses views and records. Park and note steps Drive cannot take.
    sessions), and the sessions — never from memory.
 4. **Report.**
 
+**Finish this batch** (`finish-batch`). Record the limit in the plan or a
+batch note and recover it from the log after reset. Keep the agreed finishes,
+including fixes and fresh reviews they need. Respect a narrower limit on
+opening tabs. Leave new work in handoffs. Skip next-milestone prompts and
+sessions, even where a project normally continues. A later addition admits
+only that item. Overnight permission controls merges independently.
+
 ## Each step
 
 Read the whole reply. Advance only on finished work. A dispatched review
@@ -125,7 +132,7 @@ Follow `session-pipeline.md` § Who decides (and your project file's § Who
 can be hurt) for what asks the user; everything else they hand over is yours
 or a session's, listed under **Done without asking**:
 
-- closeouts after merge/deploy, follow-up cards where authorised, non-demo
+- closeouts after merge/deploy, routine project records under the project's rules, non-demo
   internal workspace writes, your own waits;
 - relaunching rejected logins / usage-limited accounts, reopening after a
   Rex restart;
@@ -144,11 +151,10 @@ Adopt a user-started Codex tab after its first prompt. Drive translates
 but `$review` and `$recap` for the skills. Never send Codex `/new`.
 Drive follows the original thread.
 
-**Overnight grant (`go-to-bed`):** When the user sends `go-to-bed`, record
-it (`drive record grant`), clear open non-critical design asks (`drive
-record answer <ID> --took recommended --source 'go-to-bed grant'`), and
-drive those sessions to their finish on their recommendations. Other § Who
-decides and project gates stay intact.
+**Overnight grant (`go-to-bed`).** Record the grant. Only for covered
+non-critical design asks with recommendations, run `drive record answer
+<ID> --took recommended --source 'go-to-bed grant'` and proceed on them.
+Keep every other gate, including prototype picks.
 
 **Headroom Fable refusal:** if `drive open` ends `Fable has room again on
 <account> <when>: …` or `nothing says when Fable has room again: …`, do not
@@ -175,8 +181,10 @@ rules ("from now on…") also return a proposed doc edit to the user.
 drive record grant --source '"run the backfill on Acme" (02:08)' --scope "the backfill's --commit on Acme's workspace"
 ```
 
-Ask once, standing alone (§ Report); each wake, act on `drive status`'s
-open asks and `park of` lines. Supersede an open ask with `--replaces`.
+Before asking, check the record and what you can verify or settle yourself.
+Record each real decision or owner action once, ordinary ones included.
+Write it for the page reader (§ Messages in REPORTING.md). On each wake
+act on open asks and `park of` lines. Replace changed asks with `--replaces`.
 
 ```bash
 drive record ask pool-drain --question '…' --recommendation '…' --if-unanswered '…'    # → A3
@@ -250,26 +258,11 @@ drive send pool-drain@… '/strategic-review 9531 @/tmp/sr-prompt.md'   # @ atta
 At finish or a user-gated stop, send `recap` and wait before `drive close`
 or `drive park` on the ask or `--until`. Sessions parked only on a hold
 recap at finish. Closeout records owed reads (PLANLAB.md § After the PR).
-Use recaps, `drive log` and `drive metrics`. Each item stands alone.
+At review handoff, relay corrections and missing checks to the reviewer.
+Keep a builder that still owns live verification until it finishes or
+hands it over safely. Use recaps, `drive log` and `drive metrics`.
 
-<example>
-**Needs you**
-- **Take down the remote-workers lab host after the 31 Oct read?** It is the one `planlab-prod` EC2 host (about $277 a month) running the experiment for `qiushi-lab`; no customer uses it. #9251 recommends taking it down once that read is in. Unanswered, it keeps running.
-- **Should an approval carry forward for the rest of the thread?** Planners complained that Loopy asks them to approve the same kind of edit again and again; approve-once was started on that.
-  - Yes (recommended): today a planner approves every edit; after, later edits of that kind reach the schedule in the same thread without a card.
-  - No: a planner keeps approving each edit, as today.
-
-  Unanswered, it builds as recommended and the merge waits.
-
-**Done without asking**
-- Flagged a follow-up for you. Import estimates count only a third of each row’s size.
-- Kept per-hit ranks out of Search's first milestone, as it recommended. Say so to bring them back.
-
-**Waiting on evidence**
-- #9255's lane-ceiling read: 1 of 3 pool runs at the ceiling. Look again Thu 22 Oct.
-</example>
-
-- **Needs you:** decisions and held merges. Give origin, why now, each
+- **Needs you:** owner actions, decisions and held merges. Give origin, why now, each
   option's before/after in one line, recommendation and what proceeds
   unanswered. Include the text of messages the user must send.
   Say when nothing waits.
@@ -280,9 +273,9 @@ Use recaps, `drive log` and `drive metrics`. Each item stands alone.
   quoted recap (trimmed of items already in Needs you / Done), stages sent,
   defaults taken, and anything touching user-owned state.
 
-Mid-drive updates use the same shape (non-empty sections only). Reports and
-any **Needs you** message end with the page link (session card for single
-sessions; `REPORTING.md` § The page).
+During the drive report what changed for the user and what needs them
+(REPORTING.md). Give the full report at batch end or on request. End reports
+and **Needs you** messages with the page link.
 
 When the user asks where a session stands or whether a question still
 waits, read live first (`drive read`, recap, `claude-steps summary BLOCK`

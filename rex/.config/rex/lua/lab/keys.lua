@@ -114,6 +114,7 @@ local prefix = {
   { "shift+t", "session.switch" }, { "shift+9", "session.previous" }, { "shift+0", "session.next" },
   -- tools
   { "y", "copy_path" }, { "shift+y", "copy_path", { rel = true } },
+  { "d", "drive_page" }, { "shift+d", "drive_page", { other = true } },
   { "g", "gopen" }, { "u", "urls" }, { "e", "export_pane" }, { "shift+s", "steps_sidecar" },
   { "i", "chip_toggle" },
   { "t", "client.theme.change" }, { "r", "client.config.reload" }, { "/", "client.find.open" },

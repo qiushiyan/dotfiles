@@ -140,7 +140,7 @@ skills:
   # 12-16: "Waiting on time" becomes "Waiting on evidence", each item with what settles
   # it and its progress, since dated waits stood in for samples (pl-closeout EVIDENCE,
   # 12-16); paid in part by cutting the example's time estimate (+6 body and total)
-  drive-session: {body: 2206, total: 11389}
+  drive-session: {body: 2138, total: 10656}
   # raised 2026-11-05: MAINTAIN.md, the recurring maintenance pass over a tool, which
   # sessions had assembled by hand in five waves since 09-29 (tabtype/EVIDENCE.md), and
   # the body's one-line route to it
@@ -259,7 +259,7 @@ skills:
   # (pl-closeout/EVIDENCE.md, 2026-12-17) (+16 body, +16 total)
   # raised 2026-12-17 on the user's word: cleanup deletes the merged remote branch
   # on origin and leaves newer commits alone (pl-closeout/EVIDENCE.md, 2026-12-17) (+18 total)
-  pl-closeout: {body: 463, total: 728}
+  pl-closeout: {body: 461, total: 726}
   exa: {body: 192, total: 192}
   # first record at the committed text (2026-12-07); an earlier draft had been recorded mid-build
   pl-colleague-pr: {body: 929, total: 929}
