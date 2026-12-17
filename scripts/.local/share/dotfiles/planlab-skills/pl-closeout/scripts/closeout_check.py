@@ -6,8 +6,8 @@
 
 Reads the PR, the paths its merge changed, whether each surface those paths
 reach serves the merge commit in each production region, the PR's owed
-production reads, its saved announcement, and what `brief closeout` says of
-its branch. Each line is
+production reads, its saved announcement, whether its head branch still sits
+on `origin`, and what `brief closeout` says of its branch. Each line is
 
   <area>  <state>  <what>  [-> <note>]
 
@@ -26,6 +26,7 @@ import argparse
 import json
 import os
 import re
+import shlex
 import subprocess
 import sys
 from datetime import date, datetime
@@ -334,11 +335,38 @@ def briefs(branch, repo, runner):
     return lines
 
 
+PROTECTED_BRANCHES = frozenset({"develop", "main", "master"})
+
+
+def remote_branch(pr, repo, runner):
+    """Whether the merged PR's head branch still sits on origin."""
+    branch = pr.get("headRefName") or ""
+    if not branch or pr.get("isCrossRepository") or branch in PROTECTED_BRANCHES or branch == pr.get("baseRefName"):
+        return []
+    ref = f"refs/heads/{branch}"
+    code, out, _ = runner(["git", "ls-remote", "--heads", "origin", ref], repo)
+    if code != 0:
+        return [line("cleanup", "judge", f"remote branch {branch} unread (`git ls-remote --heads origin {shlex.quote(ref)}`)", "cleanup.md")]
+    remote_oid = next((parts[0].strip() for row in out.splitlines()
+                       if len(parts := row.split("\t", 1)) == 2 and parts[1] == ref), None)
+    if not remote_oid:
+        return [line("cleanup", "done", f"remote branch {branch} gone on origin")]
+    head_oid = pr.get("headRefOid") or ""
+    if head_oid and remote_oid == head_oid:
+        lease = shlex.quote(f"{ref}:{head_oid}")
+        return [line("cleanup", "owes", f"git push origin --force-with-lease={lease} --delete {shlex.quote(branch)}", "cleanup.md")]
+    if head_oid:
+        return [line("cleanup", "judge", f"remote branch {branch} moved past merged head {head_oid[:11]} "
+                     f"(now {remote_oid[:11]}): leave if new work, else delete", "cleanup.md")]
+    return [line("cleanup", "judge", f"remote branch {branch} still on origin ({remote_oid[:11]}): "
+                 "delete if its commits are all in the merge", "cleanup.md")]
+
+
 def check(number, start, home, runner=run, today=None):
     """(lines, error): every area's lines, or why the PR cannot be closed out yet."""
     repo = checkout(start, home)
     code, out, err = runner(["gh", "pr", "view", str(number), "--json",
-                        "number,state,mergedAt,mergeCommit,headRefName,title,body,url"], repo)
+                        "number,state,mergedAt,mergeCommit,headRefName,headRefOid,baseRefName,isCrossRepository,title,body,url"], repo)
     try:
         pr = json.loads(out)
     except ValueError:
@@ -375,7 +403,10 @@ def check(number, start, home, runner=run, today=None):
                           f"linked support ticket {ref} (https://support.planlab.ai/staff/t/{ref}): "
                           "link it in any Slack post, and draft a customer reply via pl-taodesk-tickets "
                           "rather than a #loopy bugbot reply", NOTES["app"]))
-    lines += briefs(pr["headRefName"], repo, runner)
+    brief_lines = briefs(pr["headRefName"], repo, runner)
+    lines += [item for item in brief_lines if item["area"] == "handoffs"]
+    lines += remote_branch(pr, repo, runner)
+    lines += [item for item in brief_lines if item["area"] != "handoffs"]
     return lines, None
 
 

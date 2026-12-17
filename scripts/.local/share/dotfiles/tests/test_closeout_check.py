@@ -33,8 +33,10 @@ HOME = SANDBOX / "home"
 HOME.mkdir()
 
 SHA = "9747bcdf7e874616160cce850e8c746511c3fa05"
+HEAD_SHA = "1111111111111111111111111111111111111111"
 PR = {"number": 12139, "state": "MERGED", "mergedAt": "2026-11-22T13:03:00Z", "mergeCommit": {"oid": SHA},
-      "headRefName": "loopy/memory-saves", "title": "feat(loopy): keep what a planner asks", "url": "u"}
+      "headRefName": "loopy/memory-saves", "headRefOid": HEAD_SHA, "baseRefName": "develop",
+      "isCrossRepository": False, "title": "feat(loopy): keep what a planner asks", "url": "u"}
 
 
 def ok(name, expected, actual):
@@ -81,6 +83,7 @@ def base(**over):
              "ifShort": "drive one on a lane"},
             {"name": "old", "state": "closed", "history": [{"verdict": "confirmed"}]}]})),
         "backstage loopy announce": (0, json.dumps([{"id": "a1", "state": "draft", "title": "Loopy remembers", "notify": ["U1"]}])),
+        "git ls-remote": (0, f"{HEAD_SHA}\trefs/heads/loopy/memory-saves\n"),
         "brief closeout": (0, json.dumps({"anchor": {"slug": "loopy/memory-saves"}, "candidates": [],
                                           "cleanup": [{"step": "brief", "command": "brief delete memory-saves"},
                                                       {"step": "worktree", "command": "gwt remove /w/loopy/memory-saves --keep-branch --expect-head x"},
@@ -109,8 +112,12 @@ if want("C1"):  # a Loopy merge: both surfaces on the merge commit, reads by ver
         "when to look again" in checks["read driven"], "if short" in checks["read driven"]))
     ok("C1 the spent brief owes", True, ("handoffs", "owes") in by_area(lines))
     held = [l for l in lines if l["area"] == "cleanup"]
-    ok("C1 the checkout's command owes and the branch's hold is judged", [("cleanup", "owes"), ("cleanup", "judge")],
+    ok("C1 remote branch delete owes first, then worktree command owes and branch hold is judged",
+       [("cleanup", "owes"), ("cleanup", "owes"), ("cleanup", "judge")],
        [(l["area"], l["state"]) for l in held])
+    ok("C1 remote delete uses force-with-lease on the merged head before gwt remove", True,
+       held[0]["what"].startswith(f"git push origin --force-with-lease=refs/heads/loopy/memory-saves:{HEAD_SHA} --delete loopy/memory-saves")
+       and held[1]["what"].startswith("gwt remove"))
     ok("C1 the brief closeout runs on the PR's head branch", True,
        ["brief", "closeout", "loopy/memory-saves", "--json"] in calls)
     ok("C1 the serving read is the merge commit, in each region", True,
@@ -147,11 +154,11 @@ if want("C5"):  # unreadable sources become judge lines, never a crash; unmapped
     runner, calls = fake(base(**{"gh pr diff": (0, "packages/loopy/a.ts\nwebsite/index.html\n"),
                                  "backstage loopy status": (1, "not logged in"),
                                  "owed_reads.py": (1, ""), "backstage loopy announce": (1, ""),
-                                 "brief closeout": (1, "")}))
+                                 "git ls-remote": (1, ""), "brief closeout": (1, "")}))
     lines, error = cc.check(12139, SANDBOX, HOME, runner)
     ok("C5 no error", None, error)
     ok("C5 every unread source is a judge line", True,
-       all(l["state"] == "judge" for l in lines if l["area"] in ("check", "tell", "handoffs") or l["what"].startswith(("EU", "US"))))
+       all(l["state"] == "judge" for l in lines if l["area"] in ("check", "tell", "handoffs", "cleanup") or l["what"].startswith(("EU", "US"))))
     ok("C5 the unmapped top directory is named", True, any("paths no domain names: website" in l["what"] for l in lines))
 
 if want("C6"):  # every command the check runs is one of its reads, whatever the merge touched
@@ -159,7 +166,7 @@ if want("C6"):  # every command the check runs is one of its reads, whatever the
              ["planlab", "--region", "us", "backstage", "loopy", "status"], ["git", "rev-list", "--count"], ["git", "diff", "--name-only"],
              ["python3", ".agents/skills/pl-loopy-handoff-distill/scripts/owed_reads.py"],
              ["planlab", "--region", "eu", "backstage", "loopy", "announce", "list"], ["brief", "closeout"],
-             ["bench", "tasks", "get"])
+             ["git", "ls-remote", "--heads", "origin"], ["bench", "tasks", "get"])
     every = "\n".join(p for _, prefixes, _ in cc.DOMAINS for p in prefixes) + "\nwebsite/x\n"
     runner, calls = fake(base(**{"gh pr view": (0, json.dumps({**PR, "body": "Fixes NIC-11"})),
                                  "gh pr diff": (0, every)}))
@@ -315,6 +322,39 @@ if want("C21"):  # Bench card in PR body resolves its linked support ticket, and
     ok("C21 bench failure does not crash and still lists card on tell", (None, [], True),
        (error2, [l for l in lines2 if l["area"] == "ticket"],
         any("cards: NIC-11" in l["what"] for l in lines2 if l["area"] == "tell")))
+
+if want("C25"):  # remote branch on origin: delete when at merged head, done when gone, judge when moved/unread, skip forks & base/protected
+    no_local = {"brief closeout": (0, json.dumps({"anchor": None, "candidates": [], "cleanup": []}))}
+    # Gone on origin -> done
+    runner, calls = fake(base(**no_local, **{"git ls-remote": (0, "")}))
+    lines, _ = cc.check(12139, SANDBOX, HOME, runner)
+    ok("C25 already deleted on origin is done", [("cleanup", "done")],
+       [(l["area"], l["state"]) for l in lines if l["area"] == "cleanup"])
+    # Moved past merged head -> judge, never owes
+    moved_oid = "2222222222222222222222222222222222222222"
+    runner, _ = fake(base(**no_local, **{"git ls-remote": (0, f"{moved_oid}\trefs/heads/loopy/memory-saves\n")}))
+    lines, _ = cc.check(12139, SANDBOX, HOME, runner)
+    cleanups = [l for l in lines if l["area"] == "cleanup"]
+    ok("C25 moved remote branch is judged and names both commits",
+       ("judge", True, True),
+       (cleanups[0]["state"], HEAD_SHA[:11] in cleanups[0]["what"], moved_oid[:11] in cleanups[0]["what"]))
+    # Missing headRefOid -> judge, never blindly deletes
+    pr_no_oid = {k: v for k, v in PR.items() if k != "headRefOid"}
+    runner, _ = fake(base(**no_local, **{"gh pr view": (0, json.dumps(pr_no_oid))}))
+    lines, _ = cc.check(12139, SANDBOX, HOME, runner)
+    ok("C25 missing headRefOid is judged", [("cleanup", "judge")],
+       [(l["area"], l["state"]) for l in lines if l["area"] == "cleanup"])
+    # Cross-repo PR or protected/base branch -> skipped, never queries origin
+    for label, override in (
+        ("cross-repo", {"isCrossRepository": True}),
+        ("protected develop", {"headRefName": "develop", "baseRefName": "main"}),
+        ("same as base", {"headRefName": "release/v1", "baseRefName": "release/v1"}),
+    ):
+        runner, calls = fake(base(**no_local, **{"gh pr view": (0, json.dumps({**PR, **override}))}))
+        lines, _ = cc.check(12139, SANDBOX, HOME, runner)
+        ok(f"C25 {label} emits no remote cleanup and skips ls-remote",
+           ([], False),
+           ([l for l in lines if l["area"] == "cleanup"], any(a[:2] == ["git", "ls-remote"] for a in calls)))
 
 if want("C7"):  # the map: a path takes the first domain it matches, and every note it names exists
     ok("C7 a Loopy path under application/ is Loopy, not app",

@@ -354,3 +354,16 @@ as the user's request, since their personal instructions otherwise keep
 cards for them. Next pass: whether Burns closeouts since then touched a
 #burnsgrind card, and whether any created a duplicate the skill's search
 should have found.
+
+## 2026-12-17 — delete the merged PR's remote branch on origin
+
+Planlab keeps `deleteBranchOnMerge: false`, `land-wait.sh` merges without
+`--delete-branch`, and `gwt remove` is local-only, so merged branches stayed
+on GitHub. On the user's request, `closeout_check.py` now checks
+`git ls-remote --heads origin refs/heads/<branch>` for non-fork,
+non-protected head branches and emits a `cleanup owes` line with
+`git push origin --force-with-lease=refs/heads/<branch>:<headRefOid> --delete <branch>`
+before `gwt remove` (`done` once gone, `judge` if the remote ref moved past
+the merged head or could not be read), and `cleanup.md` names the remote
+branch alongside local branches while leaving newer remote commits alone.
+Pinned by `test_closeout_check.py` C1, C5, C6 and C25.

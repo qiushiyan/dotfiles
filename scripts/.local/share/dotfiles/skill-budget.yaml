@@ -257,7 +257,9 @@ skills:
   # milestone was reconsidered (tabtype/EVIDENCE.md, 2026-12-04) (+41 total)
   # raised 2026-12-17 on the user's word: Burns work keeps its #burnsgrind card
   # (pl-closeout/EVIDENCE.md, 2026-12-17) (+16 body, +16 total)
-  pl-closeout: {body: 463, total: 710}
+  # raised 2026-12-17 on the user's word: cleanup deletes the merged remote branch
+  # on origin and leaves newer commits alone (pl-closeout/EVIDENCE.md, 2026-12-17) (+18 total)
+  pl-closeout: {body: 463, total: 728}
   exa: {body: 192, total: 192}
   # first record at the committed text (2026-12-07); an earlier draft had been recorded mid-build
   pl-colleague-pr: {body: 929, total: 929}
