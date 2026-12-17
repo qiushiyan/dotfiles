@@ -163,7 +163,7 @@ Review and revise the model-facing surfaces this session touched — prompts, sk
 [[snippets]]
 key = "blind-pair"
 expand = '''
-Use the start-session skill to open two fresh sessions side by side in one new Rex tab, Claude and Codex unless I specify otherwise. Use my tab name if given. Give both the same checkout, evidence and verbatim question. Prefix both with “Investigate independently, read only. No peer contact, edits, delegation or external actions. Stop at your recommendation and evidence.” Verify both deliveries and leave the panes to me. My question follows. $0'''
+Use the start-session skill to open two fresh sessions side by side in one new Rex tab, Claude and Codex unless I specify otherwise. Use my tab name if given. Use the same checkout and evidence. Start both prompts with my verbatim question, keeping any leading skill first. Append to both “For this first pass, investigate independently and read only. No peer contact, edits, delegation or external actions. Stop at your recommendation and evidence.” Verify both deliveries and leave the panes to me. My question follows. $0'''
 
 [[snippets]]
 key = "help-me-reply"

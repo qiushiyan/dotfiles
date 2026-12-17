@@ -55,12 +55,11 @@ Rex bypasses views and records. Park and note steps Drive cannot take.
    sessions), and the sessions — never from memory.
 4. **Report.**
 
-**Finish this batch** (`finish-batch`). Record the limit in the plan or a
-batch note and recover it from the log after reset. Keep the agreed finishes,
-including fixes and fresh reviews they need. Respect a narrower limit on
-opening tabs. Leave new work in handoffs. Skip next-milestone prompts and
-sessions, even where a project normally continues. A later addition admits
-only that item. Overnight permission controls merges independently.
+**Finish this batch** (`finish-batch`). Use `drive record grant` with the
+user's words and scope beginning `LIMIT:` so `drive status` carries it.
+Finish agreed work, including fixes and reviews unless tabs are restricted.
+Leave new work in handoffs. Skip next-milestone asks and starts. A later
+addition admits only that item. Merge gates stay independent.
 
 ## Each step
 
@@ -118,7 +117,7 @@ drive yield cut-turn 'asking it some questions before its consult'
 drive adopt cut-turn               # prints what was said meanwhile
 ```
 
-- **Settled work stands:** continue from its stage and note any user finish
+- **Settled work stands:** continue from its stage and note session-specific finishes
   or skipped stages (`drive record note`, not a grant). For a mid-drive
   handover, send one message (no veto) with your plan and defaults.
 - **Non-drive input in a window** may be the user's: read it first. Record
