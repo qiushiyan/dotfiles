@@ -683,14 +683,14 @@ every binding. The shape:
   through where you were (§ Lessons), `c` new tab, `N` new tab here, `x` close after asking
   (`y` closes, `n` or `escape` keeps it), `m` rename, `T` `(` `)` sessions, `$`
   rename the session.
-- **Snippet browser.** Press `ctrl+a` then `;` or choose **Browse TabType
+- **Snippet browser.** Press `ctrl+a` then `a` (or `;`) or choose **Browse TabType
   Snippets** in the palette. The viewing Mac needs a running TabType with
   **Browse Rex Snippets** in its menu while Rex is frontmost. The key sends
   only a local notification. TabType owns the panel and resolves this pane's
   overrides even on another host. A second terminal would change the focus
-  it reads. Use `/` to search keys, titles and text, `Tab` to leave the search
-  field, `Space` to expand, `Cmd+C` to copy the template and `Return` to
-  accept. See `~/dev/tabtype/docs/popup-ui.md` for the focus contract.
+  it reads. Type immediately to search keys, titles and text. Press `Tab`
+  to browse, `Space` to expand and `/` to return to search. Use `Cmd+C` to
+  copy the template or `Return` to accept. See `~/dev/tabtype/docs/popup-ui.md` for the focus contract.
 - **Drive decisions.** After the prefix, `d` opens all live batches on
   the session host and `D` opens the other host (laptop or Mini 2).
   The pages read existing records. An unavailable host says nothing about
