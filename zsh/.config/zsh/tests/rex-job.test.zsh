@@ -63,6 +63,9 @@ ok "J1 the in-shell base64 is base64(1)'s" "" "$mismatch"
 ok "J2 a command reports working, titled by its directory" \
   "working|work dir|make test" "$(shell '_rex_job_preexec "make test"' | decode)"
 
+ok "Bare Codex launchers stay out of shell job status" "" \
+  "$(shell 'for cmd in codex astra astra-medium; do _rex_job_preexec "$cmd"; done' | decode)"
+
 ok "J3 a multi-line command reports on one line" \
   "working|work dir|for f in *; do   echo \$f done" \
   "$(shell '_rex_job_preexec $'"'"'for f in *; do\n  echo $f\ndone'"'"'' | decode)"

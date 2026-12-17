@@ -87,9 +87,11 @@ if [[ -o interactive && -n $REX_BLOCK ]]; then
 
   _rex_job_preexec() {
     emulate -L zsh
-    local word=${${(z)1}[1]}
+    # A single token is a scalar in zsh, so indexing it directly gives one letter.
+    local -a tokens=(${(z)1})
+    local word=$tokens[1]
     case $word in
-      n|nvim|vim|vi|view|claude|codex|ssh|mosh|lazygit|lg|less|more|man|htop|btop|top|yazi|tig|fzf|rex|watch|exec)
+      n|nvim|vim|vi|view|claude|codex|astra|astra-medium|ssh|mosh|lazygit|lg|less|more|man|htop|btop|top|yazi|tig|fzf|rex|watch|exec)
         word='' ;;
     esac
     # The Claude launchers (x and its per-account siblings, claude.zsh).

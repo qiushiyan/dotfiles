@@ -23,11 +23,10 @@
 # CODEX_SQLITE_HOME, CODEX_API_KEY and CODEX_ACCESS_TOKEN are stripped, and
 # CODEX_HOME is set for an extra and absent for the primary.
 #
-# Plain `codex` is left alone on purpose, as plain `claude` is: it is the
-# vendor's own default (always ~/.codex) and the escape hatch that does not
-# depend on headroom. A function over it would also only ever cover
-# interactive shells. `cx` is the managed door.
-#
+#   codex [args]           Same as cx in interactive zsh. Scripts and
+#                          `command codex` reach the vendor binary directly.
+#   astra [args]           Pin Astra and keep the configured effort.
+#   astra-medium [args]    Pin Astra at medium effort for this session.
 #   cx [args]              Codex on the least-loaded account (headroom
 #                          places every bare launch)
 #   cx-<email> [args]      Codex on that account, this session only.
@@ -67,7 +66,7 @@ export PLANLAB_BENCH_REMINDERS=off PLANLAB_CORPUS_REMINDERS=off
 typeset -ga CODEX_CX_RESERVED=(account-add accounts acc)
 
 # Launch codex through headroom. "" means a bare launch, which headroom places
-# on the least-loaded account. No fallback to bare `codex` when headroom is
+# on the least-loaded account. No fallback to the binary when headroom is
 # missing or refuses: a loud failure beats a session on the wrong account.
 _codex_launch() {
   emulate -L zsh
@@ -85,6 +84,13 @@ cx() {
   emulate -L zsh
   _codex_launch "" "$@"
 }
+
+if [[ -o interactive ]]; then
+  codex() { cx "$@" }
+fi
+
+astra()        { cx --model gpt-6.3-astra "$@" }
+astra-medium() { astra -c model_reasoning_effort=medium "$@" }
 
 cx-accounts() { headroom accounts --compact --vendor codex "$@" }
 cx-acc()      { cx-accounts "$@" }

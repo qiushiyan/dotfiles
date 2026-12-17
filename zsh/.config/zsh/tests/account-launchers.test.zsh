@@ -52,13 +52,13 @@ EOS
   chmod +x "$SB/bin/headroom"
 }
 
-# probe <script>: the launcher modules, sourced as .zshenv does, then
+# probe <script> [-i]: the launcher modules, sourced as .zshenv does, then
 # <script>, in which `route <fn>...` prints "<fn> => <headroom argv>" or
 # "<fn> => absent". It runs in $AL_CWD, or the sandbox, never where the suite
 # was started: a launch reads the directory it is in, and the memo of covered
 # directories lands under the sandbox $HOME.
 probe() {
-  env -u XDG_CACHE_HOME -u ENVOY_AGY_CMD -u ENVOY_CLAUDE_CMD HOME="$H" PATH="$SB/bin:/usr/bin:/bin" "$ZSH_BIN" -f -c '
+  env -i HOME="$H" PATH="$SB/bin:/usr/bin:/bin" "$ZSH_BIN" -f "${@:2}" -c '
     cd -q -- $3 || exit 1
     log=$2/headroom.log
     for f in "$1"/{claude,codex,agy}.zsh; do source "$f"; done
@@ -136,6 +136,19 @@ test_codex_launcher_names() {
     cx-acc            "accounts --compact --vendor codex"
 }
 
+test_codex_session_launchers() {
+  sandbox || return 1
+  ln -s /bin/echo "$SB/bin/codex"
+  local V='launch --vendor codex --'
+  expect "$(probe 'route codex astra astra-medium
+    command codex direct "=>" vendor' -i)" \
+    codex        "$V" \
+    astra        "$V --model gpt-6.3-astra" \
+    astra-medium "$V --model gpt-6.3-astra -c model_reasoning_effort=medium" \
+    direct       vendor || return 1
+  expect "$(probe 'codex script "=>" vendor')" script vendor
+}
+
 # Every launcher that starts a session runs workspace-trust before headroom
 # and launches whatever it returns: the stub fails each time, as the real one
 # does while Claude Code holds .claude.json.lock.
@@ -207,6 +220,7 @@ test_envoy_prefixes() {
 t "Envoy prefixes follow available executables" test_envoy_prefixes
 t "x-* launchers: names and the account each reaches"   test_claude_launcher_names
 t "cx-* launchers: the Codex delta"                      test_codex_launcher_names
+t "Codex sessions use headroom, scripts and command codex bypass it" test_codex_session_launchers
 t "session launchers run workspace-trust first"         test_launchers_record_trust_first
 t "a launch carries workspace effort and --fast"        test_launch_carries_effort_and_fast
 t "claude launches take the overlay's args"             test_launchers_take_the_overlay_args
