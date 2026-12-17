@@ -271,7 +271,7 @@ skills:
   # deleted), and step 6 says a new row raises this record by hand (+23 body)
   audit-claude-config: {body: 926, total: 1164}
   start-session: {body: 169, total: 169}
-  reflect: {body: 632, total: 632}
+  reflect: {body: 628, total: 628}
 # Every lesson file at its word count, under the same ratchet: the consult and
 # review voices read these each round. Dot-directories (the pinned upstream
 # copies) are skipped; skill-sync records a new file and drops a removed one.
