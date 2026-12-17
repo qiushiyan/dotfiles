@@ -26,3 +26,23 @@ stand-ins. This run made no live claim for those providers.
   turns were interrupted there. The check covers startup only.
 - **Exit.** Each agent returned to a shell. The test session was closed
   and its processes checked. The user's active sessions stayed open.
+
+## 2026-12-17 — `reply-to-tab`
+
+A Planlab desk session sent seven approved replies by hand. Rex did not find
+a block outside the caller's session until given its session too, three of
+four Claude Code tabs sat in vim NORMAL mode, and each send needed its own
+check that it arrived whole. `drive send` covers this only inside a batch.
+
+Run live on disposable Rex sessions, Claude Code (vim on) and Codex:
+arrived whole in INSERT and in NORMAL, with line breaks, quotes, backticks
+and a dollar sign; refused a stale view, typed text (left in place), a tab
+mid-turn, and a menu or a panel over the input box. Against a tab a driver
+held, it refused, and `--driven` passed that check and stopped at a stale
+view. A cold read had found that it typed into a covered box and that it
+took drive's "text nobody sent" line for an arrival; it now checks only the
+prompt itself, by containment, since Claude Code wraps a long paste in a tag.
+
+**Not run:** a `--driven` send that arrives, and Claude Code with vim mode
+off, where the `i` is taken back as `insert` in drive's
+`internal/drive/action.go` does.

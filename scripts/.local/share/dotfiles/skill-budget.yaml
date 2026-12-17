@@ -270,7 +270,8 @@ skills:
   # raised 2026-12-10: LEDGER.md grows a row per kept item (find-docs hidden, not
   # deleted), and step 6 says a new row raises this record by hand (+23 body)
   audit-claude-config: {body: 926, total: 1164}
-  start-session: {body: 169, total: 169}
+  # raised 2026-12-17 on the user's word: replying to a started tab outside a batch, with its script (+69)
+  start-session: {body: 238, total: 238}
   reflect: {body: 628, total: 628}
 # Every lesson file at its word count, under the same ratchet: the consult and
 # review voices read these each round. Dot-directories (the pinned upstream

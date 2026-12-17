@@ -67,15 +67,17 @@ when the user asks (`drive open --cli neon` in driven batches). It has no
      its designs), one conversation from recap to hand-off: `route-recap
      <topics>` starts from the last batch's driver context, reports where the
      track stands and stops, marking each session it proposes attended (the
-     user shapes the design) or driven, and names what follows: a docs PR
-     with the user's answers, then `/start-session` opening the picks as
-     tabs of a Rex session `batch-<MMDD>`. `advise-tabs` helps the user
-     answer those tabs, reading their drafts from the input boxes and
-     sending only on their word; `driver-handoff` writes what a fresh
-     `drive-session` driver cannot read from the tabs, drafts its opener and
-     on the user's go opens it with `/start-session`, after which the desk
-     session sends the tabs nothing. Neither takes a list: both act on the
-     tabs the conversation started. A track the user works for weeks gets a
+     user shapes the design) or driven, and names what follows: preparing the
+     picks (each one's cheapest disproof, a docs PR with the user's answers,
+     their clicks and logins, the batch's driver context started), then
+     `/start-session` opening them as tabs of a Rex session `batch-<MMDD>`.
+     `advise-tabs` helps the user answer those tabs, before their consults
+     and after, reading their drafts from the input boxes and sending only
+     on their word with start-session's `reply-to-tab`; `driver-handoff`
+     writes what a fresh `drive-session` driver cannot read from the tabs,
+     drafts its opener and on the user's go opens it with `/start-session`,
+     after which the desk session sends the tabs nothing. Neither takes a
+     list: both act on the tabs the conversation started. A track the user works for weeks gets a
      personal key in Planlab's `.tabtype.local.toml` that fixes its scope and
      sources over `route-recap` (`route-recap-burns` for the Burns rollout).
      It reads tabs with `drive read <block>`, which needs no batch.

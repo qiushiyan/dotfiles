@@ -1,6 +1,6 @@
 ---
 name: start-session
-description: Use when the user asks to start interactive coding sessions in Rex from briefs or prompts and leave them for the user to take over.
+description: Use when the user asks to start interactive coding sessions in Rex from briefs or prompts for them to take over, or approves a reply to such a tab.
 argument-hint: "[briefs or prompts] [optional CLI and Rex layout]"
 ---
 
@@ -38,3 +38,15 @@ Check state and capture dialogs or ambiguous panes.
 
 Report each tab's task, CLI, checkout and state. Flag uncertain deliveries
 without resending. Leave subsequent turns to the user.
+
+## Reply to a tab the user drives
+
+On the user's word, send the reply from a file with this skill's script:
+
+```sh
+~/.claude/skills/start-session/scripts/reply-to-tab "$block" "$view" "$file"
+```
+
+`$view` is what `drive read "$block"` printed when you wrote the reply. A
+refusal types nothing and says what to do. `--driven` sends past a driver,
+when the user asks for that. On exit 3, read the tab before sending again.

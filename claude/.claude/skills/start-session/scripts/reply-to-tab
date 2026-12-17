@@ -1,0 +1,118 @@
+#!/usr/bin/env python3
+"""Send one reply to a coding-agent tab its user drives by hand.
+
+    reply-to-tab [--driven] <block> <view> <file>
+
+<view> is the one `drive read <block>` printed when the reply was written.
+Refuses, typing nothing, when the tab moved on since, is mid-turn, waits on a
+prompt, belongs to a driver, or its input box holds typed text or is covered. Otherwise puts
+a vim-mode box in INSERT, sends the file, and checks that it arrived whole.
+--driven sends although a driver holds the tab, when the user asked for that.
+
+Exit codes: 0 arrived, 1 refused, 2 wrong arguments, 3 keys reached the tab and
+arrival is not confirmed.
+"""
+import json
+from pathlib import Path
+import re
+import subprocess
+import sys
+import time
+
+
+def run(*args):
+    return subprocess.run(args, capture_output=True, text=True)
+
+
+def stop(code, message):
+    print(message, file=sys.stderr)
+    sys.exit(code)
+
+
+def read(block, *flags):
+    result = run("drive", "read", block, "--json", *flags)
+    if result.returncode:
+        stop(1, (result.stderr or result.stdout).strip())
+    return json.loads(result.stdout)
+
+
+def listing(*args):
+    result = run("rex", *args, "--json")
+    if result.returncode:
+        stop(1, result.stderr.strip())
+    return json.loads(result.stdout)
+
+
+def locate(block):
+    """Rex finds a block outside the caller's session only when told its session too."""
+    hits = [(s["session_id"], b["block_id"])
+            for s in listing("ls")["sessions"]
+            for b in listing("block", "ls", "-s", s["session_id"])["blocks"]
+            if b["block_id"].endswith(block)]
+    if len(hits) != 1:
+        stop(1, f"{block} names {len(hits)} blocks")
+    return ["-s", hits[0][0], "-b", hits[0][1]]
+
+
+def mode(target):
+    """INSERT or NORMAL as the box's status lines show it, else nothing."""
+    rows = run("rex", "capture", *target, "--trim").stdout.rstrip().splitlines()[-3:]
+    words = re.findall(r"\b(INSERT|NORMAL)\b", "\n".join(rows))
+    return words[-1] if words else ""
+
+
+def box(state):
+    """The text typed in its input box, "" for none. Stops where no box shows."""
+    kind = state.get("input")
+    if kind in ("empty", "suggestion"):
+        return ""
+    if kind == "typed":
+        return state.get("input_text") or "text"
+    stop(1, f"something covers its input box ({kind}): drive read {state['session']} --screen shows it")
+
+
+def squash(text):
+    return re.sub(r"\s+", " ", text).strip()
+
+
+def main():
+    args = [a for a in sys.argv[1:] if a != "--driven"]
+    if len(args) != 3:
+        stop(2, __doc__)
+    block, view, message = args[0], args[1], Path(args[2]).read_text().strip()
+    if not message:
+        stop(1, "the reply is empty")
+    state = read(block)
+    if state.get("driven_by") and "--driven" not in sys.argv:
+        stop(1, f"a driver holds this tab: {state['driven_by']}. Give the owner the message for that driver.")
+    if state.get("view") != view:
+        stop(1, f"the tab moved on: it is at {state.get('view')}. Read it again and show the owner what changed.")
+    if state["state"] != "done":
+        stop(1, f"the tab is {state['state']}")
+    if held := box(state):
+        stop(1, f"its input box holds text: {held!r}. Give the owner the reply to paste.")
+
+    target = locate(block)
+    if mode(target) != "INSERT":
+        run("rex", "send", *target, "i")
+        time.sleep(1)
+        if box(read(block)) == "i":  # vim mode is off, so the key was text
+            run("rex", "send-key", *target, "backspace")
+            time.sleep(1)
+        elif mode(target) != "INSERT":
+            stop(3, "pressed i, and its box shows no INSERT mode: look at the tab")
+    if box(read(block)):
+        stop(1, "someone began typing in its box: nothing was sent")
+
+    sent = run("rex", "send", *target, "--submit", message)
+    if sent.returncode:
+        stop(3, sent.stderr.strip())
+    for _ in range(15):
+        time.sleep(2)
+        if squash(message) in squash(read(block, "--user").get("text") or ""):
+            print(f"{block}: arrived whole")
+            return
+    stop(3, "sent, and its transcript does not show it whole: read the tab, and do not send again")
+
+
+main()

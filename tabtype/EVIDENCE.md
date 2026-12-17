@@ -1269,3 +1269,47 @@ content against this entry's (does scope or source text still come back by
 hand?); whether `advise-tabs` and `driver-handoff` are sent with nothing
 after them; whether the driver's first reply still opens on a stale file
 once `/start-session` starts it on the user's go.
+
+## 2026-12-17 — the desk session prepares, and advises before the consults
+
+Session `mini2:521fadc6`, a Planlab desk session: seven tabs, from recap to a
+driver in five hours. The user asked what to improve.
+
+- **Consults ran before the advice.** The same consult prompt reached all
+  seven at about 17:46, and `advise-tabs` at 18:39. One tab had spent two
+  rounds on a design that a profile then overturned.
+- **Claims travelled unchecked.** A failure was put first although its cause
+  did not hold in production, one query away. The user was asked several
+  times for accounts that already existed. Two tabs served one target with
+  no share given to either.
+- **The user's logins came late.** One had waited 100 minutes, then failed on
+  the setup around it.
+- **The user's words had to be recovered** for the hand-off file after two
+  compactions.
+
+**Changed.**
+- Planlab `.tabtype.toml` (branch `chore/desk-snippets-check-first`):
+  `route-recap` asks for each session's belief and its cheapest disproof, and
+  spells out a preparation step that starts the batch's driver context.
+  `advise-tabs` tells the adviser to think for itself and spike what a tab
+  left open, in the words the user had typed under it that day, and has a
+  line for tabs before their consult. `driver-handoff` brings the context
+  file up to date and opens on what cannot wait.
+- Sending moved to start-session's `reply-to-tab`.
+- `route-recap-burns` (personal, and the one the user sends) inherits these.
+  It had asked for measurement sessions, which the user does not want: a
+  measurement now belongs to the session that acts on it. It also carries
+  the track's priorities and its one shared test stack.
+- Left out: a `prepare-batch` key, since the step always follows
+  `route-recap` in one conversation, and an outcome section in
+  `finish-batch`, which the user declined.
+
+**Cold read** (one read-only reader, three scenarios) found eight defects, all
+folded in. A pick did not say whether tabs open at once; briefs were to land
+in a PR of a repository that does not hold them; drafts carried no view, so a
+moved tab could not be caught later; two were in `reply-to-tab`. The wording
+after that round was not read cold again.
+
+**Next pass compares:** whether preparation runs without being asked for, and
+what its checks drop; whether `advise-tabs` is sent before the consults; and
+whether a fact another tab held still overturns a design after its consult.

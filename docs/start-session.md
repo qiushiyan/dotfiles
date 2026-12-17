@@ -20,6 +20,10 @@ to supervise later turns belongs to
   It gives the prompt as one argument to the usual interactive launcher.
   This preserves account and project setup and avoids typing into a startup
   dialog. Codex gets a leading installed skill as a dollar mention.
+- [`reply-to-tab`](../claude/.claude/skills/start-session/scripts/reply-to-tab)
+  sends a reply the user approved to a tab they drive by hand. `drive send`
+  does this only for tabs in a batch, so the two keep the same care: a tab
+  that moved on, or whose box is not free, gets no key.
 - Drive can read an unowned pane. Opening through Drive would also assign
   the work to a batch. Revisit sharing code if attended launches need
   Drive's delivery or recovery guarantees.
@@ -59,8 +63,9 @@ with `rex capture -s "$session" -b "$block" --trim --unwrap`. Report
 uncertainty without resending. A second launch can put another writer in
 the same worktree.
 
-When changing this boundary, run `make test T=start_session`. The suite
-checks arguments and shell behavior with stand-ins. For a live check,
+When changing this boundary, run `make test T="start_session reply_to_tab"`.
+The suites check arguments, shell behavior and what a reply may type into,
+with stand-ins. For a live check,
 use a disposable Rex session and a read-only task. Try a multiline literal,
 a slash skill whose reply proves its body loaded, and a pickup in a linked
 worktree. Use the same project identity for placement and the agent's
