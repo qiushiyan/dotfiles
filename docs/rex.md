@@ -683,7 +683,7 @@ every binding. The shape:
   through where you were (§ Lessons), `c` new tab, `N` new tab here, `x` close after asking
   (`y` closes, `n` or `escape` keeps it), `m` rename, `T` `(` `)` sessions, `$`
   rename the session.
-- **Snippet browser.** Press `ctrl+a` then `a` (or `;`) or choose **Browse TabType
+- **Snippet browser.** Press `ctrl+a` then `;` or choose **Browse TabType
   Snippets** in the palette. The viewing Mac needs a running TabType with
   **Browse Rex Snippets** in its menu while Rex is frontmost. The key sends
   only a local notification. TabType owns the panel and resolves this pane's
