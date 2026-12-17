@@ -30,3 +30,14 @@ Credentials, OAuth tokens, and session histories stay per-machine and outside Gi
 - **Antigravity CLI (`agy`):** `docs/antigravity-cli.md` — Homebrew cask install, per-machine login, `twin` settings render, folder trust, model/effort traps.
 - **Pi (`pi`):** `docs/pi.md` — Homebrew install, OpenRouter/ChatGPT providers, lean extension set; `docs/exa.md` for Exa web search.
 - **Codex:** `docs/twin.md` § Codex config and `docs/bundled-skills.md` § Codex controls.
+
+### Codex launchers
+
+In interactive zsh, `codex` uses `cx` so the usual command gets Headroom's
+least-loaded account. Use `codex` for the configured defaults, `astra` to
+keep Astra even if the default model changes, or `astra-medium` for Astra
+at medium effort for one session.
+
+Headroom also picks the account for `codex login`. Use `cx-<name> login` to
+choose the account explicitly. `command codex` bypasses Headroom, as does
+`codex` in non-interactive shells. Scripts can opt in with `cx`.

@@ -179,8 +179,8 @@ Everything derives from that tree:
   server (`POSTHOG_MCP_API_KEY`) is the instance.
 - **A folder asks to be trusted**: it is outside `~/dev`, `~/dotfiles` and
   `~/wiki`, or the session was started without a launcher in a clone newer
-  than the last launch. Every launcher that starts a session (`x`,
-  `x-<name>`, `claude-account`, `cx`, `cx-<name>`) first runs
+  than the last launch. The Claude Code and Codex shell launchers that
+  route sessions through Headroom first run
   `workspace-trust`, which records those roots and the repositories it finds
   under them as trusted in each account's `.claude.json` and in Codex's
   `config.toml`, unless a clean run is remembered for the directory it is
