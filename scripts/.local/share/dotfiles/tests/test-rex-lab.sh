@@ -78,8 +78,10 @@ CASE=L1; if want; then
   ok "L1 the config loads" "0" "$rc"
   [ "$rc" = 0 ] || printf '%s\n' "$out" | tail -5 | sed 's/^/    /'
   ok "L1 the keymap has no diagnostics" "[]" "$(R keymap --json 2>/dev/null | jq -c .diagnostics)"
-  ok "L1 prefix ; opens TabType" "snippet_browser" \
-    "$(R keymap --json | jq -r '.bindings[] | select(.mode == "prefix" and .keys == [";"]) | .action')"
+  for key in a ';'; do
+    ok "L1 prefix $key opens TabType" "snippet_browser" \
+      "$(R keymap --json | jq -r --arg key "$key" '.bindings[] | select(.mode == "prefix" and .keys == [$key]) | .action')"
+  done
   R do snippet_browser >/dev/null
   ok "L1 local show request only" "-p com.qiushiyan.TabType.browseSnippets" "$(cat "$RH/snippet-signal")"
   # Rex brings Claude Code back on its account (lab/agents.lua).

@@ -12,7 +12,7 @@ local state = require("rexkit.state")
 
 local define = action.group("Tools")
 
--- prefix ;: TabType on the viewing Mac resolves the focused pane,
+-- prefix a or ;: TabType on the viewing Mac resolves the focused pane,
 -- including a session on another host. Never launch a second app or tap.
 define{
   name = "snippet_browser",

@@ -116,7 +116,7 @@ local prefix = {
   { "y", "copy_path" }, { "shift+y", "copy_path", { rel = true } },
   { "d", "drive_page" }, { "shift+d", "drive_page", { other = true } },
   { "g", "gopen" }, { "u", "urls" }, { "e", "export_pane" }, { "shift+s", "steps_sidecar" },
-  { "i", "chip_toggle" }, { ";", "snippet_browser" },
+  { "i", "chip_toggle" }, { "a", "snippet_browser" }, { ";", "snippet_browser" },
   { "t", "client.theme.change" }, { "r", "client.config.reload" }, { "/", "client.find.open" },
 }
 for _, dir in ipairs(DIRECTIONS) do
