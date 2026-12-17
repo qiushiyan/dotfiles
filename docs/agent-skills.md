@@ -364,6 +364,19 @@ before it graduates, and record the verdicts as one entry in
 `prompt-engineering/EVIDENCE.md`; the agent-prose entry (2026-11-05) is the
 worked example.
 
+## Reflecting on recent work
+
+Use [`/reflect`](../claude/.claude/skills/reflect/SKILL.md) in Claude or
+`$reflect` in Codex to discover what deserves attention across manual and
+driven sessions. It defaults to the past month. For example, try
+`/reflect last six weeks, especially how I learn`. Each pass forms its
+own impression before comparing earlier dated **Workflow reflection**
+reports in session history. It ends with recommendations.
+
+When you already have a particular tool or workflow in mind, use
+[`/improve-tool`](../claude/.claude/skills/improve-tool/SKILL.md).
+Both skills share the same evidence guides and run on request.
+
 ## Agent experiments
 
 Use `~/dev/agent-experiments` to test how a change affects an agent's work,
