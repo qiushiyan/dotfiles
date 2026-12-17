@@ -369,9 +369,12 @@ worked example.
 Use [`/reflect`](../claude/.claude/skills/reflect/SKILL.md) in Claude or
 `$reflect` in Codex to discover what deserves attention across manual and
 driven sessions. It defaults to the past month. For example, try
-`/reflect last six weeks, especially how I learn`. Each pass forms its
-own impression before comparing earlier dated **Workflow reflection**
-reports in session history. It ends with recommendations.
+`/reflect last six weeks, especially how I learn`. Each pass samples
+sessions before searching by topic so earlier recommendations don't
+steer discovery. For work driven through Grok Bot, it checks your chat
+alongside the batch log. It reads earlier dated **Workflow reflection**
+reports and your replies before asking about ambiguities that would
+change its advice. It stops at recommendations.
 
 When you already have a particular tool or workflow in mind, use
 [`/improve-tool`](../claude/.claude/skills/improve-tool/SKILL.md).
