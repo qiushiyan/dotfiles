@@ -53,6 +53,12 @@ fi
 RH=$(mktemp -d /tmp/rxl.XXXX)
 mkdir -p "$RH/.config" "$RH/.local/bin"
 cp -R "$REPO/rex/.config/rex" "$RH/.config/rex"
+# Darwin notifications escape a scratch HOME. Redirect the sender before
+# loading the config, so even a test with TabType running stays isolated.
+printf '%s\n' '#!/bin/sh' 'echo "$*" > "$HOME/snippet-signal"' > "$RH/.local/bin/notifyutil"
+chmod +x "$RH/.local/bin/notifyutil"
+tools="$RH/.config/rex/lua/lab/tools.lua"
+sed "s|/usr/bin/notifyutil|$RH/.local/bin/notifyutil|g" "$tools" > "$tools.test" && mv "$tools.test" "$tools" || exit 1
 echo lab-test > "$RH/.config/machine"
 for t in rex-steps rex-toast; do
   printf '#!/bin/sh\nexec /bin/sleep 30\n' > "$RH/.local/bin/$t"; chmod +x "$RH/.local/bin/$t"
@@ -72,6 +78,10 @@ CASE=L1; if want; then
   ok "L1 the config loads" "0" "$rc"
   [ "$rc" = 0 ] || printf '%s\n' "$out" | tail -5 | sed 's/^/    /'
   ok "L1 the keymap has no diagnostics" "[]" "$(R keymap --json 2>/dev/null | jq -c .diagnostics)"
+  ok "L1 prefix ; opens TabType" "snippet_browser" \
+    "$(R keymap --json | jq -r '.bindings[] | select(.mode == "prefix" and .keys == [";"]) | .action')"
+  R do snippet_browser >/dev/null
+  ok "L1 local show request only" "-p com.qiushiyan.TabType.browseSnippets" "$(cat "$RH/snippet-signal")"
   # Rex brings Claude Code back on its account (lab/agents.lua).
   rules=$(R config check --json "$RH/.config/rex/init.lua" 2>/dev/null)
   ok "L1 Rex's claude resume rule is in force and keeps the account" "CLAUDE_CONFIG_DIR" \

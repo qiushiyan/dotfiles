@@ -12,6 +12,18 @@ local state = require("rexkit.state")
 
 local define = action.group("Tools")
 
+-- prefix ;: TabType on the viewing Mac resolves the focused pane,
+-- including a session on another host. Never launch a second app or tap.
+define{
+  name = "snippet_browser",
+  title = "Browse TabType Snippets",
+  run = function(ctx)
+    if not host.app_is_here(ctx) then return { requested = false } end
+    local result = rex.exec{ "/usr/bin/notifyutil", "-p", "com.qiushiyan.TabType.browseSnippets" }
+    return { requested = result ~= nil and result.ok }
+  end,
+}
+
 -- prefix y / Y: copy the focused file's path when nvim runs in the block
 -- (nvim writes it to a file named for the block, config/autocmds.lua), else
 -- the directory the block works in (api.cwd: for Claude Code, the checkout
