@@ -64,14 +64,21 @@ when the user asks (`drive open --cli neon` in driven batches). It has no
      `loopy-initiatives-review`, `loopy-batch-review`, `loopy-batch-notes`
      producing start notes with `opens:` lines); see `PLANLAB-NEXT-BATCH.md`.
    - Planlab desk session (the user catching up on one track and staying in
-     its designs): `route-recap <topics>` reports where the track stands and
-     stops, marking each session it proposes attended (the user shapes
-     the design) or driven. On request, `/start-session` opens the chosen work.
-     `advise-tabs <tabs>` helps the user answer the attended sessions,
+     its designs), one conversation from recap to hand-off: `route-recap
+     <topics>` starts from the last batch's driver context, reports where the
+     track stands and stops, marking each session it proposes attended (the
+     user shapes the design) or driven, and names what follows: a docs PR
+     with the user's answers, then `/start-session` opening the picks as
+     tabs of a Rex session `batch-<MMDD>`. `advise-tabs` helps the user
+     answer those tabs, reading their drafts from the input boxes and
      sending only on their word; `driver-handoff` writes what a fresh
-     `drive-session` driver cannot read from the tabs and drafts its opener,
-     after which the desk session sends them nothing. It reads tabs with
-     `drive read <block>`, which needs no batch.
+     `drive-session` driver cannot read from the tabs, drafts its opener and
+     on the user's go opens it with `/start-session`, after which the desk
+     session sends the tabs nothing. Neither takes a list: both act on the
+     tabs the conversation started. A track the user works for weeks gets a
+     personal key in Planlab's `.tabtype.local.toml` that fixes its scope and
+     sources over `route-recap` (`route-recap-burns` for the Burns rollout).
+     It reads tabs with `drive read <block>`, which needs no batch.
 2. **Design.** Chosen by path (§ Choosing the path):
    - **Light:** `consult-then-build` — one consult round with open questions
      on trial, a spike if an assumption cannot be settled by reading, then

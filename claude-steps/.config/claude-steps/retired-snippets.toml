@@ -85,6 +85,18 @@ key = "review-then-closeout"
 expand = """
 /review astra full review, then close the branch out with a release if the round leaves nothing for me to decide: docs updated, main pushed, the new version published and installed on both mac"""
 
+# Planlab's desk-session keys took a list of sessions until 2026-12-17, when
+# they came to act on the tabs route-recap's conversation started.
+[[snippets]]
+key = "advise-tabs"
+expand = """
+Read the sessions I name below and help me answer them. I drive them myself, so help me think: do not answer for them"""
+
+[[snippets]]
+key = "driver-handoff"
+expand = """
+I am handing the sessions named below to a fresh driver (the drive-session skill), which I start in a session of its own."""
+
 # drive-session § Sending. A message, never a TabType key.
 [[snippets]]
 key = "build-from-design"

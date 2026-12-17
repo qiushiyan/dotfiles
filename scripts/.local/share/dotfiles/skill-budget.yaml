@@ -255,7 +255,9 @@ skills:
   write-prompt: {body: 712, total: 712}
   # raised 2026-12-04 on the user's go: "what to start next" says whether the next
   # milestone was reconsidered (tabtype/EVIDENCE.md, 2026-12-04) (+41 total)
-  pl-closeout: {body: 447, total: 694}
+  # raised 2026-12-17 on the user's word: Burns work keeps its #burnsgrind card
+  # (pl-closeout/EVIDENCE.md, 2026-12-17) (+16 body, +16 total)
+  pl-closeout: {body: 463, total: 710}
   exa: {body: 192, total: 192}
   # first record at the committed text (2026-12-07); an earlier draft had been recorded mid-build
   pl-colleague-pr: {body: 929, total: 929}

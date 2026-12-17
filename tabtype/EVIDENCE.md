@@ -1174,3 +1174,64 @@ caught a missing historical opening for TabType's release variant. Restored
 it and checked both Planlab configurations. On the next three Claude
 review requests using the new wording, check for a review skill load.
 If prose bypasses it, try a direct skill path before splitting by harness.
+
+## 2026-12-17 — the desk session is one conversation; `route-recap-burns`
+
+Session `mini2:da3eb28b`. Obelisk over the three machines; every hit was on
+mini2 (the mac and mini indexes were reached and held none). The two uses
+since the keys landed: `3ccdb7bf` (15 Dec, a Burns docs worktree) and
+`e1621dad` (16 Dec, main), with the drivers they handed to, `0f85f786` and
+`12b3c988`. `start-session` came out of the second: its 16:15 request to open
+six briefed tabs became `codex:01a27faf` at 16:28.
+
+**The 12-14 entry's questions.**
+- **Method retyped?** No. `route-recap` expanded both days and the method was
+  never retyped. Its `$0` ran 7–8k characters each day, mostly genuinely new
+  (meetings, priorities), but the same scope (scaling, search, SharePoint,
+  people and workspace administration), the same sources (Thomas's Slack and
+  delivery-team commits, Bench meetings, #burnsgrind) and the last batch's
+  state ("ask the manager tab directly") came back by hand.
+- **`advise-tabs` used?** Both days, each time with the session list swapped
+  for "the tabs we just created" and the same pasted paragraph: drafts sit in
+  each tab's input box, "help this" asks for a recommendation, a snippet
+  name is one the user sends. The 15 Dec session could not edit the boxes
+  and saved one reply file per tab.
+- **Did the hand-off file carry what the driver missed?** Both drivers'
+  first replies opened on where the file no longer matched the tabs. The
+  cause was the gap: the user answered tabs directly between the file
+  (16:21, 17:07) and the driver's start (16:33, 17:11). The user also
+  pasted the drive-session skill's path both days, since that skill is not
+  model-invocable, and added batch rules to the driver's first prompt.
+
+**Also asked both days after the recap:** the known work left out of the
+batch and why, and where the track stands once the batch succeeds (15 Dec
+14:22, 16 Dec 16:10 and 16:56); doc and brief changes landed as one docs PR
+before any tab started (15 Dec 14:22, 16 Dec 15:54); a session that wrote a
+spec should build it (16 Dec 16:44, the user's default since). Asked once,
+scaling-specific: what waits on a measurement and what new measurement
+session would settle a decision (16 Dec 14:01; 15 Dec designed one).
+
+**Changed.**
+- Planlab `.tabtype.toml` (branch `chore/desk-snippets-one-conversation`):
+  `advise-tabs` and `driver-handoff` act on "the tabs we just started", since
+  the user always runs them after `route-recap` in one conversation; `$0` is
+  left for notes. `route-recap` starts from the newest `driver-context.md`
+  and its driver tab, lists the work left for later with why, defaults a
+  designing session to build from its spec, and names the stages after it.
+  `advise-tabs` carries the drafts paragraph; `driver-handoff` names the
+  skill's path, records the user's grants and defaults in the file, and
+  opens the driver with `/start-session` on the user's go.
+- Planlab `.tabtype.local.toml` (personal, read from worktrees too):
+  `route-recap-burns` runs `drive snippet route-recap` and adds the Burns
+  scope, sources, the rollout date each proposal serves, the measurements
+  item and the standing grant (merges and releases to the EU and the US
+  freely). It names no expiry; the user updates or removes it.
+- `claude-steps` `retired-snippets.toml`: the two old openings.
+- The Burns card upkeep went to `pl-closeout` area 3 rather than here;
+  announcements stay a per-batch call.
+
+**Next pass compares:** the next three desk sessions' `$0` length and
+content against this entry's (does scope or source text still come back by
+hand?); whether `advise-tabs` and `driver-handoff` are sent with nothing
+after them; whether the driver's first reply still opens on a stale file
+once `/start-session` starts it on the user's go.

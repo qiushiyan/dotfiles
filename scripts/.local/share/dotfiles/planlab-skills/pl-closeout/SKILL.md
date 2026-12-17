@@ -37,7 +37,8 @@ in a review session is another.
    criterion, progress and when to look again.
 3. **Record and tell.** The production records the merge made true, the
    Bench card when the user started one for this work, and the people the
-   change is for.
+   change is for. Burns work also updates or creates its #burnsgrind card
+   through `pl-burnsgrind`, at the user's standing request.
 4. **Handoffs.** [handoffs.md](handoffs.md).
 5. **Clean up.** [cleanup.md](cleanup.md).
 

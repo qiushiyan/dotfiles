@@ -343,3 +343,14 @@ its `Look again` and, once that has passed, its `If short`, taken from
 partial branch says the same. `test_closeout_check.py` C1 pins both forms
 and a read with neither (a neighbour review caught the fallback missing). Next pass: whether closeout reports carry progress counts rather
 than a date alone.
+
+## 2026-12-17 — Burns work keeps its #burnsgrind card
+
+The user asked the driver of the 16 December batch (mini2 `12b3c988`, 17:27
+UTC) to have each merged Burns session update or create its card through
+`pl-burnsgrind`, and on 17 December made that standing for every Burns
+closeout, while leaving announcements to per-batch judgment. Area 3 says it
+as the user's request, since their personal instructions otherwise keep
+cards for them. Next pass: whether Burns closeouts since then touched a
+#burnsgrind card, and whether any created a duplicate the skill's search
+should have found.
