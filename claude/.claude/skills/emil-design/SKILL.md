@@ -5,40 +5,30 @@ description: UI work through Emil Kowalski's aiforui skills, from prototyped var
 
 # Design a UI change with Emil's skills
 
-Take one UI change from what the user says is wrong to built code. You are
-done when the user has made any open decision on live variants, it is written
-down with its rejected options, and step 6 has run on the real code.
-
 ## The skills
 
-The 28 course skills live at `~/dev/aiforui-skills/<name>/SKILL.md` and are
-not installed, so loading one by name fails. Read each by path, including a
-sibling one sends you to. In a brief or record another session may read,
-write the path with `~`: the laptop's home differs from the minis'.
+Read `~/dev/aiforui-skills/README.md` § Choosing skills first. For unfamiliar
+cases search `MAP.md` beside it. Read each selected skill and required sibling
+by path at `~/dev/aiforui-skills/<name>/SKILL.md`. They aren't installed.
+Keep `~` in handoffs across machines. Keep paid text private.
 
-Read `~/dev/aiforui-skills/README.md` first. It is the map, and it holds the
-conflicts found against real design systems and the harness adjustments for
-real apps. When applying a skill teaches something it lacks, add a sentence
-to the section it belongs to.
-
-The skills decide what to do; the project's design doc and components decide
-the values. Where they disagree, follow the project and list each
-disagreement in your report.
+Find a working example nearby. Name what to borrow and why. Project tokens,
+components and design decisions win. Report conflicts. If screens repeatedly
+drift, trace the shared component and its allowed overrides before proposing
+a system review. Add transferable project lessons to the private README.
 
 ## 1. Pick the route
 
 Decide from the request; when it is unclear, prototype.
 
 - **Prototype:** the direction is open. Steps 2 to 6.
-- **Improve:** the user knows the change or says no prototype. Walk the UI as
-  in step 2, then build without stopping, using the skills README § Choosing
-  skills maps each complaint to, then step 6.
+- **Improve:** the user knows the change or says no prototype. Step 2,
+  then build with the narrowest matching skill and continue to step 6.
 - **Finish:** the user has picked a variant, or the UI is already built, as in
   an open PR. Step 5 if a prototype is still up, then step 6.
 
-Skills the user names join the run. Beyond `emil-prototype`'s own loadout, run
-one or two at a time and look at the screen between runs: each skill is a bar
-the work must clear, and several at once muddle it.
+Include requested skills. Beyond the prototype loadout, apply one or two
+at a time. Compare the same action before and after each pass.
 
 ## 2. Look at it live, then split the findings
 
@@ -46,12 +36,16 @@ Walk the UI as its users do before reading code: the real roles and data,
 desktop and 390px wide, and the worst content (the longest name, forty rows,
 the empty state).
 
-Split what you find. Fixes that hold whichever direction wins are built
-directly, ahead of the prototype. Open decisions go to the prototype, as the
-directions you would build. Product questions only the user can settle get
-the default you would take. Your first reply gives this split and the
-loadout from `emil-prototype` Phase 3, each skill with one line on why. Then
-stop and build once the user answers: the answer steers the variants.
+Describe the failure as an action and an observable result. For overflow
+try `emil-break-ui`, for jumps on load `emil-fix-layout-shift`, for motion
+that breaks on rapid reversal `emil-interrupt-ui`. Keep probes in scope.
+Record timing issues in motion. Replay the failing action after the fix.
+
+**Prototype only.** Fix what holds across directions first. For each open
+decision, name the directions you would build. Recommend a default for
+open product questions. Give this split in your first reply with the skills
+from `emil-prototype` Phase 3 and a reason for each. Wait for the answer
+before building variants.
 
 ## 3. Prototype
 
@@ -86,12 +80,12 @@ sign-in steps, the route, and the URL parameter or keys that switch variants.
 ## 5. After the choice
 
 - A reply that takes parts from several variants is a mix. Run
-  `emil-prototype/MIX.md`, which its `SKILL.md` never links: show its matrix
+  `emil-prototype/MIX.md`, as Phase 6 directs. Show its matrix
   with the rows you would take and stop, then build the ticked rows as a new
   variant beside the originals, so it has to beat them on the page. If the
   user leaves the parts to you, skip the matrix: state the base you chose,
   build that variant, and list each part with its source and cost.
-- When the user settles, write the decision with its rejected options where
+- When the user settles, record why the choice won and which options lost where
   the project keeps design decisions (a spec, a design doc, the PR body), or
   ask where. An alternative the user wants kept goes there with the gist of
   how to build it.
@@ -101,8 +95,8 @@ sign-in steps, the route, and the URL parameter or keys that switch variants.
 
 ## 6. Close on the real code
 
-Run these on this run's diff, or the PR's when the run made none. A
-prototype's polish does not carry over: integration breaks what it never met.
+On the integrated diff (or the PR if unchanged), replay the original action
+with the worst content. Check what the user can now do.
 
 1. `emil-ui-polish`.
 2. `emil-ui-review`. Fix its blocking and should-fix findings.
