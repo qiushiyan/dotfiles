@@ -49,23 +49,26 @@ and wait mechanics, zero always-loaded skill overhead): each names its route
 (`discuss` or `review`) and stop condition, assuming the user already opened
 the neighbouring pane in the same Rex tab.
 
-`closeout` and `review-then-closeout` cross several owners, so they carry the
-order between them as numbered steps and leave each step to its owner: the
+`closeout` orders the work across several owners. It delegates the
 docs pass to `update-docs`, a conflict to `resolving-merge-conflicts`, the
-install to `twin sync`, the removal to `gwt remove`. They add what no owner
-can know:
+install to `twin sync`, the removal to `gwt remove`. The user sets the following defaults.
 
 - **What the docs pass would stop to ask is approved ahead**, where the
   project's doc bindings allow it, so the pass does not stop a chain nobody
   is watching.
-- **The checks run before the push**, because the push is what both machines
+- **The checks run before the push**, because the push is what enrolled machines
   build from.
 - **The removal is last and runs from the main checkout.** `gwt remove`
   refuses the worktree it is run from, and the session's own directory goes
   with the branch.
 
-The steps are the same text in both entries, and in TabType's pair with a
-release as the install: an edit to one is an edit to each.
+After review, resolve `closeout` in the project. This lets TabType own
+its release while sharing the review stop. Keep `push-and-twin` separate
+for work already on main. The user can ask for that finish without also
+requesting a new review, merge or release.
+
+The user controls scope and permission separately. `finish-batch` limits
+new work. `go-to-bed` lifts specified merge holds. Either order works.
 
 `tabtype/EVIDENCE.md` holds the usage counts a removal or an addition is
 argued from: which snippets sessions expand, which phrases are typed by hand

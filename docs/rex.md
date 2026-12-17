@@ -683,6 +683,13 @@ every binding. The shape:
   through where you were (§ Lessons), `c` new tab, `N` new tab here, `x` close after asking
   (`y` closes, `n` or `escape` keeps it), `m` rename, `T` `(` `)` sessions, `$`
   rename the session.
+- **Drive decisions.** After the prefix, `d` opens all live batches on
+  the session host and `D` opens the other host (laptop or Mini 2).
+  The pages read existing records. An unavailable host says nothing about
+  its pending decisions. When the app cannot open a local browser the
+  action copies the link to the remote client. The headless mini has no
+  page. See [reporting](../claude/.claude/skills/drive-session/REPORTING.md)
+  for direct links.
 - **Tools after the prefix:** `y`/`Y` copy path, `g` gopen, `u` URLs and
   files, `e` export, `S` steps sidecar, `i` the floating status chip.
 - **Without the prefix:** `ctrl+h/j/k/l` pane focus, `` ctrl+` `` the quick

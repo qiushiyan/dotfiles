@@ -90,6 +90,9 @@ when the user asks (`drive open --cli neon` in driven batches). It has no
      recommends one. Both consult snippets use the repeating shape rule in
      `~/.config/lessons/codebase-design/steering.md`. Walk the next change
      and identify what catches a missed edit.
+   - **Blind first pass.** Use `blind-pair` to compare independent answers
+     before either agent sees the other's choice. See [consultation patterns](consultation.md)
+     for choosing a peer, a design consultant or a fresh reviewer.
    - **Peer pane (lightweight):** `peer-consult` (`~/.agents/skills/consult/PEER.md`)
      when a second agent pane is already open in the same Rex tab — converges
      over files into one hybrid proposal without changing repo files.
@@ -157,13 +160,19 @@ when the user asks (`drive open --cli neon` in driven batches). It has no
     the diff what changed, what was verified, and what waits; `/show-me`
     answers narrower follow-ups later.
 
+For an attended follow-up, `what-changed-for-me` walks one task before
+and after. Use `revisit` for why the design exists and whether it still
+fits. For an unanswered thread, `help-me-reply` checks whether a reply
+would help and leaves a draft.
+
 After merge (§ Who decides; `PLANLAB.md` / `ITELL.md` § After the PR),
 planlab runs `pl-closeout` (at the end of `merge-when-ready`;
 `claude/.claude/hooks/closeout-owed.py` reminds any other merge; `closeout`
 covers a PR merged outside a session). Elsewhere (including itell's
 `closeout`), `/distill-handoffs` retires the spent brief.
 
-On a multi-milestone track, send `next-milestone` to the session holding
+Unless the user limited the batch to its agreed work (`finish-batch`),
+on a multi-milestone track send `next-milestone` to the session holding
 the last milestone's work (builder, or planlab review session) once merged
 or ready to merge and before opening the next milestone. It reconsiders
 what comes next from the work and usage; this question waits for the user's
@@ -226,6 +235,10 @@ itell's `consult-then-build` says.
 - **Personal tools** (`~/dotfiles` and the tools under `~/dev` that `twin`
   installs): `closeout` merges to `main` locally, with no PR, installs on
   every machine with `twin sync`, and removes the branch.
+  For an already reviewed fix on main, `push-and-twin` checks, commits,
+  pushes and syncs only the affected personal repositories. Use `closeout`
+  for a branch merge or release. `review-then-closeout` resolves the
+  project's own `closeout` after a clear review.
 - **TabType:** as a personal tool, but its `closeout` publishes a release to
   every user.
 - **No PR** — a session that only onboards, triages or reports: its recap,
@@ -247,8 +260,16 @@ the recap where no PR follows.
 
 The one home for who decides what, whether the user drives a session by
 hand or `drive-session` drives a batch; the snippets and the driver follow
-it. The user steps in at two kinds of moment. Everything else the session or
-the driver does on its own judgment and reports.
+it. Apply the project's grants and limits first. Record verified facts
+within the task. Leave product choices, commitments and protected actions
+with the user. Look up or solve what you can before proposing contact.
+
+| Situation | Act or ask? |
+|---|---|
+| A PR waits on another release | Act. Add a factual comment with the remaining check. |
+| Another team needs to do the check by Friday | Ask before committing them or contacting a person. |
+| You can fix a failing test within the agreed change | Act. Fix and verify it. |
+| Passing requires dropping a promised user behaviour | Ask. Explain who loses it and what can still ship. |
 
 **Ask the user**, holding the work only at the step that would act on the
 answer: the session builds what does not depend on it and stops there, so
@@ -296,6 +317,11 @@ the user comes back to everything else done.
   customers use the feature (and any other migration) rides the merge and
   release below.
 
+The `finish-batch` limit keeps work within agreed deliverables. A design-only
+session can leave an implementation brief. An agreed implementation still
+gets its fixes and reviews. A later explicit addition covers only that item.
+The limit neither grants nor withdraws permission to merge.
+
 Before stepping away overnight, the user may explicitly send the
 `go-to-bed` snippet (shadowed by Planlab's `.tabtype.toml` and iTELL's
 `.tabtype.local.toml` for each project's finish and gates) to lift merge
@@ -314,7 +340,7 @@ workspace or data, ask. Beyond that:
 
 - **Every choice inside the change** once its design is settled:
   implementation, technical defaults and follow-up cards for work outside it.
-  In Planlab the owner retains Bench tracking unless explicitly delegated.
+  In Planlab follow [the personal tracking rules](../scripts/.local/share/dotfiles/planlab-rules/workflow.md).
 - **Merge and release**, once the stages have run and no design question
   about the change is open: review and verification, the prompt check where
   it applies, the PR settled, the strategic review with its findings folded
@@ -329,7 +355,7 @@ workspace or data, ask. Beyond that:
   to the review, which reads the whole change.
   A release's migration gate is overridden with the acknowledgement it
   suggests once the release's session has read what it flagged and
-  recommends it, unless the migration is one the second ask names. A
+  recommends it, unless the production gate above applies. A
   personal tool's `closeout` merge is the same.
 - **Docs passes, handoffs, closeouts and cleanup**: the doc pass when a
   session is ready for one, and removing the branches, worktrees, review
@@ -338,7 +364,7 @@ workspace or data, ask. Beyond that:
   retired by the project's closeout (planlab's `pl-closeout`), never by hand.
 - **Reads of production, and writes to the user's sandbox, non-demo
   internal workspaces, and internal systems** such as an issue tracker or
-  the handoffs repository. The Planlab Bench exception above applies.
+  the handoffs repository.
   The report lists what was written (with notice
   for any internal workspace write). A write to a **demo workspace** still
   waits for the user's word, asked only when the sandbox cannot prove it
@@ -386,5 +412,5 @@ a global key   → planlab's review-verify (the verification through pl-verify),
                  planlab's and itell's go-to-bed (each one's finish and overnight gates),
                  review-then-closeout (ends at a ready PR; planlab's verifies beside the review)
                  and closeout (the post-merge closeout);
-                 TabType's closeout and review-then-closeout (a release)
+                 TabType's closeout (a release, also used by review-then-closeout)
 ```

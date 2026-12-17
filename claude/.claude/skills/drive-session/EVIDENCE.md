@@ -79,8 +79,8 @@ bot follows `DOGFOOD.md`.
   so.
 - **A session may approve a teammate's PR under the user's GitHub account
   once its strategic review has folded** (11-16, the user's word), and
-  **Bench cards are the sessions' to file and move** (the user never moves
-  one by hand).
+  **routine records follow the personal Planlab overlay**. An unowned
+  follow-up stays unassigned. A search match alone grants no ownership.
 - **Planning sessions get the plan and the five-minute veto like any
   drive** (11-16); it is a veto, not a wait for a yes.
 - **The PR hook asks a session for the review or verification it has not
@@ -163,6 +163,36 @@ per PR (7 of 8 sampled, one skipped on a grant); "holds typed text" refusals
 (none in three batches). Retired, not reached: the iTELL comparisons of
 10-30 (no iTELL batch on mini2 since); a Rex restart's reopen; the 11-07
 worktree counts, which need a pass of their own.
+
+## 2026-12-17 — decisions on return and builder handoff
+
+The 3–17 December screen covered 11 batches on two machines, 247 asks
+and 244 answers. Seven of eight page requests followed an earlier link.
+Chat numbering also figured in replies. The user wanted all decisions
+visible. Preserve their explanations and the record, trim repeated progress
+and route links by host. See laptop 7a711f02 and Mini 2 12b3c988. The
+latter's expired approval and factual card note illustrate different
+actions. Treat amended answers as changes to examine individually.
+A corrected channel, completed action and rejected design can all be
+marked amended.
+
+For open comparison 1, inspect the next two batches for asks the driver
+could have settled, user reversals and missed commitments. Compare at
+the same decision boundary. File verified facts only. An unauthorized
+commitment or disclosure warrants narrowing the rule immediately. A
+quiet batch leaves the comparison open. The paired policy replay on
+Mini 2 (`boundary-1217`) reproduced the wrong host and a needless card
+stop. A first revision invented readiness. A one-line example limited
+the update to the verified blocker in `minimal-1217`.
+
+Of 106 recap sends, 50 followed a strategic brief on that session and
+45 next reached close. A correction from 17 to 81 MB (3a89347b) reached
+the reviewer. Closing alone says nothing about the value of the reply.
+In `builder-1217` the focused replies were shorter, but two invented
+holds survived into driver actions. Keep the full keyed recap and relay
+corrections before close. See agent-experiments EVIDENCE.md for the
+six-packet simulation, delivery repair and limits. Reconsider compression
+when a replay with source access preserves each check and its actual owner.
 
 ## 2026-12-16 — waiting on evidence, not on time
 

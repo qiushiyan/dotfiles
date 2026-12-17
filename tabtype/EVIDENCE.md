@@ -11,6 +11,24 @@ miss that skill. On the next no-spec builds, compare review requests for
 a missing regression test against the previous build prompt. Restore its
 explicit explanation if builders skip the test because the cue was unclear.
 
+## 2026-12-17 — attended pairs and finishes
+
+Screened December 3–17 across three machines with Obelisk and checked
+11 driven batches. Seven of nine paired investigations had matching
+normalized openings. One side shipped before the discussion and reverted
+(669aec2c). The user wanted identical first inputs and a stop. Keep two
+fresh panes separate from the later peer discussion. Three consecutive
+batches had limits on further work. A later explicit addition did not
+remove the limit. The user wanted a lightweight personal finish and
+separate scope and overnight controls.
+
+Treat the explanation, revisit and drafting keys as trials. At the next
+month's review, compare actual expansions with equivalent handwritten
+requests and check whether the answer served its purpose. Retire a key
+with repeated opportunities and no use or no benefit. Sparse opportunities
+leave it undecided. Keep `spike-check` for the deliberate stop and project
+driver paths. Old personal review openings remain readable by claude-steps.
+
 ## 2026-10-04 — what is expanded, and what is typed by hand instead
 
 Session `77644487`. Its scratchpad is temporary; the query scripts survive in
