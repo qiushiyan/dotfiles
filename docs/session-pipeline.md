@@ -96,7 +96,11 @@ when the user asks (`drive open --cli neon` in driven batches). It has no
    - **UI / UX look-and-feel:** `emil-prototype` builds variants (on
      planlab's `pl-prototype-bar`) and stops for the user's pick;
      `emil-finish` builds the pick. `emil-improve` is for a known UI change
-     without prototyping (`claude/.claude/skills/emil-design/SKILL.md`).
+     without prototyping. All three use
+     `claude/.claude/skills/emil-design/SKILL.md`. Start with a working
+     example in the project and replay the same action after integration.
+     The private `~/dev/aiforui-skills/README.md` maps symptoms to skills.
+     Its sibling `MAP.md` covers the full course catalog.
 3. **Spec** (heavy). `/write-spec <answers to consult decisions>` — runs
    thin spikes on remaining unknowns, commits the spec, validates it cold
    via consult, and ends with any decisions of its own (written into the

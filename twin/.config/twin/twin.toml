@@ -62,8 +62,8 @@ carry = [
   # the worktree parent alongside its target, the shared private rules.
   "dev/.worktrees/main/CLAUDE.local.md",
   "dev/planlab/CLAUDE.local.md",
-  # The aiforui.dev course skills: paid content, and its lessons hold the
-  # install token, so it stays off every remote. Its README says how to use it.
+  # Paid aiforui.dev skills and lesson notes stay outside Git.
+  # Its README covers refresh and removal of account tokens.
   "dev/aiforui-skills",
 ]
 
