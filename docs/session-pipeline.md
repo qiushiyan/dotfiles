@@ -320,7 +320,8 @@ the user comes back to everything else done.
 The `finish-batch` limit keeps work within agreed deliverables. A design-only
 session can leave an implementation brief. An agreed implementation still
 gets its fixes and reviews. A later explicit addition covers only that item.
-The limit neither grants nor withdraws permission to merge.
+The driver records the limit under a `LIMIT:` scope in the batch grants
+so a fresh wake sees it in status. It leaves merge permissions unchanged.
 
 Before stepping away overnight, the user may explicitly send the
 `go-to-bed` snippet (shadowed by Planlab's `.tabtype.toml` and iTELL's

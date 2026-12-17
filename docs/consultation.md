@@ -12,7 +12,9 @@ Choose what the second reader should know before they form a view.
 
 Use `;;blind-pair` followed by the question. The [attended launcher](start-session.md)
 opens a new tab with Claude and Codex side by side. Both investigate read
-only. Using two fresh sessions keeps the launcher's history out of both
+only. Put a requested slash command first in the question. The launcher
+translates a leading skill for Codex and keeps the read-only instruction
+at the end. Using two fresh sessions keeps the launcher's history out of both
 first answers. The same prompt still leaves each provider its own tools
 and instructions. Give both the same clarification or remember where
 their inputs diverged.
