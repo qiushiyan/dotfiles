@@ -1230,6 +1230,22 @@ session would settle a decision (16 Dec 14:01; 15 Dec designed one).
 - The Burns card upkeep went to `pl-closeout` area 3 rather than here;
   announcements stay a per-batch call.
 
+**Cold read** (one read-only reader, three scenarios: the Burns recap with
+"start 2 and 4", `advise-tabs` with two tabs opened by hand, and the
+hand-off's go) found three defects, each checked and folded in:
+- `rex send` types after whatever a box holds, and the user's Claude Code
+  runs vim mode, where drive's own sender saw a NORMAL-mode box turn "Reply
+  with the word ok." into "th the word ok." (`insert` in drive's
+  `internal/drive/action.go`); `drive send` handles that but refuses tabs
+  outside a batch. `advise-tabs` and `route-recap`'s ask of the driver tab
+  now send only into an empty box in INSERT mode and hand the user a reply
+  to paste where their draft sits.
+- Proposals were not numbered, so "start 2 and 4" had to be guessed; item 4
+  is numbered, and the Burns measurements land in items 3 and 4 rather than
+  as an inserted item that renumbered the rest.
+- On go, the hand-off reads each tab again and corrects the file before
+  opening the driver, since the user answers tabs in between.
+
 **Next pass compares:** the next three desk sessions' `$0` length and
 content against this entry's (does scope or source text still come back by
 hand?); whether `advise-tabs` and `driver-handoff` are sent with nothing
