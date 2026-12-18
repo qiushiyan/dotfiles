@@ -59,7 +59,20 @@ printf '%s\n' '#!/bin/sh' 'echo "$*" > "$HOME/snippet-signal"' > "$RH/.local/bin
 chmod +x "$RH/.local/bin/notifyutil"
 tools="$RH/.config/rex/lua/lab/tools.lua"
 sed "s|/usr/bin/notifyutil|$RH/.local/bin/notifyutil|g" "$tools" > "$tools.test" && mv "$tools.test" "$tools" || exit 1
-echo lab-test > "$RH/.config/machine"
+# Exercise Drive links without launching a browser or reaching real batches.
+echo mini2 > "$RH/.config/machine"
+# The scratch server has no app to run rex.exec.session.
+cat >> "$RH/.config/rex/init.lua" <<'LUA'
+require("rexkit.shell").open = function() end
+rex.exec.session = function(argv)
+  return { output = rex.exec(argv).stdout }
+end
+LUA
+cat > "$RH/.local/bin/drive" <<'EOF'
+#!/bin/sh
+if [ "$*" = "batch current --block $(cat "$HOME/driver-block")" ]; then echo night; fi
+EOF
+chmod +x "$RH/.local/bin/drive"
 for t in rex-steps rex-toast; do
   printf '#!/bin/sh\nexec /bin/sleep 30\n' > "$RH/.local/bin/$t"; chmod +x "$RH/.local/bin/$t"
 done

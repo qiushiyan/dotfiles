@@ -3,7 +3,7 @@
 -- and what it queued for the app. test-rex-lab.sh runs it with `rex do` and
 -- reads its lines: "  ok   NAME", "  FAIL NAME  -- DETAIL", then RESULT.
 --
--- It presses nav, window_goto, copy_path, split_here, steps_sidecar and paste,
+-- It presses nav, window_goto, drive_page, copy_path, split_here, steps_sidecar and paste,
 -- each while another tab is the server's active one.
 --
 -- Every pane it opens runs a command with login = false. A pane with no
@@ -51,6 +51,16 @@ end
 local function steps(q) local out = {}; for _, s in ipairs(q) do out[#out + 1] = s.action end; return table.concat(out, ",") end
 
 local r, q, e
+local driver = assert(io.open(os.getenv("HOME") .. "/driver-block", "w"))
+driver:write(A)
+driver:close()
+r, q, e = press("drive_page", A, {})
+ok("Drive follows the pressed driver", r.opened and r.opened:match("qiushi%-mini%-2%..+/#night$"), e or dump(r))
+r, q, e = press("drive_page", w1.block_ids[2], {})
+ok("Drive opens All outside a driver", r.opened and r.opened:match("/$"), e or dump(r))
+r, q, e = press("drive_page", A, { other = true })
+ok("Drive opens All on the other host", r.opened and r.opened:match("macbook%-pro%..+/$"), e or dump(r))
+
 r, q = press("nav", A, { direction = "right" });  ok("nav right from a queues pane.focus", steps(q) == "pane.focus", dump(q))
 r, q = press("window_goto", A, { index = 3 });    ok("window_goto 3 from tab 1 steps twice", steps(q) == "client.tab.next,client.tab.next", dump(q))
 

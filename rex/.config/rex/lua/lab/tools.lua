@@ -102,9 +102,13 @@ define{
       return { opened = false, reason = reason }
     end
     if args.other then machine = machine == "mac" and "mini2" or "mac" end
+    local sid, bid = action.block(ctx, args)
     local url = pages[machine]
+    if bid and not args.other then
+      local batch = host.run_there('"$HOME/.local/bin/drive" batch current --block "$1"', { bid })
+      if batch then url = url .. "#" .. batch end
+    end
     if not ctx.server and not host.client_is_local(ctx.client_id) then
-      local sid, bid = action.block(ctx, args)
       feedback.osc52(sid, bid, url)
       feedback.toast(sid, bid, "ok", "Copied Drive URL", url)
       return { copied = url }
