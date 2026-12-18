@@ -164,6 +164,18 @@ per PR (7 of 8 sampled, one skipped on a grant); "holds typed text" refusals
 10-30 (no iTELL batch on mini2 since); a Rex restart's reopen; the 11-07
 worktree counts, which need a pass of their own.
 
+## 2026-12-18 — closing builders at review handoff
+
+In Mini 2's 2026-12-17 batch, two builders parked solely because their
+strategic reviews were running. They closed over two hours later. In the
+previous batch two builders closed about three minutes after review launch,
+while another kept its verification lanes for pending checks.
+
+The user wanted fewer reminders. Move closure from reporting to each step,
+with a check before waiting. In the next batch, look for builders parked
+solely for review and check that every live verification still has an owner.
+A batch without a handoff leaves the change untested.
+
 ## 2026-12-17 — decisions on return and builder handoff
 
 The 3–17 December screen covered 11 batches on two machines, 247 asks
