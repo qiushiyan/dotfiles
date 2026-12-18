@@ -148,9 +148,9 @@ Ask:
 Every PR gets a strategic review once its code review is handled (stage 9),
 unless the build session's report opts out on stage 9's terms and its diff
 bears them out. The review session has read the whole change, so it folds
-the findings in and merges when directed. Before closing the builder check
-its recap for corrections or work still tied to its session (SKILL.md § Report). It opens on the default model. Merging and releasing are
-yours unless the user says "hold merges":
+the findings in and merges when directed. Open the review on the
+default model and close the builder per SKILL.md § Each step.
+Merging and releasing are yours unless the user says "hold merges":
 
 ```bash
 drive send summary-decisions@… --snippet strategic-review-brief   # replies with the review's opening line

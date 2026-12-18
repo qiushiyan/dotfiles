@@ -19,14 +19,11 @@ Choosing the path, Finishes, Who decides), [PLANLAB.md](PLANLAB.md) or
 ```bash
 drive batch new 2026-10-23                  # once per batch
 drive status                                # compact blocks leading with view (label@hash); then others
-drive adopt e8fec0 --as search              # brings window 1 in as search
-drive open sr-9531 --goal '…' '/strategic-review 9531'
-drive send search@3fa91c07 --snippet land-pr
 drive read search
-drive listen                                # how a terminal driver (Claude Code or Neon) is woken
+drive listen                                # terminal drivers
 ```
 
-Check each wake or refusal's `next:` against the session. Use only `drive`.
+Check each `next:` against the session. Use only `drive`.
 Rex bypasses views and records. Park and note steps Drive cannot take.
 
 ## How a drive runs
@@ -50,7 +47,8 @@ Rex bypasses views and records. Park and note steps Drive cannot take.
    **Needs you:** window 1 needs workspaces `loopy-drain-a` and `loopy-drain-b`; it builds and reviews without them and stops before the experiment.
    Sending starts in 5 minutes; reply to change any of this.
    </example>
-3. **Drive** each session as turns end. After compaction or reset, decide
+3. **Drive** each session as turns end. Before waiting, close finished
+   or superseded tabs you own. After compaction or reset, decide
    from `drive status`, `drive log`, `claude-steps summary BLOCK…` (Claude
    sessions), and the sessions — never from memory.
 4. **Report.**
@@ -66,11 +64,19 @@ addition admits only that item. Merge gates stay independent.
 Read the whole reply. Advance only on finished work. A dispatched review
 still needs its findings addressed. Settle spec decisions before building.
 
-Where a wake shows a transcript, verify the reply against it: if a claimed
-stage has no run (`requested` is only the request) and no account of what
-returned, ask for that account before advancing. Nothing else follows from
-a missing run or commit count (stages span builder and reviewer).
+Check replies against any wake transcript. If a claimed stage shows
+neither a run (`requested` doesn't count) nor results, ask what returned
+before advancing. Infer nothing else from missing runs or commit counts
+(stages span builder and reviewer).
 
+- **Close finished tabs immediately.** When work ends,
+  send `recap`, read it and `drive close`.
+- **Starting strategic review normally finishes the builder.** Get its
+  `recap` immediately, relay corrections and missing checks to the reviewer,
+  then `drive close BUILDER@… --asks-to SR` unless it still owns work.
+  Never park it just for review, merge or release. Name remaining work
+  when parking. Close once live verification or other work finishes or
+  transfers safely.
 - **Continue** when a stage finishes or the session asks a question inside
   the change with a recommendation (heavy path included). Send spec
   decisions back in one line, then build. Unacted decisions and strategic
@@ -254,12 +260,9 @@ drive send pool-drain@… '/strategic-review 9531 @/tmp/sr-prompt.md'   # @ atta
 
 ## Report
 
-At finish or a user-gated stop, send `recap` and wait before `drive close`
-or `drive park` on the ask or `--until`. Sessions parked only on a hold
-recap at finish. Closeout records owed reads (PLANLAB.md § After the PR).
-At review handoff, relay corrections and missing checks to the reviewer.
-Keep a builder that still owns live verification until it finishes or
-hands it over safely. Use recaps, `drive log` and `drive metrics`.
+At user gates, await `recap` before `drive park` on the ask or `--until`.
+Hold-only parks recap at finish. Closeout records owed reads (PLANLAB.md
+§ After the PR). Use recaps, `drive log` and `drive metrics`.
 
 - **Needs you:** owner actions, decisions and held merges. Give origin, why now, each
   option's before/after in one line, recommendation and what proceeds
