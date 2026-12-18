@@ -93,7 +93,9 @@ when the user asks (`drive open --cli neon` in driven batches). It has no
      `~/.config/lessons/codebase-design/steering.md`. Walk the next change
      and identify what catches a missed edit.
    - **Blind first pass.** Use `blind-pair` to compare independent answers
-     before either agent sees the other's choice. See [consultation patterns](consultation.md)
+     from two fresh sessions. After brainstorming, use `blind-pair-retro`
+     to keep this session as one side and have it interview a fresh peer.
+     See [consultation patterns](consultation.md)
      for choosing a peer, a design consultant or a fresh reviewer.
    - **Peer pane (lightweight):** `peer-consult` (`~/.agents/skills/consult/PEER.md`)
      when a second agent pane is already open in the same Rex tab — converges

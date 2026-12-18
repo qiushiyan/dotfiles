@@ -25,6 +25,20 @@ both finish, use `;;peer-consult` in one pane to have it compare accounts
 with its neighbour. That pane can propose a synthesis. You decide when
 to build.
 
+## After a brainstorm
+
+Use `;;blind-pair-retro` in the pane that knows the discussion. The
+conversation supplies the question. Append any steering, such as
+`Use x-fable and focus on cold start.`
+
+The key distinction is what the discussion taught you about the problem.
+For example, tell the peer that new users rarely configure preferences.
+Leave them free to decide whether learning habits would help. The original
+pane opens one neighbour and leads two or three read-only turns in English.
+It compares the answers while the peer is still unaware of your proposal.
+Both panes share a checkout, so keep drafts out of the evidence you point
+the peer to.
+
 ## Design consultation
 
 Use `;;consult-design` for a design decision or `;;consult-then-build`
