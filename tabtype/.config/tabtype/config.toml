@@ -166,6 +166,19 @@ expand = '''
 Use the start-session skill to open two fresh sessions side by side in one new Rex tab, Claude and Codex unless I specify otherwise. Use my tab name if given. Use the same checkout and evidence. Start both prompts with my verbatim question, keeping any leading skill first. Append to both “For this first pass, investigate independently and read only. No peer contact, edits, delegation or external actions. Stop at your recommendation and evidence.” Verify both deliveries and leave the panes to me. My question follows. $0'''
 
 [[snippets]]
+key = "blind-pair-retro"
+expand = '''
+Get an independent answer to the problem we've been discussing and compare it with ours. Record our current recommendation and its basis here before launching.
+
+Write a standalone problem statement in English from our conversation. Start with the original ask and a concrete user situation. Carry forward my corrections, preferences and the insights that changed what matters. Distinguish hard constraints from hunches. Translate design ideas back into needs. Leave out our answers, terminology we invented, rejected options and links to our drafts or transcript.
+
+Use the start-session skill to open just one fresh Rex pane beside this one in the same checkout (Codex from Claude, Claude otherwise, unless I specify). Send that brief directly. Ask whether the goal itself is right and what they'd recommend given the evidence. Keep the exchange in English and read-only throughout. Tell it to avoid our discussion and design artifacts, peer contact, delegation, edits and external actions.
+
+Verify delivery, then lead 2–3 turns total yourself. Read each answer with drive read. Use ~/.agents/skills/start-session/scripts/reply-to-tab to probe their proposal with real cases from our discussion. Ask how their architecture handles them without hinting at ours. Aim for comparable tradeoffs, not agreement. If delivery is uncertain, report where you stopped without resending.
+
+Show me what you asked, where we independently converged, what they saw that we missed and what would settle the consequential disagreements. Leave the pane open and stop before building. $0'''
+
+[[snippets]]
 key = "help-me-reply"
 expand = '''
 Read the thread and check the facts. What does this person need from me? If I can resolve it without a message, tell me how. Otherwise draft a short reply in my voice for that audience and channel. Flag any claim to check or commitment I would make. Leave it unsent. $0'''
