@@ -271,7 +271,8 @@ skills:
   # deleted), and step 6 says a new row raises this record by hand (+23 body)
   audit-claude-config: {body: 926, total: 1164}
   # raised 2026-12-17 on the user's word: replying to a started tab outside a batch, with its script (+69)
-  start-session: {body: 238, total: 238}
+  # raised 2026-12-18 on the user's word: a planning session asks a tab a question in its own name (+66)
+  start-session: {body: 304, total: 304}
   reflect: {body: 628, total: 628}
 # Every lesson file at its word count, under the same ratchet: the consult and
 # review voices read these each round. Dot-directories (the pinned upstream

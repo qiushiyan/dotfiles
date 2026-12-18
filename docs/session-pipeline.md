@@ -63,24 +63,12 @@ when the user asks (`drive open --cli neon` in driven batches). It has no
      before any build opens (`loopy-slack-triage`,
      `loopy-initiatives-review`, `loopy-batch-review`, `loopy-batch-notes`
      producing start notes with `opens:` lines); see `PLANLAB-NEXT-BATCH.md`.
-   - Planlab desk session (the user catching up on one track and staying in
-     its designs), one conversation from recap to hand-off: `route-recap
-     <topics>` starts from the last batch's driver context, reports where the
-     track stands and stops, marking each session it proposes attended (the
-     user shapes the design) or driven, and names what follows: preparing the
-     picks (each one's cheapest disproof, a docs PR with the user's answers,
-     their clicks and logins, the batch's driver context started), then
-     `/start-session` opening them as tabs of a Rex session `batch-<MMDD>`.
-     `advise-tabs` helps the user answer those tabs, before their consults
-     and after, reading their drafts from the input boxes and sending only
-     on their word with start-session's `reply-to-tab`; `driver-handoff`
-     writes what a fresh `drive-session` driver cannot read from the tabs,
-     drafts its opener and on the user's go opens it with `/start-session`,
-     after which the desk session sends the tabs nothing. Neither takes a
-     list: both act on the tabs the conversation started. A track the user works for weeks gets a
-     personal key in Planlab's `.tabtype.local.toml` that fixes its scope and
-     sources over `route-recap` (`route-recap-burns` for the Burns rollout).
-     It reads tabs with `drive read <block>`, which needs no batch.
+   - Desk session (the user holding one track across batches and staying in
+     its designs), one conversation from recap to hand-over: `route-recap
+     <topics>`, or the track's personal key, then `advise-tabs` and
+     `driver-handoff`, each acting on the tabs the conversation started.
+     [desk-session.md](desk-session.md) owns why it exists, who owns what
+     and what each step leaves.
 2. **Design.** Chosen by path (§ Choosing the path):
    - **Light:** `consult-then-build` — one consult round with open questions
      on trial, a spike if an assumption cannot be settled by reading, then

@@ -1313,3 +1313,79 @@ after that round was not read cold again.
 **Next pass compares:** whether preparation runs without being asked for, and
 what its checks drop; whether `advise-tabs` is sent before the consults; and
 whether a fact another tab held still overturns a design after its consult.
+
+## 2026-12-18 — the desk checks before it proposes, asks tabs itself, and hands over a file without progress
+
+Session `mini2:32d91bf8`, a Planlab desk session on the Burns track: four tabs,
+then a driver. Compared by Obelisk with `3ccdb7bf` (12-15), `e1621dad`
+(12-16) and `521fadc6` (12-17); the mac and mini indexes held none.
+
+**The 12-17 entry's questions.**
+- **Preparation without being asked?** No: the user gave a word to prepare
+  and another to open, both a plain yes, as on 12-17. The checks it ran
+  dropped nothing, because the session that fell had fallen earlier, in
+  three of the user's messages, on a document already in the tree.
+- **`advise-tabs` before the consults?** Yes. Two tabs got a line for their
+  consult, and both lines changed what the round looked at.
+- **A fact another tab held overturning a design after its consult?** Not
+  seen. A tab did record a decision in its design file that its reply never
+  stated, and the desk advised from the reply.
+
+**Repeats across the four sessions.**
+- A claim reached the user unchecked in all four. This time the desk also
+  wrote times it had not read, which the user pasted into a tab and which
+  reached three records, and after a compaction it numbered the tabs wrong
+  in the driver's first prompt.
+- The user drove every tab through its design in all four, whatever the
+  attended or driven mark said, and handed over once designs settled.
+- The user relaxed a rule an earlier session had set in three of four (a
+  per-workspace approval, an access rule, a three-second gate).
+- The user asked what each tab was for around opening in three of four.
+- Production work ran inside the desk conversation in three of four. This
+  time two tabs returned their decisions while it ran, and a step with no
+  undo was taken while a tab was testing what it switched on.
+- Both earlier drivers and this one opened on where the context file no
+  longer matched the tabs; this one found nine differences in seven minutes.
+
+**Changed.**
+- Planlab `.tabtype.toml` (branch `chore/desk-snippets-ask-and-settle`):
+  - `route-recap` lists a session only once its belief was checked that
+    day, lists as many as pass, and reports the rules the work inherits. It
+    reads the last desk conversation and the driver's impressions, takes
+    times and counts from their source, and prepares and opens on one word.
+    Gone: the attended or driven mark, the "what I might know" item, the
+    separate shipped and moving items, and the check that ran after the
+    pick.
+  - `advise-tabs` gives a first look before digging, reads what a tab
+    wrote, lets the desk ask a tab in its own name, and says when designs
+    are settled.
+  - `driver-handoff` writes a file without progress, sends urgent replies
+    and the driver's second prompt on the user's go, names tabs by label
+    and block, and asks the driver to leave impressions.
+- `route-recap-burns` (personal): item numbers follow, the production-work
+  line moved to `route-recap`, and the builder split and consult voices the
+  user had typed two days running joined its standing lines.
+- start-session's `SKILL.md`: "Ask a tab".
+- `docs/desk-session.md` names the concept and owns its boundaries; the
+  pipeline doc points at it.
+- Kept, assumed: the drafts paragraph in `advise-tabs`, used on 12-15 and
+  not on 12-18.
+
+**Cold read** (one read-only reader: three scenarios, a parity read against
+the old keys, and the pointers) found seven defects, all folded in. With one
+driver prompt the hand-over had no file check and no moment the file changed
+hands; the advice step had lost "on my word"; the hand-over filed an open
+design question without showing it to the user; the docs PR sat under the
+one word that opens tabs, so the pick read as approval to merge. The
+wording after that round was not read cold again. Dropped on purpose, to
+watch: each session's goal line in the driver's file, and the attended or
+driven mark.
+
+**Size.** The three keys grew (619 to about 870 words, 481 to 593, 391 to
+494) though the pass meant to cut what it added. The additions are
+authority and facts the reader lacked; the next pass should cut first.
+
+**Next pass compares:** whether a proposed session still falls after the
+report; whether the desk asks a tab before it advises on a reply; whether
+the driver's first reply still finds differences other than progress; and
+whether a driver leaves `impressions.md` without being asked again.

@@ -46,3 +46,19 @@ prompt itself, by containment, since Claude Code wraps a long paste in a tag.
 **Not run:** a `--driven` send that arrives, and Claude Code with vim mode
 off, where the `i` is taken back as `insert` in drive's
 `internal/drive/action.go` does.
+
+## 2026-12-18 — "Ask a tab", and an exit 3 that had arrived
+
+A Planlab desk session (`mini2:32d91bf8`) advised from a tab's last reply
+while the tab's design file recorded a different decision, and had no way
+to ask it: every send was a reply in the user's voice, on their word. The
+section lets a planning session ask in its own name.
+
+The same session sent five replies and two driver prompts with
+`reply-to-tab`. Six reported arrival. The seventh, a `/drive-session` line
+with an `@` attachment sent to Claude Code, exited 3, and
+`drive read --user` showed it whole about ten seconds later. The cause is
+not established (the arrival wait, or how a slash command's prompt reads
+back), so the script is unchanged and the exit-3 rule covered it.
+
+**Not run:** a question sent under the new section.

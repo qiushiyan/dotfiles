@@ -50,3 +50,11 @@ On the user's word, send the reply from a file with this skill's script:
 `$view` is what `drive read "$block"` printed when you wrote the reply. A
 refusal types nothing and says what to do. `--driven` sends past a driver,
 when the user asks for that. On exit 3, read the tab before sending again.
+
+## Ask a tab
+
+A question of your own (what a tab decided, what a number rests on, what
+it waits for) needs no word from the user. Send it by the same script, the
+file opening `From the planning session, not the owner:`, since a tab takes
+a bare message for the user's. Ask; decide and direct nothing. A refused
+question goes to the user.
