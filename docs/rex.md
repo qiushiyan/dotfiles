@@ -691,8 +691,11 @@ every binding. The shape:
   it reads. Type immediately to search keys, titles and text. Press `Tab`
   to browse, `Space` to expand and `/` to return to search. Use `Cmd+C` to
   copy the template or `Return` to accept. See `~/dev/tabtype/docs/popup-ui.md` for the focus contract.
-- **Drive decisions.** After the prefix, `d` opens all live batches on
-  the session host and `D` opens the other host (laptop or Mini 2).
+- **Drive decisions.** After the prefix, `d` opens the focused driver's
+  live batch on the session host. Drive identifies the conversation running
+  in that pane, so a reused tab doesn't inherit the previous driver's link.
+  If the lookup is unavailable or finds no driver, `d` opens All.
+  `D` always opens All on the other host (laptop or Mini 2).
   The pages read existing records. An unavailable host says nothing about
   its pending decisions. When the app cannot open a local browser the
   action copies the link to the remote client. The headless mini has no
