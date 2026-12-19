@@ -145,38 +145,52 @@ Ask:
 
 ## After the PR: strategic review, merge, release
 
-Every PR gets a strategic review once its code review is handled (stage 9),
-unless the build session's report opts out on stage 9's terms and its diff
-bears them out. The review session has read the whole change, so it folds
-the findings in and merges when directed. Open the review on the
-default model and close the builder per SKILL.md § Each step.
-Merging and releasing are yours unless the user says "hold merges":
+**Start strategic review at filing** unless the diff confirms the
+builder’s stage 9 exception. Explicit user direction wins. On older branches append
+`SR next. Request codereview, file without ci or polling.` to either
+filing key when applicable. Already waiting? Stop local polling, leave
+remote jobs running and request the brief now.
+
+Open read-only on the default model. Recap immediately, relay corrections
+and gaps, transfer asks and close per SKILL.md § Each step. Keep the
+worktree. Finish or transfer outstanding work before edits. Name user
+questions on the fold and hold the merge for answers.
 
 ```bash
-drive send summary-decisions@… --snippet strategic-review-brief   # replies with the review's opening line
+drive send summary-decisions@… --snippet strategic-review-brief 'Include pending checks and where any churn recurred.'
 drive open sr-summary-decisions --dir ~/dev/planlab/main --goal 'Review #9531 before it merges: where its design or evidence could be wrong.' '/strategic-review 9531 @<the brief file>'
-# opt-in variants on that open: add --cli neon (Neon), or --model fable / --effort xhigh (Claude)
+# opt-in variants: --cli neon (Neon), or --model fable / --effort xhigh (Claude)
 drive send summary-decisions@… --snippet recap
-drive close summary-decisions@… --asks-to sr-summary-decisions    # once clear, transfer asks and keep the worktree through merge
-drive send sr-summary-decisions@… 'Fold all in, minors included, and leave F3 for me. I agree with your recommendations; I answer F4 before the merge.'   # on its report: F3 has no recommendation, F4 is asked
-drive send sr-summary-decisions@… "F3: <the user's answer>. Fold it in."   # the finding left for the user
-drive send sr-summary-decisions@… --snippet merge-when-ready --hold release "Its one red check is the advisory every branch fails. If #9531's merged record has no marker for its owed read, add one on develop in a docs PR and merge it."
-drive send sr-summary-decisions@… --snippet recap
+drive close summary-decisions@… --asks-to sr-summary-decisions
+drive send sr-summary-decisions@… 'Fold all in except F3. I answer F4 before merge. Continue through churn from my fold with --churn-ok. Settle without merging.'
 ```
 
-- **A planned session's done-when is the bar for its merge step:** the
-  checks its design settled, on its record, or its note's where the design
-  moved none. Send it back once for a settled check its report shows no
-  verdict for. A check dropped or swapped after its design goes to the user
-  as a design question, with what the old check showed.
-- Once the stages the pipeline doc's § Who decides lists have run,
-  `merge-when-ready` merges and closes out, releasing (or confirming a
-  release in flight shipped it) and taking a migration gate as above. Send
-  it by its key with `--hold release`, so no other session releases at
-  once, and put what the session should know after the key; a hand-written
-  merge step, and the `closeout` key for a PR merged elsewhere, need the
-  same hold.
-  PRs that touch the same code merge one after another.
+**Settle without a hold.** The fold or no-SR builder runs pl-land.
+After a clean report or later skip, send `Run pl-land through outstanding
+bot work and final CI. Report ready with SHA. Do not merge.` Follow its
+label rules (`ci` and `ci:merge` on the final head). Carry directed-rework
+churn permission on each fold, settlement and merge, including replacement
+sessions. Append `Continue through my fold's churn with --churn-ok.`
+only where it applies. Take other churn to strategic review if due,
+otherwise ask with the recurring class, structural fix and residual risk.
+
+**Merge and release** unless held by the user. Once ready and cleared
+below, include these overrides even on older branches:
+
+```bash
+drive send sr-summary-decisions@… --snippet merge-when-ready --hold release "Merge only <SHA>. Sync only for conflict or a needed fix. If a push is needed, the head changes or checks need work, stop before merging or starting any wait. Leave no merge armed."
+drive send sr-summary-decisions@… --snippet recap   # after closeout
+```
+
+On hand-back let the held turn and jobs finish. Send fixes and settlement
+unheld, explicitly without merge. Reacquire on readiness.
+
+- Follow § Who decides. Serialize overlapping merges. Re-pass `--hold
+  release` for every merge or closeout, including handwritten steps
+  and `closeout` after a merge elsewhere.
+- Verify the planned done-when against the design record (otherwise the
+  note). Send back once for missing verdicts. Ask about dropped or
+  substituted checks with the original evidence.
 - **Paused releases and cutovers:** during a release freeze or while a
   multi-PR migration cutover is paused, hold merges for PRs that touch the
   cutover or cannot safely sit behind it (post a waiting PR comment and
@@ -186,27 +200,25 @@ drive send sr-summary-decisions@… --snippet recap
   session to squash-merge to `develop`, skip the production release and
   post-deploy closeout (`pl-closeout`), post a waiting PR comment, and stop
   (park until the freeze lifts).
-- A PR that skipped its review merges from its builder. A PR whose session
-  is gone gets a new session for its merge, so the merge runs where its
-  checks and its report are.
-- **Red checks that are not the PR's:** when the failing tests also fail on
-  develop, or sit in files the branch did not touch, the merge step says so
-  and has the session attach the `emergency-merge` label and merge, with no
-  ask, since `pl-land` stops at a red check it did not cause. Name the tests
-  under **Done without asking**.
+- Merge from the reviewer, otherwise the builder. Replace a lost session
+  with one that verifies the checks and report.
+- **Red CI.** Follow pl-land, including retries for runner faults. Time,
+  churn and untouched files prove nothing. Use the driver's standing
+  emergency instruction only when **every** red reproduces the same
+  failing assertion on develop, no dependency reaches the change and all
+  relevant checks passed. Unknown or unrun checks block. Prefer picking
+  up a landed fix. Where pl-land permits, explicitly request the waiver
+  once otherwise cleared, outside the hold. Apply `emergency-merge`,
+  comment the evidence, await green tests_gate and recheck review.
+  The label persists across pushes. On head change, hand-back or abandoned
+  merge remove it and confirm revocation before further work. Reassess
+  each head. Report tests and reason under **Done without asking**.
 - **A docs pass runs before every merge**, the emergency merge included.
 - **Owed reads and gated checks** run as soon as there is enough data, not
   at their deadline; when clean, go straight on to the merge.
-- **The fold step names what waits for the user** (stage 9): that holds the
-  merge, and the rest folds meanwhile. The fold counts toward the code
-  review's churn budget, so the merge step after it adds `If the review stops
-  on churn, that's my fold: continue with --churn-ok.`
-- **A builder that stops on churn before its strategic review** goes to the
-  review, not to the user: open it, and have the builder's brief say where
-  the fixes kept landing.
-- **A read owed after the merge** closes its session once it is a marker on
-  develop (`pl-loopy-handoff/BINDINGS.md` § Owed reads), as the merge
-  step's message asks: a PR comment alone reminds nobody.
+- For an owed read require a marker on develop before closing
+  (`pl-loopy-handoff/BINDINGS.md` § Owed reads). Include that in the
+  merge step. A PR comment alone reminds nobody.
 - **A session left waiting** on people or a release posts a PR comment: what
   is left, what it waits on, and how to finish.
 - **A merged milestone with more to come, unless finishing this batch.** after the

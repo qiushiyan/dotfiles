@@ -23,6 +23,14 @@ work before proceeding. If Bench is unreachable, say so and carry on.
 - Only at my request claim an agent name, share a transcript or record a
   corpus sample. Skip offers even when a hook or skill prompts one.
 
+## Review churn
+
+When my requested strategic-review fold or other directed rework trips
+STOP_CHURN, I authorize continuing. Carry `--churn-ok` on every subsequent
+`pnpm review-engine check <pr>` and `RB_CHURN_OK=1` on each `land-wait.sh`
+for that stop. Keep triaging findings and settling CI. This grants neither
+merge approval nor a CI waiver. Report other churn stops.
+
 ## After a PR merges
 
 When a PR this session worked on merges, even if I report the merge, load

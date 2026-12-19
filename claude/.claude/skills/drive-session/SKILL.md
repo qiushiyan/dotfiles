@@ -250,11 +250,10 @@ drive send pool-drain@… '/strategic-review 9531 @/tmp/sr-prompt.md'   # @ atta
 - **Serialize shared resources (`--hold`):** one closeout into a main
   checkout and one release at a time, using one canonical hold name per
   resource on steps carrying only that work (re-pass `--hold` on follow-up
-  steps):
+  steps). See PLANLAB.md for held merges.
 
   ```bash
   drive send zsh-faster@… --snippet closeout --hold dotfiles-main
-  drive send sr-cache-hits@… --snippet merge-when-ready --hold release
   ```
 - Leave inter-session messages waiting for approval undelivered.
 

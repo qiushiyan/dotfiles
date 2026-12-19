@@ -7,26 +7,21 @@ argument-hint: "[PR number or URL] [optional: the build session's brief, or a qu
 
 # Strategic review of a pull request
 
-You are reviewing a pull request that someone else built, in a session that
-starts fresh. The build has usually already passed its own review rounds, which read the change inside
-the builder's framing. Your value is what they cannot see. That includes
-the defects they missed, the text that misleads the model, the handling
-those rounds piled up without a case that needs it, and the reshape that
-would make the design simpler.
-
-The deliverable is one report the user decides from: is it ready, what must
-change before merge, and what would make it better. Report every problem
-you can point at code for, minor ones included. The user sorts them and
-usually answers "fold these in", in this same session: change no code until
-then. [Folding the findings in](#folding-the-findings-in) says how to build it.
+Review the PR fresh, outside the builder's framing. Look for missed defects,
+misleading prompts, handling added without a case and simpler designs.
+Report every problem grounded in code, minors included. Say what's ready,
+what must change before merge and what would improve it. Leave the PR and its code unchanged
+until the user asks you to [fold findings in](#folding-the-findings-in).
 
 ## How to work
 
 1. **Intent first.** From a checkout of the PR's repository, run
    `~/dotfiles/claude/.claude/skills/strategic-review/scripts/pr-context.sh
-   <pr> <scratchpad>`, then read the spec or issue the PR links. A red
-   check is a finding, or a flake shown by a rerun or the same failure on
-   the base.
+   <pr> <scratchpad>`, then read the spec or issue the PR links. Investigate red
+   checks. In Planlab, `tests_gate` alone saying “Add the ci label” in
+   this head's log means CI is deferred, still owed. “Remove and re-add”
+   needs repair per pl-land. Report other failures unless a rerun or
+   comparison with base establishes a flake or baseline failure.
    Then read the project's map of the area the PR touches.
    In Planlab (`planlab-ai/main`), a PR touching Loopy or the steward reads
    `.agents/skills/pl-loopy-onboarding/` as a map, without invoking it,
@@ -45,10 +40,8 @@ then. [Folding the findings in](#folding-the-findings-in) says how to build it.
    alternatives, what was measured. Judge each as critically as the code,
    since the session argued for what it built; a finding against one
    rebuts it and says whose call it was.
-2. **Read the bar, and each standard it names that applies, in full:**
-   `~/.agents/skills/strategic-review/BAR.md`. Handing the bar to area
-   reviewers does not stand in for your own read, since step 3 keeps for
-   you the read no single area shows.
+2. **Read the bar** yourself, including applicable standards, in full:
+   `~/.agents/skills/strategic-review/BAR.md`.
 3. **Review.** A PR too large to read whole in one pass splits into two to
    four broad areas, each read completely by a subagent. Hand each one the
    intent, the context file's path, the area's files and diff base,
@@ -62,15 +55,13 @@ then. [Folding the findings in](#folding-the-findings-in) says how to build it.
    existing code, whether it duplicates a mechanism that already exists,
    which reshape would delete a concept, what the next change of the same
    kind would copy, and where earlier review rounds patched the same place
-   twice. Start the report only once every reviewer you assigned has
-   returned, and wait on their completion notices rather than a
-   scheduled wakeup: a wakeup prompted with `/strategic-review` fires later
-   as a request for a second review.
-4. **Verify before you report.** Re-read the cited code for every finding
-   the report will carry, because reviewers state wrong findings with the
-   same confidence as real ones. Every finding a reviewer reported reaches
-   the report or is dropped here with its reason. Say which findings rest on
-   reading alone.
+   twice. Await all reviewers' completion notices. A scheduled wakeup
+   naming `/strategic-review` starts another review.
+4. **Verify before reporting.** In Planlab, refresh automated reviews and
+   threads against the current PR head now and again before folding. Read
+   any changed diff. Account for pending work without waiting for CI.
+   Recheck each finding against the code, including new bot findings.
+   Report it or record why you dropped it. Mark reading-only evidence.
 5. **Consult on high-impact fixes.** Skip reports with only local bug
    fixes, test gaps or wording cleanups. Run **one** targeted consult
    only if a verified fix reshapes a module boundary, shared contract, or
@@ -134,6 +125,9 @@ verdict covers.
 
 ## Folding the findings in
 
+In Planlab repeat step 4's refresh first. Include newly verified findings
+within the user's scope.
+
 When the user folds the findings in, build them as one change rather than
 a patch per finding. Land the reshapes and the deletions first, since
 they make some findings disappear, then fix each
@@ -163,13 +157,12 @@ carries its contract rather than the sentence; a finding about naming or
 structure gets no test of its own. Delete or rewrite the tests the lens
 marked.
 
-Your fixes meet the bar you held the PR to: handling a fix adds meets
-`BAR.md` § Earned handling, and a probe you built is not a real caller. The fold is
-code you wrote, and unread folds have shipped faults, so have it read: a
-`/review` round over its substantive fixes, the house rules' pass
-(`~/dotfiles/claude/.claude/skills/prompt-engineering/SKILL.md`) where it
-changed text a model reads, and the project's docs pass. Then push and
-settle the PR as the project does (Planlab: `pl-land`, with no merge),
-judging what its reviewers post by the bar's lenses. The merge is its own step.
+Apply `BAR.md` § Earned handling to new handling. A probe you built
+doesn't count as a caller. Run `/review` for substantive fixes, the
+[house pass](../prompt-engineering/SKILL.md) for model-facing text, then
+the project's docs pass. In Planlab run pl-pr Step 5c preflight.
+Push and settle without merging. In Planlab use pl-land through late
+reviews and CI on the final head (`ci` and `ci:merge` per After a push). Judge reviewer
+findings by the bar. Merge remains a separate step.
 Without push rights or network, say the fold is unpushed and name its
 commits.

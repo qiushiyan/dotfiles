@@ -140,7 +140,7 @@ skills:
   # 12-16: "Waiting on time" becomes "Waiting on evidence", each item with what settles
   # it and its progress, since dated waits stood in for samples (pl-closeout EVIDENCE,
   # 12-16); paid in part by cutting the example's time estimate (+6 body and total)
-  drive-session: {body: 2116, total: 10626}
+  drive-session: {body: 2114, total: 10588}
   # raised 2026-11-05: MAINTAIN.md, the recurring maintenance pass over a tool, which
   # sessions had assembled by hand in five waves since 09-29 (tabtype/EVIDENCE.md), and
   # the body's one-line route to it
@@ -221,7 +221,7 @@ skills:
   # raised 2026-12-08 on the user's call (EVIDENCE.md 2026-12-08, sr-consult-1208 &
   # sr-consult-fixsafety-1208): step 5 conditional consult on high-impact fixes with
   # Fable as default consultant and envoy run/collect example (+166 body, +166 total)
-  strategic-review: {body: 1533, total: 3167}
+  strategic-review: {body: 1424, total: 3058}
   tailwind-best-practices: {body: 699, total: 699}
   test-audit: {body: 1129, total: 1974}
   thermo-nuclear-code-quality-review: {body: 1883, total: 1883}
