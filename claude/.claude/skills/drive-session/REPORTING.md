@@ -17,7 +17,9 @@ come.
 
 ## The page
 
-A visible page says when questions change; a reload shows them.
+A visible page says when questions change; a reload shows them. The user
+can answer a session batch's questions there, so each must be answerable
+from the page alone.
 Link the driver's machine (check `~/.config/machine` if unsure).
 
 - `mini2` — https://qiushi-mini-2.tailf7adf1.ts.net:8444/

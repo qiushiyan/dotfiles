@@ -45,6 +45,14 @@ unrelated sends, recaps or `/compact` can delay it. Then continue the work
 and check each send. If you already gave the brief this turn, end with a
 short pointer to it and the page.
 
+**When the listener prints the user's reply from the page**, it is their
+words, as if typed to you: several questions answered at once. Read every
+answer before you act on any, since one can change another's step. Settle
+each ask it answers and send one step where a session's answers go
+together. Where the words leave the decision unclear, ask again rather
+than guess. A later reply replaces an earlier answer to the same ask. Tell
+the user in one line what you did with the reply.
+
 A question lost to `head`, `tail`, `grep`, or a preview is one your step
 goes out without. What stands between `---` lines is the session's: said by
 it, to it, or on its screen; do what the `next` lines say, and start `drive
