@@ -145,16 +145,22 @@ Ask:
 
 ## After the PR: strategic review, merge, release
 
-**Start strategic review at filing** unless the diff confirms the
-builder’s stage 9 exception. Explicit user direction wins. On older branches append
-`SR next. Request codereview, file without ci or polling.` to either
-filing key when applicable. Already waiting? Stop local polling, leave
-remote jobs running and request the brief now.
+**The session with the final diff owns CI.** Start strategic review when
+the PR opens. The reviewer can read while the bots work. Reserve the
+release hold for shipping a specific, verified commit.
 
-Open read-only on the default model. Recap immediately, relay corrections
-and gaps, transfer asks and close per SKILL.md § Each step. Keep the
-worktree. Finish or transfer outstanding work before edits. Name user
-questions on the fold and hold the merge for answers.
+### Hand off at filing
+
+Follow the user's choice. Otherwise skip strategic review only when
+the builder claims stage 9's exception and the diff confirms it.
+On older branches append `SR next. Request codereview, skip ci and
+polling.` to either filing key when review follows. If already waiting,
+stop the local poll and request the brief now. Leave remote jobs running.
+
+Open the reviewer on the default model. Recap the builder immediately
+and relay corrections and gaps. Finish or transfer live work, then close
+the builder with its asks transferred. Keep the worktree. Only then
+send edits to the reviewer.
 
 ```bash
 drive send summary-decisions@… --snippet strategic-review-brief 'Include pending checks and where any churn recurred.'
@@ -162,58 +168,61 @@ drive open sr-summary-decisions --dir ~/dev/planlab/main --goal 'Review #9531 be
 # opt-in variants: --cli neon (Neon), or --model fable / --effort xhigh (Claude)
 drive send summary-decisions@… --snippet recap
 drive close summary-decisions@… --asks-to sr-summary-decisions
-drive send sr-summary-decisions@… 'Fold all in except F3. I answer F4 before merge. Continue through churn from my fold with --churn-ok. Settle without merging.'
 ```
 
-**Settle without a hold.** The fold or no-SR builder runs pl-land.
-After a clean report or later skip, send `Run pl-land through outstanding
-bot work and final CI. Report ready with SHA. Do not merge.` Follow its
-label rules (`ci` and `ci:merge` on the final head). Carry directed-rework
-churn permission on each fold, settlement and merge, including replacement
-sessions. Append `Continue through my fold's churn with --churn-ok.`
-only where it applies. Take other churn to strategic review if due,
-otherwise ask with the recurring class, structural fix and residual risk.
+### Settle without a release hold
 
-**Merge and release** unless held by the user. Once ready and cleared
-below, include these overrides even on older branches:
+- **Fixes.** Send the fold. Name open questions that block merge.
+  `Fold all in except F3. I answer F4 before merge. Settle without merging.`
+- **No strategic review.** The builder settles at filing.
+- **Clean review, late skip or unfinished checks.** Send `Run pl-land
+  through outstanding reviews and final CI. Report ready with SHA.
+  Do not merge.`
+
+**Churn counts edits.** Append `If the rework I requested triggers
+STOP_CHURN, continue with --churn-ok.` on each directed fold, settlement
+and merge, including replacement sessions. Other churn goes to the planned
+review or, if none remains, to the user with the recurring problem,
+structural fix and residual risk.
+
+**CI tests the commit.** Follow pl-land for final labels (`ci` and
+`ci:merge`), failures and runner retries. Unknown or unrun checks block.
+Prefer taking a landed fix. An untouched test can exercise changed code.
+
+The driver's emergency authority requires the same failing assertion on
+develop for **every** failure, no dependency on this change and all
+relevant checks green. Once otherwise cleared and where pl-land permits,
+request `emergency-merge` outside the hold. Comment the evidence, await
+green tests_gate and recheck review. The label survives pushes. On head
+change, hand-back or abandoned merge, remove it and verify revocation
+before further work. Reassess each head. Report tests and reason under
+**Done without asking**.
+
+### Merge and release the verified SHA
+
+Proceed unless held by the user (§ Who decides). Use the reviewer,
+otherwise the builder. A replacement verifies the report and checks.
+Confirm the docs pass even on emergency merges. Check the planned
+done-when against the design record or original note. Send back once
+for missing verdicts. Ask about dropped or substituted checks with the
+original evidence.
 
 ```bash
-drive send sr-summary-decisions@… --snippet merge-when-ready --hold release "Merge only <SHA>. Sync only for conflict or a needed fix. If a push is needed, the head changes or checks need work, stop before merging or starting any wait. Leave no merge armed."
+drive send sr-summary-decisions@… --snippet merge-when-ready --hold release "Merge only <SHA>. Sync only for conflict or a needed fix. If a push is needed, the head changes or checks need work, stop before merging or starting a wait. Leave no merge armed."
 drive send sr-summary-decisions@… --snippet recap   # after closeout
 ```
 
-On hand-back let the held turn and jobs finish. Send fixes and settlement
-unheld, explicitly without merge. Reacquire on readiness.
+On hand-back let the turn and jobs finish. Send fixes and settlement
+without a hold or merge approval. Reacquire on readiness. Serialize
+overlapping merges and repeat `--hold release` on every merge or
+closeout step, including handwritten ones and `closeout` after a merge
+elsewhere.
 
-- Follow § Who decides. Serialize overlapping merges. Re-pass `--hold
-  release` for every merge or closeout, including handwritten steps
-  and `closeout` after a merge elsewhere.
-- Verify the planned done-when against the design record (otherwise the
-  note). Send back once for missing verdicts. Ask about dropped or
-  substituted checks with the original evidence.
-- **Paused releases and cutovers:** during a release freeze or while a
-  multi-PR migration cutover is paused, hold merges for PRs that touch the
-  cutover or cannot safely sit behind it (post a waiting PR comment and
-  park with `--until` or on the cutover's ask). Unrelated PRs may still
-  merge into `develop` unless the user held all merges: send `--snippet
-  merge-when-ready --hold release` with explicit trailing text telling the
-  session to squash-merge to `develop`, skip the production release and
-  post-deploy closeout (`pl-closeout`), post a waiting PR comment, and stop
-  (park until the freeze lifts).
-- Merge from the reviewer, otherwise the builder. Replace a lost session
-  with one that verifies the checks and report.
-- **Red CI.** Follow pl-land, including retries for runner faults. Time,
-  churn and untouched files prove nothing. Use the driver's standing
-  emergency instruction only when **every** red reproduces the same
-  failing assertion on develop, no dependency reaches the change and all
-  relevant checks passed. Unknown or unrun checks block. Prefer picking
-  up a landed fix. Where pl-land permits, explicitly request the waiver
-  once otherwise cleared, outside the hold. Apply `emergency-merge`,
-  comment the evidence, await green tests_gate and recheck review.
-  The label persists across pushes. On head change, hand-back or abandoned
-  merge remove it and confirm revocation before further work. Reassess
-  each head. Report tests and reason under **Done without asking**.
-- **A docs pass runs before every merge**, the emergency merge included.
+- **Release freeze or paused cutover.** Hold affected or unsafe merges.
+  Comment on the PR and park with `--until` or on the cutover ask.
+  Unless all merges are held, unrelated PRs may squash into develop.
+  Append to the held merge step: `Skip release and pl-closeout. Post a
+  waiting PR comment and stop.` Park until the freeze lifts.
 - **Owed reads and gated checks** run as soon as there is enough data, not
   at their deadline; when clean, go straight on to the merge.
 - For an owed read require a marker on develop before closing

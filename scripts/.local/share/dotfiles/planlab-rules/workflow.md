@@ -25,17 +25,18 @@ work before proceeding. If Bench is unreachable, say so and carry on.
 
 ## Review churn
 
-When my requested strategic-review fold or other directed rework trips
-STOP_CHURN, I authorize continuing. Carry `--churn-ok` on every subsequent
-`pnpm review-engine check <pr>` and `RB_CHURN_OK=1` on each `land-wait.sh`
-for that stop. Keep triaging findings and settling CI. This grants neither
-merge approval nor a CI waiver. Report other churn stops.
+STOP_CHURN counts edits, including changes I asked for. If my strategic
+review fold or other directed rework triggered it, keep reviewing. For
+that stop use `--churn-ok` on every subsequent `pnpm review-engine check`
+and `RB_CHURN_OK=1` on every `land-wait.sh`. Report other churn.
+
+This grants no CI waiver or merge approval.
 
 ## After a PR merges
 
-When a PR this session worked on merges, even if I report the merge, load
-`pl-closeout` in the same turn without asking. Leave worktree removal to
-closeout, last.
+When a PR this session worked on merges, even if I report it, run
+`pl-closeout` in the same turn unless I explicitly deferred it.
+Leave worktree removal to closeout, last.
 
 ## Scoped instructions
 

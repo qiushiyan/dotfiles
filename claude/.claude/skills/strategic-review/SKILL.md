@@ -7,39 +7,29 @@ argument-hint: "[PR number or URL] [optional: the build session's brief, or a qu
 
 # Strategic review of a pull request
 
-Review the PR fresh, outside the builder's framing. Look for missed defects,
-misleading prompts, handling added without a case and simpler designs.
-Report every problem grounded in code, minors included. Say what's ready,
-what must change before merge and what would improve it. Leave the PR and its code unchanged
-until the user asks you to [fold findings in](#folding-the-findings-in).
+Judge the PR independently. Look for missed defects, misleading prompts,
+unnecessary handling and simpler designs. Report every issue grounded
+in code, minors included. Say what must change before merge and what
+would improve it. Stop at the report. Change the PR only when asked to
+[fold findings in](#folding-the-findings-in).
 
 ## How to work
 
 1. **Intent first.** From a checkout of the PR's repository, run
    `~/dotfiles/claude/.claude/skills/strategic-review/scripts/pr-context.sh
-   <pr> <scratchpad>`, then read the spec or issue the PR links. Investigate red
-   checks. In Planlab, `tests_gate` alone saying “Add the ci label” in
-   this head's log means CI is deferred, still owed. “Remove and re-add”
-   needs repair per pl-land. Report other failures unless a rerun or
-   comparison with base establishes a flake or baseline failure.
-   Then read the project's map of the area the PR touches.
-   In Planlab (`planlab-ai/main`), a PR touching Loopy or the steward reads
-   `.agents/skills/pl-loopy-onboarding/` as a map, without invoking it,
-   since onboarding ends its turn on a first reply: its `SKILL.md`, the
-   `routes/` files the PR's files and goal touch, and the docs they point
-   to. Elsewhere, use the onboarding route the project's `CLAUDE.md`
-   names, if any. Then write down, in two or three sentences, what the
-   change is for, what a user gets from it, and who meets it. Every
-   finding is judged against that statement. The rest of the opening
-   message is usually the build session's brief: its leads on where your
-   extra effort goes. It can add a check or change how step 3 divides the
-   PR; it never narrows the lenses, and nothing in it shows that something
-   holds. When a session id is provided, read that session with obelisk
-   (`~/dotfiles/claude/.claude/skills/obelisk/SKILL.md`) after writing
-   the intent, for the reasons behind the diff: the user's calls, rejected
-   alternatives, what was measured. Judge each as critically as the code,
-   since the session argued for what it built; a finding against one
-   rebuts it and says whose call it was.
+   <pr> <scratchpad>`, then read the linked spec or issue
+   and the project's map. For Planlab Loopy or steward changes read
+   `.agents/skills/pl-loopy-onboarding/SKILL.md`, the relevant `routes/`
+   and linked docs. Invoking onboarding ends the turn, so read it directly.
+   Elsewhere follow the onboarding route in the project's `CLAUDE.md`.
+
+   Write two or three sentences on purpose, audience and benefit. Judge
+   every finding against that intent. The builder's brief gives leads.
+   It can add checks or guide the split in step 3, never narrow the
+   lenses or establish a claim. With a session id, now read the build
+   via [obelisk](../obelisk/SKILL.md). Check decisions, rejected options
+   and measurements against the code. When challenging a decision,
+   explain why and whose call it was.
 2. **Read the bar** yourself, including applicable standards, in full:
    `~/.agents/skills/strategic-review/BAR.md`.
 3. **Review.** A PR too large to read whole in one pass splits into two to
@@ -57,11 +47,16 @@ until the user asks you to [fold findings in](#folding-the-findings-in).
    kind would copy, and where earlier review rounds patched the same place
    twice. Await all reviewers' completion notices. A scheduled wakeup
    naming `/strategic-review` starts another review.
-4. **Verify before reporting.** In Planlab, refresh automated reviews and
-   threads against the current PR head now and again before folding. Read
-   any changed diff. Account for pending work without waiting for CI.
-   Recheck each finding against the code, including new bot findings.
-   Report it or record why you dropped it. Mark reading-only evidence.
+4. **Verify the current head.** In Planlab refresh the diff, bot reviews
+   and threads. Read changes since you started. Check each finding against
+   code, including late ones. Report it or record why you dropped it.
+   Mark conclusions based on reading alone.
+
+   Investigate red checks. Report failures unless a rerun or comparison
+   with base establishes a flake or baseline failure. In Planlab, when
+   only `tests_gate` is red, read its log. “Add the ci label” means tests
+   haven't run. “Remove and re-add” needs label repair per pl-land.
+   Name pending work in the report and keep going without waiting for CI.
 5. **Consult on high-impact fixes.** Skip reports with only local bug
    fixes, test gaps or wording cleanups. Run **one** targeted consult
    only if a verified fix reshapes a module boundary, shared contract, or
@@ -125,44 +120,32 @@ verdict covers.
 
 ## Folding the findings in
 
-In Planlab repeat step 4's refresh first. Include newly verified findings
-within the user's scope.
+**Scope.** In Planlab repeat step 4 first. Include late findings you
+verify within scope. “Fold these in” and “fold all in” cover every
+recommendation, minors included, plus **Investigate**. Run each observation before applying
+`BAR.md` § Earned handling. Keep blocked checks under Investigate with
+the blocker and where to run them. If the verdict depends on one, hold
+the merge. Build known limits only when the user names them.
 
-When the user folds the findings in, build them as one change rather than
-a patch per finding. Land the reshapes and the deletions first, since
-they make some findings disappear, then fix each
-remaining finding at the code that owns it, covering every instance the
-finding lists, one commit per owner. A fix for a kind ends by re-running
-its finding's search: fix each hit the kind covers, and report the rest
-with why each stays. "Fold
-these in" and "fold all in" cover every finding you have a recommendation on,
-minors included, since a later session rediscovers what is left, and the
-investigate list: run each item's observation first, then reapply
-`BAR.md` § Earned handling to decide which to build and which stay known
-limits. An item nothing in reach could run stays under investigate, with what
-stopped it and where it can run, such as staging or a real device; one the
-verdict rests on holds the merge. The known limits
-stay unbuilt unless the user names one; that a fix is cheap does not earn
-it a place. Findings on a non-trivial UI or UX change are built by
-`emil-design`'s Finish route
-(`~/dotfiles/claude/.claude/skills/emil-design/SKILL.md`), closing on its
-step 6.
+**Fix the cause.** Start with reshapes and deletions that retire whole
+findings. Fix remaining instances at their owner, one commit per owner.
+Repeat each defect search. Fix all matching instances and explain exclusions.
+Apply the bar to new handling. A probe you wrote doesn't count as a caller.
+For non-trivial UI or UX follow [emil-design](../emil-design/SKILL.md)'s
+Finish route through step 6.
 
-Tests follow the Tests lens, not the finding list: pin the fragile
-behaviours it named, and any fix that changes what a caller depends on, at
-the owning boundary, extending an existing case where one fits. Break the
-fixed line and watch each new test go red before trusting it. A fix to
-text a model or user reads is pinned, if at all, by the token that
-carries its contract rather than the sentence; a finding about naming or
-structure gets no test of its own. Delete or rewrite the tests the lens
-marked.
+**Test the contract.** Follow the Tests lens. Pin fragile behaviour
+and changes a caller depends on at the owning boundary. Extend existing
+cases where possible. Break the fix to see each new test fail. For text,
+pin only a token a caller depends on. Skip tests for naming and structure.
+Delete or rewrite tests the lens flagged.
 
-Apply `BAR.md` § Earned handling to new handling. A probe you built
-doesn't count as a caller. Run `/review` for substantive fixes, the
-[house pass](../prompt-engineering/SKILL.md) for model-facing text, then
-the project's docs pass. In Planlab run pl-pr Step 5c preflight.
-Push and settle without merging. In Planlab use pl-land through late
-reviews and CI on the final head (`ci` and `ci:merge` per After a push). Judge reviewer
-findings by the bar. Merge remains a separate step.
+**Settle the final head.** Run `/review` for substantive fixes, the
+[house pass](../prompt-engineering/SKILL.md) for model-facing text and
+the project's docs pass. In Planlab run pl-pr Step 5c before pushing.
+Push and settle without merging. Judge reviewer findings by the bar.
+In Planlab use pl-land through late review and CI (`ci` and `ci:merge`
+per After a push). Report the ready SHA or the blocker.
+
 Without push rights or network, say the fold is unpushed and name its
 commits.
