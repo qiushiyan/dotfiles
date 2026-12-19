@@ -25,8 +25,8 @@ work before proceeding. If Bench is unreachable, say so and carry on.
 
 ## Review churn
 
-STOP_CHURN counts edits, including changes I asked for. If my strategic
-review fold or other directed rework triggered it, keep reviewing. For
+STOP_CHURN counts the commits that `fixed <sha>` decisions name. If those
+hold my strategic review fold or other directed rework, keep reviewing. For
 that stop use `--churn-ok` on every subsequent `pnpm review-engine check`
 and `RB_CHURN_OK=1` on every `land-wait.sh`. Report other churn.
 

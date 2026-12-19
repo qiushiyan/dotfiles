@@ -179,10 +179,10 @@ drive close summary-decisions@… --asks-to sr-summary-decisions
   through outstanding reviews and final CI. Report ready with SHA.
   Do not merge.`
 
-**Churn counts edits.** Carry the fold's permission through settlement,
-merge and replacement sessions only for directed rework. Take other
-churn to the planned review or ask the user with the recurring problem,
-structural fix and residual risk.
+**Churn counts `fixed` commits.** Carry fold permission through
+settlement, merge and replacement sessions only for directed rework. Take
+other churn to the planned review or ask the user with the recurring
+problem, structural fix and residual risk.
 
 **CI tests the commit.** Follow pl-land for final labels (`ci` and
 `ci:merge`), failures and runner retries. Unknown or unrun checks block.

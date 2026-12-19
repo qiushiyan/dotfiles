@@ -12,9 +12,9 @@ owns changes at a time. Keep the original worktree, close the builder and
 let the reviewer follow the change through the last push.
 
 Treat waiting for a review, running tests and releasing as separate
-decisions. Review churn measures edits and can count the very rework I
-asked for. Continue reviewing that work. A test failure still needs its
-own explanation. An unchanged mergeable head keeps its results, while a
-different head needs fresh evidence. Reserve the shared release hold for
+decisions. Review churn counts the commits `fixed` decisions name,
+which can include rework I asked for. Continue reviewing that
+work. A test failure still needs its own explanation. An unchanged
+mergeable head keeps its results, while a different head needs fresh evidence. Reserve the shared release hold for
 the approved merge and closeout so another ready PR can ship while checks
 run.
