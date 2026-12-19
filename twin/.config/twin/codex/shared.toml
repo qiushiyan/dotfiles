@@ -11,7 +11,7 @@ model_reasoning_summary = "concise"
 model_verbosity = "low"
 sandbox_mode = "danger-full-access"
 approval_policy = "never"
-service_tier = "fast"
+service_tier = "default"
 
 [shell_environment_policy]
 inherit = "all"
