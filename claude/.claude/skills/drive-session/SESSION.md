@@ -39,7 +39,7 @@ line of its output before you act:
   file, read all of that file directly with `read_file` in line-range
   chunks until EOF (running `cat` in a shell only truncates it again).
 
-**When decisions are new or changed**, record them as you go. Give the
+**When a wake brings new questions**, record them as you go. Give the
 user one **Needs you** message for the whole wake (REPORTING.md) before
 unrelated sends, recaps or `/compact` can delay it. Then continue the work
 and check each send. If you already gave the brief this turn, end with a

@@ -34,11 +34,11 @@ changes that matter, such as parks, finishes, merges and releases. Skip
 progress promises, unchanged state and review bots out of quota. Use plain
 words and GMT.
 
-**One brief when a decision is new or changed.** After recording the
-questions, run `drive brief A7 A8` once with their IDs. Explain them
-together and keep the other open asks to one line each, including what
-waits or continues. Name any replacement. An unchanged list alone needs
-no message. Include the batch when IDs could collide.
+**One brief per turn that adds or restates questions.** Record them all,
+then show them together from the `drive brief` that `next:` names. Explain
+the new ones; other open asks keep the brief's one line. An answer gets one
+line: the confirmation and what `record answer` lists as still open.
+Include the batch when IDs could collide.
 
 When asked what waits or at batch end, use `drive brief` for all open asks
 and check what is still live with `drive status`. Include asks even where
