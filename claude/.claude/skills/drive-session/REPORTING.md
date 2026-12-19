@@ -17,7 +17,7 @@ come.
 
 ## The page
 
-The page refreshes open questions while visible. Reload for session details.
+A visible page says when questions change; a reload shows them.
 Link the driver's machine (check `~/.config/machine` if unsure).
 
 - `mini2` — https://qiushi-mini-2.tailf7adf1.ts.net:8444/
