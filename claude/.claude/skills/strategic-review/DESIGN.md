@@ -18,6 +18,15 @@ lists the decisions that stand and the comparisons still open.
   report's precision is the reviewer's job, and every ask costs the user
   attention.
 
+## Planlab handoff
+
+A strategic reviewer can read as soon as the PR is filed. The first
+automated round can land during that read. Reconcile it before reporting
+and before editing so a valid finding gets into the same fold. A required
+gate asking for a label records work still owed. The session that has
+the final diff is responsible for testing it, even if nothing changed.
+Keep the report a decision point and merge a separate authorization.
+
 ## What it is not for
 
 - **The codebase's standing debt.** Code that needs several places changed

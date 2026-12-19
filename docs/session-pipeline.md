@@ -131,10 +131,14 @@ when the user asks (`drive open --cli neon` in driven batches). It has no
    also missing) or touches model-facing files with no recorded prompt check;
    `docs:` titles and small/doc/test diffs pass silently
    (`claude/.claude/hooks/pr-stage-check.py`), and the session decides.
-8. **Settle the PR** (planlab). `land-pr` hands off to `pl-land` (CI label,
-   red CI, reviewer comments), ending at ready to merge or churn stop;
-   merges only on approval (`merge-when-ready`). `handle-review` runs one
-   manual review-handling pass.
+8. **Hand off the PR** (Planlab). Both filing keys finish docs and
+   preflight, request `codereview` on the resulting head and report the
+   SHA and any gaps. With strategic review next, stop there. Open the
+   reviewer immediately, recap the builder, relay unfinished checks and
+   close it with asks transferred. Keep its worktree for the fold.
+   Without strategic review (including `land-pr no SR`), the builder runs
+   `pl-land` to ready. Neither filing key approves a merge. For one manual
+   pass over comments use `handle-review`.
 9. **Strategic review** (planlab default; elsewhere when the user names a
    PR or on an itell driver's judgment). `strategic-review-brief` writes
    the reviewer's prompt; a fresh session runs `/strategic-review <PR>` and
@@ -145,9 +149,13 @@ when the user asks (`drive open --cli neon` in driven batches). It has no
    A design question with a recommendation is built and asked
    (§ Who decides); one without a recommendation stays unbuilt; an unrun
    check the verdict rests on holds the merge and is asked. The merge is a
-   separate step. Skip only when the change is contained, isolated, touches
-   no production path, and is a simple fix settled by its own review round
-   (stated in the build report).
+   separate step. Skip by explicit direction or for a contained, isolated
+   simple fix off production paths settled by its own review round and
+   identified in the build report.
+   In Planlab the reviewer checks for late findings before the report
+   and fold. The fold settles the final head with `pl-land`. With no fold,
+   the driver sends settlement separately. By hand, `merge-when-ready`
+   can settle and merge in one step once you approve.
 10. **Recap.** Once finished or stopped for the user, `recap` explains from
     the diff what changed, what was verified, and what waits; `/show-me`
     answers narrower follow-ups later.
@@ -216,14 +224,13 @@ itell's `consult-then-build` says.
 
 ## Finishes
 
-- **Planlab — a polished PR, merged and released.** The stages through
-  review and verification have run, the PR is open against `develop` with
-  the required checks green, and `pl-land` has settled it, its outcome
-  (ready to merge, or stopped on churn) reported; the bots help but are
-  not relied on. Then
-  stage 9's review session merges and releases without the user unless they
-  hold them (`PLANLAB.md` § After the PR), and the closeout follows once the
-  deploy serves.
+- **Planlab — a polished PR, merged and released.** The session owning
+  the final changes settles reviews and required checks before a driver
+  takes the release hold. The driver pins merge approval to that SHA.
+  A changed head or pending work goes back for settlement outside the
+  hold. A newer `develop` alone leaves a mergeable head intact.
+  `merge-when-ready` includes release and closeout, subject to holds
+  (see [the Planlab driver](../claude/.claude/skills/drive-session/PLANLAB.md#after-the-pr-strategic-review-merge-release)).
 - **Personal tools** (`~/dotfiles` and the tools under `~/dev` that `twin`
   installs): `closeout` merges to `main` locally, with no PR, installs on
   every machine with `twin sync`, and removes the branch.
@@ -336,16 +343,19 @@ workspace or data, ask. Beyond that:
   In Planlab follow [the personal tracking rules](../scripts/.local/share/dotfiles/planlab-rules/workflow.md).
 - **Merge and release**, once the stages have run and no design question
   about the change is open: review and verification, the prompt check where
-  it applies, the PR settled, the strategic review with its findings folded
-  in (planlab's default; elsewhere where the change earned one), and
-  required checks green. An approving review the branch rule requires and
+  it applies, strategic review and any fold (the Planlab default), then
+  a settled PR with required checks green. An approving review the branch rule requires and
   the project's approver skips, as on a teammate's pull request the session
   reworked, the session submits under the user's account once that
   strategic review has folded (on a colleague's PR, once `pl-colleague-pr`'s
-  own review has run), and reports. The strategic review's fold is change the user
-  asked for, so the code review's churn stop after it is no reason to hold:
-  the merge goes on with `--churn-ok`. A churn stop before that review goes
-  to the review, which reads the whole change.
+  own review has run), and reports.
+  [Personal Planlab rules](../scripts/.local/share/dotfiles/planlab-rules/workflow.md)
+  authorize continuing through review churn caused by directed rework
+  in manual and driven sessions. The driver carries that permission on
+  the fold and through merge. Earlier churn goes to the planned review.
+  This changes no CI or merge gate. Only the driver's existing emergency
+  path covers independently established baseline failures under the
+  conditions in [the Planlab driver](../claude/.claude/skills/drive-session/PLANLAB.md#after-the-pr-strategic-review-merge-release).
   A release's migration gate is overridden with the acknowledgement it
   suggests once the release's session has read what it flagged and
   recommends it, unless the production gate above applies. A
@@ -387,8 +397,8 @@ A project binds stages to its own skills, under a new key or by replacing a
 global one, in a snippets file that TabType and `drive` both read. Planlab
 commits its file as `.tabtype.toml`, so each checkout reads its own branch's
 copy and a snippet change ships by PR, with no local layer beside it: a
-worktree older than a key's merge expands the global key of that name, or
-nothing. itell and TabType keep a gitignored `.tabtype.local.toml`, read from
+worktree keeps its old definition until updated. A missing key falls back
+to the global definition if one exists. itell and TabType keep a gitignored `.tabtype.local.toml`, read from
 the worktree and from the main checkout beneath it, so a worktree sees the
 main checkout's file as it stands; `twin` carries those local files between
 the machines (`twin/.config/twin/twin.toml`). An edit to `.tabtype.toml` in
@@ -403,7 +413,7 @@ a new key      → planlab's verify (the verification alone, through pl-verify),
 a global key   → planlab's review-verify (the verification through pl-verify),
                  planlab's and itell's consult-then-build (each one's spike rig),
                  planlab's and itell's go-to-bed (each one's finish and overnight gates),
-                 review-then-closeout (ends at a ready PR; planlab's verifies beside the review)
+                 review-then-closeout (Planlab verifies beside review and hands off at stage 8)
                  and closeout (the post-merge closeout);
                  TabType's closeout (a release, also used by review-then-closeout)
 ```

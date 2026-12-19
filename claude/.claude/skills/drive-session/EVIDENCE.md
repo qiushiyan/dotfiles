@@ -7,6 +7,10 @@ bot follows `DOGFOOD.md`.
 
 ## Decisions that stand
 
+- **Planlab strategic review begins at filing** (12-19). Hand over the
+  obligation to settle the final head. Continue through directed rework
+  churn. Preserve the release hold for merge and closeout.
+
 - **`drive` holds the mechanics and prints the next command; these files
   hold the judgment** (10-22). A mechanism a message states is not explained
   again here.
@@ -163,6 +167,50 @@ per PR (7 of 8 sampled, one skipped on a grant); "holds typed text" refusals
 (none in three batches). Retired, not reached: the iTELL comparisons of
 10-30 (no iTELL batch on mini2 since); a Rex restart's reopen; the 11-07
 worktree counts, which need a pass of their own.
+
+## 2026-12-19 — Planlab CI at the strategic review handoff
+
+Next compare **pre-review waits** and **directed churn prompts** on
+the same predicates below. Look for fewer waits and complete permission
+delivery. Audit each handoff for ownerless work, each final head for
+untriaged failures and held waits, and each waiver for independent proof.
+A missed required check or overlapping writer reopens the handoff.
+A real regression attributed to unrelated CI reopens the waiver. With
+sparse traffic keep the saved cases and leave the effect unmeasured.
+The 12-18 builder closure and live verification comparison remains open.
+
+Through Dec 19 10:40 UTC, 260 personal Planlab PRs opened Dec 1–18,
+967 Tests runs across 1,374 attempts, 13 Mini 2 batches. Match opens and
+adoptions by session ID. Intersect quiet gaps of 30s–2h starting within
+90s of a numbered land-wait call with Tests attempts until PR closure.
+Keep overlaps of at least 30s and union per PR. Across 108 driven PRs
+that gave 81h18m, including 27h27m before strategic review on 47. Review
+can also occupy that wait. Requiring a recent review-caught-up state on
+the same SHA gives 7h13m across 23 driven PRs overall. Parallel work
+overlaps and some transcripts were unavailable. None estimates time saved.
+
+All 72 merged PRs among 73 linked reviews had a later commit. Of 18
+successful heads followed by a final develop merge, nine were demonstrably
+mergeable before the sync. #14489 had an earlier real conflict too. Keep
+conflict and needed-fix syncs. The Dec 14 G4 correction asked for the
+brief, start and builder close while CI waited.
+
+Only 33/58 first merge sends to the original reviewer after a fold carried
+an explicit churn switch. #14221 stopped despite direction (Mini 2
+ab29156d, Dec 16 04:17 UTC). #14049 continued, caught a real error and
+fixed it. No churn ask among 328 recorded driver asks. An interruption in
+the implementation session need not have reached the user.
+
+Planlab #14617 owns the shared keys. Personal rules cover the stop, the
+driver carries permission and gates the release, and strategic review
+picks up unfinished work. Keep the generic engine and bedtime key unchanged.
+Three agent-experiments drive-step fixtures (q-pr-ci-handoff, q-fold-churn,
+q-sr-clean) capture the decisions. Offline admission preview only. Fresh
+manual and driver readers traced both branches. Their review exposed an
+early push inside sync, duplicate review requests after numbered docs,
+an ambiguous clean-merge example and a waiver surviving a new push.
+Checked resolved snippets, overlay delivery and the dotfiles suites.
+Live batch outcomes await use.
 
 ## 2026-12-18 — closing builders at review handoff
 

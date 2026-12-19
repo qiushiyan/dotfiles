@@ -8,6 +8,9 @@ them; raw outputs lived in the named session's scratchpad and are not durable.
 Each with the entry that holds its evidence. A pass that would undo one
 reads that entry first.
 
+- **A filed Planlab PR may have outstanding review and CI** (12-19).
+  Refresh findings before reporting and folding. Settle the final head.
+
 - **The standards are read in full and the report carries every problem the
   reviewer can point at code for**, with no "fewer, heavier findings"
   stance (10-07: the paraphrased version found 14 where the manual review
@@ -65,6 +68,12 @@ reads that entry first.
   2 of 2 runs with it left the case unbuilt (11-26, later).
 
 ## Open comparisons
+
+**Deferred checks (12-19).** On the next Planlab reviews starting before
+CI, compare late bot threads with the report, fold and pl-land triage.
+A missed actionable thread or a required check left unrun calls for
+repair. Preserve the post-fold catches below. Without such cases keep
+the cold read as a comprehension check only.
 
 **Consult handoff (12-16).** Of 32 consultants, 18 returned for review.
 Check the next full reviews against the designs they implemented. Match
@@ -2072,3 +2081,21 @@ With fake providers in linked worktrees it reproduced lookup and
 instruction failures, checked both reviewers' directories, baseline and
 instructions, resumed the pair and selected one member for a split brief.
 Both absent and changed instructions exercised the fallback.
+
+
+## 2026-12-19 — Review from filing
+
+In the Dec 1–18 personal Planlab sample (drive-session EVIDENCE, 12-19),
+15/73 reviews began during a Tests attempt. Of 60 PRs with observed
+post-fold waits, 11 had a failure followed by a linked branch fix.
+On #14049 (Mini 2 25ee7ea4) review churn counted requested changes,
+yet Tests run 49492217577 caught a real omission fixed in 10c51adfa62.
+Keep the final check even when permission to continue is clear.
+
+The context script shows a red tests_gate when CI has yet to be
+requested. The prior instruction treated every red as a finding or
+flake. Verify the gate message, distinguish label-read failure, and
+refresh late reviews twice. Preserve the independent report, isolated
+use checks and review of substantive edits. A fresh reader traced the
+missing-label, late-thread, fold and churn sequence and the manual
+no-review override. No live change in detection rate established.
