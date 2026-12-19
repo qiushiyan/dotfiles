@@ -26,10 +26,8 @@ until the comparison below.
 
 Separate my requests from drivers and workers. On the driver's host,
 identify batches with `drive batch list` and match transcripts to
-`drive log --batch NAME --json`. For Grok Bot, get names with
-`grokbot-transcript --list` and read the matching exchange with
-`grokbot-transcript "BOT" --chat --since DATE`. Filter locally for any
-end date. Trace decisions from question to action.
+`drive log --batch NAME --json`; the batch's `driver` event names the
+Claude Code session that drove it. Trace decisions from question to action.
 Treat retries, relays and parallel answers to one question as one episode.
 Attribute only verified requests. Report gaps and narrow claims accordingly.
 

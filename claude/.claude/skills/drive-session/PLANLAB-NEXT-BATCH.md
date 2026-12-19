@@ -24,7 +24,7 @@ SKILL.md's step 2 does: a line per session with its source, which of the
 user's words go after its key and what it leaves out, then the five-minute
 veto. Open both in the batch you drive now, since a new batch stops the
 wakes of the sessions still waiting in this one. With no batch live, start
-one as your driver file (SESSION.md or BOT.md) does; step 4 then opens its
+one as SESSION.md does; step 4 then opens its
 sessions there.
 
 ```bash

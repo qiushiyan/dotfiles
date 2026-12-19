@@ -11,8 +11,8 @@ Drive named Rex sessions until finished, parked on a user decision or
 handed back, then report. Follow the user's instructions per session.
 For defaults read `~/dotfiles/docs/session-pipeline.md` (§ The stages,
 Choosing the path, Finishes, Who decides), [PLANLAB.md](PLANLAB.md) or
-[ITELL.md](ITELL.md) for those projects, your driver file
-([SESSION.md](SESSION.md) or [BOT.md](BOT.md)) and [REPORTING.md](REPORTING.md).
+[ITELL.md](ITELL.md) for those projects, [SESSION.md](SESSION.md) and
+[REPORTING.md](REPORTING.md).
 
 ## Your tool
 
@@ -20,7 +20,7 @@ Choosing the path, Finishes, Who decides), [PLANLAB.md](PLANLAB.md) or
 drive batch new 2026-10-23                  # once per batch
 drive status                                # compact blocks leading with view (label@hash); then others
 drive read search
-drive listen                                # terminal drivers
+drive listen                                # wait for wakes
 ```
 
 Check each `next:` against the session. Use only `drive`.

@@ -91,8 +91,7 @@ through it) and TabType do the mini's work. The desk apps (Arc, Chrome,
 Slack, Raycast, Ghostty, Karabiner and the rest) were removed with their
 data once the desk moved to mini2; Karabiner's keyboard driver stays listed
 by `systemextensionsctl`, since SIP keeps a shell from removing a system
-extension. Grok Bot stays installed and quit: its Session Driver runs on
-mini2 (`claude/.claude/skills/drive-session/BOT.md`). The wallpaper is the
+extension. Grok Bot stays installed and quit (`docs/grok-bot.md`). The wallpaper is the
 solid Black from `/System/Library/Desktop Pictures/Solid Colors/`, because
 an Aerial one keeps its extension drawing at a few percent CPU with nobody
 watching.
@@ -365,9 +364,9 @@ an older binary files a brief where the new one reads another slug.
 ## Personal jobs
 
 What runs here is this repository's `launchd-mini/` package; every other job
-of mine runs on mini2 or the laptop, slack-digest and the Session Driver
+of mine runs on mini2 or the laptop, slack-digest and session driving
 among them (`~/dev/slackkit/docs/digest/operations.md` § Where it runs,
-`claude/.claude/skills/drive-session/BOT.md`).
+`claude/.claude/skills/drive-session/SESSION.md`).
 
 - **The hourly `twin tick`, which syncs every carried file as the hub, the
   daily snapshot and planlab's git upkeep** (`docs/twin.md` § The hourly

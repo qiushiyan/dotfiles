@@ -140,7 +140,7 @@ skills:
   # 12-16: "Waiting on time" becomes "Waiting on evidence", each item with what settles
   # it and its progress, since dated waits stood in for samples (pl-closeout EVIDENCE,
   # 12-16); paid in part by cutting the example's time estimate (+6 body and total)
-  drive-session: {body: 2103, total: 10505}
+  drive-session: {body: 2099, total: 10343}
   # raised 2026-11-05: MAINTAIN.md, the recurring maintenance pass over a tool, which
   # sessions had assembled by hand in five waves since 09-29 (tabtype/EVIDENCE.md), and
   # the body's one-line route to it
@@ -275,7 +275,7 @@ skills:
   # raised 2026-12-17 on the user's word: replying to a started tab outside a batch, with its script (+69)
   # raised 2026-12-18 on the user's word: a planning session asks a tab a question in its own name (+66)
   start-session: {body: 304, total: 304}
-  reflect: {body: 628, total: 628}
+  reflect: {body: 615, total: 615}
 # Every lesson file at its word count, under the same ratchet: the consult and
 # review voices read these each round. Dot-directories (the pinned upstream
 # copies) are skipped; skill-sync records a new file and drops a removed one.

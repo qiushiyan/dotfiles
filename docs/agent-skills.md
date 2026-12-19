@@ -371,8 +371,8 @@ Use [`/reflect`](../claude/.claude/skills/reflect/SKILL.md) in Claude or
 driven sessions. It defaults to the past month. For example, try
 `/reflect last six weeks, especially how I learn`. Each pass samples
 sessions before searching by topic so earlier recommendations don't
-steer discovery. For work driven through Grok Bot, it checks your chat
-alongside the batch log. It reads earlier dated **Workflow reflection**
+steer discovery. For driven work, it reads the batch log beside the
+driver's transcript. It reads earlier dated **Workflow reflection**
 reports and your replies before asking about ambiguities that would
 change its advice. It stops at recommendations.
 

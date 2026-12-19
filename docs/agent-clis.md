@@ -30,6 +30,7 @@ Credentials, OAuth tokens, and session histories stay per-machine and outside Gi
 - **Antigravity CLI (`agy`):** `docs/antigravity-cli.md` — Homebrew cask install, per-machine login, `twin` settings render, folder trust, model/effort traps.
 - **Pi (`pi`):** `docs/pi.md` — Homebrew install, OpenRouter/ChatGPT providers, lean extension set; `docs/exa.md` for Exa web search.
 - **Codex:** `docs/twin.md` § Codex config and `docs/bundled-skills.md` § Codex controls.
+- **Grok Bot** (a chat agent, not a CLI): `docs/grok-bot.md` — reading X and scheduled jobs; `ask-grokbot` reaches it from a shell.
 
 ### Codex launchers
 

@@ -1,7 +1,7 @@
-# Driving from a terminal session (Claude Code or Neon)
+# Driving from a Claude Code session
 
-The user talks to you here in Rex (`x` / Claude Code or `neon` /
-Antigravity CLI). Write messages by REPORTING.md. After a compaction,
+You are a Claude Code session (`x`) in Rex, and the user talks to you
+here. Write messages by REPORTING.md. After a compaction,
 read SKILL.md, this file, REPORTING.md, your project file (PLANLAB.md or ITELL.md), and
 `~/dotfiles/docs/session-pipeline.md` § Who decides again before you decide
 anything.
@@ -9,10 +9,10 @@ anything.
 ## Your batch
 
 `drive batch new NAME` run from this session makes the batch yours — `drive`
-identifies you from your environment (`$CLAUDE_CODE_SESSION_ID` or
-`$ANTIGRAVITY_CONVERSATION_ID` plus `$REX_BLOCK`), so every drive command
+identifies you from your environment (`$CLAUDE_CODE_SESSION_ID` plus
+`$REX_BLOCK`), so every drive command
 you run then acts in it without `--batch` or `--driver`. Name another
-driver with `--driver` only when another terminal session already drives a
+driver with `--driver` only when another Claude Code session already drives a
 live batch (`drive batch list`). Start one batch per drive; after a
 compaction, `drive batch` names yours.
 
@@ -23,21 +23,16 @@ says whether it happened; behind `| tail -1` a refusal shows only its
 ## The listener
 
 End each turn with one listener running in the background. Wakes wait
-for it in the batch. Use Bash's `run_in_background` in Claude Code or
-`run_command` with a short `WaitMsBeforeAsync` in Neon.
+for it in the batch. Run it with Bash's `run_in_background`.
 
 ```bash
 drive listen    # ends once a session needs you, printing each one's reply, transcript state, and next:
 ```
 
 Your harness starts your next turn when `drive listen` exits. Read every
-line of its output before you act:
-- In Claude Code: run a bare `cat` on the background task output file, then
-  where output is clipped, read the exact line ranges `drive listen`'s
-  first line names.
-- In Neon / Antigravity CLI: when output is truncated to a step output
-  file, read all of that file directly with `read_file` in line-range
-  chunks until EOF (running `cat` in a shell only truncates it again).
+line of its output before you act: run a bare `cat` on the background
+task output file, then, where output is clipped, read the exact line
+ranges `drive listen`'s first line names.
 
 **When a wake brings new questions**, record them as you go. Give the
 user one **Needs you** message for the whole wake (REPORTING.md) before

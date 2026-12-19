@@ -1,6 +1,6 @@
 # Telling the user, and keeping the record
 
-Both chat and terminal drivers follow this guide. SKILL.md § Report
+Follow this guide whenever you write to the user or the record. SKILL.md § Report
 gives the full report's sections.
 
 ## The record
