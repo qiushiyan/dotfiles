@@ -210,7 +210,11 @@ manual and driver readers traced both branches. Their review exposed an
 early push inside sync, duplicate review requests after numbered docs,
 an ambiguous clean-merge example and a waiver surviving a new push.
 Checked resolved snippets, overlay delivery and the dotfiles suites.
-Live batch outcomes await use.
+On the second pass, independent readers followed the shorter ownership
+rules through a clean report and an unfinished builder. Keep the order
+explicit where a builder still owns verification. Both readers applied
+the directed exception and preserved the final checks. Live batch
+outcomes await use.
 
 ## 2026-12-18 — closing builders at review handoff
 

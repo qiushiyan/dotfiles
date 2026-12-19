@@ -2098,4 +2098,6 @@ flake. Verify the gate message, distinguish label-read failure, and
 refresh late reviews twice. Preserve the independent report, isolated
 use checks and review of substantive edits. A fresh reader traced the
 missing-label, late-thread, fold and churn sequence and the manual
-no-review override. No live change in detection rate established.
+no-review override. A parity read of the shorter instructions caught
+the ambiguity in “fold all in” and the handling of remaining search hits.
+Restored both obligations. No live change in detection rate established.

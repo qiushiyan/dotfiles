@@ -131,31 +131,29 @@ when the user asks (`drive open --cli neon` in driven batches). It has no
    also missing) or touches model-facing files with no recorded prompt check;
    `docs:` titles and small/doc/test diffs pass silently
    (`claude/.claude/hooks/pr-stage-check.py`), and the session decides.
-8. **Hand off the PR** (Planlab). Both filing keys finish docs and
-   preflight, request `codereview` on the resulting head and report the
-   SHA and any gaps. With strategic review next, stop there. Open the
-   reviewer immediately, recap the builder, relay unfinished checks and
-   close it with asks transferred. Keep its worktree for the fold.
-   Without strategic review (including `land-pr no SR`), the builder runs
-   `pl-land` to ready. Neither filing key approves a merge. For one manual
-   pass over comments use `handle-review`.
-9. **Strategic review** (planlab default; elsewhere when the user names a
-   PR or on an itell driver's judgment). `strategic-review-brief` writes
-   the reviewer's prompt; a fresh session runs `/strategic-review <PR>` and
-   stops at its report. Told to fold, it builds every finding, minors
-   included. When the fold implements a fix a consultant helped design,
-   pair that consultant with a fresh reader for full review by default.
-   The consultant can check follow-through but has a stake in the design.
-   A design question with a recommendation is built and asked
-   (§ Who decides); one without a recommendation stays unbuilt; an unrun
-   check the verdict rests on holds the merge and is asked. The merge is a
-   separate step. Skip by explicit direction or for a contained, isolated
-   simple fix off production paths settled by its own review round and
-   identified in the build report.
-   In Planlab the reviewer checks for late findings before the report
-   and fold. The fold settles the final head with `pl-land`. With no fold,
-   the driver sends settlement separately. By hand, `merge-when-ready`
-   can settle and merge in one step once you approve.
+8. **Hand off the PR** (Planlab). The session with the final changes
+   owns CI. Both filing keys finish docs and preflight, request
+   `codereview` and report the SHA and gaps. Neither approves merging.
+   - **Strategic review next.** Send `strategic-review-brief` now. Open
+     the fresh reviewer while bots work. Recap the builder, relay gaps
+     and transfer live work and asks before closing it. Keep its worktree.
+   - **No strategic review.** The builder runs `pl-land` to ready.
+     Choose this explicitly (`land-pr no SR`) or when the build report
+     shows its review settled a simple, isolated fix off production paths.
+     For a single manual pass over comments use `handle-review`.
+9. **Strategic review** (Planlab default, elsewhere on request or an
+   itell driver's judgment). A fresh session runs `/strategic-review <PR>`
+   and stops at its report. On instruction it folds in all recommendations,
+   minors included. Build recommended design choices and ask about them.
+   Leave choices without a recommendation open. Ask about unrun checks
+   the verdict depends on and hold merge (§ Who decides).
+
+   When a consultant helped design a fix, pair them with a fresh reviewer.
+   The consultant knows the intent and has a stake in the solution.
+   In Planlab refresh bot findings before reporting and folding. The fold
+   settles the final head with `pl-land`. Without a fold the driver sends
+   that step separately. By hand, `merge-when-ready` can settle and merge
+   together once you approve.
 10. **Recap.** Once finished or stopped for the user, `recap` explains from
     the diff what changed, what was verified, and what waits; `/show-me`
     answers narrower follow-ups later.
@@ -341,21 +339,19 @@ workspace or data, ask. Beyond that:
 - **Every choice inside the change** once its design is settled:
   implementation, technical defaults and follow-up cards for work outside it.
   In Planlab follow [the personal tracking rules](../scripts/.local/share/dotfiles/planlab-rules/workflow.md).
-- **Merge and release**, once the stages have run and no design question
-  about the change is open: review and verification, the prompt check where
-  it applies, strategic review and any fold (the Planlab default), then
-  a settled PR with required checks green. An approving review the branch rule requires and
-  the project's approver skips, as on a teammate's pull request the session
-  reworked, the session submits under the user's account once that
-  strategic review has folded (on a colleague's PR, once `pl-colleague-pr`'s
-  own review has run), and reports.
+- **Merge and release** when design questions are closed, verification,
+  review and any prompt check are complete, strategic findings are handled
+  and the final head is ready. If a required approval is missing because
+  the project's approver skips the PR, submit it as the user and report
+  it. Wait for the strategic fold first, or for `pl-colleague-pr`'s review
+  on a colleague's PR.
+
   [Personal Planlab rules](../scripts/.local/share/dotfiles/planlab-rules/workflow.md)
-  authorize continuing through review churn caused by directed rework
-  in manual and driven sessions. The driver carries that permission on
-  the fold and through merge. Earlier churn goes to the planned review.
-  This changes no CI or merge gate. Only the driver's existing emergency
-  path covers independently established baseline failures under the
-  conditions in [the Planlab driver](../claude/.claude/skills/drive-session/PLANLAB.md#after-the-pr-strategic-review-merge-release).
+  let manual and driven sessions continue reviewing directed rework that
+  hits the churn limit. Earlier churn goes to the planned review.
+  CI and merge approval remain separate decisions. Only the
+  [Planlab driver](../claude/.claude/skills/drive-session/PLANLAB.md#after-the-pr-strategic-review-merge-release)
+  has standing emergency authority for proven independent failures.
   A release's migration gate is overridden with the acknowledgement it
   suggests once the release's session has read what it flagged and
   recommends it, unless the production gate above applies. A
