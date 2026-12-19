@@ -47,10 +47,13 @@ would improve it. Stop at the report. Change the PR only when asked to
    kind would copy, and where earlier review rounds patched the same place
    twice. Await all reviewers' completion notices. A scheduled wakeup
    naming `/strategic-review` starts another review.
-4. **Verify the current head.** In Planlab refresh the diff, bot reviews
-   and threads. Read changes since you started. Check each finding against
-   code, including late ones. Report it or record why you dropped it.
-   Mark conclusions based on reading alone.
+4. **Verify before reporting.** Reviewers can sound equally confident
+   when wrong. Re-read the cited code for every finding. Report each or
+   record why you dropped it. Mark conclusions based on reading alone.
+
+   **Planlab.** Run `pnpm review-engine check <pr>` to refresh CI and
+   automated findings. Read any new diff and threads on that head.
+   Verify late findings the same way. Leave triage to pl-land.
 
    Investigate red checks. Report failures unless a rerun or comparison
    with base establishes a flake or baseline failure. In Planlab, when
@@ -120,12 +123,13 @@ verdict covers.
 
 ## Folding the findings in
 
-**Scope.** In Planlab repeat step 4 first. Include late findings you
-verify within scope. “Fold these in” and “fold all in” cover every
-recommendation, minors included, plus **Investigate**. Run each observation before applying
-`BAR.md` § Earned handling. Keep blocked checks under Investigate with
-the blocker and where to run them. If the verdict depends on one, hold
-the merge. Build known limits only when the user names them.
+**Scope.** In Planlab refresh the head as in step 4 first. Include
+verified late findings within scope. “Fold these in” and “fold all in”
+cover every recommendation, minors included, plus **Investigate**.
+Run each observation before applying `BAR.md` § Earned handling. Keep
+blocked checks under Investigate with the blocker and where to run them.
+If the verdict depends on one, hold the merge. Build known limits only
+when the user names them.
 
 **Fix the cause.** Start with reshapes and deletions that retire whole
 findings. Fix remaining instances at their owner, one commit per owner.

@@ -153,7 +153,9 @@ Reply with only this line:
 
 ```
 /strategic-review <PR number> @<the brief's absolute path>
-```$0'''
+```
+
+$0'''
 
 [[snippets]]
 key = "prompt-check"

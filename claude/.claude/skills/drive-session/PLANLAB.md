@@ -146,21 +146,20 @@ Ask:
 ## After the PR: strategic review, merge, release
 
 **The session with the final diff owns CI.** Start strategic review when
-the PR opens. The reviewer can read while the bots work. Reserve the
-release hold for shipping a specific, verified commit.
+the PR opens. Review can overlap bot work. Reserve the release hold for
+shipping a verified commit.
 
 ### Hand off at filing
 
-Follow the user's choice. Otherwise skip strategic review only when
-the builder claims stage 9's exception and the diff confirms it.
+Follow explicit directions. Otherwise skip only when the diff confirms
+the builder's stage 8 exception.
 On older branches append `SR next. Request codereview, skip ci and
 polling.` to either filing key when review follows. If already waiting,
 stop the local poll and request the brief now. Leave remote jobs running.
 
-Open the reviewer on the default model. Recap the builder immediately
-and relay corrections and gaps. Finish or transfer live work, then close
-the builder with its asks transferred. Keep the worktree. Only then
-send edits to the reviewer.
+Open on the default model. Recap immediately and relay corrections
+and gaps. Finish or transfer live work, then close the builder with asks
+transferred. Keep the worktree. Only then send the fold.
 
 ```bash
 drive send summary-decisions@… --snippet strategic-review-brief 'Include pending checks and where any churn recurred.'
@@ -172,51 +171,52 @@ drive close summary-decisions@… --asks-to sr-summary-decisions
 
 ### Settle without a release hold
 
-- **Fixes.** Send the fold. Name open questions that block merge.
-  `Fold all in except F3. I answer F4 before merge. Settle without merging.`
+- **Fixes.** Name questions that block merge.
+  `Fold all in except F3. I answer F4 before merge. For churn from my
+  fold, continue with --churn-ok. Settle without merging.`
 - **No strategic review.** The builder settles at filing.
 - **Clean review, late skip or unfinished checks.** Send `Run pl-land
   through outstanding reviews and final CI. Report ready with SHA.
   Do not merge.`
 
-**Churn counts edits.** Append `If the rework I requested triggers
-STOP_CHURN, continue with --churn-ok.` on each directed fold, settlement
-and merge, including replacement sessions. Other churn goes to the planned
-review or, if none remains, to the user with the recurring problem,
+**Churn counts edits.** Carry the fold's permission through settlement,
+merge and replacement sessions only for directed rework. Take other
+churn to the planned review or ask the user with the recurring problem,
 structural fix and residual risk.
 
 **CI tests the commit.** Follow pl-land for final labels (`ci` and
 `ci:merge`), failures and runner retries. Unknown or unrun checks block.
 Prefer taking a landed fix. An untouched test can exercise changed code.
 
-The driver's emergency authority requires the same failing assertion on
-develop for **every** failure, no dependency on this change and all
-relevant checks green. Once otherwise cleared and where pl-land permits,
-request `emergency-merge` outside the hold. Comment the evidence, await
-green tests_gate and recheck review. The label survives pushes. On head
-change, hand-back or abandoned merge, remove it and verify revocation
-before further work. Reassess each head. Report tests and reason under
-**Done without asking**.
+**Emergency merges.** Never in pl-pr-handoff or pl-pr-pickup. The user
+authorizes the driver to request a waiver only for an otherwise ready
+head with all relevant checks green. For **every** red, reproduce the
+same assertion failure on develop and rule out dependencies on the diff.
+Request the waiver outside the hold with SHA and evidence.
+Follow pl-land for `emergency-merge`, comment, green tests_gate and review.
+The label survives pushes. On head change, hand-back or abandoned merge,
+remove it and verify revocation before proceeding. Reassess each head.
+Report tests and reason under **Done without asking**.
 
 ### Merge and release the verified SHA
 
-Proceed unless held by the user (§ Who decides). Use the reviewer,
-otherwise the builder. A replacement verifies the report and checks.
+Unless held (§ Who decides), use the reviewer or remaining builder.
+A replacement verifies the report and checks.
 Confirm the docs pass even on emergency merges. Check the planned
 done-when against the design record or original note. Send back once
 for missing verdicts. Ask about dropped or substituted checks with the
 original evidence.
 
 ```bash
-drive send sr-summary-decisions@… --snippet merge-when-ready --hold release "Merge only <SHA>. Sync only for conflict or a needed fix. If a push is needed, the head changes or checks need work, stop before merging or starting a wait. Leave no merge armed."
+drive send sr-summary-decisions@… --snippet merge-when-ready --hold release "Merge only <SHA>. For churn from my fold, continue with --churn-ok. Sync only for conflict or a needed fix. If the head changes, needs a push or checks need work, stop before pushing, waiting or merging. Leave no merge armed."
 drive send sr-summary-decisions@… --snippet recap   # after closeout
 ```
 
-On hand-back let the turn and jobs finish. Send fixes and settlement
-without a hold or merge approval. Reacquire on readiness. Serialize
-overlapping merges and repeat `--hold release` on every merge or
-closeout step, including handwritten ones and `closeout` after a merge
-elsewhere.
+Omit churn permission without directed rework. On hand-back let the turn
+and jobs finish. Send fixes and settlement unheld, without merge approval.
+Reacquire when ready. Serialize overlapping merges. Repeat `--hold release`
+for every merge or closeout, including handwritten steps and `closeout`
+after a merge elsewhere.
 
 - **Release freeze or paused cutover.** Hold affected or unsafe merges.
   Comment on the PR and park with `--until` or on the cutover ask.
