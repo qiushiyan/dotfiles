@@ -1,9 +1,7 @@
 # Telling the user, and keeping the record
 
-Every driver writes to the user this way and keeps this record, whether it
-is a chat bot (BOT.md) or a terminal session (SESSION.md). SKILL.md §
-Report gives a report's sections; this file is how any message to the user
-reads.
+Both chat and terminal drivers follow this guide. SKILL.md § Report
+gives the full report's sections.
 
 ## The record
 
@@ -19,7 +17,7 @@ come.
 
 ## The page
 
-The page reads existing asks and notes for all live batches on one host.
+The page refreshes open questions while visible. Reload for session details.
 Link the driver's machine (check `~/.config/machine` if unsure).
 
 - `mini2` — https://qiushi-mini-2.tailf7adf1.ts.net:8444/
@@ -31,15 +29,21 @@ label, and give its goal as Drive prints it. If the page is down, use
 
 ## Messages
 
-Send the plan, changes that matter (a park, finish, merge, release or
-halt), and critical questions immediately on their own. Combine related
-routine results. Skip progress promises, unchanged state and review bots
-out of quota. Use plain words and GMT.
+Send the plan, halts and time-critical questions promptly. Combine related
+changes that matter, such as parks, finishes, merges and releases. Skip
+progress promises, unchanged state and review bots out of quota. Use plain
+words and GMT.
 
-When asked what waits, start from every open ask in `drive status`, even
-if work continues. Check what is still live. Include the ask ID in chat
-and the batch if IDs could collide. For an outline add the next step
-per session and holds Drive cannot see, such as a paused release.
+**One brief when a decision is new or changed.** After recording the
+questions, run `drive brief A7 A8` once with their IDs. Explain them
+together and keep the other open asks to one line each, including what
+waits or continues. Name any replacement. An unchanged list alone needs
+no message. Include the batch when IDs could collide.
+
+When asked what waits or at batch end, use `drive brief` for all open asks
+and check what is still live with `drive status`. Include asks even where
+work continues. For an outline add the next step per session and holds
+Drive cannot see, such as a paused release.
 
 **Needs you** separates actions from decisions. Put enough context in
 the existing question, recommendation and unanswered outcome to answer

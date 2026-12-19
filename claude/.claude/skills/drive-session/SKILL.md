@@ -259,7 +259,7 @@ drive send pool-drain@… '/strategic-review 9531 @/tmp/sr-prompt.md'   # @ atta
 
 ## Report
 
-At user gates, await `recap` before `drive park` on the ask or `--until`.
+At user gates, report the decision first. Await `recap` before parking.
 Hold-only parks recap at finish. Closeout records owed reads (PLANLAB.md
 § After the PR). Use recaps, `drive log` and `drive metrics`.
 
@@ -274,9 +274,8 @@ Hold-only parks recap at finish. Closeout records owed reads (PLANLAB.md
   quoted recap (trimmed of items already in Needs you / Done), stages sent,
   defaults taken, and anything touching user-owned state.
 
-During the drive report what changed for the user and what needs them
-(REPORTING.md). Give the full report at batch end or on request. End reports
-and **Needs you** messages with the page link.
+Combine decisions as in REPORTING.md. Give the full report at batch end
+or on request. End reports and **Needs you** messages with the page link.
 
 When the user asks where a session stands or whether a question still
 waits, read live first (`drive read`, recap, `claude-steps summary BLOCK`
