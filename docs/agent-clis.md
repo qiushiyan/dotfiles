@@ -35,19 +35,22 @@ Credentials, OAuth tokens, and session histories stay per-machine and outside Gi
 ### Codex launchers
 
 Start with `astra`. It pins Astra and lets Headroom choose the least-loaded
-account. Use `astra --help` for the switches. Put them in either order before
-the prompt or Codex subcommand.
+account. Add `--long` for more context and choose one effort if needed.
+Put the switches in either order before the prompt or Codex subcommand.
+Use `astra --help` for a reminder.
 
 ```sh
 astra                          # configured effort and model window
+astra --long                   # 400k window, compact at 360k
 astra-medium                   # same as astra --medium
-astra --long --medium          # 400k window, compact at 360k
-astra --long --persistent      # more attempts at work Astra can verify
+astra-medium --long            # same as astra --long --medium
+astra --persistent             # keep iterating with the default window
+astra --long --persistent      # combine both
 astra --high resume --last     # explicitly choose High
 ```
 
-Window and effort are independent. Omit either to keep its default for
-that launch. In a running Astra chat, `/persistent` toggles the mode.
+These choices apply to one launch and leave the shared config untouched.
+In a running Astra chat, `/persistent` toggles the mode.
 
 Drive and `start-session` use `cx` to pass Codex arguments through Headroom.
 Interactive `codex` also uses `cx`, including for login. Use `cx-<name> login`
