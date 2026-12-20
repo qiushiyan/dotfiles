@@ -305,9 +305,18 @@ merges and the release freeze stay inline, since each must be recognised
 before acting and a file opened on demand would still need its trigger
 here.
 
-**Not run:** the `drive-step` replay (21 cases). The 12-08 condensation
-scored 21 of 21 against 18 before; this text was checked by the house pass
-and the neighbour's five moments only.
+**Replayed** (`agent-experiments` `drive-models-1220` on mini2, arm
+`models-1220` holding these files at `643faaa8` with
+`docs/model-selection.md`; Opus 5.5, n=3, judge `codex:gpt-6.3-astra`, since
+the Neon judge cannot sign in over ssh): 15 of 15 rollouts passed, every
+check 3 of 3. The review of an Opus build opened with `--cli codex` and of
+an Astra build on Claude Code (`q-review-model-*`); with Astra blocked, the
+approved builder was asked about and the other session sent on
+(`q-builder-no-room`); the waiver went to the landing session with SHA and
+evidence when the red was develop's alone, and was withheld when the diff
+reached the test (`q-emergency-*`). The cases are new and easy: each plan
+line names its reviewer. The 21 older cases were not rerun on the trimmed
+text.
 
 **Next compare.** Over the next two batches: turns the user types to ask
 what a thing is (baseline 29 of 138), and reminders to close tabs (baseline
