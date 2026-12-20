@@ -35,9 +35,22 @@ Credentials, OAuth tokens, and session histories stay per-machine and outside Gi
 ### Codex launchers
 
 In interactive zsh, `codex` uses `cx` so the usual command gets Headroom's
-least-loaded account. Use `codex` for the configured defaults, `astra` to
-keep Astra even if the default model changes, or `astra-medium` for Astra
-at medium effort for one session.
+least-loaded account. Keep the defaults for ordinary builds. Choose a larger
+window to keep a big comparison together, or Persistent mode to give Astra
+more attempts at a task it can verify on its own.
+
+| Launch | Context window / compaction | Reasoning |
+|---|---|---|
+| `cx` | Model defaults | Configured effort |
+| `cx-long` or `codex-long` | 400k / 360k | Configured effort |
+| `cx --persistent` | Model defaults | Persistent |
+| `cx-long --persistent` | 400k / 360k | Persistent |
+
+Put `--long`, `--persistent` or `--no-persistent` (High) before Codex's own
+arguments, including `resume`. These switches also work with a named account.
+They leave the shared config untouched. In a running Astra chat,
+`/persistent` toggles the mode. To pin Astra even if the configured model
+changes, use `astra` or `astra-medium` for medium effort.
 
 Headroom also picks the account for `codex login`. Use `cx-<name> login` to
 choose the account explicitly. `command codex` bypasses Headroom, as does
