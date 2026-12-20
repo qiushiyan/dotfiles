@@ -35,6 +35,11 @@ so setup merges those preferences instead of symlinking the files. A local
 `/fav`, default change or package edit lasts only until the next apply unless
 copied into `fleet.json`. Recents, changelog state and unlisted keys stay local.
 
+The fleet enables built-in Codemode alongside direct tool calls. For a
+session without it, run `pi --tools -codemode`. A plain `--tools` list
+replaces the fleet selection, so wrappers that use one must include
+`codemode` explicitly to keep it.
+
 ## Providers and credentials
 
 - **OpenRouter (primary):** authenticates from `OPENROUTER_API_KEY` exported by
