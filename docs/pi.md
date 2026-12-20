@@ -40,6 +40,14 @@ session without it, run `pi --tools -codemode`. A plain `--tools` list
 replaces the fleet selection, so wrappers that use one must include
 `codemode` explicitly to keep it.
 
+## Prompt keys
+
+In Insert mode, `Option+Enter` inserts a newline alongside `Shift+Enter`
+and `Ctrl+J`. `Enter` submits. Use `Ctrl+Q` to queue a follow-up while Pi
+is working. The fleet owns these shortcuts in Pi, not Rex. After `/reload`,
+check `/hotkeys`. If the terminal sends plain Return for `Option+Enter`,
+Pi cannot distinguish the two; use `Ctrl+J`.
+
 ## Providers and credentials
 
 - **OpenRouter (primary):** authenticates from `OPENROUTER_API_KEY` exported by
