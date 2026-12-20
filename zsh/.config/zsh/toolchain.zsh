@@ -22,6 +22,7 @@ export PATH="\
 $HOME/.bun/bin:\
 $HOME/bin:\
 $HOME/.local/bin:\
+$HOME/.ghcup/bin:\
 /opt/homebrew/opt/postgresql@18/bin:\
 /usr/local/bin:\
 $PATH"

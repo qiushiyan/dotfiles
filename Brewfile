@@ -117,7 +117,10 @@ if DESK
   cask "antigravity-cli"  # agy, Gemini models on the Ultra plan; signs in by browser
   brew "create-dmg"   # TabType's release script
   brew "duti"
+  brew "ghcid"     # Haskell: recompiles on save, for a split pane or an agent
+  brew "ghcup"     # Haskell GHC, cabal and HLS; versions in nvim's plugins/haskell.lua
   brew "herdr"
+  brew "hlint"     # Haskell lint CLI for agents; HLS bundles its own for the editor
   brew "libimobiledevice"
   brew "mpv"
   brew "tectonic"
