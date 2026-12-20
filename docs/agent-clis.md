@@ -34,24 +34,22 @@ Credentials, OAuth tokens, and session histories stay per-machine and outside Gi
 
 ### Codex launchers
 
-In interactive zsh, `codex` uses `cx` so the usual command gets Headroom's
-least-loaded account. Keep the defaults for ordinary builds. Choose a larger
-window to keep a big comparison together, or Persistent mode to give Astra
-more attempts at a task it can verify on its own.
+Start with `astra`. It pins Astra and lets Headroom choose the least-loaded
+account. Use `astra --help` for the switches. Put them in either order before
+the prompt or Codex subcommand.
 
-| Launch | Context window / compaction | Reasoning |
-|---|---|---|
-| `cx` | Model defaults | Configured effort |
-| `cx-long` or `codex-long` | 400k / 360k | Configured effort |
-| `cx --persistent` | Model defaults | Persistent |
-| `cx-long --persistent` | 400k / 360k | Persistent |
+```sh
+astra                          # configured effort and model window
+astra --medium                 # medium effort
+astra --long --medium          # 400k window, compact at 360k
+astra --long --persistent      # more attempts at work Astra can verify
+astra --high resume --last     # explicitly choose High
+```
 
-Put `--long`, `--persistent` or `--no-persistent` (High) before Codex's own
-arguments, including `resume`. These switches also work with a named account.
-They leave the shared config untouched. In a running Astra chat,
-`/persistent` toggles the mode. To pin Astra even if the configured model
-changes, use `astra` or `astra-medium` for medium effort.
+Window and effort are independent. Omit either to keep its default for
+that launch. In a running Astra chat, `/persistent` toggles the mode.
 
-Headroom also picks the account for `codex login`. Use `cx-<name> login` to
-choose the account explicitly. `command codex` bypasses Headroom, as does
-`codex` in non-interactive shells. Scripts can opt in with `cx`.
+Drive and `start-session` use `cx` to pass Codex arguments through Headroom.
+Interactive `codex` also uses `cx`, including for login. Use `cx-<name> login`
+to choose the account explicitly. `command codex` and non-interactive
+`codex` reach the vendor binary directly.
