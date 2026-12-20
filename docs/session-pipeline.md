@@ -37,8 +37,10 @@ since other sessions share the main checkout. Tool fixes outside this
 pipeline commit where the tool's `CLAUDE.md` says (usually `main`);
 `~/dotfiles` commits on `main` and its `closeout` skips the merge.
 
-**CLI choice:** `x` (Claude Code) is the default for both build and
-strategic-review sessions. Manual Codex builds use the same review brief.
+**CLI choice:** `x` (Claude Code, Opus) or `cx` (Codex, Astra) for a build,
+and normally the other one for its strategic review;
+[model-selection.md](model-selection.md) says what each is good at and how
+a driver or desk session chooses. Codex builds use the same review brief.
 The brief identifies the build conversation. Obelisk groups delegated
 Codex work under its parent, so a child thread alone can look empty.
 `neon` (Antigravity CLI) is an option for either stage

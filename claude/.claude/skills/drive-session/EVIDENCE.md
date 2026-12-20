@@ -43,9 +43,12 @@ bot follows `DOGFOOD.md`.
   while the user has a session no wake of it reaches the driver and no
   action of the driver's reaches it. Nothing yields on its own: drive names
   what was typed in a window since the last step, and the driver judges.
-- **A strategic review a driver opens runs on the default model; Fable,
-  and `--effort xhigh`, only when the user asks** (11-27, the user's word,
-  replacing 11-10's Fable by default).
+- **The plan names a builder and a reviewer per session, Opus or Astra;
+  the reviewer is the other model from the builder and the driver's to
+  change; Fable, and `--effort xhigh`, only on the user's yes** (12-20, the
+  user's word, replacing 11-27's review on the default model and the
+  launch on `x` unless asked). `docs/model-selection.md` holds what each is
+  good at, as a feel and not as rules.
 - **A light session that writes a short spec of its own is left to it**
   (11-27, the user's word). By hand, a design that converges after a
   consult ends with the session offering a spec and the build, and on "go
@@ -167,6 +170,57 @@ per PR (7 of 8 sampled, one skipped on a grant); "holds typed text" refusals
 (none in three batches). Retired, not reached: the iTELL comparisons of
 10-30 (no iTELL batch on mini2 since); a Rex restart's reopen; the 11-07
 worktree counts, which need a pass of their own.
+
+## 2026-12-20 — choosing models per session
+
+The user had asked two drivers by hand for a near-even split of builders
+between Claude Code and Codex with the strategic review on the other
+model, and wants that as the default a driver presents. This entry is the
+study behind `docs/model-selection.md`; the doc keeps the feel, this the
+receipts.
+
+**Corpus.** Batches `2026-12-17` and `2026-12-18` on mini2: 10 PRs, four
+built by Astra 6.3 (#14462, #14488, #14489, #14492, #14592 counting the
+hotfix) and six by Opus 5.5 (#14470, #14478, #14481, #14482, #14605,
+#14607), with 12 strategic reviews by the other model. 234 review and
+consult rounds since 1 December where Astra and Fable answered one prompt.
+A blind second read by an Astra session (mac
+`codex:01a29539-faf9-7d21-86ad-880e724746b7`), which the study session (mac
+`95295a3e`) then consulted on this design. Work was not assigned at
+random, the two harnesses differ and the merges were days old.
+
+**What it showed.** A review by a session that did not build the change
+held six of the seven PRs of the first batch after their own review rounds
+and green CI. Astra's reviews found defects between steps (#14470 retry
+starvation, #14478 originals lost while the old release runs, #14482
+private titles shown to a viewer, #14607 a filename searchable from another
+workspace), a first verdict in a median of 14 minutes against 42. Opus's
+found what the whole change does (#14488 would have frozen every EU and US
+release; Stop unenforced on the real route). Whether changing family adds
+to freshness is unproven: on #14482 an earlier Astra voice had passed a
+related leak that the fresh Astra review caught. Both builders patched the
+case they were shown and left tests that pass for the wrong reason. Astra
+labelled 30 findings critical to Fable's 4 in ten paired reviews; Opus
+rated the release freeze moderate.
+
+**Room.** Codex's session files carry its weekly percentage: the two
+accounts went from 18% and 32% to about 66% and 61% over the two batches.
+Shared out by tokens, a build took 5 to 10 points of one account's week
+(the day-long #14488 about 20) and a review 2 to 6, Astra's review voices
+included, so these run high. Nothing comparable was kept for Claude
+sessions. `headroom models` (headroom `5f5f4cf`) is the check the doc names.
+
+**Changed.** The plan line names both models; launch follows the plan in
+place of `x` unless asked; the review opens on the other model in place of
+the default one; the next-batch ask names each builder; the pipeline doc,
+the desk-session doc and start-session point to the one document. Planlab's
+`route-recap` snippet does not name a builder per proposed session yet.
+
+**Next compare.** Over the next mixed batches: PRs held by review per
+builder model, and whether a driver's plans stay near even or drift to its
+own family. Two things would settle more than counting: both models
+reviewing one frozen commit before either sees the other's report, and one
+migration built by Astra and reviewed by Opus.
 
 ## 2026-12-19 — Planlab CI at the strategic review handoff
 

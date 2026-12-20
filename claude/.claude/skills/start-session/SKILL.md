@@ -30,7 +30,9 @@ main). Writers move to separate worktrees before building.
 start-session '/pl-loopy-onboarding topic-and-requirements'
 ```
 
-Default to `x`. Both forms accept `--cli codex` or `--cli neon`.
+Default to `x`, or the plan's model
+(`~/dotfiles/docs/model-selection.md`). Both forms accept `--cli codex` or
+`--cli neon`.
 
 Once up, check `drive read "$block" --user` (no batch). Codex gets local
 `/skill` as `$skill`. A prompt can appear before permission clears.

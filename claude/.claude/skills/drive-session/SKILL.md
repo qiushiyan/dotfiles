@@ -34,14 +34,16 @@ Rex bypasses views and records. Park and note steps Drive cannot take.
    finish, path, stage, whether it is done, what it waits on, and shared
    worktrees/main checkouts. Explicit instructions in a session ("pause
    before phase 5 until I name the workspaces") outrank the pipeline.
-2. **Plan in one message with a five-minute veto:** one line per session,
-   defaults taken, what waits for the user (ask only what blocks, holding
+2. **Plan in one message with a five-minute veto:** one line per session
+   with its builder and reviewer models
+   (`~/dotfiles/docs/model-selection.md`), defaults taken, what waits for
+   the user (ask only what blocks, holding
    only the step that needs it). Record the plan (`drive record note 'plan:
    …'`), post it, and arm the veto (`drive timer 300 veto`) with nothing
    sent. Later answers count from then on.
 
    <example>
-   - **1 · pool-drain** (heavy): onboarded → consult-design → /write-spec + build on recommendations, review-verify, land-pr, strategic review → merged & released once design questions are answered. Defaults: Q1 oldest first, Q2 no flag.
+   - **1 · pool-drain** (heavy; Opus builds, Astra reviews): onboarded → consult-design → /write-spec + build on recommendations, review-verify, land-pr, strategic review → merged & released once design questions are answered. Defaults: Q1 oldest first, Q2 no flag.
    - **3 · zsh-faster** (dotfiles): built → review-then-closeout → merged & synced.
 
    **Needs you:** window 1 needs workspaces `loopy-drain-a` and `loopy-drain-b`; it builds and reviews without them and stops before the experiment.
@@ -148,8 +150,9 @@ or a session's, listed under **Done without asking**:
 - `drive cleanup` after a session's last step (`left by` lines report once,
   never ask).
 
-**Launch:** default to `x` (Claude Code). Only on request pass `--cli neon`
-(agy) or `--cli codex` (cx). Neither accepts `--queue` or `--account`.
+**Launch:** `x` (Claude Code) or `--cli codex` (cx), as the plan chose;
+`--cli neon` (agy) only on request. Neither `--cli` accepts `--queue` or
+`--account`.
 Without `claude-steps`, verify progress from replies, git and `gh pr view`.
 Adopt a user-started Codex tab after its first prompt. Drive translates
 `/skill` to `$skill` except built-in commands. Send `/compact` as usual,

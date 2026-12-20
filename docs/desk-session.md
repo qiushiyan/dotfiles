@@ -56,7 +56,7 @@ makes the next desk start from the docs alone.
 | | Owns | Leaves to others |
 |---|---|---|
 | The user | which sessions run, every design answer, grants, production approvals | technical choices |
-| The desk session | the track's picture, each proposal's premise check, briefs and docs before a tab opens, decisions between sessions, the context file until hand-over | a tab's technical choices, the build, where each tab stands |
+| The desk session | the track's picture, each proposal's premise check and the model it would have build it ([model-selection.md](model-selection.md)), briefs and docs before a tab opens, decisions between sessions, the context file until hand-over | a tab's technical choices, the build, where each tab stands, which model reviews it |
 | A tab | its design and its technical choices | what other tabs do |
 | The driver | every tab after its design is settled, the context file from then on, the impressions at the batch's end | what the next batch is |
 

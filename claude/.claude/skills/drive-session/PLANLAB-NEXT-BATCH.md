@@ -84,8 +84,10 @@ drive record ask batch-review --question 'Start this batch of six sessions? …'
 drive send batch-review@… --snippet loopy-batch-notes 'The folder is ~/dev/.handoffs/planlab-main/_batches/2026-11-12/.'
 ```
 
-- **The ask carries** the sessions in start order with a line each, what
-  the review merged, split or dropped, and what the batch would later need
+- **The ask carries** the sessions in start order with a line each, naming
+  its builder model (`~/dotfiles/docs/model-selection.md`; Astra opens with
+  `--cli codex`), what the review merged, split or dropped, and what the
+  batch would later need
   from the user: each customer write and message to a person. A yes starts
   the batch, and each of those is asked again at its own step (PLANLAB.md §
   Who can be hurt). It also lists the briefs and cards the reports would

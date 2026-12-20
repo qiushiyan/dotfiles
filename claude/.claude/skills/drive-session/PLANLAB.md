@@ -157,14 +157,16 @@ On older branches append `SR next. Request codereview, skip ci and
 polling.` to either filing key when review follows. If already waiting,
 stop the local poll and request the brief now. Leave remote jobs running.
 
-Open on the default model. Recap immediately and relay corrections
-and gaps. Finish or transfer live work, then close the builder with asks
+Open on the other model from the builder unless the finished build calls
+for another (`~/dotfiles/docs/model-selection.md`). Recap immediately and
+relay corrections and gaps. Finish or transfer live work, then close the
+builder with asks
 transferred. Keep the worktree. Only then send the fold.
 
 ```bash
 drive send summary-decisions@… --snippet strategic-review-brief 'Include pending checks and where any churn recurred.'
 drive open sr-summary-decisions --dir ~/dev/planlab/main --goal 'Review #9531 before it merges: where its design or evidence could be wrong.' '/strategic-review 9531 @<the brief file>'
-# opt-in variants: --cli neon (Neon), or --model fable / --effort xhigh (Claude)
+# add --cli codex for an Astra review; on the user's word only: --cli neon, --model fable, --effort xhigh
 drive send summary-decisions@… --snippet recap
 drive close summary-decisions@… --asks-to sr-summary-decisions
 ```
