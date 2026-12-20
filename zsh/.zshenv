@@ -16,6 +16,11 @@ typeset -U path PATH
 : "${LC_ALL:=en_US.UTF-8}"
 export LANG LC_ALL
 
+# Pi: keep recent activity compact without folding the user's prompt.
+export PI_COMPACT_ACTIVITY_RECENT=4
+export PI_COMPACT_ACTIVITY_ICONS=plain
+export PI_COMPACT_ACTIVITY_USER_HEAD=0
+
 # Custom functions (sourced here so they're available in all zsh invocations)
 for f in ~/.config/zsh/*.zsh(N); do
   [[ "$f:t" == "toolchain.zsh" ]] && continue
