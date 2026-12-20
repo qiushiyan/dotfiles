@@ -23,13 +23,10 @@
 # CODEX_SQLITE_HOME, CODEX_API_KEY and CODEX_ACCESS_TOKEN are stripped, and
 # CODEX_HOME is set for an extra and absent for the primary.
 #
+#   astra [options] [args] Pin Astra for one session. See astra --help.
+#   cx [args]              Headroom launcher for Drive, scripts and astra.
 #   codex [args]           Same as cx in interactive zsh. Scripts and
 #                          `command codex` reach the vendor binary directly.
-#   astra [args]           Pin Astra and keep the configured effort.
-#   astra-medium [args]    Pin Astra at medium effort for this session.
-#   cx [args]              Codex on the least-loaded account (headroom
-#                          places every bare launch)
-#   cx-long / codex-long   Same as cx --long. Add --persistent for both.
 #   cx-<email> [args]      Codex on that account, this session only.
 #                          cx-<local-part> exists when the local part is
 #                          unique, the primary's included; cx-qiushi ≡ ~/.codex
@@ -64,7 +61,7 @@ fi
 # claude/.claude/settings.json's env, which also covers launches from no shell.
 export PLANLAB_BENCH_REMINDERS=off PLANLAB_CORPUS_REMINDERS=off
 # Local parts that never get a short launcher alias: cx-<these> are utilities.
-typeset -ga CODEX_CX_RESERVED=(account-add accounts acc long)
+typeset -ga CODEX_CX_RESERVED=(account-add accounts acc)
 
 # Launch codex through headroom. "" means a bare launch, which headroom places
 # on the least-loaded account. No fallback to the binary when headroom is
@@ -72,19 +69,6 @@ typeset -ga CODEX_CX_RESERVED=(account-add accounts acc long)
 _codex_launch() {
   emulate -L zsh
   local sel="$1"; shift
-  # Only consume leading launcher options. Leave the subcommand, prompt
-  # and anything after -- verbatim for Codex.
-  local -a window effort
-  while (( $# )); do
-    case $1 in
-      --long)          window=(-c model_context_window=400000 -c model_auto_compact_token_limit=360000) ;;
-      --persistent)    effort=(-c model_reasoning_effort=persistent) ;;
-      --no-persistent) effort=(-c model_reasoning_effort=high) ;;
-      *) break ;;
-    esac
-    shift
-  done
-  set -- "${window[@]}" "${effort[@]}" "$@"
   _headroom_required codex || return
   _workspace_trust
   if [[ -n "$sel" ]]; then
@@ -99,15 +83,35 @@ cx() {
   _codex_launch "" "$@"
 }
 
-cx-long()    { cx --long "$@" }
-codex-long() { cx-long "$@" }
-
 if [[ -o interactive ]]; then
   codex() { cx "$@" }
 fi
 
-astra()        { cx --model gpt-6.3-astra "$@" }
-astra-medium() { astra -c model_reasoning_effort=medium "$@" }
+astra() {
+  emulate -L zsh
+  local -a window effort
+  # Stop at the first Codex argument so prompts and subcommands stay intact.
+  while (( $# )); do
+    case $1 in
+      --long) window=(-c model_context_window=400000 -c model_auto_compact_token_limit=360000) ;;
+      --medium|--high|--persistent) effort=(-c "model_reasoning_effort=${1#--}") ;;
+      -h|--help)
+        print -r -- 'astra [--long] [--medium | --high | --persistent] [Codex arguments]
+
+  --long          400k context, compact at 360k
+  --medium        Medium reasoning effort
+  --high          High reasoning effort
+  --persistent    Keep working on a long-running task
+
+Omit either choice to keep its default. Put switches before the prompt or
+subcommand, e.g. astra --long --medium resume --last. See codex --help.'
+        return ;;
+      *) break ;;
+    esac
+    shift
+  done
+  cx --model gpt-6.3-astra "${window[@]}" "${effort[@]}" "$@"
+}
 
 cx-accounts() { headroom accounts --compact --vendor codex "$@" }
 cx-acc()      { cx-accounts "$@" }

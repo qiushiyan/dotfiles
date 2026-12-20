@@ -137,26 +137,25 @@ test_codex_launcher_names() {
 }
 
 test_codex_session_launchers() {
-  sandbox long@example.com || return 1
+  sandbox || return 1
   ln -s /bin/echo "$SB/bin/codex"
   local V='launch --vendor codex --'
   local long='-c model_context_window=400000 -c model_auto_compact_token_limit=360000'
-  expect "$(probe 'route codex cx-long codex-long cx-long@example.com astra astra-medium
-    codex-long --persistent resume --last; print -r -- "both => $(<$log)"
-    cx --no-persistent; print -r -- "off => $(<$log)"
-    cx --persistent; print -r -- "on => $(<$log)"
+  local astra="$V --model gpt-6.3-astra"
+  expect "$(probe 'route codex astra
+    astra --long --medium; print -r -- "medium => $(<$log)"
+    astra --medium --long resume --last; print -r -- "resume => $(<$log)"
+    astra --persistent --long; print -r -- "persistent => $(<$log)"
+    astra --high -- --medium; print -r -- "literal => $(<$log)"
     cx -- "keep --persistent literal"; print -r -- "prompt => $(<$log)"
     command codex direct "=>" vendor' -i)" \
     codex        "$V" \
-    cx-long      "$V $long" \
-    codex-long   "$V $long" \
-    cx-long@example.com 'launch --vendor codex --account long@example.com --' \
-    both         "$V $long -c model_reasoning_effort=persistent resume --last" \
-    off          "$V -c model_reasoning_effort=high" \
-    on           "$V -c model_reasoning_effort=persistent" \
+    astra        "$astra" \
+    medium       "$astra $long -c model_reasoning_effort=medium" \
+    resume       "$astra $long -c model_reasoning_effort=medium resume --last" \
+    persistent   "$astra $long -c model_reasoning_effort=persistent" \
+    literal      "$astra -c model_reasoning_effort=high -- --medium" \
     prompt       "$V -- keep --persistent literal" \
-    astra        "$V --model gpt-6.3-astra" \
-    astra-medium "$V --model gpt-6.3-astra -c model_reasoning_effort=medium" \
     direct       vendor || return 1
   expect "$(probe 'codex script "=>" vendor')" script vendor
 }

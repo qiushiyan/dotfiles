@@ -91,7 +91,7 @@ if [[ -o interactive && -n $REX_BLOCK ]]; then
     local -a tokens=(${(z)1})
     local word=$tokens[1]
     case $word in
-      n|nvim|vim|vi|view|claude|cx|cx-long|codex|codex-long|astra|astra-medium|ssh|mosh|lazygit|lg|less|more|man|htop|btop|top|yazi|tig|fzf|rex|watch|exec)
+      n|nvim|vim|vi|view|claude|cx|codex|astra|ssh|mosh|lazygit|lg|less|more|man|htop|btop|top|yazi|tig|fzf|rex|watch|exec)
         word='' ;;
     esac
     # The Claude launchers (x and its per-account siblings, claude.zsh).
