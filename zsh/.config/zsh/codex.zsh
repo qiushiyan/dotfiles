@@ -99,7 +99,7 @@ astra() {
         print -r -- 'astra [--long] [--medium | --high | --persistent] [Codex arguments]
 
   --long          400k context, compact at 360k
-  --medium        Medium reasoning effort
+  --medium        Medium reasoning effort (also astra-medium)
   --high          High reasoning effort
   --persistent    Keep working on a long-running task
 
@@ -112,6 +112,8 @@ subcommand, e.g. astra --long --medium resume --last. See codex --help.'
   done
   cx --model gpt-6.3-astra "${window[@]}" "${effort[@]}" "$@"
 }
+
+astra-medium() { astra --medium "$@" }
 
 cx-accounts() { headroom accounts --compact --vendor codex "$@" }
 cx-acc()      { cx-accounts "$@" }
