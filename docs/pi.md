@@ -64,6 +64,13 @@ The setup stays intentionally small so Pi's lean core loop remains visible:
 
 - `git:github.com/johnlindquist/pi-emphasis` — terminal reply emphasis pills
   and headings.
+- `npm:pi-compact-activity` — folds consecutive tool calls and thinking into
+  clickable summaries. `Ctrl+O` toggles tool detail; check the summary for
+  failures hidden in the fold. `zsh/.zshenv` sets the live window and keeps
+  user prompts intact. Start Pi from a fresh shell after changing those
+  defaults; `/reload` cannot refresh the parent environment. The package
+  patches Pi's transcript internals, so check folding and expansion after
+  upgrading Pi before changing the pin.
 - `npm:pi-model-pick` — `/pick` and `/fav` favorites/recents picker over
   OpenRouter's catalog.
 - `npm:pi-credits` — live provider credit/rate-limit status bar (kept
