@@ -64,7 +64,7 @@ ok "J2 a command reports working, titled by its directory" \
   "working|work dir|make test" "$(shell '_rex_job_preexec "make test"' | decode)"
 
 ok "Bare Codex launchers stay out of shell job status" "" \
-  "$(shell 'for cmd in codex astra astra-medium; do _rex_job_preexec "$cmd"; done' | decode)"
+  "$(shell 'for cmd in cx codex cx-long codex-long astra astra-medium; do _rex_job_preexec "$cmd"; done' | decode)"
 
 ok "J3 a multi-line command reports on one line" \
   "working|work dir|for f in *; do   echo \$f done" \

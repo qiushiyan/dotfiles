@@ -29,6 +29,7 @@
 #   astra-medium [args]    Pin Astra at medium effort for this session.
 #   cx [args]              Codex on the least-loaded account (headroom
 #                          places every bare launch)
+#   cx-long / codex-long   Same as cx --long. Add --persistent for both.
 #   cx-<email> [args]      Codex on that account, this session only.
 #                          cx-<local-part> exists when the local part is
 #                          unique, the primary's included; cx-qiushi ≡ ~/.codex
@@ -63,7 +64,7 @@ fi
 # claude/.claude/settings.json's env, which also covers launches from no shell.
 export PLANLAB_BENCH_REMINDERS=off PLANLAB_CORPUS_REMINDERS=off
 # Local parts that never get a short launcher alias: cx-<these> are utilities.
-typeset -ga CODEX_CX_RESERVED=(account-add accounts acc)
+typeset -ga CODEX_CX_RESERVED=(account-add accounts acc long)
 
 # Launch codex through headroom. "" means a bare launch, which headroom places
 # on the least-loaded account. No fallback to the binary when headroom is
@@ -71,6 +72,19 @@ typeset -ga CODEX_CX_RESERVED=(account-add accounts acc)
 _codex_launch() {
   emulate -L zsh
   local sel="$1"; shift
+  # Only consume leading launcher options. Leave the subcommand, prompt
+  # and anything after -- verbatim for Codex.
+  local -a window effort
+  while (( $# )); do
+    case $1 in
+      --long)          window=(-c model_context_window=400000 -c model_auto_compact_token_limit=360000) ;;
+      --persistent)    effort=(-c model_reasoning_effort=persistent) ;;
+      --no-persistent) effort=(-c model_reasoning_effort=high) ;;
+      *) break ;;
+    esac
+    shift
+  done
+  set -- "${window[@]}" "${effort[@]}" "$@"
   _headroom_required codex || return
   _workspace_trust
   if [[ -n "$sel" ]]; then
@@ -84,6 +98,9 @@ cx() {
   emulate -L zsh
   _codex_launch "" "$@"
 }
+
+cx-long()    { cx --long "$@" }
+codex-long() { cx-long "$@" }
 
 if [[ -o interactive ]]; then
   codex() { cx "$@" }
