@@ -1,6 +1,7 @@
 {
   "settings": {
     "showHardwareCursor": true,
+    "defaultTools": ["+codemode"],
     "defaultProvider": "openai-codex",
     "defaultModel": "gpt-6.3-astra",
     "packages": [
