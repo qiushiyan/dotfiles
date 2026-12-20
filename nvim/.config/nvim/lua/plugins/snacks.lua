@@ -79,6 +79,10 @@ return {
       },
     },
     styles = {
+      -- snacks blends notifications (winblend 5): every blank cell then draws
+      -- the buffer text underneath, and these themes' notifier colours leave
+      -- it readable, so it fills the gaps between words.
+      notification = { wo = { winblend = 0 } },
       snacks_image = {
         relative = "editor",
         col = -1,
