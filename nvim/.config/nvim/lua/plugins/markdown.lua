@@ -1,4 +1,7 @@
 return {
+  -- lang.markdown's browser preview; markdown is read in the buffer
+  -- (render-markdown, reader-view.lua) instead.
+  { "iamcco/markdown-preview.nvim", enabled = false },
   {
     "MeanderingProgrammer/render-markdown.nvim",
     ---@module 'render-markdown'

@@ -210,7 +210,7 @@ local function create(source)
   -- else wrote it): show the new text
   vim.api.nvim_create_autocmd({ "TextChanged", "TextChangedI", "BufReadPost", "FileChangedShellPost" }, {
     group = group,
-    buffer = source,
+    buf = source,
     callback = function()
       if vim.api.nvim_buf_is_valid(reader) then
         render(reader)
@@ -219,7 +219,7 @@ local function create(source)
   })
   vim.api.nvim_create_autocmd("BufEnter", {
     group = group,
-    buffer = reader,
+    buf = reader,
     callback = function()
       if vim.api.nvim_buf_is_valid(source) then
         vim.cmd.checktime(source)
@@ -231,7 +231,7 @@ local function create(source)
   })
   vim.api.nvim_create_autocmd("BufWipeout", {
     group = group,
-    buffer = reader,
+    buf = reader,
     callback = function()
       states[reader], readers[source] = nil, nil
       vim.schedule(function()

@@ -2,9 +2,6 @@
 -- For specialized configs, see: fff.lua, snacks.lua, yanky.lua
 
 return {
-  -- Auto-create directories when saving files
-  { "jghauser/mkdir.nvim" },
-
   -- Diagnostics
   {
     "folke/trouble.nvim",

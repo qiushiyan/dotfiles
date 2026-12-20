@@ -80,9 +80,9 @@ end
 
 local function size(win)
   if state.side then
-    vim.api.nvim_win_set_width(win, vim.o.columns - math.max(50, math.floor(vim.o.columns * 0.4)))
+    vim.api.nvim_win_resize(win, vim.o.columns - math.max(50, math.floor(vim.o.columns * 0.4)), -1, {})
   else
-    vim.api.nvim_win_set_height(win, math.floor(vim.o.lines * 0.55))
+    vim.api.nvim_win_resize(win, -1, math.floor(vim.o.lines * 0.55), {})
   end
 end
 
@@ -244,7 +244,7 @@ local function attach(buf)
   -- an editor held open by the reference. QuitPre runs after :wq's write,
   -- so a failed write keeps both windows.
   vim.api.nvim_create_autocmd("QuitPre", {
-    buffer = buf,
+    buf = buf,
     callback = function()
       if vim.api.nvim_get_current_win() == state.draft_win then
         close()

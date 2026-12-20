@@ -36,16 +36,6 @@ return {
     opts = {},
   },
   {
-    "rose-pine/neovim",
-    enabled = false,
-    priority = 1000,
-    lazy = false,
-    opts = {
-      variant = "dawn",
-      styles = { bold = true, italic = false, transparency = false },
-    },
-  },
-  {
     "catppuccin/nvim",
     name = "catppuccin",
     -- Always installed so the live-theme watcher can swap to it; loaded eagerly
@@ -59,7 +49,6 @@ return {
         blink_cmp = true,
         mason = true,
         noice = true,
-        copilot_vim = true,
         which_key = true,
       },
     },

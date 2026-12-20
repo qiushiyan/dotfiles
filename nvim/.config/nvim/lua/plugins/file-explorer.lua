@@ -41,46 +41,6 @@ end
 
 return {
   {
-    "FylerOrg/fyler.nvim",
-    enabled = false, -- Trial configuration retained for later.
-    lazy = false,
-    dependencies = { "nvim-mini/mini.icons" },
-    opts = function()
-      local patterns = {}
-      for _, names in ipairs({ mf_ignore_dirs, mf_ignore_files }) do
-        for _, name in ipairs(vim.fn.sort(vim.tbl_keys(names))) do
-          table.insert(patterns, "/" .. vim.pesc(name) .. "$")
-        end
-      end
-      return {
-        kind = "split_left_most",
-        kind_presets = { split_left_most = { width = "35%" } },
-        follow_root_dir = false,
-        use_as_default_explorer = true,
-        integrations = { icon = "mini_icons" },
-        extensions = { trash = { enabled = true }, watcher = {} },
-        ui = {
-          hidden_items = { switches = {}, patterns = patterns },
-          indent_guides = true,
-        },
-      }
-    end,
-    keys = {
-      {
-        "<leader>e",
-        function() require("fyler").toggle({ root_path = LazyVim.root() }) end,
-        desc = "Explorer Fyler (root dir)",
-      },
-      {
-        "<leader>E",
-        function() require("fyler").toggle({ root_path = vim.uv.cwd() }) end,
-        desc = "Explorer Fyler (cwd)",
-      },
-      { "<leader>fe", "<leader>e", desc = "Explorer Fyler (root dir)", remap = true },
-      { "<leader>fE", "<leader>E", desc = "Explorer Fyler (cwd)", remap = true },
-    },
-  },
-  {
     "folke/snacks.nvim",
     opts = function(_, opts)
       opts.explorer = { enabled = false }

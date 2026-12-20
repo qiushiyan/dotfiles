@@ -13,8 +13,8 @@
 -- up once an HLS release formats a 3.16 project.
 --
 -- HLS does the rest itself:
--- formatting (ormolu, lspconfig's default; with no conform formatter for
--- haskell, LazyVim's conform falls back to the LSP), hlint hints with their
+-- formatting (ormolu, HLS's default; with no conform formatter for haskell,
+-- LazyVim's conform falls back to the LSP), hlint hints with their
 -- quick fixes, and Eval.
 --
 -- Code lenses are off globally (LazyVim's default) but on for Haskell

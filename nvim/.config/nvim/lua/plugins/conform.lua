@@ -25,10 +25,8 @@ vim.api.nvim_create_autocmd({ "FocusLost", "BufLeave" }, {
       return vim.api.nvim_buf_is_valid(buf) and vim.bo[buf].modified and LazyVim.format.enabled(buf)
     end
     if wanted() and vim.fn.mode() == "n" then
-      -- Add a small delay to the formatting so it doesn’t interfere with
-      -- CopilotChat’s or grug-far buffer initialization, this helps me to not
-      -- get errors when using the "BufLeave" event above, if not using
-      -- "BufLeave" the delay is not needed
+      -- The short delay keeps BufLeave from formatting a buffer while a plugin
+      -- such as grug-far is still initializing its window.
       vim.defer_fn(function()
         if wanted() then
           require("conform").format({ bufnr = buf, async = true })
