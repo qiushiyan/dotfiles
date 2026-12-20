@@ -168,6 +168,26 @@ define{
   end,
 }
 
+-- prefix G: my open pull requests in planlab-ai/main. From the laptop's app
+-- on another machine's server, the URL goes to its clipboard instead.
+local MY_PRS = "https://github.com/planlab-ai/main/pulls?q=is%3Apr+is%3Aopen+author%3Aqiushiyan"
+
+define{
+  name = "my_prs",
+  title = "Open My Planlab PRs",
+  args = action.schema({}),
+  run = function(ctx, args)
+    if not ctx.server and not host.client_is_local(ctx.client_id) then
+      local sid, bid = action.block(ctx, args)
+      feedback.osc52(sid, bid, MY_PRS)
+      feedback.toast(sid, bid, "ok", "Copied PRs URL", MY_PRS)
+      return { copied = MY_PRS }
+    end
+    shell.open(MY_PRS)
+    return { opened = MY_PRS }
+  end,
+}
+
 -- prefix u: pick a URL or file from the block's screen and scrollback and open
 -- it (rex-urls), in a split below it. Rex hands over the whole scrollback as
 -- text (`format`), so no copy mode is involved.

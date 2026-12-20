@@ -701,7 +701,7 @@ every binding. The shape:
   action copies the link to the remote client. The headless mini has no
   page. See [reporting](../claude/.claude/skills/drive-session/REPORTING.md)
   for direct links.
-- **Tools after the prefix:** `y`/`Y` copy path, `g` gopen, `u` URLs and
+- **Tools after the prefix:** `y`/`Y` copy path, `g` gopen, `G` my open planlab PRs, `u` URLs and
   files, `e` export, `S` steps sidecar, `i` the floating status chip.
 - **Without the prefix:** `ctrl+h/j/k/l` pane focus, `` ctrl+` `` the quick
   terminal, `ctrl+v` paste
