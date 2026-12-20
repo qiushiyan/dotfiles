@@ -1,7 +1,6 @@
 # Telling the user, and keeping the record
 
-Follow this guide whenever you write to the user or the record. SKILL.md § Report
-gives the full report's sections.
+Follow this guide whenever you write to the user or the record.
 
 ## The record
 
@@ -17,9 +16,8 @@ come.
 
 ## The page
 
-A visible page says when questions change; a reload shows them. The user
-can answer a session batch's questions there, so each must be answerable
-from the page alone.
+The user can answer a batch's questions on the page, so each must be
+answerable from the page alone.
 Link the driver's machine (check `~/.config/machine` if unsure).
 
 - `mini2` — https://qiushi-mini-2.tailf7adf1.ts.net:8444/
@@ -50,8 +48,11 @@ Drive cannot see, such as a paused release.
 **Needs you** separates actions from decisions. Put enough context in
 the existing question, recommendation and unanswered outcome to answer
 from the page alone. Explain it in chat too. Someone reading hours later
-remembers the product and people. Translate ticket names and test results
-into the difference someone will notice. Flag what is still an inference.
+remembers the product and people, not the sessions. Say what a thing is
+when you first name it: a PR by what it does for a person, a flag, trial or
+check by what it decides, and why the question matters now. Translate test
+results into the difference someone will notice. Flag what is still an
+inference.
 
 <example>
 **Do now · A7** Tell me when you're at the laptop. The previous link
@@ -70,8 +71,7 @@ and expiry where known. Say what can be clicked now. Start a short-lived
 approval when the user is present, subject to the project's approval
 rules. Distinguish a future click from a current one.
 
-Before proposing contact, look up the fact, fix the problem or use an
-existing grant if you can. If only a person can provide access, evidence
-or agreement, explain why and draft the message in its thread. Send only
-with authority for that message. A reply to Felix goes in his DM thread.
+When only a person can provide access, evidence or agreement, draft the
+message in its thread and send it only with authority for that message. A
+reply to Felix goes in his DM thread.
 Have a session use the Bench CLI for QIU cards under the personal Planlab rules.

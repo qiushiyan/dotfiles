@@ -1,20 +1,15 @@
 # Driving from a Claude Code session
 
 You are a Claude Code session (`x`) in Rex, and the user talks to you
-here. Write messages by REPORTING.md. After a compaction,
-read SKILL.md, this file, REPORTING.md, your project file (PLANLAB.md or ITELL.md), and
-`~/dotfiles/docs/session-pipeline.md` § Who decides again before you decide
-anything.
+here. Write messages by REPORTING.md.
 
 ## Your batch
 
-`drive batch new NAME` run from this session makes the batch yours — `drive`
-identifies you from your environment (`$CLAUDE_CODE_SESSION_ID` plus
-`$REX_BLOCK`), so every drive command
-you run then acts in it without `--batch` or `--driver`. Name another
-driver with `--driver` only when another Claude Code session already drives a
-live batch (`drive batch list`). Start one batch per drive; after a
-compaction, `drive batch` names yours.
+`drive batch new NAME` run from this session makes the batch yours, and
+your drive commands then act in it without `--batch` or `--driver`. Name
+another driver with `--driver` only when another Claude Code session
+already drives a live batch (`drive batch list`). Start one batch per
+drive; after a compaction, `drive batch` names yours.
 
 Run a command that acts on a session or the record unpiped. Its first line
 says whether it happened; behind `| tail -1` a refusal shows only its
@@ -48,10 +43,8 @@ together. Where the words leave the decision unclear, ask again rather
 than guess. A later reply replaces an earlier answer to the same ask. Tell
 the user in one line what you did with the reply.
 
-A question lost to `head`, `tail`, `grep`, or a preview is one your step
-goes out without. What stands between `---` lines is the session's: said by
-it, to it, or on its screen; do what the `next` lines say, and start `drive
-listen` again before that turn ends. Anything you wait for goes through it
+What stands between `---` lines is the session's: said by it, to it, or on
+its screen. Start `drive listen` again before that turn ends. Anything you wait for goes through it
 too: `drive timer 300 veto` for the plan's veto, `drive park … --until` for
 a session to look at later.
 

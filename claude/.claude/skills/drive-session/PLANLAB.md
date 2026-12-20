@@ -1,9 +1,8 @@
 # Driving planlab sessions
 
-Most drives are planlab batches: several `planlab-ai/main` sessions taken
-from onboarding through a polished PR, its merge and release, and the
-closeout. When the user names the sessions or their work, drive those; when
-they ask what the next batch should work on, follow
+A planlab batch takes several `planlab-ai/main` sessions from onboarding
+through a polished PR, its merge and release, and the closeout. When the
+user asks what the next batch should work on, follow
 [`PLANLAB-NEXT-BATCH.md`](PLANLAB-NEXT-BATCH.md) first.
 
 ## The design checkpoint
@@ -88,8 +87,6 @@ done once this report is sent.
   the real production trace. Open other user requests with
   `/pl-loopy-onboarding <request>`. A chore needing no Loopy context opens
   on its own sentence.
-- **Decisions** reach the user on one combined board, each with your
-  recommendation.
 - **A changeability or internal-CLI session** is told, in its start note or
   after its opening prompt, to read how coding agents have fared in that
   area in recent sessions before it designs (the steering lesson § Checking
@@ -128,7 +125,7 @@ Run these and report them:
   folds, never before.
 - **Release migration gate** (§ Who decides): check `pl-check-deployed` first
   in case a teammate's release shipped it; otherwise override and report what
-  it covered.
+  it covered, unless it is a customer-data gate (below).
 - **`#loopy` announcements** (`pl-loopy-handoff-distill`): judge borderline
   audience/value yourself; never send a saved draft as-is.
 
@@ -190,10 +187,10 @@ problem, structural fix and residual risk.
 `ci:merge`), failures and runner retries. Unknown or unrun checks block.
 Prefer taking a landed fix. An untouched test can exercise changed code.
 
-**Emergency merges.** Never in pl-pr-handoff or pl-pr-pickup. The user
-authorizes the driver to request a waiver only for an otherwise ready
-head with all relevant checks green. For **every** red, reproduce the
-same assertion failure on develop and rule out dependencies on the diff.
+**Emergency merges.** Never in pl-pr-handoff or pl-pr-pickup. Yours to
+take without asking for an otherwise ready head whose only reds are
+develop's: for **every** red, reproduce the same assertion failure on
+develop and rule out dependencies on the diff.
 Request the waiver outside the hold with SHA and evidence.
 Follow pl-land for `emergency-merge`, comment, green tests_gate and review.
 The label survives pushes. On head change, hand-back or abandoned merge,
@@ -222,9 +219,9 @@ after a merge elsewhere.
 
 - **Release freeze or paused cutover.** Hold affected or unsafe merges.
   Comment on the PR and park with `--until` or on the cutover ask.
-  Unless all merges are held, unrelated PRs may squash into develop.
-  Append to the held merge step: `Skip release and pl-closeout. Post a
-  waiting PR comment and stop.` Park until the freeze lifts.
+  Unless all merges are held, an unrelated PR may still squash into
+  develop: append to its merge step `Skip release and pl-closeout. Post a
+  waiting PR comment and stop.` and park it until the freeze lifts.
 - **Owed reads and gated checks** run as soon as there is enough data, not
   at their deadline; when clean, go straight on to the merge.
 - For an owed read require a marker on develop before closing

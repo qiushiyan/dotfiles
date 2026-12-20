@@ -48,7 +48,8 @@ that won't load, read `.agents/skills/<name>/SKILL.md` in the checkout.
 ## What waits for the user
 
 Almost nothing: brief verdicts, triage records, verdict comments, deploys and
-clear user-facing `#loopy` posts go ahead and are reported. Wait with a ready
+clear user-facing `#loopy` posts go ahead and are reported. A post tags
+nobody unless the user named who. Wait with a ready
 preview the user answers in one word for a reporter or customer reply, or a
 `#loopy` post recommending `@channel` or uncertain in value or audience. Also
 wait for any gate a domain or deploy note keeps for a person (state what it

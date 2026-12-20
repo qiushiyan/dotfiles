@@ -16,15 +16,9 @@ Choosing the path, Finishes, Who decides), [PLANLAB.md](PLANLAB.md) or
 
 ## Your tool
 
-```bash
-drive batch new 2026-10-23                  # once per batch
-drive status                                # compact blocks leading with view (label@hash); then others
-drive read search
-drive listen                                # wait for wakes
-```
-
-Check each `next:` against the session. Use only `drive`.
-Rex bypasses views and records. Park and note steps Drive cannot take.
+Act on sessions only through `drive`, since Rex bypasses views and the
+record. Check each `next:` it prints against the session before you run it.
+Park and note a step Drive cannot take.
 
 ## How a drive runs
 
@@ -39,8 +33,9 @@ Rex bypasses views and records. Park and note steps Drive cannot take.
    (`~/dotfiles/docs/model-selection.md`), defaults taken, what waits for
    the user (ask only what blocks, holding
    only the step that needs it). Record the plan (`drive record note 'plan:
-   …'`), post it, and arm the veto (`drive timer 300 veto`) with nothing
-   sent. Later answers count from then on.
+   …'`), post it, arm the veto (`drive timer 300 veto`) and send nothing
+   until it ends. A correction that comes later still applies, to whatever
+   it can still change.
 
    <example>
    - **1 · pool-drain** (heavy; Opus builds, Astra reviews): onboarded → consult-design → /write-spec + build on recommendations, review-verify, land-pr, strategic review → merged & released once design questions are answered. Defaults: Q1 oldest first, Q2 no flag.
@@ -49,10 +44,9 @@ Rex bypasses views and records. Park and note steps Drive cannot take.
    **Needs you:** window 1 needs workspaces `loopy-drain-a` and `loopy-drain-b`; it builds and reviews without them and stops before the experiment.
    Sending starts in 5 minutes; reply to change any of this.
    </example>
-3. **Drive** each session as turns end. Before waiting, close finished
-   or superseded tabs you own. After compaction or reset, decide
-   from `drive status`, `drive log`, `claude-steps summary BLOCK…` (Claude
-   sessions), and the sessions — never from memory.
+3. **Drive** each session as turns end. After a compaction or reset,
+   decide from `drive status`, `drive log`, `claude-steps summary BLOCK…`
+   (Claude sessions) and the sessions, never from memory.
 4. **Report.**
 
 **Finish this batch** (`finish-batch`). Use `drive record grant` with the
@@ -63,22 +57,20 @@ addition admits only that item. Merge gates stay independent.
 
 ## Each step
 
-Read the whole reply. Advance only on finished work. A dispatched review
-still needs its findings addressed. Settle spec decisions before building.
+A dispatched review still needs its findings addressed. Settle spec
+decisions before building.
 
 Check replies against any wake transcript. If a claimed stage shows
 neither a run (`requested` doesn't count) nor results, ask what returned
 before advancing. Infer nothing else from missing runs or commit counts
 (stages span builder and reviewer).
 
-- **Close finished tabs immediately.** When work ends,
-  send `recap`, read it and `drive close`.
-- **Starting strategic review normally finishes the builder.** Get its
-  `recap` immediately, relay corrections and missing checks to the reviewer,
-  then `drive close BUILDER@… --asks-to SR` unless it still owns work.
-  Never park it just for review, merge or release. Name remaining work
-  when parking. Close once live verification or other work finishes or
-  transfers safely.
+- **Close a tab as soon as its work ends or transfers,** unasked: send
+  `recap`, read it and `drive close`. Starting strategic review normally
+  ends the builder: relay its corrections and missing checks to the
+  reviewer, then `drive close BUILDER@… --asks-to SR`. Keep a builder only
+  while it owns live work, such as a running verification, never just for
+  review, merge or release, and name that work in your next message.
 - **Continue** when a stage finishes or the session asks a question inside
   the change with a recommendation (heavy path included). Send spec
   decisions back in one line, then build. Unacted decisions and strategic
@@ -99,10 +91,8 @@ before advancing. Infer nothing else from missing runs or commit counts
   keep driving other sessions.
 - **External waits** (outside the batch) are yours to re-check: park
   `--until` you should look again.
-- **Rex restart:** a resumed session lost all background jobs and agents,
-  waking `interrupted` if cut mid-turn. Send: `Rex restarted and ended this
-  session mid-turn; its background jobs and agents are gone. Continue from
-  where you stopped.`
+- **Rex restart:** a resumed session lost its background jobs and agents.
+  Tell it so and to continue from where it stopped.
 - **Blocked or inconclusive checks** (session or Browser Test bot) go back
   once with exact pass criteria (click path, expected value) before
   reaching the user as a failure.
@@ -119,11 +109,8 @@ before advancing. Infer nothing else from missing runs or commit counts
 
 ## Taking over and giving back
 
-```bash
-drive adopt 450787 --as cut-turn   # adopt at once, mid-turn too (types nothing)
-drive yield cut-turn 'asking it some questions before its consult'
-drive adopt cut-turn               # prints what was said meanwhile
-```
+Adopting types nothing, so it works mid-turn; adopting a session you
+yielded prints what was said meanwhile.
 
 - **Settled work stands:** continue from its stage and note session-specific finishes
   or skipped stages (`drive record note`, not a grant). For a mid-drive
@@ -143,32 +130,32 @@ or a session's, listed under **Done without asking**:
   internal workspace writes, your own waits;
 - relaunching rejected logins / usage-limited accounts, reopening after a
   Rex restart;
-- model judgments via a fresh session (`drive open backfill-judge --model
-  fable --goal '…' '…'`), then acting on its verdict;
+- model judgments via a fresh session (`drive open backfill-judge --goal
+  '…' '…'`), then acting on its verdict;
 - merges and releases per your project file § After the PR (personal tools:
   `closeout`);
 - `drive cleanup` after a session's last step (`left by` lines report once,
   never ask).
 
 **Launch:** `x` (Claude Code) or `--cli codex` (cx), as the plan chose;
-`--cli neon` (agy) only on request. Neither `--cli` accepts `--queue` or
-`--account`.
-Without `claude-steps`, verify progress from replies, git and `gh pr view`.
-Adopt a user-started Codex tab after its first prompt. Drive translates
-`/skill` to `$skill` except built-in commands. Send `/compact` as usual,
-but `$review` and `$recap` for the skills. Never send Codex `/new`.
-Drive follows the original thread.
+`--cli neon` (agy) only on request. Codex and Neon differ in three ways:
+
+- Neither takes a step mid-turn (`--queue`) or `--account`.
+- Neither has `claude-steps`: verify progress from replies, git and `gh pr
+  view`.
+- Drive turns `/skill` into `$skill` for Codex. Send `/compact` as usual
+  and `$review` and `$recap` for the skills; never `/new`.
+
+Adopt a user-started Codex tab after its first prompt.
 
 **Overnight grant (`go-to-bed`).** Record the grant. Only for covered
 non-critical design asks with recommendations, run `drive record answer
 <ID> --took recommended --source 'go-to-bed grant'` and proceed on them.
 Keep every other gate, including prototype picks.
 
-**Headroom Fable refusal:** if `drive open` ends `Fable has room again on
-<account> <when>: …` or `nothing says when Fable has room again: …`, do not
-follow `next:`. Reopen once without `--account` if offered; otherwise ask
-the user (another model now, or wait). Never approve usage-credits prompts;
-flag them.
+**A model out of room:** when `drive open` refuses for room, leave its
+`next:` and choose again by `~/dotfiles/docs/model-selection.md` § Room.
+Never approve a usage-credits prompt; flag it.
 
 **Settled choices:** record on the session with the passed-over option and
 cost, and list under **Done without asking**:
@@ -190,15 +177,11 @@ drive record grant --source '"run the backfill on Acme" (02:08)' --scope "the ba
 ```
 
 Before asking, check the record and what you can verify or settle yourself.
-Record each real decision or owner action once, ordinary ones included.
-Write it for the page reader (§ Messages in REPORTING.md). On each wake
-act on open asks and `park of` lines. Replace changed asks with `--replaces`.
-
-```bash
-drive record ask pool-drain --question '…' --recommendation '…' --if-unanswered '…'    # → A3
-drive record answer A3 --source '<their words>' --took amended --explained 'Keep the flag after all: rework what depends on it.'
-drive record answer A3 --took moot --source '<what showed it no longer holds>'
-```
+Record each real decision or owner action once, ordinary ones included
+(`drive record ask`, then `drive record answer` with their words, or
+`--took moot` with what showed it no longer holds). Write it for the page
+reader (§ Messages in REPORTING.md). On each wake act on open asks and
+`park of` lines. Replace changed asks with `--replaces`.
 
 ## Sending
 
@@ -206,10 +189,6 @@ Append instructions to snippets. Send land, merge and closeout **by snippet
 key in separate steps** to preserve stops. Use the user's own words in
 first person. Omit yourself, chat and ask IDs. Agreement accepts all
 recommendations. Name any holds.
-
-<example type="avoid">
-Qiushi answered A2. He agrees with all your recommendations.
-</example>
 
 Without a spec, send:
 
@@ -220,24 +199,12 @@ test. For each consequential behaviour, name the test that would fail on
 revert. Add missing tests. I answer design questions before merge.
 </example>
 
-```bash
-drive snippet land-pr ~/dev/planlab/.worktrees/pool-drain             # check resolution
-drive send pool-drain@… --snippet land-pr 'D3 waits for me.'
-drive send pool-drain@… --file /tmp/pool-drain-fixups.md              # multi-line / own request
-drive send pool-drain@… '/strategic-review 9531 @/tmp/sr-prompt.md'   # @ attaches the file
-```
-
 - **First steps:** open with the entry skill and task, placing where it
   stops below it (naming a finish skips intermediate stops). Use `--from`
   for start notes and `--brief` for user-named briefs, giving only where
   the first turn stops. Set `--goal` (from a note's `goal:`) and name the
   label after its work (adopt windows under their tab name).
 
-  ```bash
-  drive open closing-reads --dir ~/dev/planlab/main --from ~/dev/.handoffs/planlab-main/_batches/2026-11-12/closing-reads.md 'This turn is onboarding only.'
-  drive open sonnet-failover --dir ~/dev/planlab/main --brief model-failover-sonnet-5-5-first --goal '…'
-  drive open grep-blank-lines --dir ~/dev/planlab/main --goal '…' --file /tmp/grep-blank-lines-start.md   # first line: /pl-loopy-debug 4be17c02 — <report>
-  ```
 - A snippet key resolving to another project's file is a stop, not a fallback.
 - Return any handoff brief that drops a stage (`session-pipeline.md`) to its author.
 - **Stay a reader and sender:** route work the user asks *you* to do into a

@@ -143,7 +143,7 @@ skills:
   # raised 2026-12-20 on the user's word: the plan names a builder and a reviewer model
   # per session and launch follows it, pointing to docs/model-selection.md, in place of
   # `x` unless asked and a review on the default model (+13 body, +40 total)
-  drive-session: {body: 2112, total: 10383}
+  drive-session: {body: 1917, total: 10105}
   # raised 2026-11-05: MAINTAIN.md, the recurring maintenance pass over a tool, which
   # sessions had assembled by hand in five waves since 09-29 (tabtype/EVIDENCE.md), and
   # the body's one-line route to it
@@ -264,7 +264,9 @@ skills:
   # (pl-closeout/EVIDENCE.md, 2026-12-17) (+16 body, +16 total)
   # raised 2026-12-17 on the user's word: cleanup deletes the merged remote branch
   # on origin and leaves newer commits alone (pl-closeout/EVIDENCE.md, 2026-12-17) (+18 total)
-  pl-closeout: {body: 461, total: 726}
+  # raised 2026-12-20 on the user's word: a #loopy post tags nobody unless the user
+  # named who, since the session that closes out is the one that posts (+9)
+  pl-closeout: {body: 470, total: 735}
   exa: {body: 192, total: 192}
   # first record at the committed text (2026-12-07); an earlier draft had been recorded mid-build
   pl-colleague-pr: {body: 929, total: 929}

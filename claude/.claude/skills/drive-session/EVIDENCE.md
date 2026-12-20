@@ -43,6 +43,9 @@ bot follows `DOGFOOD.md`.
   while the user has a session no wake of it reaches the driver and no
   action of the driver's reaches it. Nothing yields on its own: drive names
   what was typed in a window since the last step, and the driver judges.
+- **An emergency merge is the driver's to take, without asking, when every
+  red check fails the same way on develop and does not depend on the diff**
+  (12-20, from the user's word of 12-18, said three times in two batches).
 - **The plan names a builder and a reviewer per session, Opus or Astra;
   the reviewer is the other model from the builder and the driver's to
   change; Fable, and `--effort xhigh`, only on the user's yes** (12-20, the
@@ -221,6 +224,72 @@ builder model, and whether a driver's plans stay near even or drift to its
 own family. Two things would settle more than counting: both models
 reviewing one frozen commit before either sees the other's report, and one
 migration built by Astra and reviewed by Opus.
+
+### Same day — a trim for a capable driver
+
+**Ask**, the user's: the skill is long; what would an Opus driver do
+unprompted, and what can go, shorter but clearer. Settled with an Astra
+session in a neighbouring pane (mac
+`codex:01a29539-faf9-7d21-86ad-880e724746b7`), which read the draft as the
+driver and ran five moments from the batches against it.
+
+**Corpus.** The nine Claude drivers of 12-08 to 12-18 on mini2, all Opus
+5.5 (`f7d62ba1`, `d1b9d632`, `65632c56`, `bddee423`, `fd666cbf`, `0f85f786`,
+`12b3c988`, `09e17b8a`, `50374d84`), and the 138 turns the user typed to the
+last three.
+
+**Found.**
+- 395 to 878 Bash calls a driver, 0 to 9 tool errors. Two of the three
+  read opened on `drive --help`.
+- Compactions: none in five drivers, one in three, two in one. After all
+  four, the driver's next actions were `drive` records and reads; none
+  re-read the five files SESSION.md named, and no correction followed.
+- Of the 138 typed turns, by eye: most answer asks; about 29 ask what a
+  thing is or why it matters ("why does A9 matter", "what does it really
+  mean 'prepare accepted sends outside web processes'", ten turns on what
+  SharePoint release 2 solves).
+- Retyped each batch: close tabs no longer needed (4 in two batches),
+  announcements tag nobody (3), emergency-merge when only develop's reds
+  block (3, the third opening "Again"), Burns cards at closeout (2, already
+  in `pl-closeout` since 12-17), the page link (2).
+- Two Codex builders reached 93% and 89% of their context with a last turn
+  drive could not see; the driver continued each in a fresh Codex session
+  unprompted. The unseen turn is drive's to fix, so no rule was added.
+
+**Changed** (`SKILL.md` body 2,112 to 1,917 words; with companions 10,383
+to 10,105).
+- Cut: the command blocks `drive --help` and `next:` cover (Your tool,
+  adopt and yield, record ask and answer, the send and open examples), the
+  avoid example for third-person steps (open comparison 5: broken with no
+  harm on record), "read the whole reply, advance only on finished work",
+  the re-read after a compaction, and sentences the global rules or
+  REPORTING.md already carry.
+- Merged the two rules on closing tabs into one, which also has the driver
+  name any tab it keeps and what that tab still owns.
+- REPORTING.md: a thing is said in product terms when first named, with why
+  the question matters now.
+- PLANLAB.md: an emergency merge is the driver's to take when every red
+  reproduces on develop (the user's word, 12-18); the migration gate names
+  its customer-data exception; the freeze sentence says which step it
+  appends to.
+- `pl-closeout`: a `#loopy` post tags nobody unless the user named who,
+  there and not here, since the closing session is the one that posts.
+- The Fable judge example opens on the default model, and a refusal for
+  room points to `docs/model-selection.md`.
+
+**Kept, on the neighbour's reading:** the halt, the Rex restart, emergency
+merges and the release freeze stay inline, since each must be recognised
+before acting and a file opened on demand would still need its trigger
+here.
+
+**Not run:** the `drive-step` replay (21 cases). The 12-08 condensation
+scored 21 of 21 against 18 before; this text was checked by the house pass
+and the neighbour's five moments only.
+
+**Next compare.** Over the next two batches: turns the user types to ask
+what a thing is (baseline 29 of 138), and reminders to close tabs (baseline
+4 in two batches). Reverse the compaction cut if a driver acts on a stale
+belief after one.
 
 ## 2026-12-19 — Planlab CI at the strategic review handoff
 
