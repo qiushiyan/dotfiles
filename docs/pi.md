@@ -76,6 +76,11 @@ The setup stays intentionally small so Pi's lean core loop remains visible:
   defaults; `/reload` cannot refresh the parent environment. The package
   patches Pi's transcript internals, so check folding and expansion after
   upgrading Pi before changing the pin.
+- `npm:pi-vim-editor` — prompts start in Insert. Press `Esc` for Normal,
+  `dd` to delete a line, `v` or `V` to select characters or lines, and `i`
+  to resume typing. Yanks copy to the system clipboard; deletes leave it
+  alone. To interrupt a running agent from Insert, press `Esc` twice
+  (dismiss autocomplete first if open).
 - `npm:pi-model-pick` — `/pick` and `/fav` favorites/recents picker over
   OpenRouter's catalog.
 - `npm:pi-credits` — live provider credit/rate-limit status bar (kept
