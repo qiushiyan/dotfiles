@@ -37,7 +37,8 @@ Credentials, OAuth tokens, and session histories stay per-machine and outside Gi
 Start with `astra`. It pins Astra and lets Headroom choose the least-loaded
 account. Add `--long` for more context and choose one effort if needed.
 Put the switches in either order before the prompt or Codex subcommand.
-Use `astra --help` for a reminder.
+Use `astra --help` for a reminder. See [Codex compaction](codex-compaction.md)
+for when to use `--long`, the Astra session study and the X survey.
 
 ```sh
 astra                          # configured effort and model window

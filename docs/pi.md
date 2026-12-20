@@ -63,18 +63,11 @@ replaces the fleet selection, so wrappers that use one must include
 manager. Pi uses its own model catalog and compaction settings. Neither
 `~/.codex/config.toml` nor `astra --long` changes a Pi session.
 
-For GPT-6.3 Astra, Pi 1.10.0 and Codex CLI 0.179.0 both listed 272,000
-context tokens. [Codex](https://github.com/openai/codex/blob/rust-v0.179.0/codex-rs/protocol/src/openai_models.rs#L618-L628)
-set the automatic threshold at 90% (244,800). Pi triggered above 255,616
-(window minus 16,384 reserved). Recheck the active provider/model and the
-installed Pi compaction guide before tuning: matching windows don't
-imply matching thresholds or summaries.
-
-Keep Pi's defaults unless Pi sessions show a problem. The 32-session Astra
-review (mini2, `~/Downloads/codex-session-analysis-2026-12-20.md`) found
-no clear case for a larger everyday window **in Codex CLI**. Its timing
-and continuity findings don't measure Pi. Rereading the settled spec after
-compaction helped preserve decisions; keep that practice in either harness.
+Pi 1.10.0 listed a 272,000-token window for GPT-6.3 Astra and triggered
+above 255,616 (window minus 16,384 reserved). The [Codex CLI analysis](codex-compaction.md)
+explains why its trigger differs and when a larger window is worth trying.
+Its session timings and continuity findings don't measure Pi. Keep Pi's
+defaults unless Pi sessions show a problem.
 
 If a Pi session drops a constraint, compare the original instruction,
 Pi's saved summary and the first actions after compaction. If recent
