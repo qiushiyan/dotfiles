@@ -87,9 +87,9 @@ Toggle current terminal `ctrl + /`
 
 ### File Explorer
 
-mini.files is the active explorer. Fyler and Snacks Explorer stay as disabled
-trial configurations in `lua/plugins/file-explorer.lua`; switching to one also
-means swapping the `editor.mini-files` extra in `lazyvim.json`.
+mini.files is the active explorer. Snacks Explorer stays configured but
+disabled in `lua/plugins/file-explorer.lua`; switching to it also means
+swapping the `editor.mini-files` extra in `lazyvim.json`.
 
 - `<leader>e`: open at the current file's directory; `<leader>E`: toggle at cwd.
 - Edit names and lines with normal buffer commands; `=` synchronizes changes.

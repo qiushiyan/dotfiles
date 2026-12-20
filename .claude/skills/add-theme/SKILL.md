@@ -53,8 +53,8 @@ in [`sources.md`](sources.md).
     diff and diagnostic tints blended onto the background). The `StatusLine`
     bg is the lualine band, so make it one step off the background.
   - a plugin — `grep -n '<owner/repo>' nvim/.config/nvim/lua/plugins/theme.lua`
-    first: a spec may already exist (`rose-pine/neovim` does, disabled); edit
-    that one (drop its `enabled = false`) rather than adding a second, since
+    first: a spec may already exist, possibly disabled; edit that one (drop
+    any `enabled = false`) rather than adding a second, since
     lazy.nvim merges fragments of one plugin. The spec is the `night-owl.nvim`
     entry's shape — `priority = 1000`, `lazy = theme.name ~= "<name>"` — plus
     `name = "<name>"` as the catppuccin entry has, so the lock file keys it
