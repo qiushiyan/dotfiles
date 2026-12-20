@@ -18,6 +18,15 @@ lists the decisions that stand and the comparisons still open.
   report's precision is the reviewer's job, and every ask costs the user
   attention.
 
+## Which model runs it
+
+Prefer a model of the other family from the one that built the change:
+Astra for an Opus build, Opus for an Astra build. Whoever opens the review
+chooses, by `~/dotfiles/docs/model-selection.md`: the user, a driver or a
+desk session. `SKILL.md` and `BAR.md` say nothing of it, since the model
+reading them is already chosen; keep it out of them. What counts most is
+that the reviewer did not build the change.
+
 ## Planlab handoff
 
 A strategic reviewer can read as soon as the PR is filed. The first
@@ -71,6 +80,7 @@ Keep the report a decision point and merge a separate authorization.
 | lessons and standards | the depth behind a lens |
 | `finding-classes.md` | tags for counting what reviews keep catching |
 | the pipeline doc, `drive-session` | when a review runs, who decides, who sends the fold |
+| `~/dotfiles/docs/model-selection.md` | which model runs a review |
 | `consult-then-build` and the no-spec build message in `drive-session/SKILL.md` | what nearly every report carries, such as wiring no test pins |
 
 A lens with a move the reviewer makes gets applied: the walk of the next

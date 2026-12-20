@@ -8,6 +8,11 @@ them; raw outputs lived in the named session's scratchpad and are not durable.
 Each with the entry that holds its evidence. A pass that would undo one
 reads that entry first.
 
+- **A review is preferred on the other model family from the build, and
+  the skill's own text says nothing of which model runs it** (12-20, the
+  user's word; the study is `drive-session/EVIDENCE.md`, 2026-12-20, and
+  `DESIGN.md` § Which model runs it holds the note).
+
 - **A filed Planlab PR may have outstanding review and CI** (12-19).
   Refresh findings before reporting and folding. Settle the final head.
 
