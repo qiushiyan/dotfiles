@@ -109,23 +109,15 @@ Run these and report them:
 - **Production reads** include Backstage and read-only SQL.
 - **Internal systems:** create, rename and sync briefs.
 - **Clean up review branches** (`pr-<N>-review`) in main after merge.
-- **Bench and PRs.** Apply the personal overlay's tracking rules. Record
-  facts within the work's scope. Ask before creating obligations for people
-  or disclosing sensitive information. Leave the verifier unnamed.
-
-  | Situation | Driver's call |
-  |---|---|
-  | A release is waiting on EU checks | Post the verified status and next check on the PR. |
-  | A related defect needs tracking | Check for duplicates and file a factual, unassigned card. |
-  | Someone else's work overlaps | Link the evidence. Leave their status and priority alone. |
-  | A teammate alone can grant access | Draft the request and wait for permission to send it. |
-  | A card has private customer rows | Flag it privately. Keep rows out of comments. Leave deletion to the user. |
+- **Bench and PRs.** Apply the personal overlay's tracking rules, and leave
+  the verifier unnamed.
 
 - **Approve a teammate's reworked PR** as the user after its strategic review
   folds, never before.
-- **Release migration gate** (§ Who decides): check `pl-check-deployed` first
-  in case a teammate's release shipped it; otherwise override and report what
-  it covered, unless it is a customer-data gate (below).
+- **Release migration gate:** check `pl-check-deployed` first in case a
+  teammate's release shipped it. Otherwise the release session reads what
+  the gate flags and recommends, and § Who decides says whether it is
+  overridden or asked.
 - **`#loopy` announcements** (`pl-loopy-handoff-distill`): judge borderline
   audience/value yourself; never send a saved draft as-is.
 
@@ -191,7 +183,10 @@ Prefer taking a landed fix. An untouched test can exercise changed code.
 take without asking for an otherwise ready head whose only reds are
 develop's: for **every** red, reproduce the same assertion failure on
 develop and rule out dependencies on the diff.
-Request the waiver outside the hold with SHA and evidence.
+Outside the release hold, send the landing session the user's standing
+authorization (§ Who decides) with the SHA and the evidence for every red,
+since pl-land takes a waiver only on the user's word. It waives CI alone;
+the merge goes separately under the hold.
 Follow pl-land for `emergency-merge`, comment, green tests_gate and review.
 The label survives pushes. On head change, hand-back or abandoned merge,
 remove it and verify revocation before proceeding. Reassess each head.

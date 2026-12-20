@@ -241,9 +241,10 @@ last three.
 **Found.**
 - 395 to 878 Bash calls a driver, 0 to 9 tool errors. Two of the three
   read opened on `drive --help`.
-- Compactions: none in five drivers, one in three, two in one. After all
-  four, the driver's next actions were `drive` records and reads; none
-  re-read the five files SESSION.md named, and no correction followed.
+- Compactions: none in six drivers, one in two (`65632c56`, `09e17b8a`),
+  two in one (`0f85f786`). After each of the four, the driver's next
+  actions were `drive` records and reads; none re-read the five files
+  SESSION.md named, and no correction followed.
 - Of the 138 typed turns, by eye: most answer asks; about 29 ask what a
   thing is or why it matters ("why does A9 matter", "what does it really
   mean 'prepare accepted sends outside web processes'", ten turns on what
@@ -257,7 +258,7 @@ last three.
   unprompted. The unseen turn is drive's to fix, so no rule was added.
 
 **Changed** (`SKILL.md` body 2,112 to 1,917 words; with companions 10,383
-to 10,105).
+to 10,035).
 - Cut: the command blocks `drive --help` and `next:` cover (Your tool,
   adopt and yield, record ask and answer, the send and open examples), the
   avoid example for third-person steps (open comparison 5: broken with no
@@ -272,10 +273,32 @@ to 10,105).
   reproduces on develop (the user's word, 12-18); the migration gate names
   its customer-data exception; the freeze sentence says which step it
   appends to.
-- `pl-closeout`: a `#loopy` post tags nobody unless the user named who,
-  there and not here, since the closing session is the one that posts.
+- `pl-closeout`: a `#loopy` post tags the colleague the work came from and
+  nobody else unless the user names them, there and not here, since the
+  closing session is the one that posts.
 - The Fable judge example opens on the default model, and a refusal for
   room points to `docs/model-selection.md`.
+
+**Folded from the neighbour's review of the build** (`peer-review`):
+- The migration gate points to § Who decides in place of a partial list of
+  its exceptions, which left out a migration that installs something
+  writing customer data and one the serving release cannot run against.
+- An emergency waiver is sent to the landing session as the user's standing
+  authorization, since pl-land takes one only on the user's word; the
+  pipeline doc already gave the driver that standing.
+- `docs/model-selection.md`: a builder the user approved is asked about,
+  not swapped, when room rules it out; the desk proposes builders and the
+  driver reviewers; the line on unattended runs went (capability, not a
+  comparison); the day-long build's 20 points joined the rough guide.
+- REPORTING.md says what a thing is each time it reaches the user, an
+  older ask included.
+- PLANLAB.md's Bench table went: the overlay's `workflow.md` and the global
+  rules carry each row.
+- The settled-choice example gives a product consequence in place of "adds
+  a day"; ITELL.md's open shows `--cli codex`.
+- Declined: a rule for a critical question beside the one brief per wake
+  (drivers already send them apart), and builder choices carried in the
+  next-batch README.
 
 **Kept, on the neighbour's reading:** the halt, the Rex restart, emergency
 merges and the release freeze stay inline, since each must be recognised

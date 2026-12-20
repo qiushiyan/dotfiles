@@ -47,10 +47,10 @@ Drive cannot see, such as a paused release.
 
 **Needs you** separates actions from decisions. Put enough context in
 the existing question, recommendation and unanswered outcome to answer
-from the page alone. Explain it in chat too. Someone reading hours later
-remembers the product and people, not the sessions. Say what a thing is
-when you first name it: a PR by what it does for a person, a flag, trial or
-check by what it decides, and why the question matters now. Translate test
+from the page alone. Explain it in chat too. Whenever you bring a thing to
+the user, an older ask included, say what it is: a PR by what it does for a
+person, a flag, trial or check by what it decides, and why the question
+matters now. They remember the product, not the sessions. Translate test
 results into the difference someone will notice. Flag what is still an
 inference.
 

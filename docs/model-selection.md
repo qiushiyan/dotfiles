@@ -1,10 +1,10 @@
 # Choosing the model for each session
 
-When you plan or drive a batch, say which model builds each piece of work
-and which reviews it: Opus 5.5 (Claude Code, `x`) or Astra 6.3 (Codex,
-`--cli codex` in `drive` and `start-session`). The user approves the
-builders with the plan. The reviewer is your call, and you may change it
-once you have seen the build.
+When you plan a batch, say which model builds each piece of work: Opus 5.5
+(Claude Code, `x`) or Astra 6.3 (Codex, `--cli codex` in `drive` and
+`start-session`). The user approves the builders with the plan. When you
+drive one, you also choose which model reviews each build, and may change
+your mind once you have seen it.
 
 This is a feel for the two models from a couple of mixed batches. It is not
 science and it may change. Use it for a sensible first guess, let the task
@@ -27,7 +27,6 @@ in front of you outrank it, and don't agonise over a close call.
 
 - Work where an experiment, a reproduction or a measurable target settles
   the design, large builds included: performance, reliability, a hotfix.
-- Long unattended runs with gates to respect, such as a staged rollout.
 - Reviewing what happens between steps: mid-deploy, rollback, a retry, a
   race, and who may see or own each row. Its first verdict comes back fast.
 - Worth a second look: each part can be right while its effect on the whole
@@ -68,10 +67,10 @@ headroom models     # in the target repository
 `ready` means the next launch has room, not the whole batch, so count what
 the plan adds. On `low`, lean to the other model for new sessions; on
 `blocked`, use the other model. `unknown` means stale or unreadable
-figures, not a refusal. If room rules out a builder the user approved, tell
-them which model takes it instead.
+figures, not a refusal. If room rules out a builder the user approved, ask
+whether to switch or wait, and carry on with the rest.
 
 Astra is the scarcer of the two, since Codex has fewer accounts (`room=`
 shows the counts). As a rough guide, an Astra build takes 5 to 10 points of
-one account's week and a review 2 to 6. When Astra is running short, keep
-it for the reviews that matter most.
+one account's week (one day-long build took about 20) and a review 2 to 6.
+When Astra is running short, keep it for the reviews that matter most.

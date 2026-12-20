@@ -161,7 +161,7 @@ Never approve a usage-credits prompt; flag it.
 cost, and list under **Done without asking**:
 
 ```bash
-drive record note --session search 'Decided: per-hit ranks stay out of this milestone, as Search recommends; building them now adds a day. Say so to bring them back.'
+drive record note --session search 'Decided: per-hit ranks stay out of this milestone, as Search recommends; file hits stay unranked until then. Say so to bring them back.'
 ```
 
 **Prompts:** approve what § Who decides hands to sessions (edits inside the
