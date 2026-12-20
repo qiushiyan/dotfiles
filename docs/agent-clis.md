@@ -40,7 +40,7 @@ the prompt or Codex subcommand.
 
 ```sh
 astra                          # configured effort and model window
-astra --medium                 # medium effort
+astra-medium                   # same as astra --medium
 astra --long --medium          # 400k window, compact at 360k
 astra --long --persistent      # more attempts at work Astra can verify
 astra --high resume --last     # explicitly choose High
