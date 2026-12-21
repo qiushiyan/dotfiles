@@ -14,7 +14,7 @@ BIN = Path(__file__).resolve().parents[5] / "rex/.local/bin"
 REX = '''#!/usr/bin/env python3
 import json, os, sys
 a = sys.argv[1:]
-if a[0] == "block":
+if "program_status" in a:
     print(json.dumps({"records": [{"id": os.environ["APP"], "app": os.environ["APP"]}]}))
 else:
     print(json.dumps({"args": a, "stdin": sys.stdin.read()}))
@@ -56,11 +56,19 @@ class RexSubmit(unittest.TestCase):
         args = self.sent("send", "-s", "s1", "--submit", "-b", "b1", stdin="hi\n")["args"]
         self.assertEqual(args, ["send", "--block", "b1", "--session", "s1", "--", "\x1b[200~hi\x1b[201~\r"])
 
+    def test_every_way_to_write_the_command_is_covered(self):
+        typed = "\x1b[200~hi\x1b[201~\r"
+        self.assertEqual(self.sent("block", "send", "-b", "b1", "--submit", "hi")["args"], ["send", "--block", "b1", "--", typed])
+        self.assertEqual(self.sent("-S", "mac", "--autostart=false", "send", "-b", "b1", "hi", "--submit")["args"],
+                         ["-S", "mac", "--autostart=false", "send", "--block", "b1", "--", typed])
+        other = ["run", "--", "mail", "send", "--submit", "hi"]
+        self.assertEqual(self.sent(*other)["args"], other)
+
     def test_other_panes_and_options_get_rex_itself(self):
         self.assertEqual(self.sent("send", "--submit", "-b", "b1", "make\nx", app="shell")["args"],
                          ["send", "--submit", "-b", "b1", "make\nx"])
         self.assertEqual(self.sent("send", "--submit", "-b", "b1", app="shell", stdin="make\n")["stdin"], "make\n")
-        self.assertEqual(self.sent("send", "--submit", "--color=never", "hi")["args"], ["send", "--submit", "--color=never", "hi"])
+        self.assertEqual(self.sent("send", "--submit", "--verbose", "hi")["args"], ["send", "--submit", "--verbose", "hi"])
 
 
 if __name__ == "__main__":

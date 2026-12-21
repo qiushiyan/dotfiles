@@ -4,7 +4,8 @@
     rex-submit [-b BLOCK] [-s SESSION] [-w WINDOW] [-S SERVER] [TEXT]
 
 Takes what `rex send --submit` takes, TEXT or stdin. The `rex` beside this file
-sends that command here, so a caller need not know this one exists.
+sends that command here (`rex block send` and options before `send` too) as
+`rex-submit --rex <its arguments>`, so a caller need not know this one exists.
 
 `rex send --submit` delivers one paste. Claude Code folds a paste of over 800
 characters or of three newlines (fewer in a pane of about ten rows) into
@@ -26,19 +27,28 @@ import sys
 CHUNK = 400
 IMAGE = re.compile(r"(?i)(?<=\.)(?=(?:png|jpe?g|gif|webp)\b)")
 
+VALUED = {"-S", "--server", "-C", "--client", "--timeout", "--color"}  # Rex's own options that take a value
+
 
 class Parser(argparse.ArgumentParser):
     def error(self, message):
         raise ValueError(message)
 
 
-def plain(args):
-    os.environ["REX_SUBMIT_PLAIN"] = "1"  # or the wrapper would send it back here
-    os.execvp("rex", ["rex", "send", "--submit", *args])
+def send_command(argv):
+    """The options before `rex [block] send`, and what follows it. None for another command."""
+    before, rest = [], list(argv)
+    while rest and rest[0].startswith("-"):
+        before.append(rest.pop(0))
+        if before[-1] in VALUED and rest:
+            before.append(rest.pop(0))
+    if rest[:1] == ["block"]:
+        rest.pop(0)
+    return (before, rest[1:]) if rest[:1] == ["send"] else None
 
 
-def runs_claude(target):
-    found = subprocess.run(["rex", "block", "call", *target, "program_status"],
+def runs_claude(before, target):
+    found = subprocess.run(["rex", *before, "block", "call", *target, "program_status"],
                            capture_output=True, text=True)
     try:
         records = json.loads(found.stdout)["records"]
@@ -60,26 +70,37 @@ def keys(text):
 
 
 def main():
-    argv = [a for a in sys.argv[1:] if a != "--submit"]
+    argv = sys.argv[1:]
     if argv in (["-h"], ["--help"]):
         print(__doc__.strip())
         return 0
+    os.environ["REX_SUBMIT_PLAIN"] = "1"  # or the wrapper would send Rex's calls back here
+    whole = argv[1:] if argv[:1] == ["--rex"] else ["send", "--submit", *argv]
+
+    def plain():
+        os.execvp("rex", ["rex", *whole])
+
+    found = send_command(whole)
+    if not found:
+        plain()
+    before, rest = found
     parser = Parser(add_help=False, allow_abbrev=False)
     options = [("-b", "--block"), ("-s", "--session"), ("-w", "--window"),
-               ("-S", "--server"), ("--timeout",)]
+               ("-S", "--server"), ("-C", "--client"), ("--timeout",), ("--color",)]
     for names in options:
         parser.add_argument(*names)
+    parser.add_argument("--submit", action="store_true")
     parser.add_argument("text", nargs="?")
     try:
-        args = parser.parse_args(argv)
+        args = parser.parse_args(rest)
     except ValueError:
-        plain(argv)
+        plain()
     target = [part for names in options if (value := getattr(args, names[-1][2:]))
               for part in (names[-1], value)]
-    if not runs_claude(target):
-        plain(argv)
+    if not args.submit or not runs_claude(before, target):
+        plain()
     text = args.text if args.text is not None else sys.stdin.read()
-    return subprocess.run(["rex", "send", *target, "--", keys(text.removesuffix("\n"))]).returncode
+    return subprocess.run(["rex", *before, "send", *target, "--", keys(text.removesuffix("\n"))]).returncode
 
 
 if __name__ == "__main__":

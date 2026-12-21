@@ -6,16 +6,14 @@
 # first runs the CLI Rex put on its PATH (REX_BIN_DIR), the one this wrapper
 # would otherwise shadow.
 #
-# `rex send --submit` goes through rex-submit, which keeps Claude Code from
-# folding a long prompt into pasted content, where a slash command never runs.
-# rex-submit sets REX_SUBMIT_PLAIN for the calls it leaves to Rex.
-if [ "${1:-}" = send ] && [ -z "${REX_SUBMIT_PLAIN:-}" ]; then
-  for arg in "$@"; do
-    if [ "$arg" = --submit ] && command -v rex-submit >/dev/null; then
-      shift
-      exec rex-submit "$@"
-    fi
-  done
+# A command holding `send` and --submit goes to rex-submit, which keeps Claude
+# Code from folding a long prompt into pasted content, where a slash command
+# never runs. It reads the command line itself and sets REX_SUBMIT_PLAIN for
+# the calls it leaves to Rex.
+if [ -z "${REX_SUBMIT_PLAIN:-}" ]; then
+  case " $* " in *" send "*) case " $* " in *" --submit "*)
+    command -v rex-submit >/dev/null && exec rex-submit --rex "$@" ;;
+  esac ;; esac
 fi
 if [ -n "${REX_BIN_DIR:-}" ] && [ -x "$REX_BIN_DIR/rex" ]; then
   exec "$REX_BIN_DIR/rex" "$@"
