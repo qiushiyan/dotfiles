@@ -38,9 +38,9 @@ user's emphasis. Judge outcome and implementation together.
 - On a milestone, identify what's still to come. Ask for tenets the
   remaining work should inherit and corrections to existing ones. Pass
   on explicit limits such as no ideas or report only.
-- Give a returning consultant the same goal, range and evidence, plus
-  what was agreed, what changed and the traps they identified. Ask them
-  to check follow-through. They already know the proposal.
+- Give a returning consultant the goal, range, evidence, agreement,
+  changes since and traps they named. Ask whether the build kept the
+  agreement. The fresh reader judges whether it can ship.
 
 ## Dispatch
 

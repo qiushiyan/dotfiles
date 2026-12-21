@@ -46,7 +46,6 @@ Collect the absolute job path Envoy printed. A refusal before launch leaves
 no new job to collect by name. For a partial result, use the completed
 answers and follow Envoy's recovery instructions for the missing members.
 
-If Envoy refuses new or changed standing instructions on resume, omit
-`--instructions-file` and start each brief with “Read
-`~/.agents/skills/consult/VOICE.md` first.” A resumed reader keeps its
-original instructions. Use a fresh reader if those conflict with the work.
+Resumed readers keep the standing instructions they started with. Pass
+`--instructions-file` when a new reader joins. Leave it off when all are
+resumed. Put changes they need in the brief or use a fresh one.

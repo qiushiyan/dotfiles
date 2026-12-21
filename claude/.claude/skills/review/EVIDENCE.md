@@ -629,3 +629,24 @@ final answers retained it after seeing the report. On the sound test
 change, 938091d accepted the consolidation and identified what remained
 unproven about the original failure. These are targeted regression checks.
 They establish neither performance on unseen work nor a Fable result.
+
+## 2026-12-21 — The first live pair after the rewrite
+
+Session mini2 dea0e6b0, jobs planner-connects-from-files-d261aa16. The
+round resumed the Fable consultant beside a fresh Astra on one revision.
+
+**Rules lost on the way.** VOICE.md had changed since the consult, so Envoy
+refused the round and the lead dropped `--instructions-file` for both. The
+fresh reader started without standing instructions and read the file because
+the brief said to. Envoy 0.16.3 gives the file to the new reader, so BRIEF.md
+no longer teaches the workaround. Bring it back only for an older Envoy.
+
+**A follow-through answer read as a release verdict.** Asked whether the
+branch was ready to file and release as far as the sign-in went, Fable
+answered that nothing blocks. Astra held the same revision on three
+criticals, two of them in what follows a sign-in. The lead then wrote eight
+tests that failed for the reasons the readers gave. They were not matched
+one by one to the criticals. The returning reader now gets the question it
+can answer. One case, and it mixes role with model. If the next five paired
+rounds show returning readers missing an agreement they were asked about,
+or a lone returning reader leaving the ship decision unanswered, revisit.
