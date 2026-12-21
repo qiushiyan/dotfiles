@@ -80,23 +80,20 @@ engine update and why.
   writes it that way. terminal-browser's skill is unwanted, but its own
   `setup` and `upgrade` write the link back as an absolute path, so the path
   stays gitignored and its `off` override keeps a rewritten link hidden.
-- **gh:** Homebrew owns the CLI on each machine (`brew upgrade gh`, run on
-  every machine). The skill teaches `gh event listen` for waiting on a pull
-  request's reviews, merge or CI without polling. It needs GitHub's Event
-  Subscriptions preview, which this account lacks: `gh event subscription
-  list` answers HTTP 403, and agents fall back to reading the pull request.
-  Access is granted per account from GitHub's waitlist
-  (`https://gh.io/event-streams-signup`), which this account has joined for
-  itself alone. **To watch:** each upgrade pass reruns that command. Once it lists
-  subscriptions, try a one-shot listener on a real pull request, and if it
-  holds up, find where our own tools still poll for pull request state.
+- **gh:** Homebrew owns the CLI on each machine (`brew upgrade gh`). Check
+  access with `gh event subscription list`. An empty list means the account
+  can list subscriptions. Verify delivery on a PR with running checks using
+  the [one-shot listener](../claude/.claude/skills/gh/references/events.md).
+  Read the checks once the stream attaches and after each event. A suite
+  finishing can leave others pending. If access fails or the stream times
+  out, read the PR directly before reporting its state.
 - **Engines inside the skill:** `find-docs` runs `npx ctx7@latest`, so the
   skill update is the whole upgrade.
 - **agent-browser:** one global installation, owned by pnpm. The managed
   `SKILL.md` is a discovery stub; the installed CLI serves the working guides
   (`agent-browser skills get core`), so upgrading the stub alone updates
   neither the guides nor the browser engine. Run the commands below, exercise
-  open → snapshot → click in a fresh named session and close it, and remove
+  open → snapshot → click in a fresh named session and close it. Remove
   any npm-global duplicate `type -a` shows from its Node prefix. The CLI is
   not in twin's manifest, so neither `twin sync` nor a pull carries it: run
   the same commands and probe on every machine (`ssh mac`, `ssh mini`,
@@ -109,7 +106,23 @@ agent-browser skills get core
 agent-browser install
 agent-browser --version
 type -a agent-browser
+
+# The observation and the final snapshot should both show "Done".
+(
+  set -e
+  session="upgrade-$$"
+  probe_browser() { agent-browser --session "$session" "$@"; }
+  trap 'probe_browser close' EXIT
+  probe_browser open 'data:text/html,<button onclick="this.textContent=&quot;Done&quot;">Go</button>'
+  probe_browser snapshot -i
+  probe_browser click @e1 --observe
+  probe_browser snapshot -i
+)
 ```
+
+On Chrome, `--observe` reports what changed after the action. A deferred
+render can land later. If the expected result is missing, wait for its
+text before taking another snapshot.
 
 ## Shared procedures, global rules, and composed skills
 

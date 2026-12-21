@@ -87,6 +87,16 @@ the advice about `--on`.
 Sources and receipts: [pin](../claude/.claude/skills/obelisk/.upstream/PINNED.txt),
 [lessons](../claude/.claude/skills/obelisk/LESSONS.md).
 
+## Free disk space
+
+Keep [free-disk-space](../claude/.claude/skills/free-disk-space/SKILL.md)
+manual. Review new cleanup targets against its
+[pin](../claude/.claude/skills/free-disk-space/.upstream/PINNED.txt).
+Route worktree removal through `clean-worktrees` so `gwt` checks merge
+status and keeps a recovery ref. Preserve both APFS caveats. Clones share
+blocks, so rank build output separately. Local snapshots can delay the
+space returning to `df`.
+
 ## Tailwind best practices
 
 **Purpose:** retain the owner's condensed, workflow-optimized skill derived
