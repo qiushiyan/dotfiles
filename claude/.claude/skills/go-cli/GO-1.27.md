@@ -84,21 +84,7 @@ Rows marked ⚠ need a human call; see **Overrule these**.
 
 ### Concurrency
 
-`sync.WaitGroup.Go` (1.25) replaces the Add/go/Done dance:
-
-```go
-// stale
-wg.Add(1)
-go func() {
-	defer wg.Done()
-	work()
-}()
-
-// current
-wg.Go(func() {
-	work()
-})
-```
+`wg.Go(f)` (1.25) replaces Add/go/Done.
 
 `sync/atomic` typed values (1.19) replace the free functions — they make
 non-atomic access impossible and fix 32-bit alignment:

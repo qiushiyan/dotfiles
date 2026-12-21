@@ -21,6 +21,7 @@ A finished guide is usually under 3 KB.
 - One maintainer's tool: commit on `main`, push at milestones, and keep
   changes proportional to demonstrated failures or requested features.
   Dependencies: the standard library, clikit and Kong<, plus <module> for <API the standard library lacks>>.
+  JSON is `encoding/json/v2`.
 - **Contracts other repositories depend on:** <surface → consumer path>, ...
   pinned by `<Test>`. A change to one updates its consumers in the same pass.
 - **<Invariant, as a rule.>** <Why it holds.> Held by `<Test>`.

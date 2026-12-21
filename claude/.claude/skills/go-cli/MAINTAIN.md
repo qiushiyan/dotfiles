@@ -6,7 +6,10 @@ to:
 
 - **Bugs and robustness:** answers the tool gets wrong, and paths that fail
   under real use.
-- **Performance:** slowness its callers feel, at start-up and per call.
+- **Performance:** slowness its callers feel, at start-up and per call. Time
+  it on the machine with the most real data. Where it waits on another of the
+  user's tools, profile that too. A caller's time limit turns slowness into
+  missing answers, so look for calls that reached one.
 - **Codebase organisation:** modules to untangle, layers to delete, logic in
   the wrong package.
 - **Wiring and public interfaces:** commands, flags, help, `--json` output

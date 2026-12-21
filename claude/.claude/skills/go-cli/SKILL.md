@@ -200,12 +200,13 @@ go test -race ./...
 On an existing repository the first `go fix` pass rewrites code the change
 never touched; land it as a commit of its own.
 
-What only 1.27 has, so no model knows it unprompted:
+**JSON is `encoding/json/v2`** in new code, whatever the files beside it
+import: it decodes in one pass where `encoding/json` makes two. Moving an
+existing `--json` to it changes the bytes, so pin the output first.
+
+Also new in 1.27:
 
 - `uuid` is in the standard library: `uuid.NewV7()`, `uuid.Parse`.
-- `encoding/json` is backed by json/v2 (same semantics, faster unmarshal,
-  different error text); `encoding/json/v2` and `encoding/json/jsontext` are
-  importable for stricter defaults and token-level reads.
 - Generic methods: a method may declare its own type parameters (interface
   methods still cannot).
 - A struct literal may set a promoted field directly: `T{X: 1}` for
@@ -237,17 +238,14 @@ binaries every few seconds.
 - **Startup.** Package-level work and every imported package's `init` run on
   each call, `--help` included. `GODEBUG=inittrace=1 <tool> --help` prints the
   cost per package; keep heavy setup inside the command that needs it.
-- **Subprocesses** dominate when a tool runs one git command per item. Ask
-  git once for all of them (`git for-each-ref --format`, `git worktree list
-  --porcelain`), and run independent commands concurrently with
-  `sync.WaitGroup.Go`.
+- **Work repeated per item** dominates: a git command, a directory listing or
+  a whole-file read for each branch or session. Do it once for all of them
+  (`git for-each-ref --format`, `git worktree list --porcelain`), and run
+  independent commands concurrently with `sync.WaitGroup.Go`.
 - **Unbuffered stdout.** In production `ctx.Stdout` is `os.Stdout`, which
   makes a write syscall per `Fprintf`. Wrap large output in a `bufio.Writer`
   over `ctx.Stdout` and check the error from `Flush`.
-- **Long lines.** `bufio.Scanner` fails with "token too long" past 64 KiB, and
-  one line of a Claude transcript can run to hundreds of KiB. Raise the limit
-  with `scanner.Buffer`, or read with `bufio.Reader.ReadBytes('\n')`.
-- **Retained memory.** A substring or subslice keeps its whole source alive;
-  `strings.Clone` the small pieces kept from a large file.
+- **Long lines.** A Claude transcript line can pass a megabyte;
+  `bufio.Scanner` stops at 64 KiB by default.
 - **Directory walks.** `filepath.WalkDir` avoids the `Lstat` per entry that
   `filepath.Walk` pays.
