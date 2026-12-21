@@ -33,7 +33,7 @@ chmod +x "$STUB"
 
 WT="$SANDBOX/worktrees"
 APP="$WT/main/feat/application"
-mkdir -p "$APP/node_modules" "$APP/.next" "$APP/.next-custom" "$APP/src" "$WT/main/feat/no-manifest/node_modules"
+mkdir -p "$APP/node_modules" "$APP/.next" "$APP/.next-custom" "$APP/src/generated" "$APP/dist" "$APP/generated" "$WT/main/feat/no-manifest/node_modules"
 touch "$APP/package.json"
 
 has_xattr() {
@@ -42,16 +42,18 @@ has_xattr() {
 
 out="$(ASIMOV_BIN="$STUB" ASIMOV_WORKTREES_DIR="$WT" "$RUN_SCRIPT")"
 check "T1 stub called" "CALL:" "$(cat "$LOG1")"
-check "T1 excluded count" "1" "$(printf '%s\n' "$out" | grep -c 'excluded 3, already 0, failed 0')"
+check "T1 excluded count" "1" "$(printf '%s\n' "$out" | grep -c 'excluded 5, already 0, failed 0')"
 check "T1 node_modules xattr set" "1" "$(has_xattr "$APP/node_modules")"
 check "T1 .next xattr set" "1" "$(has_xattr "$APP/.next")"
 check "T1 .next-custom xattr set" "1" "$(has_xattr "$APP/.next-custom")"
 check "T1 src xattr absent" "0" "$(has_xattr "$APP/src")"
+check "T1 build output beside a manifest" "1 1" "$(has_xattr "$APP/dist") $(has_xattr "$APP/generated")"
+check "T1 tracked src/generated stays backed up" "0" "$(has_xattr "$APP/src/generated")"
 check "T1 no-manifest xattr absent" "0" "$(has_xattr "$WT/main/feat/no-manifest/node_modules")"
 
 # T2: second run recognizes existing exclusions as already excluded (idempotent)
 out2="$(ASIMOV_BIN="$STUB" ASIMOV_WORKTREES_DIR="$WT" "$RUN_SCRIPT")"
-check "T2 idempotent" "1" "$(printf '%s\n' "$out2" | grep -c 'excluded 0, already 3, failed 0')"
+check "T2 idempotent" "1" "$(printf '%s\n' "$out2" | grep -c 'excluded 0, already 5, failed 0')"
 
 # T3: skips worktree pass cleanly when dir is absent, and propagates ASIMOV_BIN failure
 cat > "$STUB" <<EOF

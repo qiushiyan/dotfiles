@@ -15,7 +15,11 @@ Default daily run (no target flags) sweeps:
   5. Time Machine local snapshot thinning guard: when a Time Machine backup
      destination is configured (e.g. mini2's T7) and real free space on
      /System/Volumes/Data is below 150 GiB, run `tmutil thinlocalsnapshots`
-     (leaving sole-recovery local snapshots on mac and mini untouched).
+     (leaving sole-recovery local snapshots on mac and mini untouched). It
+     stands down unless a backup finished in the last 3 hours: with the drive
+     unplugged or backups failing, those snapshots are the only copy of a
+     recently deleted file. On mini2 com.qiushi.snapshot-thin runs this target
+     alone every hour, since a busy day fills the disk between daily runs.
 
 Passing any explicit target flag (--root, --private-tmp, --next-root,
 --prune-fixtures, --thin-below-gib) runs only the named targets so tests and
@@ -35,6 +39,7 @@ Prints a line per entry deleted (or that would be) and a total. Exit 0, or
 
 from collections import namedtuple
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -64,6 +69,8 @@ NEXT_PRUNE_NAMES = {".git", "node_modules"}
 NEXT_MAX_DEPTH = 5
 FIXTURE_DAYS = 3
 DEFAULT_THIN_BELOW_GIB = 150
+# Hourly backups on a busy day finish up to 2h15m apart.
+BACKUP_MAX_AGE_HOURS = 3
 SPACE_PATH = "/System/Volumes/Data"
 
 Candidate = namedtuple("Candidate", ("path", "label", "days", "guards"))
@@ -350,21 +357,45 @@ def run_fixture_prune(dry):
         print(f"tmp-sweep: fixture prune failed ({r.returncode}): {r.stderr.strip()}", file=sys.stderr)
 
 
-def has_tm_destination(tmutil_cmd):
+def tm_destination(tmutil_cmd):
+    """What tmutil says of the configured backup destination; None without one."""
     r = subprocess.run([tmutil_cmd, "destinationinfo"], capture_output=True, text=True)
-    return r.returncode == 0 and ("Name" in r.stdout or "Mount Point" in r.stdout)
+    if r.returncode == 0 and ("Name" in r.stdout or "Mount Point" in r.stdout):
+        return r.stdout
+    return None
+
+
+def hours_since_backup(destination):
+    """Hours since the newest backup on the drive finished; None when it cannot
+    be read, as when the drive is unplugged. `tmutil latestbackup` needs Full
+    Disk Access, which a launchd job lacks; the drive's snapshot list does not."""
+    mount = re.search(r"^Mount Point\s*: (.+)$", destination, re.M)
+    if not mount:
+        return None
+    cmd = os.environ.get("TMP_SWEEP_DISKUTIL_CMD", "/usr/sbin/diskutil")
+    r = subprocess.run([cmd, "apfs", "listSnapshots", mount[1]], capture_output=True, text=True)
+    stamps = re.findall(r"com\.apple\.TimeMachine\.(\d{4}-\d{2}-\d{2}-\d{6})\.backup", r.stdout)
+    if r.returncode != 0 or not stamps:
+        return None
+    return (time.time() - time.mktime(time.strptime(max(stamps), "%Y-%m-%d-%H%M%S"))) / 3600
 
 
 def maybe_thin_snapshots(threshold_gib, dry):
     if not threshold_gib or threshold_gib <= 0:
         return
     cmd = os.environ.get("TMP_SWEEP_THIN_CMD", "/usr/bin/tmutil")
-    if not has_tm_destination(cmd):
+    destination = tm_destination(cmd)
+    if destination is None:
         return
     st = os.statvfs(SPACE_PATH)
     free_bytes = st.f_bavail * st.f_frsize
     threshold_bytes = int(threshold_gib * GIB)
     if free_bytes >= threshold_bytes:
+        return
+    age = hours_since_backup(destination)
+    if age is None or age > BACKUP_MAX_AGE_HOURS:
+        why = "no backup can be read" if age is None else f"the last backup finished {age:.1f}h ago"
+        print(f"kept local snapshots (free {gib(free_bytes)} < {threshold_gib:.0f} GiB, but {why})")
         return
     reclaim_bytes = max(threshold_bytes - free_bytes, 100 * GIB)
     if dry:

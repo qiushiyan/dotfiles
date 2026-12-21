@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.qiushi.snapshot-thin</string>
+
+  <!-- Hourly: thin Time Machine's local snapshots when free space is below
+       150 GiB and a backup finished in the last 3 hours. Reads no files. The
+       daily com.qiushi.tmp-sweep does the same, too rarely for a day whose
+       deleted scratch the snapshots hold. docs/recovery.md § Time Machine on
+       mini2. -->
+  <key>ProgramArguments</key>
+  <array>
+    <string>/Users/qiushiyan/.local/bin/tmp-sweep</string>
+    <string>--thin-below-gib</string>
+    <string>150</string>
+  </array>
+
+  <key>StartInterval</key>
+  <integer>3600</integer>
+
+  <key>RunAtLoad</key>
+  <true/>
+
+  <key>StandardOutPath</key>
+  <string>/Users/qiushiyan/Library/Logs/snapshot-thin.log</string>
+
+  <key>StandardErrorPath</key>
+  <string>/Users/qiushiyan/Library/Logs/snapshot-thin.log</string>
+</dict>
+</plist>

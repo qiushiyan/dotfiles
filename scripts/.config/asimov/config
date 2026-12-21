@@ -9,6 +9,13 @@ enabled = true
 extra = ~/dev/agent-experiments/local-fixtures
 extra = ~/Library/pnpm/store
 extra = ~/Library/Caches/ms-playwright
+# Toolchains and packages their own installers fetch again (twin tools install).
+extra = ~/.cargo/registry
+extra = ~/.local/share/claude/versions
+extra = ~/.local/share/uv
+extra = ~/.npm/_npx
+extra = ~/.nvm/versions
+extra = ~/.rustup/toolchains
 
 [sentinels]
 extra = .next-smoke package.json

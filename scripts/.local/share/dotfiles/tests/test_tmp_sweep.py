@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Only untouched, unopened scratch and inactive .next* past their age go; links go as links; fixture pruning delegates to agent-experiments; snapshot thinning gates on TM destination; lsof fails closed; bad roots are refused.
+# Only untouched, unopened scratch and inactive .next* past their age go; links go as links; fixture pruning delegates to agent-experiments; snapshot thinning gates on TM destination and a recent backup; lsof fails closed; bad roots are refused.
 # covers: scripts/.local/bin/tmp-sweep
 """
 Usage: python3 test_tmp_sweep.py [T1 T4 ...]
@@ -247,13 +247,25 @@ if want("T13"):  # low-free-space thinning gates on TM destination, >=100 GiB fl
     tdir = SANDBOX / "T13"
     tdir.mkdir(parents=True)
     log = tdir / "thin.log"
+    backups = tdir / "backups"
+    stub_diskutil = tdir / "diskutil"
+    stub_diskutil.write_text(f"#!/bin/sh\n[ \"$3\" = '{tdir}/T7 Backup' ] && cat {backups}\n")
+    stub_diskutil.chmod(0o755)
     stub_with_dest = tdir / "tmutil-with-dest"
     stub_with_dest.write_text(
         f"#!/bin/sh\n"
-        f"if [ \"$1\" = destinationinfo ]; then echo 'Name : T7 Backup'; exit 0; fi\n"
+        f"if [ \"$1\" = destinationinfo ]; then printf 'Name          : T7 Backup\\nMount Point   : {tdir}/T7 Backup\\n'; exit 0; fi\n"
         f"echo \"$@\" >> {log}\n"
     )
     stub_with_dest.chmod(0o755)
+
+    def finished(hours_ago):
+        backups.write_text("".join(
+            time.strftime("|   Name:        com.apple.TimeMachine.%Y-%m-%d-%H%M%S.backup\n",
+                          time.localtime(time.time() - h * 3600)) for h in (hours_ago + 1, hours_ago)))
+
+    finished(1)
+    with_dest = {"TMP_SWEEP_THIN_CMD": str(stub_with_dest), "TMP_SWEEP_DISKUTIL_CMD": str(stub_diskutil)}
     stub_no_dest = tdir / "tmutil-no-dest"
     stub_no_dest.write_text(
         f"#!/bin/sh\n"
@@ -268,12 +280,12 @@ if want("T13"):  # low-free-space thinning gates on TM destination, >=100 GiB fl
     ok("T13 no-dest skips thin", False, log.exists())
 
     # With TM destination + dry-run: does not call thinlocalsnapshots
-    p_dry = sweep("-n", "--thin-below-gib", "9999999", env={"TMP_SWEEP_THIN_CMD": str(stub_with_dest)})
+    p_dry = sweep("-n", "--thin-below-gib", "9999999", env=with_dest)
     ok("T13 dry exit", 0, p_dry.returncode)
     ok("T13 dry no stub call", False, log.exists())
 
     # With TM destination below threshold: calls thinlocalsnapshots / <>=100GiB> 4
-    p = sweep("--thin-below-gib", "9999999", env={"TMP_SWEEP_THIN_CMD": str(stub_with_dest)})
+    p = sweep("--thin-below-gib", "9999999", env=with_dest)
     ok("T13 trigger exit", 0, p.returncode)
     args_parts = log.read_text().strip().split() if log.exists() else []
     ok("T13 stub args shape", ["thinlocalsnapshots", "/", "4"],
@@ -283,12 +295,22 @@ if want("T13"):  # low-free-space thinning gates on TM destination, >=100 GiB fl
 
     # Above threshold or threshold 0: does not thin
     log.unlink()
-    p2 = sweep("--thin-below-gib", "0.000001", env={"TMP_SWEEP_THIN_CMD": str(stub_with_dest)})
+    p2 = sweep("--thin-below-gib", "0.000001", env=with_dest)
     ok("T13 quiet exit", 0, p2.returncode)
     ok("T13 quiet no call", False, log.exists())
-    p3 = sweep("--thin-below-gib", "0", env={"TMP_SWEEP_THIN_CMD": str(stub_with_dest)})
+    p3 = sweep("--thin-below-gib", "0", env=with_dest)
     ok("T13 zero exit", 0, p3.returncode)
     ok("T13 zero no call", False, log.exists())
+
+    # The last backup is stale, or the drive is gone: the snapshots are the only copy, so they stay
+    finished(4)
+    p_stale = sweep("--thin-below-gib", "9999999", env=with_dest)
+    ok("T13 stale backup keeps snapshots", (0, False, True),
+       (p_stale.returncode, log.exists(), "kept local snapshots" in p_stale.stdout))
+    backups.unlink()
+    p_gone = sweep("--thin-below-gib", "9999999", env=with_dest)
+    ok("T13 unreadable backup keeps snapshots", (0, False, True),
+       (p_gone.returncode, log.exists(), "kept local snapshots" in p_gone.stdout))
 
 if want("T14"):  # default no-flag branch runs cleanly in dry-run with isolated HOME
     fake_home = SANDBOX / "T14" / "home"

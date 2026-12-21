@@ -2,16 +2,19 @@
 """Scheduled asimov entrypoint (com.qiushi.asimov).
 
 Cached asimov runs discover new projects via Spotlight (mdfind), which skips
-hidden directories such as ~/dev/.worktrees, while `asimov --no-cache` over
-dozens of monorepo worktrees takes ~15 minutes. This wrapper runs asimov once
-for the home directory (cached + Spotlight + ~/.config/asimov/config fixed_dirs)
-and then scans ~/dev/.worktrees directly up to depth 5 using in-process xattr
-syscalls (~5s for ~8,000 dependency/build dirs).
+hidden directories such as ~/dev/.worktrees and a repo's .claude/worktrees,
+while `asimov --no-cache` over dozens of monorepo worktrees takes ~15 minutes.
+This wrapper runs asimov once for the home directory (cached + Spotlight +
+~/.config/asimov/config fixed_dirs) and then scans the checkouts directly
+(default_roots) using in-process xattr syscalls, seconds for ~14,000
+dependency and build dirs. The scan also knows build output asimov has no
+sentinel for.
 
 docs/recovery.md § Time Machine on mini2.
 """
 
 import ctypes
+import glob
 import os
 import subprocess
 import sys
@@ -24,10 +27,17 @@ XATTR_VAL = bytes.fromhex(
     "08000000000000010100000000000000010000000000000000000000000000001C"
 )
 
-WORKTREE_MAX_DEPTH = 5
+# .worktrees/<repo>/<area>/<branch>/infra/production/terraform/.terraform
+WORKTREE_MAX_DEPTH = 6
 WORKTREE_SENTINELS = {
     "node_modules": ("package.json",),
     ".turbo": ("turbo.json", "package.json"),
+    # Build output only beside a manifest: planlab tracks src/generated and
+    # public/generated as source.
+    ".tsbuild": ("package.json",),
+    "dist": ("package.json",),
+    "generated": ("package.json",),
+    "plugin-dist": ("package.json",),
     ".venv": ("pyproject.toml", "requirements.txt"),
     "venv": ("pyproject.toml", "requirements.txt"),
     "target": ("Cargo.toml",),
@@ -92,20 +102,30 @@ def exclude_worktrees(root: str) -> tuple[int, int, int]:
     return excluded, already, failed
 
 
+def default_roots() -> list[str]:
+    dev = os.path.expanduser("~/dev")
+    return [
+        os.path.join(dev, ".worktrees"),
+        os.path.join(dev, "planlab", "main"),
+        *sorted(glob.glob(os.path.join(glob.escape(dev), "*", ".claude", "worktrees"))),
+    ]
+
+
 def main() -> int:
     asimov_bin = os.environ.get("ASIMOV_BIN", "/opt/homebrew/bin/asimov")
-    worktrees_dir = os.environ.get(
-        "ASIMOV_WORKTREES_DIR", os.path.expanduser("~/dev/.worktrees")
-    )
+    override = os.environ.get("ASIMOV_WORKTREES_DIR")
+    roots = default_roots() if override is None else [override]
     status = 0
     if asimov_bin:
         r = subprocess.run([asimov_bin])
         if r.returncode != 0:
             status = 1
-    if worktrees_dir and os.path.isdir(worktrees_dir):
-        excluded, already, failed = exclude_worktrees(worktrees_dir)
+    for root in roots:
+        if not root or not os.path.isdir(root):
+            continue
+        excluded, already, failed = exclude_worktrees(root)
         print(
-            f"worktrees ({worktrees_dir}): excluded {excluded}, "
+            f"worktrees ({root}): excluded {excluded}, "
             f"already {already}, failed {failed}"
         )
         if failed > 0:
