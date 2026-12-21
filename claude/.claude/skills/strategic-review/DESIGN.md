@@ -25,7 +25,8 @@ Astra for an Opus build, Opus for an Astra build. Whoever opens the review
 chooses, by `~/dotfiles/docs/model-selection.md`: the user, a driver or a
 desk session. `SKILL.md` and `BAR.md` say nothing of it, since the model
 reading them is already chosen; keep it out of them. What counts most is
-that the reviewer did not build the change.
+that the reviewer did not build the change. That document also says when
+both models review one PR; neither is told of the other.
 
 ## Planlab handoff
 

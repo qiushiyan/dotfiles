@@ -144,9 +144,8 @@ skills:
   # per session and launch follows it, pointing to docs/model-selection.md, in place of
   # `x` unless asked and a review on the default model (+13 body, +40 total)
   # raised 2026-12-21 on the user’s word: pair each launch with its shell equivalent and preserve Astra’s long window
-  # raised 2026-12-21: PLANLAB.md's clause for the two-review trial on Opus 5.6 builds;
-  # back to 10030 when the trial ends and the clause goes
-  drive-session: {body: 1933, total: 10045}
+  # raised 2026-12-21 on the user's word: PLANLAB.md points to when both models review one PR
+  drive-session: {body: 1933, total: 10039}
   # raised 2026-11-05: MAINTAIN.md, the recurring maintenance pass over a tool, which
   # sessions had assembled by hand in five waves since 09-29 (tabtype/EVIDENCE.md), and
   # the body's one-line route to it

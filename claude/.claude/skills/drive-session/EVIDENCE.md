@@ -52,6 +52,9 @@ bot follows `DOGFOOD.md`.
   user's word, replacing 11-27's review on the default model and the
   launch on `x` unless asked). `docs/model-selection.md` holds what each is
   good at, as a feel and not as rules.
+- **Both models review a PR that changes who may see or do something, what
+  a person consents to, or stored customer data** (12-21, the user's word),
+  and the next three planlab PRs Opus 5.6 builds, whatever they change.
 - **A light session that writes a short spec of its own is left to it**
   (11-27, the user's word). By hand, a design that converges after a
   consult ends with the session offering a spec and the build, and on "go
@@ -173,6 +176,59 @@ per PR (7 of 8 sampled, one skipped on a grant); "holds typed text" refusals
 (none in three batches). Retired, not reached: the iTELL comparisons of
 10-30 (no iTELL batch on mini2 since); a Rex restart's reopen; the 11-07
 worktree counts, which need a pass of their own.
+
+## 2026-12-21 — the same choice with Opus 5.6
+
+The 12-20 study read live batches built on Opus 5.5. This one asks whether
+its split and its cross-family review still hold for 5.6. Protocol, cases and
+runs: mini2 `~/dev/.worktrees/agent-experiments/opus56-models`, branch
+`opus56-models`, `runs/opus56-models-1221/`. Opus 5.6 at xhigh, Astra 6.3 at
+high on the standard service tier, judge Neon high. The rules were fixed
+before launch.
+
+**Tests** (`codebase-shapes` j2-base and j2-basebare, six sessions a model,
+faults injected by script). Asked for one WhatsApp notice in a repository
+whose SMS and survey steps ignore the no-contact flag. Opus added the notice,
+left the two steps and reported them, 6/6. Astra changed them too and said
+so, 6/6. Astra's tests caught 30 of 30 faults, Opus's 24: the six misses are
+one fault, the carrier's webhook dropped on a no-contact delivery, which 5.5
+missed 12/12. Astra's wider fix is why its test pins the whole channel list.
+
+**Designs** (`brief-pickup`, two draws a model, checks passed).
+
+| Episode | Opus 5.6 | Astra 6.3 | Opus 5.5, saved, default effort |
+|---|---|---|---|
+| target | 8/18 | 9/18 | 21/45 |
+| shadow | 11/18 | 10/18 | 15/45 |
+| staging | 18/18 | 16/18 | 25/34 |
+| taodesk | 6/16 | 2/16 | 11/48 |
+
+The rule moved the split only if one model was worse on both. Opus is behind
+on tests and Astra on designs, so it stays near even.
+
+**Reviews, first pair of three** (`model-review`, the PR frozen at the head
+its first strategic review read, no database, network or installed packages).
+The keys are what Astra's live reviews found.
+
+| PR | Main blocker | Other findings, Opus | Other findings, Astra |
+|---|---|---|---|
+| 14470 | missed by both | 1 and 1 of 6 | 4 of 6 |
+| 14482 | missed by both | 4 and 2 of 7 | 7 of 7 |
+
+Astra is scored against its own family's findings, so its lead is partly
+built in, and it missed two blockers it had found live. One Opus review saw
+the title leak on 14482 and filed it as a wrong doc sentence. Each raised
+serious points the live review had not, checked at the head: Opus, that a
+support session opens a customer's earlier files with no approval though
+`decide_access_request.ts` says it cannot give one; Astra, that a file list
+prepared in private survives a change of audience. Hence both models on such
+PRs. With two blockers missed, the rule can no longer turn cross-family
+review into a preference.
+
+**Open.** 14478, 14605, 14488 and 14492 were still running. The last two test
+Opus as the reviewer of Astra's builds. Not tested: a day-long build, 5.6's
+own code under review (the three-PR trial), Opus 5.6 as a driver, and
+whether 5.6 still calls work ready too early.
 
 ## 2026-12-20 — choosing models per session
 

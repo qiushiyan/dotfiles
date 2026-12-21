@@ -147,8 +147,8 @@ polling.` to either filing key when review follows. If already waiting,
 stop the local poll and request the brief now. Leave remote jobs running.
 
 Open on the other model from the builder unless the finished build calls
-for another (`~/dotfiles/docs/model-selection.md`, whose § The default has
-a trial that opens both on an Opus 5.6 build). Recap immediately and
+for another (`~/dotfiles/docs/model-selection.md`, whose § The default says
+when both models review). Recap immediately and
 relay corrections and gaps. Finish or transfer live work, then close the
 builder with asks
 transferred. Keep the worktree. Only then send the fold.

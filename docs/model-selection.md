@@ -20,24 +20,31 @@ Leave effort to the launcher unless the user requests an override.
 
 ## What each is good at
 
-These are first guesses from a few mixed batches. Let the work in front
-of you break a tie.
+These are tendencies from a few mixed batches, on Opus 5.5, and one small
+study of 5.6. Let the work in front of you break a tie.
 
-**Opus 5.6** (seen on Opus 5.5; 5.6 shipped 2026-12-21)
+**Opus 5.6**
 
 - Product decisions that have to fit together across several parts of the
   product, and work that needs answers from the user along the way.
+- A change that must stay contained, above all where customers rely on what
+  is there. It builds what was asked and reports the related bug it left.
 - UI and UX improvements and refactors, which is the user's standing choice.
 - Reviewing what a change does once it ships: the rollout and rollback
   plan, the screens, text the product's own model reads, and whether the
   evidence supports the claim.
-- Worth a second look: it can call work ready beyond what it verified, and
-  it tests settled states more than the steps between them.
+- Worth a second look: it tests what it added and seldom what must keep
+  happening around it, so tell the builder what that is. Opus 5.5 also
+  tested settled states more than the steps between them, and called work
+  ready beyond what it had verified.
 
 **Astra 6.3**
 
 - Work where an experiment, a reproduction or a measurable target settles
   the design, large builds included: performance, reliability, a hotfix.
+- Fixing the cause behind a problem. It also changes related behavior
+  nobody asked about, and says so, so tell the builder when the scope is
+  fixed.
 - Reviewing what happens between steps: mid-deploy, rollback, a retry, a
   race, and who may see or own each row. Its first verdict comes back fast.
 - Worth a second look: each part can be right while its effect on the whole
@@ -58,22 +65,27 @@ finding by what it showed and who it reaches, not by its label.
 - **Reviewer:** plan the other model from the builder. When the PR is
   filed, look again at what was actually built; you may switch between
   Opus and Astra without asking, and say why in the report.
-- **Trial, for the next three planlab PRs Opus 5.6 builds** (the user's
-  word, 2026-12-21). Open two strategic reviews on the same head: Astra's,
-  which takes the PR over as usual, and one by a fresh Opus 5.6 session,
-  which ends at its report. Tell neither about the other. Once both have
-  reported, send Astra's session the fold with whatever only Opus found.
-  Then add a line to
-  `~/dev/agent-experiments/runs/opus56-models-1221/live.md` on mini2 with
-  the PR, the head and both session ids. With three lines there, the trial
-  is over. It shows whether the other model finds more in Opus 5.6's own
-  code than a fresh Opus does.
+- **Both models review** a PR that changes who may see or do something, what
+  a person consents to, or stored customer data, since either one alone can
+  miss the blocker. Open two strategic reviews on the same head, relay the
+  builder's corrections to both and tell neither about the other. The other
+  model's session takes the PR over as usual, and a fresh session on the
+  builder's model ends at its report. Once both have reported, send the fold
+  to the session that took over, with whatever the other found that it
+  missed or rated lower, to verify before building.
+- **Trial:** until `~/dev/agent-experiments/runs/opus56-models-1221/live.md`
+  on mini2 lists three PRs, do the same for every planlab PR Opus 5.6
+  builds, whatever it changes. It tests whether Astra finds more in that
+  code than a fresh Opus does. After both report, add a line with the PR,
+  the head and both session ids. Whoever adds the third says in the report
+  that this bullet can go.
 
 One clause per session in the plan carries it:
 
 ```text
 - **2 · sync-cutover** (heavy): Astra builds (settled by measurement), Opus reviews. …
 - **4 · share-dialog** (light): Opus builds (UI), Astra reviews. …
+- **5 · guest-links** (heavy): Astra builds (cause), Opus and a fresh Astra review (who may see a file). …
 ```
 
 ## Room
@@ -85,10 +97,11 @@ you post the plan, check that it would not drain one model:
 headroom models     # in the target repository
 ```
 
-`ready` means the next launch has room, not the whole batch, so count what
-the plan adds. On `low`, lean to the other model for new sessions; on
-`blocked`, use the other model. `unknown` means stale or unreadable
-figures, not a refusal. If room rules out a builder the user approved, ask
+The percentages are the share of a limit already used. `ready` means the
+next launch has room, not the whole batch, so count what the plan adds,
+second reviews included. On `low`, lean to the other model for new
+sessions; on `blocked`, use the other model. `unknown` means stale or
+unreadable figures, not a refusal. If room rules out a builder the user approved, ask
 whether to switch or wait, and carry on with the rest.
 
 Astra is the scarcer of the two, since Codex has fewer accounts (`room=`
