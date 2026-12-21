@@ -389,8 +389,8 @@ driver's transcript. It reads earlier dated **Workflow reflection**
 reports and your replies before asking about ambiguities that would
 change its advice. It stops at recommendations.
 
-When you already have a particular tool or workflow in mind, use
-[`/improve-tool`](../claude/.claude/skills/improve-tool/SKILL.md).
+When you already have a symptom, a habit, a tool or an outside idea in mind,
+use [`/improve-tool`](../claude/.claude/skills/improve-tool/SKILL.md).
 Both skills share the same evidence guides and run on request.
 
 ## Agent experiments

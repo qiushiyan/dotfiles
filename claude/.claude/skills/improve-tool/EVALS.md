@@ -2,8 +2,22 @@
 
 **Name the decision first.** What did the user need, what went wrong,
 and what would a successful alternative let them do? Identify the evidence
-that would change your recommendation. If saved work settles it, report
-the finding. For a reproducible failure, write the case before editing.
+that would change your recommendation. For a reproducible failure, write
+the case before editing.
+
+**Saved work may settle it.** Look in `~/dev/agent-experiments` before
+planning a run:
+
+- **Could a passing check miss a failure?** Break one thing on purpose and
+  confirm the break reached the check. `docs/2026-12-12-downstream.md` § When
+  a check passes shows two plausible checks making opposite errors.
+- **Did the grade capture what mattered?** `docs/experiments.md` § Inspect
+  saved work pairs old results. Follow the answer into its next use.
+- **Who had to get something right next?** The same downstream study compares
+  what a fresh reader kept from a handoff, tests a review's final fix against
+  its own objection, and breaks a project after someone else changed it.
+
+Name what a result came from: real history, a replay or a synthetic task.
 
 ## 1. Capture the failure
 
@@ -20,8 +34,7 @@ failure visible even if your first check misses it.
 - **A review** needs the head the reviewer saw. Use `docs/pr-replay.md`
   to separate reachable defects from hindsight.
 - **A later action** may need a conditional reply (`## If it asks`), a
-  follow-up (`## Then`), or a probe of the resulting artifact. For a fresh
-  reader or another downstream test, see [RECIPES.md](RECIPES.md).
+  follow-up (`## Then`), or a probe of the resulting artifact.
 
 The case is ready when you can point to what would fail the original
 answer and pass a different valid solution. Keep answers out of examples

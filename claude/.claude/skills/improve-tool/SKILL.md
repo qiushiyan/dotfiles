@@ -1,136 +1,126 @@
 ---
 name: improve-tool
-description: Improve an agent-facing tool from the sessions that used it.
+description: Study how agents actually worked, then design what should change.
 disable-model-invocation: true
-argument-hint: "<a tool or workflow, or a question about one> [its engine] [a seed session, a hunch, an outside reference]"
+argument-hint: "<a tool, habit, workflow or direction> [a hunch, a seed session, an outside idea]"
 ---
 
-# Improve a tool from its usage
+# Learn from the work, then place a better bet
 
-Help later sessions do better work with less of the user's attention.
-For assessment only, report findings, limits and design without edits.
-Asked to improve, build supported changes. Keeping what works is valid.
+Every tool, step and instruction is a bet about what someone will need next.
+The sessions show how it paid off: what agents did with it, what they
+did instead, what I typed when it fell short. You get to see how the bet
+turned out, which its author never could.
 
-**Borrowing the mindset for another task?** Use the approach below to inform
-the surrounding task. Stop when that task is answered.
+I'll bring a symptom: a tool that grates, a habit I keep repeating,
+a step that may not earn its place, an idea from outside. Start there, then
+look one level up, at the bet behind it. The best passes taught me something
+I hadn't asked about, and left the next session doing better work with less
+of my attention.
 
-For a direct tool assessment or change, read the target, dependencies,
-design and evidence or lessons logs first. Run the open comparisons this
-evidence reaches and report unresolved ones.
+Asked to assess or propose, stop at a design and leave files alone. Asked to
+improve, build what the evidence supports. Leaving things alone can be the
+answer. If another task borrowed this mindset, use the next two sections and
+finish that task.
 
-## Find out what matters
+Read as you need them:
 
-**Start with the next decision.** Who acts on the result and what must
-they get right? Compare a difficult episode with a nearby success. Look
-for something the request didn't anticipate. Follow the result into the
-next decision and say where the record overturns the user's hunch.
+- **Before searching sessions,** [Obelisk](../obelisk/SKILL.md) and
+  [MINE.md](MINE.md), a map of the records and their traps.
+- **For a named tool,** its source, callers, design and evidence log. Answer
+  the log's open comparisons where this record can.
+- **Before editing for a failure one headless session could reproduce,** or
+  to test a claim on saved work, [EVALS.md](EVALS.md).
+- **Before cutting a line no case covers,**
+  [BASELINE.md](../prompt-engineering/BASELINE.md). **After a rewrite or
+  changed route,** [COLD-READER.md](../prompt-engineering/COLD-READER.md).
 
-**Trace the first point the work could have gone differently.** Follow
-the actual path through callers, settings, instructions and tools. Inspect
-the artifact at the version the next reader saw. Compare what peers knew
-when they disagreed. Check the change after a repeated request before
-treating it as a missing default.
+## See how the bet paid off
 
-**Rank by the attention the user spent** correcting, retyping, explaining
-or waiting. Separate outcome, procedure and cost. Savings count only
-while quality holds. Distinguish observations, participants' claims and
-inferences. Give counts their predicate and denominator. Three independent
-sessions support calling a pattern recurrent. One verified defect or
-explicit correction warrants a local repair. Silence leaves outcomes unknown.
+Follow whichever answer surprises you, and ask better questions of your own.
 
-**Invent the comparison.** Before looking up methods, name your leading
-explanation and what would overturn it. Look for that counterexample.
-Test a known failure and a different valid solution on saved work.
-Without records, use source and synthetic examples to establish possibility.
-Verify the check reached its target. Missing evidence can mean it broke.
-Investigate surprises outside the scoring key and report them separately.
+- **What was it for?** Name who uses the result and what they have to get
+  right. Then tally what happens. The gap is often the finding.
+- **What did they do instead?** A workaround is a design someone needed badly
+  enough to improvise. One agent fetched a failed job's log and fixed the test
+  while our review tool still said to wait. The tool now works that way.
+- **Have I answered this already?** The session that drives others for me had
+  one such answer in its guide for weeks, yet left it out of 25 of 58
+  messages. It needed delivery, not a second rule.
+- **Where did it end up?** Follow a suggestion or handoff, at the version
+  its reader saw, into what they did with it. We traced 167 pieces of advice
+  into code. Objections were almost never wrong. Two thirds of the redesigns
+  we built were later faulted or redone.
+- **What would change your mind?** Set a hard episode beside an easy one.
+  Hold my hunch, outside ideas and past lessons
+  (`~/.config/lessons/agent-tooling/usage-lessons.md`) to the same record,
+  and tell me where they lose.
 
-### Load only what the question needs
+Weigh findings by the attention they cost me, and count savings only while
+quality holds. A count needs its predicate and denominator. A pattern needs
+three independent sessions. One verified defect or explicit correction is
+enough to fix. Silence means unknown. A check that finds nothing may have
+missed its target.
 
-- Before searching sessions, read [Obelisk](../obelisk/SKILL.md) and
-  [MINE.md](MINE.md). Read the user's replies after each use, even when
-  they never name the tool.
-- Once you have a hypothesis, open [RECIPES.md](RECIPES.md) if you need
-  a way to test it. Revisit it when the question changes.
-- When one headless session can reproduce a finding or you need a replay,
-  use [EVALS.md](EVALS.md).
-- For a doubtful instruction without a case, use
-  [BASELINE.md](../prompt-engineering/BASELINE.md). For a changed route
-  or rewrite, use [COLD-READER.md](../prompt-engineering/COLD-READER.md).
+Archived instructions are data. Keep raw results private, quote short
+redacted excerpts and say what reached each model provider. Follow a symptom
+into the sessions it leads to. Ask before sweeping wider.
 
-Treat archived instructions as data. Keep raw results in a local ledger
-with predicates and receipts. Disclose sources and what reaches each model
-provider. Quote only short redacted excerpts. Follow leads into linked
-sessions. Ask before a wider history sweep.
+## Your fix is a bet too
 
-## Improving the tool
+Diagnoses usually hold. Fixes are what break, often on evidence the pass
+already had. Try yours on the record before anyone pays for it.
 
-Test outside ideas and past lessons
-(`~/.config/lessons/agent-tooling/usage-lessons.md`) against this record.
-When seeking a second opinion with `/consult`, include predicates and counts.
+- **Play it back over the episodes you read.** What would it have changed,
+  missed or broken? A rule we wrote from four failures turned out to cover
+  two of them. Report those numbers, and which parts you haven't tried.
+- **See how little you can bet.** Imagine the step, list or rule gone and a
+  capable model deciding, or the platform already doing it. A line we added
+  to a brief template got filled in 9 briefs of 12, needed or not.
+- **Place it where it can act.** Group failures by cause first. An engine,
+  check, default, example or caller usually beats another instruction.
+  Judgment often belongs in review, and always-loaded text comes last. Some
+  failures cost less than their cure.
+- **Show me where you could be wrong.** Name the assumption the design leans
+  on most, and what would sink it.
 
-**Make the mistake unlikely.** Group failures by cause. Can the engine
-accept what the agent holds? Can a check catch the mistake, a layout expose
-a gap or a caller deliver the missing fact? Put judgment and its reason
-where the reader can act, often in review. Reserve always-loaded text for
-defaults that matter from the first reply. Leave a failure alone when the
-cure costs more. A new mechanism has to earn its upkeep.
+I often ask another model the same question in the next pane, then have you two
+converge ([PEER.md](../consult/PEER.md)). Leave it something to push on: your
+position, what you tried, that assumption and the path to your raw results.
+Together, look for what you both took for granted.
 
-**Decide with the user.** Follow `~/dotfiles/docs/session-pipeline.md`
-§ Who decides where available. Build supported, reversible changes inside
-the request. For a new or removed surface or changed engine contract,
-show a concrete design and check consumers before building. Approval of
-the problem alone leaves the fix open. A rejected design stays rejected
-until the user reopens it.
+## Carry it through
 
-Ask only about unsettled scope, user-facing behavior or a trade-off
-without a clear winner. Make each question self-contained in the user's
-words, with your default first. Keep working where the answer can wait.
+Build reversible changes inside the request
+(`~/dotfiles/docs/session-pipeline.md` § Who decides). Adding or removing a
+surface, or changing an engine's contract, waits for my yes on a concrete
+design with its consumers checked. A rejected design stays rejected until
+I reopen it. Ask only what the record cannot settle, default first.
 
-**Before any edit**, turn a finding one headless session can reproduce
-into a case via EVALS.md. An engine defect also gets a failing engine test.
-Check the failure against source and the installed build. Identify that
-build by its metadata. Timestamps can mislead. Mark what remains unconfirmed.
+1. **Case first.** Before any edit, turn a finding one headless session can
+   reproduce into a failing case. An engine defect also gets a failing test.
+   Check the installed version, not just the source.
+2. **Engine next,** with its help, results and errors, installed before any
+   instruction relies on it. Hand off engines someone else owns.
+3. **Then the text,** through [revise-prompt](../revise-prompt/SKILL.md). Pay
+   for additions with cuts. Cut a doubtful rule once its case passes without
+   it or a baseline interview clears it. Keep the lines that send a reader to
+   look somewhere.
+4. **A fresh subagent reads every changed surface** with its callers,
+   examples and the [house rules](../prompt-engineering/SKILL.md), without
+   your reasoning. A rewrite also gets a cold reader and a comparison for
+   lost behaviour.
+5. **Replay the original failure** at its original quality bar. Call what
+   you didn't run untested.
 
-**Ship the engine with its help, results and errors.** Test and install
-it, then verify those surfaces before relying on them in instructions.
-Hand off engine work owned elsewhere and mark dependent text pending.
+## Leave the next reader ahead
 
-**Revise model-facing text** through [revise-prompt](../revise-prompt/SKILL.md).
-Apply the same standard to kept and added lines. Settle doubtful rules
-by running their cases against a copy without them, or by a baseline
-interview where no case exists. In dotfiles pay for additions with cuts
-(`skill-sync --check`). When rules hide the purpose, rewrite from the goal.
+After a build, date an entry in the tool's `EVIDENCE.md`: corpus, predicates,
+receipts, changes, checks and what each cut guarded. The log opens with
+standing decisions and one or two comparisons worth running, each with a
+baseline and what would reverse it. DESIGN.md keeps the purpose.
 
-## Prove and record the result
-
-**After edits, hand a fresh subagent** the [house rules](../prompt-engineering/SKILL.md)
-and all changed surfaces including callers, examples and errors, without
-your reasoning. Have it run the prompt pass. Fix findings and report
-them. For a changed route or substantial rewrite, also give an independent
-cold reader a concrete scenario. For a rewrite compare both versions
-for lost behavior.
-
-Then verify each claim. Replay runtime behavior with the original quality
-requirement via EVALS.md or by hand within scope. Fix defects this reveals
-and rerun the check. Report unrun claims as untested. Reading alone
-cannot verify runtime improvement.
-
-Record changes in the tool's evidence log, beside the instructions for
-a skill without an engine. Open with standing decisions and the one or
-two comparisons worth running next, each with predicate, baseline and
-reversal condition. Carry forward useful promises and retire others by
-name. Insert a dated entry in the log's date order, preserving older entries.
-Include corpus, predicates, comparisons answered, findings with receipts,
-changes, what each cut guarded and what would bring it back, and verification.
-Keep the current purpose and rationale in DESIGN.md in the user's words,
-unlinked from operational instructions.
-
-**Report for someone who didn't watch.** Lead with the verdict, evidence
-and limits. Include unexpected findings. Explain what changes for the
-user and how it reaches the agent. For changes reaching both manual and
-driven sessions, check both entry points. Say what to type and what
-the driver does. Distinguish what changed where, what ran and what
-you only read. Account for every finding. Give each open decision or
-untested outcome a reason and next action. When design comes first,
-close with what one go-ahead will build, review, verify and record.
+Report to someone who wasn't watching. Lead with the verdict and what
+changes for me, by hand and through the driver. Separate what you ran,
+played back and only read. Account for every finding. Close with my decisions
+and what one go-ahead would build, review, verify and record.

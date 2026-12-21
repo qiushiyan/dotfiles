@@ -15,7 +15,7 @@ well. Stop at discussion and recommendations.
 
 Use my scope, defaulting to the past month of available history.
 Read [Obelisk](../obelisk/SKILL.md) for retrieval and
-[the mining guide](../improve-tool/MINE.md) for authorship and counting.
+[the record map](../improve-tool/MINE.md) for authorship and counting.
 
 Replace Obelisk's opening search and memory recall with a survey.
 Count sessions by week, machine, project and provider.
@@ -54,7 +54,7 @@ Pick or invent probes that could change your view.
 Look for things I do manually that my tools already cover. Check
 `~/dotfiles/docs/`, `~/.agents/skills/` and `~/.config/tabtype/config.toml`.
 Verify relevant CLIs and recent fixes. Seek counterexamples. For ambiguous
-results use [comparison recipes](../improve-tool/RECIPES.md). Call a pattern
+results use [saved-work questions](../improve-tool/EVALS.md). Call a pattern
 recurring after three independent episodes. Report consequential exceptions
 individually.
 Stop when further examples would leave your advice and its limits unchanged.

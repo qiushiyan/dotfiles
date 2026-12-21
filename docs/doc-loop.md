@@ -121,13 +121,13 @@ sweep + redundancy map → owner-confirmed surgery → verify → fix the genera
 
 Both passes defer to `docs/documentation-standards.md`.
 
-Use `/improve-tool <tool> [engine] [question]` to investigate or change
-a workflow. To borrow the mindset during design or review, ask for that
-in the current task. Either way, judge what the next person or agent
-could do with the result. Once there is a hypothesis,
-[`RECIPES.md`](../claude/.claude/skills/improve-tool/RECIPES.md) offers
-ways to test it. For saved evidence or a comparison on representative tasks,
-see [Agent experiments](agent-skills.md#agent-experiments).
+Use `/improve-tool` with a tool, a habit, a workflow or an outside idea to
+learn how agents worked with it and design what should change. To borrow the
+mindset during design or review, ask for that in the current task. A proposed
+fix is tried on the sessions that prompted it before it is recommended.
+[`EVALS.md`](../claude/.claude/skills/improve-tool/EVALS.md) covers saved
+evidence and replays, with [Agent experiments](agent-skills.md#agent-experiments)
+behind them.
 Shared lessons belong in
 `lessons/.config/lessons/agent-tooling/usage-lessons.md`.
 

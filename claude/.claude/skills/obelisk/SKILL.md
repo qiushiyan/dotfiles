@@ -213,7 +213,7 @@ start time. `sql()` is the escalation for exact joins and aggregations.
   in JS as `calls / distinct sessions` per subcommand or flag. The assistant
   text just before a call (a correlated `SELECT … ORDER BY timestamp DESC
   LIMIT 1` on the call's message timestamp) is the question the call was
-  answering. The full facet script lives in `../improve-tool/MINE.md`. Raw SQL over conversation
+  answering. Authorship and counting traps are in `../improve-tool/MINE.md`. Raw SQL over conversation
   evidence carries `COALESCE(m.is_meta,0)=0` (helpers already exclude meta).
 - Counts come from SQL `COUNT`/`GROUP BY` computed in the script, never from
   eyeballing returned rows. Each machine counts its own index, so a total is
