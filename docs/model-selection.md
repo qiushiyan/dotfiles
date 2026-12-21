@@ -1,17 +1,27 @@
 # Choosing the model for each session
 
-When you plan a batch, say which model builds each piece of work: Opus 5.5
-(Claude Code, `x`) or Astra 6.3 (Codex, `--cli codex` in `drive` and
-`start-session`, both using [`astra --long`](agent-clis.md#codex-launchers)).
-The user approves the builders with the plan. When you
-drive one, you also choose which model reviews each build, and may change
-your mind once you have seen it.
+Propose a builder for each task and say why. The user approves builders
+with the plan. The driver chooses reviewers and can reconsider at PR filing.
 
-This is a feel for the two models from a couple of mixed batches. It is not
-science and it may change. Use it for a sensible first guess, let the task
-in front of you outrank it, and don't agonise over a close call.
+## Launch defaults
+
+| Shell equivalent | Role | Default |
+|---|---|---|
+| `x` | Opus 5.5 builder or reviewer | Inherit the user's configured effort |
+| [`astra --long`](agent-clis.md#codex-launchers) | Astra 6.3 builder or reviewer in Codex | Use the longer context window for both builds and reviews |
+| [`x-fable`](claude-accounts.md#use-patterns) | Fable 5.2 builder or reviewer | Use only with the user's approval |
+| `x --effort medium` | Opus driver | Use medium effort even when onboarding comes first |
+
+The desk opens tabs with [`start-session`](../claude/.claude/skills/start-session/SKILL.md).
+The driver opens workers with [`drive open`](../claude/.claude/skills/drive-session/SKILL.md).
+Both default to Opus. Choose `--cli codex` for Astra or `--model fable`
+for Fable. The desk uses `start-session --driver` for the driver itself.
+Leave effort to the launcher unless the user requests an override.
 
 ## What each is good at
+
+These are first guesses from a few mixed batches. Let the work in front
+of you break a tie.
 
 **Opus 5.5**
 
@@ -34,7 +44,7 @@ in front of you outrank it, and don't agonise over a close call.
   release is missed.
 
 **Fable 5.2** is for open-ended design or architecture that neither suits.
-It builds or reviews only on the user's yes: ask, and say what it would add.
+When asking for approval, say what it would add.
 
 Two things hold for both. A reviewer that did not build the change matters
 more than which model it is. And their severity labels differ, so judge a
@@ -58,7 +68,7 @@ One clause per session in the plan carries it:
 
 ## Room
 
-`x` and `cx` already put each session on the least-loaded account. Before
+Headroom places each session on the least-loaded account. Before
 you post the plan, check that it would not drain one model:
 
 ```sh

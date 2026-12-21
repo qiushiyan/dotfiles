@@ -74,7 +74,9 @@ Everything derives from that tree:
 
 ## Use patterns
 
-- **Daily**: `x`. Nothing else.
+- **Daily** use `x`. For Fable use `x-fable`. The managed Claude launchers
+  pin `--model fable` to the same release so a desk launch, a Drive launch
+  and an account switch agree.
 - **Effort per workspace**: list the dir in `CLAUDE_X_EFFORT` in `claude.zsh`;
   a launch inside it adds `--effort <level>` for that session only, over
   `settings.json`'s default. Precedence is in the comment above the table.
@@ -86,7 +88,7 @@ Everything derives from that tree:
   on for every later session on every account and leaves a diff in this
   repo. With it, a mid-session `/fast` stays in its session. How the flag
   reaches Claude Code, and why it refuses beside `--settings`: the comment
-  above `_claude_fast_args` in `claude.zsh`.
+  above `_claude_launch_args` in `claude.zsh`.
 - **Personal Planlab instructions** reach Claude through the `x` launchers.
   For launch coverage and Codex hook review, see `docs/planlab.md`.
 - **Which lane is a running session on, and how much is left in it?** Its
