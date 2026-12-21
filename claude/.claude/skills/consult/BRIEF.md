@@ -3,7 +3,7 @@
 Your colleague can inspect the project and normally starts with its local
 instructions. They lack your conversation. Give them what they need to
 notice something you missed. Skip the project introduction and repeated
-rules. Point to any indispensable guidance they might lack, especially
+rules. Point to indispensable guidance they might lack, especially
 when work spans checkouts.
 
 Open with two things, in the user's language.
@@ -38,14 +38,13 @@ decision it makes usually suffice. State the doubt that matters without
 suggesting its answer.
 
 Ask only for work this decision needs. [VOICE.md](VOICE.md) carries the
-reader's standing instructions.
+reader's standing instructions. A resumed reader keeps the text it started
+with (`instructions.md` in its job), so pass `--instructions-file` only
+when a new one joins. If VOICE.md has changed, brief the resumed reader on
+added rules. A reversed rule needs a fresh reader.
 
 ## Delivery
 
-Collect the absolute job path Envoy printed. A refusal before launch leaves
-no new job to collect by name. For a partial result, use the completed
-answers and follow Envoy's recovery instructions for the missing members.
-
-Resumed readers keep the standing instructions they started with. Pass
-`--instructions-file` when a new reader joins. Leave it off when all are
-resumed. Put changes they need in the brief or use a fresh one.
+Collect the absolute job path Envoy printed. A refusal leaves no new
+job to collect by name. For a partial result, use the completed answers
+and follow Envoy's steps for the rest.

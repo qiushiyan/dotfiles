@@ -650,3 +650,13 @@ one by one to the criticals. The returning reader now gets the question it
 can answer. One case, and it mixes role with model. If the next five paired
 rounds show returning readers missing an agreement they were asked about,
 or a lone returning reader leaving the ship decision unanswered, revisit.
+
+**A prose pass the same evening.** Two cold readers walked the changed text.
+As the lead, one found the paired example naming a fan-out member after a
+consult with one reader. Envoy refuses that reference with "no job found",
+run against the live consult, so the example now shows the plain job. It
+also met the resumed-reader rule only after dispatch, so the rule moved from
+Delivery to where the brief is written. As the returning consultant, the
+other answered the agreement question first, still reported an unrelated
+defect and gave no release verdict, although VOICE.md asks for the user
+outcome first. VOICE.md therefore stays as it was. One simulated read each.

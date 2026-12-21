@@ -38,9 +38,9 @@ user's emphasis. Judge outcome and implementation together.
 - On a milestone, identify what's still to come. Ask for tenets the
   remaining work should inherit and corrections to existing ones. Pass
   on explicit limits such as no ideas or report only.
-- Give a returning consultant the goal, range, evidence, agreement,
-  changes since and traps they named. Ask whether the build kept the
-  agreement. The fresh reader judges whether it can ship.
+- Give a returning consultant the goal, range, evidence, what was agreed,
+  what changed and the traps they named. Ask whether the build kept the
+  agreement. The fresh reader judges whether to ship.
 
 ## Dispatch
 
@@ -62,19 +62,19 @@ envoy run review-r1 --cwd <checkout> --with claude:claude-fable-5-2 --prompt-fil
 When a consult informed the design this range implements, pair the fresh
 reader with the consultant whose advice the build followed. Copy the
 absolute `@` reference from the latest collect's `resume:` line. For a
-fan-out, use the specific member. The group resumes everyone. Here the
-user requested Astra after a Fable consult.
+fan-out, add `/<member name>`. The group resumes everyone. Here the user
+asked for Astra after consulting Fable alone.
 
 ```sh
-envoy run review-r1 --cwd <checkout> --with @/path/to/consult-r1/claude-claude-fable-5-2=<follow-through-brief> \
+envoy run review-r1 --cwd <checkout> --with @/path/to/consult-r1=<follow-through-brief> \
   --with codex:gpt-6.3-astra:high=<independent-brief> \
   --instructions-file ~/.agents/skills/consult/VOICE.md --baseline <base-sha> --timeout-min 60
 ```
 
 Use a single fresh reader if the consult addressed a different design,
 the user asks for that reader alone or wants the cheaper dispatch.
-Resume only the consultant when explicitly requested and report that as
-follow-through. Resume several members only on request, one `--with` each.
+Resume only the consultant when asked and report that as follow-through.
+Resume several only on request, one `--with` each.
 
 Dispatch as one background task named for the round. On completion use
 `envoy collect <job-path>` and follow [Delivery](../consult/BRIEF.md#delivery).
