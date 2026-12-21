@@ -1,0 +1,5 @@
+Reviewed 2026-12-21 at bholmesdev/skills e470642dbff28007c9e49db7be062b4594543fc1.
+SKILL.md here mirrors skills/free-disk-space/SKILL.md (blob 7caaa4c252480e4e6ddbbad0fa0008c6c005316d).
+Compare that path against this baseline before updating the local body.
+Keep the clean-worktrees route and APFS accounting in steps 4 and 6
+(see docs/skill-customizations.md). Keep this fork outside the Skills CLI lock.

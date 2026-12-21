@@ -754,3 +754,19 @@ was message 000013. Reading the expanded TabType header through
   follow-up advice. The upstream help and option tables supplement the
   inlined schema. Budget, batching, project scope, memory and voice rules
   still apply. The handoff check covers retrieval, not reviewer judgment.
+
+## 2026-12-21 — scoped recall, skill 4c4f447 and engine 0.5.0
+
+The only upstream change is a conditional skip in references/query-patterns.md.
+Keep recall in the cross-machine sweep. In a temporary HOME, a synthetic
+memory for `-Users-fixture-dotfiles` matched `%-dotfiles`, a lower-case
+variant and a single-character underscore pattern. A different exact path
+returned zero. The current directory's count cannot settle that lookup.
+
+All three machines ran the same stable engine. Incremental obq found this
+request once by Codex thread ID, marked it invoking on mini2 and found no
+copy on either peer. The 1,365 prior Claude root warnings persist. All six
+schema column sets matched in isolation, a rejected write returned one
+error object and status 1, and a missing identity on an empty complete index
+returned in 0.24 s. All 36 wrapper checks passed. The engine is unchanged.
+Retain the December 14 limits on incomplete refreshes and identity timing.

@@ -5,15 +5,10 @@ description: Search past Claude, Codex and agy sessions and save conclusions. Us
 
 # obelisk — personal edition
 
-Past sessions are a queryable index (SQLite + FTS5), not a pile of
-transcripts to read. Each machine (`mac`, `mini`, `mini2`) indexes its own
-sessions at `~/.obelisk/obelisk.sqlite`, and `scripts/obq` asks every one in
-one call. Every answer comes from a
-**projection**: a small budgeted JS query whose JSON you read and synthesize.
-Claude Code is the primary corpus; Codex and Antigravity (`agy`) share the
-index.
-
-Every rule here was bought by a logged failure.
+Each machine (`mac`, `mini`, `mini2`) indexes its own Claude Code, Codex
+and Antigravity (`agy`) sessions at `~/.obelisk/obelisk.sqlite` (SQLite +
+FTS5). `scripts/obq` asks all three with one **projection**, a small
+budgeted JS query whose JSON you synthesize.
 
 ## Run a query
 
@@ -130,7 +125,7 @@ since the stored ID can include a root prefix.
 
 ## Hot schema
 
-Verified on CLI 0.5.0 in an isolated database on 2026-12-14.
+Verified on CLI 0.5.0 in an isolated database on 2026-12-21.
 Use `help('search')` for options and `help('table:messages')` for columns.
 
 - `sessions(id, title, project, project_path, started_at, ended_at, git_branch, version, message_count, jsonl_path, source, started_by)`
@@ -180,7 +175,9 @@ start time. `sql()` is the escalation for exact joins and aggregations.
   (planlab: `'%-dev-planlab-main'` is the checkout, `'%worktrees-main-%'`
   the worktrees that hold most of its sessions). `overview().current`
   derives a project from the working directory, which on another machine
-  is the home directory, so scope by fragment.
+  is the home directory, so scope by fragment. Keep the scoped
+  `memories()` call even if the exact current project has zero memories.
+  A wildcard or a case variant can match another project.
 - A session id that two machines return is one conversation that was moved
   between them. The copy that ends later is the continuation and the other
   a prefix of it; match the two by id, since their projects can differ.

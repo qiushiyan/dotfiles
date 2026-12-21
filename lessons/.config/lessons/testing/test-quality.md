@@ -1,6 +1,6 @@
 # Test Quality
 
-What earns a place in the suite, and what to do about what doesn't. [tdd-loop.md](tdd-loop.md) says test behaviour, not implementation. This doc is the operational half: the shapes that violate it, how to spot them in review, how to delete them safely, and how to know a new test is real.
+Use the [TDD loop](tdd-loop.md) to build a test. Use these checks to judge, repair or remove it.
 
 ## The bar
 
@@ -112,18 +112,18 @@ A new case is then a row, and a changed rule touches one table instead of eight 
 1. **Find the twin.** Name the file and test that covers the behaviour you're about to drop. If you can't, the coverage isn't redundant; it is *load-bearing and misfiled*. Move it, don't delete it.
 2. **Check the branches, not the topic.** Two tests about the same function may cover disjoint arms. Verify the *specific branches* have twins.
 3. **If a deletion turns something red, that's a finding.** Report it. Never patch production code to make a test removal green: you just deleted the test that was working.
-4. **Never delete a test to make a refactor pass.** A red test during a refactor means the refactor changed behaviour. Fix the refactor.
+4. **Never delete a test to make a refactor pass.** Check the caller-visible contract first. If it changed, fix the refactor. If it still holds, rewrite the coupled assertion against that contract and show it fails when the behaviour breaks.
 5. **Take the seam with it.** An export, flag, getter or injection hook that only tests use goes in the same change, and so does production code whose only callers are tests.
 
 Expect roughly a fifth of any redundancy list to dissolve under this check. That is the check working, not failing.
 
 ## Reviewing tests: the additive bias
 
-**Additive bias** is how a low-quality test gets in, and why review, which should catch it, so often asked for it. Requesting a test is the cheapest finding a reviewer can make: always defensible, and the upkeep lands on whoever meets the suite next. Refusing one takes an argument, so a long-reviewed suite drifts toward *more* tests, not better ones.
+**Additive bias** favours asking for another test. The reviewer pays little to request it and the next maintainer pays to keep it working.
 
 Hold a test you request to the bar any other finding must clear:
 
-- **Name the bug it would catch.** "Coverage of the error branch" is not a bug. A request that names no failure asks for reassurance.
+- **Name the bug it would catch.** "Coverage of the error branch" is not a bug. If the helper passes when its caller drops the result, exercise the caller. Skip runtime checks that merely repeat a static type guarantee.
 - **Find the twin first.** If an existing test already catches that bug, the finding is that it is misfiled or unclear, not missing.
 - **Let deletion be a finding.** *"This test cannot fail; remove it"* is as legitimate as *"this branch is unhandled"*.
 
@@ -136,6 +136,7 @@ Then the per-test questions:
 - Are near-identical tests a table wanting to happen?
 - Does a new test for *added* code assert anything the code doesn't literally say?
 - Does the body exercise what the title claims? A test named for retiring a window that asserts the window was *not* cleared, or a refusal test whose refusal comes from another guard, passes for an unrelated reason.
+- Could the real boundary return, throw or write what the mock does? Check for [mock drift](mocking-and-fixtures.md#check-boundary-mocks-for-drift).
 - Does the fixture or a mock supply the very value the test asserts?
 - Am I asking for this test because it catches a bug, or because asking is cheap?
 

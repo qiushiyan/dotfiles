@@ -2,10 +2,16 @@ Before upgrading, read docs/skill-customizations.md in the dotfiles repo
 (the test-audit entry). It owns the customization intent and what an update
 must preserve.
 
-Pinned from openclaw/openclaw .agents/skills/test-audit/ @ 3195fba90643c3897c538f2f6891c405331bee9c
-(2026-10-19). SKILL.md, CAMPAIGN.md and references/audit.md in this directory
-are that pristine upstream copy, fetched 2026-10-24, kept to diff a future
-upstream against.
+Pinned from openclaw/openclaw .agents/skills/test-audit/ @ d2b2140b971083533b61f2832c60a773175a5fa4
+(reviewed 2026-12-21). SKILL.md, CAMPAIGN.md and references/audit.md in this directory
+are that pristine upstream copy, fetched 2026-12-21.
+
+Review of 3195fba -> d2b2140:
+- Adopted in testing/test-quality.md: distinguish broken behaviour from a
+  coupled test after refactoring, exercise a broken caller through its
+  boundary and avoid repeating static type guarantees at runtime.
+- Existing risk map, evidence, retention and campaign checks cover the
+  remaining criteria. Leave project CI, publishing and line caps upstream.
 
 Review of 80930af -> 3195fba (2026-10-24):
 - Adopted: run the full dead-code checks before landing a removal batch

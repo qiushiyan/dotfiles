@@ -1,16 +1,12 @@
 Before upgrading, read docs/skill-customizations.md in the dotfiles repo
 (the obelisk entry). It owns the customization intent and preservation constraints.
 
-Pinned from tommy0103/obelisk-skill skills/obelisk/ @ fc8e584 (2026-12-09,
-built from tommy0103/obelisk@c470f27). Reviewed and verified byte-identical on
-2026-12-14, excluding this PINNED.txt. ../references/ is a verbatim copy.
-Engine pin: @obelisk-apps/cli 0.5.0, npm's stable latest on 2026-12-14
-(rc still 0.2.6-rc.0). Skill and engine release independently.
-
-0.5.0 recovers Codex discovery after device renumbering
-(tommy0103/obelisk#353). The skill delta from 4eb18f4 documents runtime
-help and helper option contracts. See ../LESSONS.md for verification,
-including the separate Claude root warnings on mini2.
+Pinned from tommy0103/obelisk-skill skills/obelisk/ @ 4c4f447 (2026-12-14,
+built from tommy0103/obelisk@467d8b0). Verified 2026-12-21 excluding
+this PINNED.txt. ../references/ is a verbatim copy.
+Engine pin: @obelisk-apps/cli 0.5.0, stable latest on 2026-12-21
+(rc still 0.2.6-rc.0). All three machines verified. See ../LESSONS.md
+for the memory recall check and the outstanding Claude root warnings.
 
 Installed via pnpm global only (/Users/qiushi/Library/pnpm/bin), deliberately:
 pnpm's bin directory survives node upgrades where an nvm-scoped npm global does
@@ -27,7 +23,7 @@ Pin the exact version when upgrading: pnpm's packument cache serves a stale
 `latest` for a day or so after a release, and `pnpm add -g
 @obelisk-apps/cli@latest` installed 0.2.4 while printing "0.2.5 is available".
 
-History: previous pins 4eb18f4 (2026-12-03), 84b5825 (2026-11-28), e7c0e35 (2026-11-01), e883398 (2026-10-21), 5b8c789 (2026-10-08), 3e045af (2026-09-23), b164d90 (2026-09-14), 109b8b1 (2026-08-26), 3226391 (2026-08-24). Before that the skill lived in
+History: previous pins fc8e584 (2026-12-09), 4eb18f4 (2026-12-03), 84b5825 (2026-11-28), e7c0e35 (2026-11-01), e883398 (2026-10-21), 5b8c789 (2026-10-08), 3e045af (2026-09-23), b164d90 (2026-09-14), 109b8b1 (2026-08-26), 3226391 (2026-08-24). Before that the skill lived in
 tommy0103/obelisk skill-doc/ (pin 7c1b478, 2026-08-04). It now ships from its own docs-only repo.
 
 Upgrade the engine during every skill-upgrade pass, even if the skill hash is

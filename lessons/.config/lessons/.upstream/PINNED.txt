@@ -1,11 +1,17 @@
-Pinned from mattpocock/skills @ 4ae2317 (2026-10-31), reviewed 2026-11-04.
-Previous pin: 59db609 (2026-10-27).
+Pinned from mattpocock/skills @ 6634aff, reviewed 2026-12-21.
+Previous pin: 4ae2317 (2026-10-31).
 
 Mirrored: skills/engineering/codebase-design/{SKILL,DEEPENING,DESIGN-IT-TWICE}.md,
 tdd/{SKILL,mocking,tests}.md, improve-codebase-architecture/SKILL.md.
 Refresh: clone the repo into an empty scratch directory, diff each mirrored file
 against this copy, judge the delta (docs/skill-customizations.md § Lessons),
 copy the files over, and rewrite this record.
+
+Verdicts for 4ae2317 → 6634aff:
+- Adopt mock drift in testing/mocking-and-fixtures.md and the audit question
+  in testing/test-quality.md. The writer rule covers data shape alone.
+- Leave the architecture skill's invocation order and naming syntax upstream.
+  The design criteria and TDD refactor step stand.
 
 Verdicts for 59db609 → 4ae2317 (one commit on the mirrored paths, 7739eae):
 - Leave upstream: sub-agents "with a fresh context window" in

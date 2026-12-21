@@ -166,7 +166,7 @@ skills:
   improve-tool: {body: 1048, total: 4266}
   # raised 2026-12-03 on the user's ask: agy (Antigravity CLI) sessions join the index, with the
   # rules a query over them needs (voices' projects, empty model and skill, the frozen Codex) (+130)
-  obelisk: {body: 2631, total: 2631}
+  obelisk: {body: 2617, total: 2617}
   # raised 2026-11-05: two house rules from the agent-prose triage, a better default before
   # a new mode (three owner corrections) and structure what matters (the owner's direction)
   # Raised 2026-11-06, the planlab house-layer pass: BASELINE.md and COLD-READER.md moved in
@@ -285,6 +285,7 @@ skills:
   # raised 2026-12-21 on the user’s word: pair each launch with its shell equivalent and preserve Astra’s long window
   start-session: {body: 275, total: 275}
   reflect: {body: 615, total: 615}
+  free-disk-space: {body: 391, total: 391}
 # Every lesson file at its word count, under the same ratchet: the consult and
 # review voices read these each round. Dot-directories (the pinned upstream
 # copies) are skipped; skill-sync records a new file and drops a removed one.
@@ -312,9 +313,9 @@ lessons:
     collaboration/review-lens.md: 969
     collaboration/tenets.md: 570
     testing/README.md: 189
-    testing/mocking-and-fixtures.md: 1740
+    testing/mocking-and-fixtures.md: 1734
     testing/tdd-loop.md: 923
-    testing/test-quality.md: 1961
+    testing/test-quality.md: 1937
     testing/vitest.md: 2867
     # raised 2026-11-16, the day it was written: its first outside reader found two
     # prefer sides that did not hold and a gate with no example; the fixes added a pair

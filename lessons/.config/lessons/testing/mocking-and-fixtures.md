@@ -12,23 +12,14 @@ Where to mock, how to mock each kind of boundary, and how to inject dependencies
 - **Use `test.extend` fixtures as the DI mechanism**, not `beforeEach`/`afterEach` chains of shared mutable state.
 - **Fixture shapes come from the real writer, never the reader's assumption** — mirror what production actually writes; a hand-guessed shape pins your misreading into the suite.
 
-## When to mock
+## Check boundary mocks for drift
 
-Mock at **system boundaries** only:
-
-- External APIs (payment, email, third-party services)
-- Databases (sometimes — prefer a test DB or transaction rollback)
-- Time and randomness
-- Environment variables
-- File system (sometimes)
-
-Don't mock:
-
-- Your own classes/modules
-- Internal collaborators
-- Anything you control
-
-If you find yourself mocking internal code, it's a **design signal** — the code needs better interfaces, not more mocks. Reshape it into a [deep module](../codebase-design/deep-modules.md) instead.
+Check what the dependency returns, throws and writes against a recorded
+exchange, its documented contract or a contract test. Types can confirm
+the shape while leaving the failure path ambiguous. For example, if a
+declined charge resolves with a status, a mock that rejects exercises a
+catch block the real decline never reaches. Test the resolved decline and
+reserve rejection for a failure that actually rejects.
 
 ## Mocking external modules with vi.mock
 
