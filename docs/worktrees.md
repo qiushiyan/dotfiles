@@ -16,6 +16,7 @@ checkout's basename. The binary never changes the caller's directory; its
 resolution, creation, seeding        → gwt binary
 listing, trunk, merged verdicts      → gwt list / merged / trunk
 removal, snapshots, recovery, trash  → gwt remove
+refs/wt-trash/…-discarded            → Claude's git() (docs/zsh.md); gwt expires them
 parent-shell cd (gwt --cd, gwtcd)    → zsh gwt function (git.zsh)
 a session following its worktree     → worktree mod (docs/claude-mods.md)
 main checkout keeps its branch       → git/.config/git/hooks/reference-transaction
