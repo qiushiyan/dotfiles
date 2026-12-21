@@ -90,6 +90,8 @@ git_in "$WT_DOCS" add -A && git_in "$WT_DOCS" commit -m "docs: large doc update"
 
 init_repo "$WT_SMALL"
 gen_lines "$WT_SMALL/src/fix.ts" 120 "const x ="
+gen_lines "$WT_SMALL/.claude/settings.json" 5 "setting"         # agents' settings and scripts are code
+gen_lines "$WT_SMALL/.agents/skills/demo/scripts/run.py" 5 "x ="
 git_in "$WT_SMALL" add -A && git_in "$WT_SMALL" commit -m "fix: small code change"
 
 typeset -a HOOK_ENV=(HOME="$H" XDG_STATE_HOME="$STATE" PATH="$BIN:$BARE")
@@ -174,7 +176,7 @@ silent asked "small code + skill, prompts ran: silent" "$WT_PROMPT" "gh pr creat
 # --- diffs that warrant nothing skip before claude-steps --------------------------
 says ok
 silent unasked "docs-only diff (500 lines)" "$WT_DOCS" "gh pr create --fill"
-silent unasked "small code diff (+120 lines, below the 200 floor)" "$WT_SMALL" "gh pr create --fill"
+silent unasked "small code diff with agent settings and a script (+130 lines, below the 200 floor)" "$WT_SMALL" "gh pr create --fill"
 silent unasked "a docs: title" "$WT" "gh pr create --title 'docs: update guide'"
 silent unasked "outside the projects: a dotfiles worktree" "$H/dev/.worktrees/dotfiles/feat-x" "gh pr create --fill"
 silent unasked "another gh pr command" "$WT" "gh pr view --json url,state"

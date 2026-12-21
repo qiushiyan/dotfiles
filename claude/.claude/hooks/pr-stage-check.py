@@ -67,7 +67,8 @@ HERE = os.path.dirname(os.path.realpath(__file__))
 
 # File classification for `git diff --numstat`, checked in this order:
 # generated -> test -> model-facing -> doc -> code. Model-facing files are
-# checked before doc so skills/prompts markdown counts as behaviour, not docs.
+# checked before doc so skills/prompts markdown counts as behaviour, not docs;
+# the scripts and settings kept beside them are code.
 GENERATED_FILE = re.compile(
     r"(^|/)(pnpm-lock\.yaml|package-lock\.json|yarn\.lock|Cargo\.lock|go\.sum)$"
     r"|\.lock$|\.snap$|(^|/)generated/|\.gen\.|\.generated\.|/migrations/.*\.sql$"
@@ -80,6 +81,9 @@ MODEL_FACING_FILE = re.compile(
     r"|(^|/)(skills|prompts)/"
     r"|(^|/)\.(agents|claude)/"
     r"|(^|/)\.tabtype(\.local)?\.toml$"
+)
+AGENT_CODE_FILE = re.compile(
+    r"(^|/)\.(agents|claude)/.*\.(json|py|sh|ts|js|mjs|cjs)$"
 )
 DOC_FILE = re.compile(
     r"\.mdx?$|(^|/)(docs|user-docs)/"
@@ -316,7 +320,7 @@ def classify_numstat(output):
             continue
         if TEST_FILE.search(path):
             continue
-        if MODEL_FACING_FILE.search(path):
+        if MODEL_FACING_FILE.search(path) and not AGENT_CODE_FILE.search(path):
             prompt_files += 1
             added_code += added
             continue
