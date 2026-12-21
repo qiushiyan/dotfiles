@@ -153,9 +153,9 @@ builder with asks
 transferred. Keep the worktree. Only then send the fold.
 
 ```bash
-drive send summary-decisions@… --snippet strategic-review-brief 'Include pending checks and where any churn recurred.'
-drive open sr-summary-decisions --cli codex --dir ~/dev/planlab/main --goal 'Review #9531 before it merges: where its design or evidence could be wrong.' '/strategic-review 9531 @<the brief file>'
-# Omit --cli codex for Opus. On the user's word only: --cli neon, --model fable, --effort xhigh
+drive send summary-decisions@… --snippet strategic-review-brief 'Include pending checks and where churn recurred.'  # review_line is the reply
+drive open sr-summary-decisions --cli codex --dir ~/dev/planlab/main --goal 'Review #9531 before it merges: where its design or evidence could be wrong.' "${review_line:?}"
+# Opus omits --cli codex. By request only: --cli neon, --model fable, --effort xhigh
 drive send summary-decisions@… --snippet recap
 drive close summary-decisions@… --asks-to sr-summary-decisions
 ```

@@ -82,18 +82,18 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("--cli", choices=("x", "codex", "neon"), default="x",
                         help="use x (default), astra --long for Codex, or neon")
-    parser.add_argument("--driver", action="store_true", help="launch the driver with x --effort medium")
-    parser.add_argument("--effort", help="override reasoning effort for this session")
-    parser.add_argument("--model", help="choose a Claude or Codex model (uses cx for explicit Codex models)")
+    parser.add_argument("--driver", action="store_true", help="start a Claude driver, even for onboarding (default: x --effort medium)")
+    parser.add_argument("--effort", help="override this session’s effort, including the driver default")
+    parser.add_argument("--model", help="override the Claude or Codex model (Codex uses cx without Astra’s window settings)")
     source = parser.add_mutually_exclusive_group(required=True)
     source.add_argument("--brief", metavar="SLUG", help="pick up a brief by slug, fragment or path")
     source.add_argument("--pickup", type=Path, metavar="FILE", help="use saved brief start --json output")
     source.add_argument("prompt", nargs="?", help="one quoted opening prompt in this directory")
     args = parser.parse_args()
     if args.driver and args.cli != "x":
-        parser.error("--driver requires x")
+        parser.error("--driver starts Claude Code. Omit --cli for a driver or omit --driver for a worker.")
     if args.model and args.cli == "neon":
-        parser.error("neon already pins its model")
+        parser.error("--cli neon selects Neon. Omit --model or choose x or codex with --cli.")
     if not sys.stdin.isatty() or not sys.stdout.isatty():
         parser.error("run in a terminal so the agent stays interactive")
     # As the terminal's initial process we have no shell to return to.

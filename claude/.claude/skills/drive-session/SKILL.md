@@ -137,14 +137,14 @@ or a session's, listed under **Done without asking**:
 - `drive cleanup` after a session's last step (`left by` lines report once,
   never ask).
 
-**Driver:** `start-session --driver "$first_prompt"` (`x --effort medium`).
-**Workers:** per plan, `drive open` (`x`) or `--cli codex` (`astra --long`).
-`--cli neon` only on request. For Codex and Neon:
+**Workers:** `drive open` for Opus, `--cli codex` for Astra (`astra --long`),
+`--cli neon` on request. Omit `--model` for Astra.
 
-- No mid-turn `--queue`, `--account` or `claude-steps`. Check replies, git
-  and `gh pr view`.
-- Drive translates Codex `/skill` to `$skill`. Use `/compact`, `$review`
-  and `$recap`, never `/new`. Adopt after the first prompt.
+- Codex and Neon lack `--queue`, `--account` and `claude-steps`. Check
+  replies, git and `gh pr view`.
+- Adopt Codex after its first prompt. Drive translates `/skill` to
+  `$skill` except built-ins. Use `/compact`, `$review`
+  and `$recap`, never `/new`.
 
 **Overnight grant (`go-to-bed`).** Record the grant. Only for covered
 non-critical design asks with recommendations, run `drive record answer
