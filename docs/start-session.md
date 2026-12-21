@@ -73,7 +73,8 @@ exit status. A shell prompt alone can also mean startup failed.
 Check `drive read "$block" --user` once the TUI appears. Match both the
 prompt and the state. Neon can record a prompt while still asking whether
 to trust the directory. A missing final newline on the displayed pointer
-is harmless. For a dialog or an ambiguous Codex thread, inspect the pane
+is harmless. For a new window, take `block` from `.block_ids[0]` in its JSON.
+For a dialog or an ambiguous Codex thread, inspect the pane
 with `rex capture -s "$session" -b "$block" --trim --unwrap`. Report
 uncertainty without resending. A second launch can put another writer in
 the same worktree.

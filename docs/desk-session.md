@@ -100,9 +100,9 @@ tool or says nothing guards it.
 
 Use `start-session --cli codex --pickup "$file"` for an Astra builder
 (`astra --long`). At hand-over open the driver tab with
-`start-session --driver "$first_prompt"` (`x --effort medium`). Choose the
-role when opening the tab even if onboarding takes the first turn and
-`/drive-session` comes second. Keep the two prompts separate.
+`start-session --driver "$first_prompt"` (`x --effort medium`). When onboarding comes first, the desk
+checks the driver's reply against the context file and sends the approved
+`/drive-session` prompt separately. That second turn completes the handoff.
 
 The three keys live in the project's `.tabtype.toml` (Planlab's today). A
 track the user works for weeks gets a personal key in the project's
