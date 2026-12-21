@@ -147,8 +147,7 @@ polling.` to either filing key when review follows. If already waiting,
 stop the local poll and request the brief now. Leave remote jobs running.
 
 Open on the other model from the builder unless the finished build calls
-for another (`~/dotfiles/docs/model-selection.md`, whose § The default says
-when both models review). Recap immediately and
+for another (`~/dotfiles/docs/model-selection.md`). Recap immediately and
 relay corrections and gaps. Finish or transfer live work, then close the
 builder with asks
 transferred. Keep the worktree. Only then send the fold.
@@ -193,6 +192,29 @@ Follow pl-land for `emergency-merge`, comment, green tests_gate and review.
 The label survives pushes. On head change, hand-back or abandoned merge,
 remove it and verify revocation before proceeding. Reassess each head.
 Report tests and reason under **Done without asking**.
+
+### A second strategic review
+
+Default to none: about one PR in twelve has had one. A big fold is not a
+signal, since the usual PR changes by half its size after its review. Open a
+second only on a strong signal that nobody has judged what is about to
+merge, and when unsure, don't:
+
+- **The fold replaced the design** with a new mechanism, data path or
+  contract that nobody outside the reviewing session has read.
+- **One read plainly could not cover the PR,** and a missed defect would
+  reach every customer or could not be undone.
+
+Open it on the other model from the first review once that fold has
+settled, as the last session before merge. It takes the PR over as the first
+did from the builder. Two is the limit: if the design still moves after the
+second, ask the user. Say in the report which signal you saw.
+
+```bash
+drive send sr-summary-decisions@… --snippet strategic-review-brief 'For a second reviewer, on the settled head. Say what your fold replaced.'
+# Astra reviewed first. Opus reviews second.
+drive open sr2-summary-decisions --dir ~/dev/planlab/main --goal 'Second review of #9531: does what the fold replaced hold?' "${review_line:?}"
+```
 
 ### Merge and release the verified SHA
 

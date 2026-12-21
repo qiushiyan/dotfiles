@@ -65,27 +65,12 @@ finding by what it showed and who it reaches, not by its label.
 - **Reviewer:** plan the other model from the builder. When the PR is
   filed, look again at what was actually built; you may switch between
   Opus and Astra without asking, and say why in the report.
-- **Both models review** a PR that changes who may see or do something, what
-  a person consents to, or stored customer data, since either one alone can
-  miss the blocker. Open two strategic reviews on the same head, relay the
-  builder's corrections to both and tell neither about the other. The other
-  model's session takes the PR over as usual, and a fresh session on the
-  builder's model ends at its report. Once both have reported, send the fold
-  to the session that took over, with whatever the other found that it
-  missed or rated lower, to verify before building.
-- **Trial:** until `~/dev/agent-experiments/runs/opus56-models-1221/live.md`
-  on mini2 lists three PRs, do the same for every planlab PR Opus 5.6
-  builds, whatever it changes. It tests whether Astra finds more in that
-  code than a fresh Opus does. After both report, add a line with the PR,
-  the head and both session ids. Whoever adds the third says in the report
-  that this bullet can go.
 
 One clause per session in the plan carries it:
 
 ```text
 - **2 · sync-cutover** (heavy): Astra builds (settled by measurement), Opus reviews. …
 - **4 · share-dialog** (light): Opus builds (UI), Astra reviews. …
-- **5 · guest-links** (heavy): Astra builds (cause), Opus and a fresh Astra review (who may see a file). …
 ```
 
 ## Room
@@ -98,10 +83,9 @@ headroom models     # in the target repository
 ```
 
 The percentages are the share of a limit already used. `ready` means the
-next launch has room, not the whole batch, so count what the plan adds,
-second reviews included. On `low`, lean to the other model for new
-sessions; on `blocked`, use the other model. `unknown` means stale or
-unreadable figures, not a refusal. If room rules out a builder the user approved, ask
+next launch has room, not the whole batch, so count what the plan adds. On
+`low`, lean to the other model for new sessions; on `blocked`, use the
+other model. `unknown` means stale or unreadable figures, not a refusal. If room rules out a builder the user approved, ask
 whether to switch or wait, and carry on with the rest.
 
 Astra is the scarcer of the two, since Codex has fewer accounts (`room=`

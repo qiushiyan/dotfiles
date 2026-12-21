@@ -52,9 +52,12 @@ bot follows `DOGFOOD.md`.
   user's word, replacing 11-27's review on the default model and the
   launch on `x` unless asked). `docs/model-selection.md` holds what each is
   good at, as a feel and not as rules.
-- **Both models review a PR that changes who may see or do something, what
-  a person consents to, or stored customer data** (12-21, the user's word),
-  and the next three planlab PRs Opus 5.6 builds, whatever they change.
+- **A second strategic review needs a strong signal, comes after the first
+  one's fold, and runs on the other model; two is the limit** (12-21, the
+  user's word, replacing that day's rule that both models review some PRs
+  side by side and its three-PR trial, neither of which any driver had
+  used). It is Planlab's alone, so it lives in PLANLAB.md and nothing other
+  projects or the strategic-review skill read mentions it.
 - **A light session that writes a short spec of its own is left to it**
   (11-27, the user's word). By hand, a design that converges after a
   consult ends with the session offering a spec and the build, and on "go
@@ -221,13 +224,32 @@ the title leak on 14482 and filed it as a wrong doc sentence. Each raised
 serious points the live review had not, checked at the head: Opus, that a
 support session opens a customer's earlier files with no approval though
 `decide_access_request.ts` says it cannot give one; Astra, that a file list
-prepared in private survives a change of audience. Hence both models on such
-PRs. With two blockers missed, the rule can no longer turn cross-family
-review into a preference.
+prepared in private survives a change of audience. With two blockers missed,
+the rule can no longer turn cross-family review into a preference.
+
+**Second reviews in live use.** The first answer to those misses was two
+reviews side by side on PRs touching access or customer data. The user
+replaced it with a rare second review after a fold that changed a lot, or on
+a PR complex enough, and asked for the history. On mini2 since 11-10, 11 of
+130 planlab PRs had a second strategic review of a later head, and three of
+those a third. All 14 ran on Claude models.
+- **What they found.** Four opened on a critical defect (#11563, #11785,
+  #12375 twice), the rest on moderate ones or none. Two criticals came with
+  rework after the earlier review: #11785's trigger file went from 171 to 369
+  lines, and #12375's manifest grew past a read limit, so its new gate
+  skipped every PR. Two were there at the first review and missed: #12375's
+  in a PR of 257 files, #11563's in a deploy preflight.
+- **Rework alone does not tell them apart.** The 119 PRs reviewed once
+  changed by a median of 0.53 of their own size afterwards, and 27 by more
+  than all of it. #14488 was reworked by 1.7 times its size and its second
+  review found no correctness blocker. So the text asks what the fold
+  replaced, not how big it was.
+- **Where the user put it:** "keep it as the last session before the merge"
+  (12-21, on a PR whose merge could not be undone).
 
 **Open.** 14478, 14605, 14488 and 14492 were still running. The last two test
 Opus as the reviewer of Astra's builds. Not tested: a day-long build, 5.6's
-own code under review (the three-PR trial), Opus 5.6 as a driver, and
+own code under review, Opus 5.6 as a driver, and
 whether 5.6 still calls work ready too early.
 
 ## 2026-12-20 — choosing models per session
