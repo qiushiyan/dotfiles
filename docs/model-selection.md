@@ -2,7 +2,8 @@
 
 When you plan a batch, say which model builds each piece of work: Opus 5.5
 (Claude Code, `x`) or Astra 6.3 (Codex, `--cli codex` in `drive` and
-`start-session`). The user approves the builders with the plan. When you
+`start-session`, both using [`astra --long`](agent-clis.md#codex-launchers)).
+The user approves the builders with the plan. When you
 drive one, you also choose which model reviews each build, and may change
 your mind once you have seen it.
 

@@ -37,6 +37,21 @@ Inspect it with `jq '{dir, branch, pointer, blocked_by}' "$file"`. Keep it
 on the launch host until the child has read it. A saved pickup checks the
 branch again but never refreshes the brief. For a later pickup, place afresh.
 
+Choose the role at launch. A driver can start with ordinary onboarding,
+so the prompt alone cannot identify it. Keep Claude builders on workspace
+effort and use the [Codex wrapper](agent-clis.md#codex-launchers) for Astra.
+The same options work for a literal prompt, `--brief` or `--pickup`.
+
+```sh
+start-session --cli codex --pickup "$file"        # astra --long
+start-session --cli codex --effort high "$prompt"
+start-session --driver "$first_prompt"           # x --effort medium
+```
+
+Keep pickups on this path even when overriding a model or effort. A
+hand-written launcher that just reads the directory and pointer can
+silently put a writer on a branch switched since placement.
+
 A literal prompt stays in its starting directory. For example, to compare
 designs in a new Rex session, run this from the project checkout.
 

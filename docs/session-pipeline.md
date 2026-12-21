@@ -37,7 +37,7 @@ since other sessions share the main checkout. Tool fixes outside this
 pipeline commit where the tool's `CLAUDE.md` says (usually `main`);
 `~/dotfiles` commits on `main` and its `closeout` skips the merge.
 
-**CLI choice:** `x` (Claude Code, Opus) or `cx` (Codex, Astra) for a build,
+**CLI choice:** `x` (Claude Code, Opus) or `astra --long` (Codex) for a build,
 and normally the other one for its strategic review;
 [model-selection.md](model-selection.md) says what each is good at and how
 a driver or desk session chooses. Codex builds use the same review brief.

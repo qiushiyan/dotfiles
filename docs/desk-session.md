@@ -98,6 +98,12 @@ tool or says nothing guards it.
 | Hand over | `driver-handoff` | the context file and a running driver |
 | Reflect | the user's ask | an entry in [`tabtype/EVIDENCE.md`](../tabtype/EVIDENCE.md) and snippet edits |
 
+Use `start-session --cli codex --pickup "$file"` for an Astra builder
+(`astra --long`). At hand-over open the driver tab with
+`start-session --driver "$first_prompt"` (`x --effort medium`). Choose the
+role when opening the tab even if onboarding takes the first turn and
+`/drive-session` comes second. Keep the two prompts separate.
+
 The three keys live in the project's `.tabtype.toml` (Planlab's today). A
 track the user works for weeks gets a personal key in the project's
 `.tabtype.local.toml` that fixes its scope, sources, priorities and
