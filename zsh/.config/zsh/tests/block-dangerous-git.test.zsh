@@ -1,5 +1,5 @@
 #!/usr/bin/env zsh
-# Force/mirror pushes, work-destroying git, unbypassed `branch -D` and misordered macOS pkill are refused wherever the shell runs them; leases, daily commands and quoted text pass.
+# Force/mirror pushes, work-destroying git and misordered macOS pkill are refused wherever the shell runs them; leases, daily commands and quoted text pass.
 # covers: claude/.claude/hooks/block-dangerous-git.py claude/.claude/settings.json
 #
 # Drives the WORKING-TREE hook with synthetic PreToolUse payloads on stdin; the
@@ -84,11 +84,8 @@ t 0 "git checkout main"
 t 0 "git checkout -b feat"
 t 0 "git switch -c feat"
 
-# --- force branch delete: gated, with a per-command bypass --------------------
-t 2 "git branch -D feat"
-t 0 "CLAUDE_ALLOW_BRANCH_DELETE=1 git branch -D feat"
-t 2 "CLAUDE_ALLOW_BRANCH_DELETE=1 git branch -D a && git branch -D b"   # the bypass covers only its own command
-t 0 "git branch -d feat"
+# --- branch deletes: allowed, forced ones included ----------------------------
+t 0 "git branch -D feat"
 
 # --- ordinary pushes go through, trunk included -------------------------------
 t 0 "git push -u origin feat"
@@ -132,13 +129,6 @@ if [[ "$msg" == *"--force-with-lease"* ]]; then
 else
   (( FAIL++ )) || true; print -r -- "FAIL force-push message"; print -r -- "$msg" | sed 's/^/    /'
 fi
-msg=$(payload "git branch -D feat" | "$HOOK" 2>&1 >/dev/null) || true
-if [[ "$msg" == *"CLAUDE_ALLOW_BRANCH_DELETE=1 git branch -D"* && "$msg" == *"git branch -d"* ]]; then
-  (( PASS++ )) || true; print -r -- "PASS branch-delete message gives the bypass and the -d alternative"
-else
-  (( FAIL++ )) || true; print -r -- "FAIL branch-delete message"; print -r -- "$msg" | sed 's/^/    /'
-fi
-
 if [[ $OSTYPE == darwin* ]]; then
   msg=$(payload "pkill node -f vite" | "$HOOK" 2>&1 >/dev/null) || true
   if [[ "$msg" == *"pkill -f <one pattern>"* && "$msg" != *"pkill -f node"* ]]; then

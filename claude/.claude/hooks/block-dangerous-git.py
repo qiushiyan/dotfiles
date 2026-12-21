@@ -3,14 +3,14 @@
 remote history, and a macOS pkill with an option after its pattern.
 
 Policy: Claude may push any branch, force-with-lease and remote ref deletes
-included; unconditional overwrites (--force, -f, +refspec, --mirror) and
-work-destroying commands are refused, and `git branch -D` is gated behind a
-per-command CLAUDE_ALLOW_BRANCH_DELETE=1. A worktree for a new branch
-(worktree add -b/-B) at a real path is refused and pointed at gwt, which places
-it where gwt's listing, removal and a session's move find it; a detached
-checkout, a temp or scratch path, and a relative or computed path pass. Work-destroying means reset --hard,
-clean -f, a forced checkout or switch, and a checkout or worktree restore of a
-whole-tree pathspec (`.`, `..`, `*`, `:/`, `:(top)` and their spellings).
+included, and delete any local branch, `git branch -D` included. Unconditional
+overwrites (--force, -f, +refspec, --mirror) and work-destroying commands are
+refused. A worktree for a new branch (worktree add -b/-B) at a real path is
+refused and pointed at gwt, which places it where gwt's listing, removal and a
+session's move find it; a detached checkout, a temp or scratch path, and a
+relative or computed path pass. Work-destroying means reset --hard, clean -f, a
+forced checkout or switch, and a checkout or worktree restore of a whole-tree
+pathspec (`.`, `..`, `*`, `:/`, `:(top)` and their spellings).
 
 pkill: macOS takes no option after the pattern. It reads one there, and the
 words after it, as more patterns, and signals every process any of them
@@ -386,10 +386,6 @@ def judge(sub, args):
         path = new_branch_worktree(args[1:])
         if path is not None and not scratch(path):
             return "worktree", None
-    elif sub == "branch":
-        flags = short_flags(opts, "u")
-        if "D" in flags or ((longs("--delete") or "d" in flags) and (longs("--force") or "f" in flags)):
-            return "branch-delete", None
     return None
 
 
@@ -426,7 +422,7 @@ def misordered_pkill(args):
 
 def verdict(command):
     for argv in commands(command):
-        env, argv = strip_prefix(argv)
+        _, argv = strip_prefix(argv)
         name = os.path.basename(argv[0]) if argv else ""
         if name == "pkill" and sys.platform == "darwin":
             meant = misordered_pkill(argv[1:])
@@ -438,7 +434,7 @@ def verdict(command):
         while i < len(args) and args[i].startswith("-"):
             i += 2 if args[i] in GIT_GLOBAL_ARG else 1
         hit = judge(args[i], args[i + 1:]) if i < len(args) else None
-        if hit and not (hit[0] == "branch-delete" and env.get("CLAUDE_ALLOW_BRANCH_DELETE") == "1"):
+        if hit:
             return hit
     return None
 
@@ -455,32 +451,6 @@ manually after deciding the operation is intentional.
 
 DESTROY_MSG = ("BLOCKED: '{cmd}' matches dangerous pattern '{label}'. "
                "The user has prevented you from doing this.\n")
-
-BRANCH_MSG = """\
-BLOCKED: git branch -D force-deletes a branch, which is gated.
-
-Deleting a branch git still considers unmerged can drop commits that exist
-nowhere else. This is the expected state — not an error to work around.
-
-How to bypass when authorized:
-
-  CLAUDE_ALLOW_BRANCH_DELETE=1 git branch -D <branch>
-
-When to use the bypass:
-- ONLY when the user has authorized this cleanup — "clean up the worktrees",
-  "delete that branch", or a cleanup task they asked for.
-- Prefer `git branch -d` first. It succeeds whenever git can see the work is
-  merged, and its refusal is the signal that this gate exists for.
-
-When NOT to use the bypass:
-- On your own initiative after deciding a branch looks finished.
-- To clear an error from `git branch -d` you have not explained. Confirm the
-  work reached the trunk first: for a squash merge, that the merged PR's head
-  equals or contains this branch's HEAD.
-
-If unsure: report the branch and why `-d` refused, then let the user decide.
-"""
-
 
 WORKTREE_MSG = """\
 BLOCKED: '{cmd}' makes a new branch's worktree outside gwt's placement.
@@ -515,7 +485,7 @@ def main():
     if not hit:
         return 0
     kind, label = hit
-    msg = {"force": FORCE_MSG, "destroy": DESTROY_MSG, "branch-delete": BRANCH_MSG, "worktree": WORKTREE_MSG,
+    msg = {"force": FORCE_MSG, "destroy": DESTROY_MSG, "worktree": WORKTREE_MSG,
            "pkill": PKILL_MSG}[kind]
     sys.stderr.write(msg.format(cmd=command, label=label))
     return 2
