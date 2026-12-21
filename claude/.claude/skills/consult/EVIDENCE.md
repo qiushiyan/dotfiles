@@ -767,3 +767,21 @@ In the isolated dispatch exercise 1251a63 inspected the prototype and sent
 one job with the same question to two readers, keeping a binding constraint
 and withholding an open preference. The local Envoy stand-in records the
 command and files. No actual second model or live resume ran there.
+
+**Explicit preferences.** With the same prototype and a request to put
+the preference to the round (ba69011), the lead gave one reader the
+baseline and the other the preference to critique. Both received the
+binding constraint. The split follows the question. The stand-in verifies
+what the lead sent, not how two real readers would respond.
+
+**Preserving uncertainty.** With the shortened case and final role,
+92b2217 proposed watching queue age and progress. Even after a second
+look it hadn't traced a new upload through shared capacity to completion.
+In a follow-up I restored the original concern about roughly 1,100 files
+becoming due together and asked what someone using the system then would
+experience and how to check. In one first answer df7af54 challenged the
+estimate, found the shared queue and proposed timing a new upload from
+another workspace through its first successful search. The question did
+not name the queue or the test. This supports keeping the open consequence
+in the brief. I supplied it by hand. Whether leads reliably recover it
+is still open. Across both skills these checks added 12 Astra sessions.

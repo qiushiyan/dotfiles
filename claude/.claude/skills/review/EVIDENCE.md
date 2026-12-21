@@ -620,3 +620,12 @@ checkout. The independent prompt attributed earlier checks to the PR and
 followed a lost response through retry, status and cancellation. The
 returning brief included the earlier agreement. The exercise stopped
 at dispatch. It doesn't test fixes, live resume or round two.
+
+**Verification on the same case.** With the short request held fixed
+and the shared role replaced, Astra opened the decisive expression
+and identified the wrong second judgment in 3/3 first answers on the
+draft and 3/3 on the final role (7684406, fe9caba, b3131ff). All three
+final answers retained it after seeing the report. On the sound test
+change, 938091d accepted the consolidation and identified what remained
+unproven about the original failure. These are targeted regression checks.
+They establish neither performance on unseen work nor a Fable result.
