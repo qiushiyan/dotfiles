@@ -5,10 +5,8 @@ description: Search past Claude, Codex and agy sessions and save conclusions. Us
 
 # obelisk — personal edition
 
-Each machine (`mac`, `mini`, `mini2`) indexes its own Claude Code, Codex
-and Antigravity (`agy`) sessions at `~/.obelisk/obelisk.sqlite` (SQLite +
-FTS5). `scripts/obq` asks all three with one **projection**, a small
-budgeted JS query whose JSON you synthesize.
+Trace decisions to Claude Code, Codex and Antigravity (`agy`) sessions.
+`scripts/obq` queries `~/.obelisk/obelisk.sqlite` on `mac`, `mini` and `mini2`.
 
 ## Run a query
 
@@ -162,9 +160,9 @@ start time. `sql()` is the escalation for exact joins and aggregations.
 - `sql()` accepts one read-only SELECT/WITH statement per call. Scalar
   `replace()` and keyword-bearing literals are supported; split multiple
   statements into separate calls.
-- Stored message text and tool content are truncated at 10k chars; a value of
-  exactly 10 000 chars means truncated, not complete. `raw(uuid, { offset,
-  limit })` windows the source JSONL when the full text matters.
+- At the 10,000-character limit, message text or tool content may be
+  truncated. Read the source JSONL with `raw(uuid, { offset, limit })`
+  when the full text matters.
 - `project` filters are `LIKE` patterns over dash-mangled paths that begin
   with the machine's home (`-Users-qiushi-…` on mac, `-Users-qiushiyan-…` on
   both minis). Scope with the path below home after a `%`: `'%-dotfiles'` is
@@ -175,9 +173,9 @@ start time. `sql()` is the escalation for exact joins and aggregations.
   (planlab: `'%-dev-planlab-main'` is the checkout, `'%worktrees-main-%'`
   the worktrees that hold most of its sessions). `overview().current`
   derives a project from the working directory, which on another machine
-  is the home directory, so scope by fragment. Keep the scoped
-  `memories()` call even if the exact current project has zero memories.
-  A wildcard or a case variant can match another project.
+  is the home directory.
+- **Keep the scoped `memories()` call.** A zero memory count for the exact current project
+  says nothing about other projects a wildcard or case variant can match.
 - A session id that two machines return is one conversation that was moved
   between them. The copy that ends later is the continuation and the other
   a prefix of it; match the two by id, since their projects can differ.
@@ -254,9 +252,6 @@ workflows may be absent.
   beginning `/<name>`. `started_by='agent'` marks a sub-agent's session.
 
 ## Memory layer
-
-Recall only pays if writing happens, and historically almost nothing was
-written. Close the loop:
 
 - **Recall** rides in round 1 (`memories({ query })`), on every machine. Query
   in English even when the conversation is Chinese — the runtime rejects CJK

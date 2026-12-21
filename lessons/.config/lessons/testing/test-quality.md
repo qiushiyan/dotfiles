@@ -123,7 +123,7 @@ Expect roughly a fifth of any redundancy list to dissolve under this check. That
 
 Hold a test you request to the bar any other finding must clear:
 
-- **Name the bug it would catch.** "Coverage of the error branch" is not a bug. If the helper passes when its caller drops the result, exercise the caller. Skip runtime checks that merely repeat a static type guarantee.
+- **Name the bug it would catch.** "Coverage of the error branch" is not a bug. If dropping a helper’s result leaves its tests green, test the caller that should use it.
 - **Find the twin first.** If an existing test already catches that bug, the finding is that it is misfiled or unclear, not missing.
 - **Let deletion be a finding.** *"This test cannot fail; remove it"* is as legitimate as *"this branch is unhandled"*.
 

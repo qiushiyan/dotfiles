@@ -1,6 +1,6 @@
 # Mocking & Fixtures
 
-Where to mock, how to mock each kind of boundary, and how to inject dependencies with fixtures. This is the mocking cookbook plus the DI strategy; the cross-cutting Vitest gotchas (hoisting order, the clearing hierarchy, constructor mocks, async-timer flushing) are in [vitest.md](vitest.md).
+Use real collaborators and inject boundary dependencies through fixtures. Check the fake against the real contract, including failures. See [Vitest](vitest.md) for hoisting, cleanup and timers.
 
 ## The bar
 
@@ -16,10 +16,8 @@ Where to mock, how to mock each kind of boundary, and how to inject dependencies
 
 Check what the dependency returns, throws and writes against a recorded
 exchange, its documented contract or a contract test. Types can confirm
-the shape while leaving the failure path ambiguous. For example, if a
-declined charge resolves with a status, a mock that rejects exercises a
-catch block the real decline never reaches. Test the resolved decline and
-reserve rejection for a failure that actually rejects.
+the shape while leaving the failure path ambiguous. The example SDK resolves
+a decline with a status. A rejected promise would test a different path.
 
 ## Mocking external modules with vi.mock
 
@@ -29,14 +27,14 @@ Use `vi.mock` to replace an entire external module at the boundary:
 import { expect, test, vi } from 'vitest'
 
 // vi.mock is hoisted to the top of the file — it runs before imports
-vi.mock('./stripe-client', () => ({
+vi.mock('payment-sdk', () => ({
   chargeCard: vi.fn(() => Promise.resolve({ status: 'succeeded', id: 'ch_123' })),
 }))
 
-import { chargeCard } from './stripe-client'
+import { checkout } from './checkout'
 
 test('checkout confirms order when payment succeeds', async () => {
-  const result = await checkout(cart)
+  const result = await checkout({ total: 100 })
   expect(result.status).toBe('confirmed')
 })
 ```
@@ -62,18 +60,19 @@ vi.mock(import('./notifications'), async (importOriginal) => {
 
 ### Spy mode
 
-Track calls to a real module without changing its behavior. Useful for verifying that a boundary was called without faking the implementation:
+Spy only when the real boundary is safe to call.
 
 ```typescript
-import { vi } from 'vitest'
+import { expect, test, vi } from 'vitest'
 
 vi.mock('./analytics', { spy: true })
 
 import { trackEvent } from './analytics'
+import { checkout } from './checkout'
 
 test('checkout tracks purchase event', async () => {
-  await checkout(cart)
-  expect(trackEvent).toHaveBeenCalledWith('purchase', expect.objectContaining({ total: cart.total }))
+  await checkout({ total: 100 })
+  expect(trackEvent).toHaveBeenCalledWith('purchase', expect.objectContaining({ total: 100 }))
 })
 ```
 
@@ -96,24 +95,23 @@ Prefer `vi.spyOn` over `vi.fn` when the object already exists. Clean up with `sp
 
 ## Changing mock behavior per test with vi.hoisted
 
-Because `vi.mock` is hoisted above imports, you can't reference normal variables inside the factory. Use `vi.hoisted` to declare variables that are also hoisted — the way to vary a mock's return value per test:
+Declare the mock with `vi.hoisted` so the factory can access it before imports run. Set the response inside each test.
 
 ```typescript
-import { vi } from 'vitest'
+import { expect, test, vi } from 'vitest'
 
 const mockCharge = vi.hoisted(() => vi.fn())
 
-vi.mock('./stripe-client', () => ({
+vi.mock('payment-sdk', () => ({
   chargeCard: mockCharge,
 }))
 
-import { chargeCard } from './stripe-client'
+import { checkout } from './checkout'
 
-test('handles payment failure', async () => {
-  mockCharge.mockRejectedValueOnce(new Error('card declined'))
-  const result = await checkout(cart)
+test('checkout handles a declined charge', async () => {
+  mockCharge.mockReturnValueOnce(Promise.resolve({ status: 'declined' }))
+  const result = await checkout({ total: 100 })
   expect(result.status).toBe('failed')
-  expect(result.error).toBe('card declined')
 })
 ```
 
