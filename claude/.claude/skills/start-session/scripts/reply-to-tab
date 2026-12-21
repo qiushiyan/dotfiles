@@ -104,7 +104,7 @@ def main():
     if box(read(block)):
         stop(1, "someone began typing in its box: nothing was sent")
 
-    sent = run("rex", "send", *target, "--submit", message)
+    sent = run("rex-submit", *target, "--", message)
     if sent.returncode:
         stop(3, sent.stderr.strip())
     for _ in range(15):
@@ -112,6 +112,8 @@ def main():
         if squash(message) in squash(read(block, "--user").get("text") or ""):
             print(f"{block}: arrived whole")
             return
+    if read(block).get("input") == "typed":
+        stop(3, "its input box still holds the text, which was not submitted: look at the tab, and do not send again")
     stop(3, "sent, and its transcript does not show it whole: read the tab, and do not send again")
 
 

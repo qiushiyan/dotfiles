@@ -434,6 +434,16 @@ one exists.
   (`nvim/.config/nvim/lua/config/keymaps.lua`, pinned by
   `test-clipboard.sh`), so it reads its host's pasteboard rather than the
   app's clipboard. A real paste arrives as a `paste` block event, bracketed.
+- **One long paste into Claude Code is not typed text.** It folds a paste of
+  over 800 characters or three newlines (fewer in a pane of about ten rows)
+  and gives it to the model as pasted content, where a slash command never
+  runs and `claude/.claude/hooks/pasted-command-check.py` stops the message.
+  So `rex/.local/bin/rex` hands `rex send --submit` to `rex-submit`, which
+  sends a Claude Code pane the same text in pieces that do not fold; other
+  panes get Rex's own paste. A call that names Rex's binary by path, or puts
+  an option before `send`, is not covered. Text sent this way carries no
+  mark that an agent wrote it, so a session writing in its own name says so
+  in the first line.
 - **`rex send-key` is not the app's keyboard.** It encodes a chord itself:
   Hyper+Z reached a program as `ESC z` from `send-key` and as `ctrl+z` from
   the app. What a key does in a pane is

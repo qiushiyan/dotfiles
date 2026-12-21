@@ -1,0 +1,86 @@
+#!/usr/bin/env python3
+"""Submit a prompt to a Rex pane so that Claude Code takes it as typed.
+
+    rex-submit [-b BLOCK] [-s SESSION] [-w WINDOW] [-S SERVER] [TEXT]
+
+Takes what `rex send --submit` takes, TEXT or stdin. The `rex` beside this file
+sends that command here, so a caller need not know this one exists.
+
+`rex send --submit` delivers one paste. Claude Code folds a paste of over 800
+characters or of three newlines (fewer in a pane of about ten rows) into
+`[Pasted text #1]` and hands it to the model as pasted content: a slash command
+in it never runs, and claude/.claude/hooks/pasted-command-check.py stops the
+message. To a pane running Claude Code this sends, in one write, a paste per
+400 characters with each newline as a key between them, then Enter. Nothing
+folds, so the whole text stands in the input box. Read live on 2.1.353.
+
+Any other pane, and any option not listed above, gets plain `rex send --submit`.
+"""
+import argparse
+import json
+import os
+import re
+import subprocess
+import sys
+
+CHUNK = 400
+IMAGE = re.compile(r"(?i)(?<=\.)(?=(?:png|jpe?g|gif|webp)\b)")
+
+
+class Parser(argparse.ArgumentParser):
+    def error(self, message):
+        raise ValueError(message)
+
+
+def plain(args):
+    os.environ["REX_SUBMIT_PLAIN"] = "1"  # or the wrapper would send it back here
+    os.execvp("rex", ["rex", "send", "--submit", *args])
+
+
+def runs_claude(target):
+    found = subprocess.run(["rex", "block", "call", *target, "program_status"],
+                           capture_output=True, text=True)
+    try:
+        records = json.loads(found.stdout)["records"]
+        return any("claude" in (r.get("id"), r.get("app")) for r in records)
+    except (ValueError, KeyError, TypeError, AttributeError):
+        return False
+
+
+def keys(text):
+    """TEXT as input that Claude Code keeps unfolded, Enter included."""
+    text = text.replace("\r\n", "\n").replace("\r", "\n")
+    text = re.sub(r"[\x00-\x08\x0b-\x1f\x7f]", "", text)  # an ESC would end a paste
+    # A word being completed leaves a menu open that takes the next Enter.
+    text = re.sub(r"(?m)((?:^|(?<=\s))@\S+)$", r"\1 ", text)
+    parts = re.findall(rf"\n|[^\n]{{1,{CHUNK}}}", text)
+    # A paste that is an image's path becomes the image, so none holds a whole one.
+    parts = [q for p in parts for q in IMAGE.split(p) if q]
+    return "".join(p if p == "\n" else f"\x1b[200~{p}\x1b[201~" for p in parts) + "\r"
+
+
+def main():
+    argv = [a for a in sys.argv[1:] if a != "--submit"]
+    if argv in (["-h"], ["--help"]):
+        print(__doc__.strip())
+        return 0
+    parser = Parser(add_help=False, allow_abbrev=False)
+    options = [("-b", "--block"), ("-s", "--session"), ("-w", "--window"),
+               ("-S", "--server"), ("--timeout",)]
+    for names in options:
+        parser.add_argument(*names)
+    parser.add_argument("text", nargs="?")
+    try:
+        args = parser.parse_args(argv)
+    except ValueError:
+        plain(argv)
+    target = [part for names in options if (value := getattr(args, names[-1][2:]))
+              for part in (names[-1], value)]
+    if not runs_claude(target):
+        plain(argv)
+    text = args.text if args.text is not None else sys.stdin.read()
+    return subprocess.run(["rex", "send", *target, "--", keys(text.removesuffix("\n"))]).returncode
+
+
+if __name__ == "__main__":
+    sys.exit(main())

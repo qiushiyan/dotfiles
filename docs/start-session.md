@@ -23,7 +23,9 @@ to supervise later turns belongs to
 - [`reply-to-tab`](../claude/.claude/skills/start-session/scripts/reply-to-tab)
   sends a reply the user approved to a tab they drive by hand. `drive send`
   does this only for tabs in a batch, so the two keep the same care: a tab
-  that moved on, or whose box is not free, gets no key.
+  that moved on, or whose box is not free, gets no key. The keys themselves
+  are `rex-submit`'s, so a long `/skill` prompt runs (`docs/rex.md` §
+  Lessons).
 - Drive can read an unowned pane. Opening through Drive would also assign
   the work to a batch. Revisit sharing code if attended launches need
   Drive's delivery or recovery guarantees.
@@ -79,7 +81,7 @@ with `rex capture -s "$session" -b "$block" --trim --unwrap`. Report
 uncertainty without resending. A second launch can put another writer in
 the same worktree.
 
-When changing this boundary, run `make test T="start_session reply_to_tab"`.
+When changing this boundary, run `make test T="start_session reply_to_tab rex_submit"`.
 The suites check arguments, shell behavior and what a reply may type into,
 with stand-ins. For a live check,
 use a disposable Rex session and a read-only task. Try a multiline literal,

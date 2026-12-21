@@ -62,3 +62,22 @@ not established (the arrival wait, or how a slash command's prompt reads
 back), so the script is unchanged and the exit-3 rule covered it.
 
 **Not run:** a question sent under the new section.
+
+## 2026-12-21 — a long `/skill` reply never ran
+
+A Planlab desk session sent its driver a `/drive-session` prompt of one line
+and over 900 characters. `reply-to-tab` exited 3: `rex send --submit` is one
+paste, Claude Code folded it, and `pasted-command-check.py` stopped it. The
+same week on mini2, agents used `reply-to-tab` 20 times and raw
+`rex send --submit` 39 times, so the fix sits under both, in `rex-submit`.
+
+Run live on Claude Code 2.1.353 (Haiku) in disposable tabs, with a skill that
+starts only when typed. One paste, and the same text without paste markers,
+both folded. Pieces of 400 characters did not, and 37 of 37 recorded prompts
+matched what was sent, up to 22,000 characters, but for tabs, which Claude
+Code turns into four spaces. Each of these broke once and set a rule in
+`rex-submit`: a newline inside a piece folded in a 9-row terminal; a final
+`@path` left the file menu open, which took Enter; a line holding only an
+image's path became an image and left the prompt.
+
+**Not run:** a long prompt to Codex, and a pane on another machine.

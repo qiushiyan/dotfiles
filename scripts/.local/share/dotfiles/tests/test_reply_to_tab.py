@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # reply-to-tab types into a live tab only when its box is free, and reports arrival only from the prompt itself.
-# covers: claude/.claude/skills/start-session/scripts/reply-to-tab
+# covers: claude/.claude/skills/start-session/scripts/reply-to-tab rex/.local/bin/rex-submit
 """Stand-ins for drive and rex answer from a JSON state file and log every key sent."""
 import json
 import os
@@ -41,6 +41,7 @@ class ReplyToTab(unittest.TestCase):
             for name in ("drive", "rex"):
                 (Path(d) / name).write_text(STAND_IN)
                 (Path(d) / name).chmod(0o755)
+            (Path(d) / "rex-submit").symlink_to(SCRIPT.parents[5] / "rex/.local/bin/rex-submit")
             state, message = Path(d) / "state.json", Path(d) / "reply.md"
             message.write_text("Go ahead.\nBuild it.\n")
             state.write_text(json.dumps({"insert": insert, "submits": submits, "sent": [], "prompt": "before", "drive": {
@@ -66,7 +67,9 @@ class ReplyToTab(unittest.TestCase):
         self.assertEqual(self.reply("--driven", driven_by="a in batch b", input="unknown")[:2], (1, []))
 
     def test_text_left_in_the_box_is_not_an_arrival(self):
-        self.assertEqual(self.reply(submits=False)[0], 3)
+        code, _, said = self.reply(submits=False)
+        self.assertEqual(code, 3)
+        self.assertIn("still holds the text", said)
 
 
 if __name__ == "__main__":
