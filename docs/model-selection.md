@@ -7,7 +7,7 @@ with the plan. The driver chooses reviewers and can reconsider at PR filing.
 
 | Shell equivalent | Role | Default |
 |---|---|---|
-| `x` | Opus 5.5 builder or reviewer | Inherit the user's configured effort |
+| `x` | Opus 5.6 builder or reviewer | Inherit the user's configured effort |
 | [`astra --long`](agent-clis.md#codex-launchers) | Astra 6.3 builder or reviewer in Codex | Use the longer context window for both builds and reviews |
 | [`x-fable`](claude-accounts.md#use-patterns) | Fable 5.2 builder or reviewer | Use only with the user's approval |
 | `x --effort medium` | Opus driver | Use medium effort even when onboarding comes first |
@@ -23,7 +23,7 @@ Leave effort to the launcher unless the user requests an override.
 These are first guesses from a few mixed batches. Let the work in front
 of you break a tie.
 
-**Opus 5.5**
+**Opus 5.6** (seen on Opus 5.5; 5.6 shipped 2026-12-21)
 
 - Product decisions that have to fit together across several parts of the
   product, and work that needs answers from the user along the way.

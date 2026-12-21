@@ -97,7 +97,7 @@ Pass it to review, including across a handoff.
 
 | the user asks for | what to pass |
 |---|---|
-| opus | `--with claude:claude-opus-5-5` |
+| opus | `--with claude:claude-opus-5-6` |
 | sol | `--with codex:gpt-6.2-sol:xhigh` |
 | an effort ("astra on xhigh") | that effort in the voice: `codex:gpt-6.3-astra:xhigh` |
 | a model id spelled out | as written, on `high` for Astra or Neon and `xhigh` for another codex model |

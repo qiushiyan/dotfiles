@@ -93,7 +93,7 @@ Everything derives from that tree:
   For launch coverage and Codex hook review, see `docs/planlab.md`.
 - **Which lane is a running session on, and how much is left in it?** Its
   Rex pane header shows the lane's email, then the model and the lane's
-  5-hour and 7-day usage (`yan@planlab.ai · 💠 opus-5[1m]:high · 5h 23% ·
+  5-hour and 7-day usage (`yan@planlab.ai · 💠 opus-5-6[1m]:xhigh · 5h 23% ·
   7d 41% · …`); outside Rex the statusline carries the account. `x-acc` is
   the complete board. The chip's rendering and quota sources:
   `docs/claude-statusline.md`.

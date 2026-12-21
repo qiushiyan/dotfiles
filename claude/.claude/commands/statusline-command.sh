@@ -25,7 +25,7 @@ IFS= read -r -d '' input
 #
 # model.id reaches the chip near-verbatim: the only edit is dropping the
 # "claude-" vendor prefix every id carries, which is width in a pane header and
-# says nothing ("claude-opus-5[1m]" → "opus-5[1m]"). No other prettifying — the
+# says nothing ("claude-opus-5-6[1m]" → "opus-5-6[1m]"). No other prettifying — the
 # family, the version and the "[1m]" 1M-context tag are the raw id's.
 # jq strips everything outside [A-Za-z0-9._[]-] first, which does two jobs at
 # once: it guarantees a single whitespace-free token (so the read above keeps
@@ -39,7 +39,7 @@ IFS= read -r -d '' input
 # effort.level is the reasoning effort in force ("high", "xhigh"), present only
 # while the model takes one. It gets the model id's scrub and the same "-"
 # placeholder, and the chip draws it as a suffix of the model
-# ("opus-5[1m]:high"), never as a field of its own.
+# ("opus-5-6[1m]:xhigh"), never as a field of its own.
 #
 # rate_limits.five_hour and rate_limits.seven_day are the vendor's own figures
 # for the account THIS session burns — live, exact, and already in hand, so the
