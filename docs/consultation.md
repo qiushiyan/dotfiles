@@ -42,20 +42,30 @@ the peer to.
 ## Design consultation
 
 Use `;;consult-design` for a design decision or `;;consult-then-build`
-when the lead may also implement it. The lead chooses evidence and
-judges the answers. A consultant who knows why you chose a queue can
-test whether a retry limit breaks the intended guarantee. If their
-first hypothesis matters, withhold your proposed cause until they answer.
-An autonomous driver can use the [consult skill](../claude/.claude/skills/consult/SKILL.md)
-for this without launching an attended pair.
+when the lead may also implement it. For advice alone, ask for
+`/consult with fable and astra`. The lead investigates first so it can
+judge the answers.
+
+Suppose the proposal is to stagger a nightly import. Someone uploading
+a file during the import needs to find it promptly. Give both readers
+that situation and the timing evidence for independent diagnoses. To
+test the proposal too, give one reader the schedule and ask where it
+breaks. Counting imports started per minute can't establish how long
+the upload takes to become searchable.
+
+The [shared brief guidance](../claude/.claude/skills/consult/BRIEF.md)
+starts with the goal and the question. Readers work in the target
+checkout, where project guidance depends on the runtime and location.
+Carry over decisions made in conversation and point out rules a reader
+might lack. See [Planlab overlay](planlab-overlay.md) for that boundary.
 
 ## Verification
 
-A returning consultant remembers the guarantee. A fresh reader can
-spot the assumption both designers shared. Give the latter the diff
-and ask them to reproduce the delay on a retry. A clean answer needs
-evidence that the new code ran. A plausible explanation alone leaves the
-claim open.
+Ask for `/review with astra` to check both the outcome and the
+implementation. A fresh reviewer gets the goal, evidence and committed
+range. If the build followed a consultant's advice, keep that reader's
+resume reference through handoff. The [review skill](../claude/.claude/skills/review/SKILL.md)
+can then ask them to check the agreement alongside the fresh review.
 
 `;;peer-review` uses a neighbour who may already know the design.
 For an independent check follow the [review stages](session-pipeline.md#the-stages).

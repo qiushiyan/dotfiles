@@ -37,11 +37,9 @@ whose reader is the build session rather than a skill. It asks for the builder's
 the review judges the work on its own, and a brief that says what is done
 grades it.
 
-`consult-docs` delegates the round to `consult` (bypassing `BRIEF.md`'s
-cause-and-approach template for a tailored cold review, with no model
-hardcoded so `/consult`'s default or `$0` chooses the voices) and carries its
-future-readiness lens as prose so voices judge holistically rather than filling
-a form.
+`consult-docs` gives the consultant a future reader's situation. Could a
+session picking up the work weeks later still judge the design after the
+code and data moved? The consult skill owns the brief and reader selection.
 
 `peer-consult` and `peer-review` are thin route pointers to
 `~/.agents/skills/consult/PEER.md` (one home for the Rex discovery, file-handoff

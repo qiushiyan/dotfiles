@@ -117,7 +117,8 @@ when the user asks (`drive open --cli neon` in driven batches). It has no
    UI polish (`emil-design` owns UI). Commit at milestones.
 5. **Review and verify.** `review-verify` (planlab overrides it with
    `pl-verify`; itell uses `itell-review-verify` on its `verify` lane):
-   review round while proving intended behaviour where it runs. Fold
+   [review the outcome and implementation](consultation.md#verification)
+   while proving intended behaviour where it runs. Fold
    confirmed findings ("fold it in"); substantive fixes get a second round.
    Planlab's `verify` runs verification alone; `peer-review` runs a holistic
    post-build review with an already-open neighbouring Rex pane.
