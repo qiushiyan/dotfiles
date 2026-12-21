@@ -1,16 +1,22 @@
 #!/usr/bin/env python3
-"""PreToolUse(Bash) hook: refuse git commands that destroy work or overwrite
-remote history, and a macOS pkill with an option after its pattern.
+"""PreToolUse(Bash) hook: refuse git commands that destroy work for good or
+overwrite remote history, and a macOS pkill with an option after its pattern.
 
 Policy: Claude may push any branch, force-with-lease and remote ref deletes
 included, and delete any local branch, `git branch -D` included. Unconditional
-overwrites (--force, -f, +refspec, --mirror) and work-destroying commands are
-refused. A worktree for a new branch (worktree add -b/-B) at a real path is
+overwrites (--force, -f, +refspec, --mirror) and clean -f are refused. A worktree for a new branch (worktree add -b/-B) at a real path is
 refused and pointed at gwt, which places it where gwt's listing, removal and a
 session's move find it; a detached checkout, a temp or scratch path, and a
-relative or computed path pass. Work-destroying means reset --hard, clean -f, a
-forced checkout or switch, and a checkout or worktree restore of a whole-tree
-pathspec (`.`, `..`, `*`, `:/`, `:(top)` and their spellings).
+relative or computed path pass.
+
+A discard (reset --hard, a forced checkout or switch, a checkout or worktree
+restore of a whole-tree pathspec: `.`, `..`, `*`, `:/`, `:(top)` and their
+spellings) passes when the shell's git() will save what it loses first
+(git.zsh): the command word is a plain `git`, and GIT_SAVES_DISCARDS is in this
+hook's environment. git.zsh exports it, so a session that has it started after
+that git() existed; an older session's shell snapshot still holds the git()
+from its own start, whatever git.zsh says now. `command git`, `env git` and
+/usr/bin/git skip the function and are refused.
 
 pkill: macOS takes no option after the pattern. It reads one there, and the
 words after it, as more patterns, and signals every process any of them
@@ -364,24 +370,24 @@ def judge(sub, args):
         if any(a.startswith("+") for a in args):
             return "force", None
     elif sub == "reset" and longs("--hard"):
-        return "destroy", "git reset --hard"
+        return "discard", "git reset --hard"
     elif sub == "clean" and (longs("--force") or "f" in short_flags(opts, "e")):
-        return "destroy", "git clean -f"
+        return "clean", None
     elif sub == "switch":
         if longs("--discard-changes") or longs("--force") or "f" in short_flags(opts, "cC"):
-            return "destroy", "git switch --discard-changes"
+            return "discard", "git switch --discard-changes"
     elif sub in ("checkout", "restore"):
         # Without --, a forced checkout's operand may be a branch: a forced
         # switch discards every local change.
         if sub == "checkout" and "--" not in args and (longs("--force") or "f" in short_flags(opts, "bB")):
-            return "destroy", "git checkout --force"
+            return "discard", "git checkout --force"
         flags = short_flags(opts, "s")
         unstage_only = (longs("--staged") or "S" in flags) and not (longs("--worktree") or "W" in flags)
         if sub == "restore" and unstage_only:
             return None
         for p in paths:
             if whole_tree(p):
-                return "destroy", f"git {sub} {p}"
+                return "discard", f"git {sub} {p}"
     elif sub == "worktree" and args[:1] == ["add"]:
         path = new_branch_worktree(args[1:])
         if path is not None and not scratch(path):
@@ -420,8 +426,16 @@ def misordered_pkill(args):
     return words + (rest if one else ["<one pattern>"])
 
 
+def runs_function(argv):
+    """The command word is a plain `git`, behind nothing but keywords and
+    assignments, so the shell runs its git() function and not the binary."""
+    word = next((w for w in argv if w not in KEYWORDS and not ASSIGNMENT.match(w)), "")
+    return word == "git"
+
+
 def verdict(command):
     for argv in commands(command):
+        saves = runs_function(argv) and os.environ.get("GIT_SAVES_DISCARDS") == "1"
         _, argv = strip_prefix(argv)
         name = os.path.basename(argv[0]) if argv else ""
         if name == "pkill" and sys.platform == "darwin":
@@ -434,7 +448,7 @@ def verdict(command):
         while i < len(args) and args[i].startswith("-"):
             i += 2 if args[i] in GIT_GLOBAL_ARG else 1
         hit = judge(args[i], args[i + 1:]) if i < len(args) else None
-        if hit:
+        if hit and not (hit[0] == "discard" and saves):
             return hit
     return None
 
@@ -449,8 +463,17 @@ remote has moved since you last fetched. A mirror push the user must run
 manually after deciding the operation is intentional.
 """
 
-DESTROY_MSG = ("BLOCKED: '{cmd}' matches dangerous pattern '{label}'. "
-               "The user has prevented you from doing this.\n")
+DISCARD_MSG = """\
+BLOCKED: '{label}' would discard uncommitted changes with no copy kept. It runs
+as a plain `git ...` in a session whose shell saves them first; this spelling,
+or this session, does not. Use `git merge --ff-only <ref>` to move forward, or
+`git restore -- <path>` for the files you changed.
+"""
+
+CLEAN_MSG = """\
+BLOCKED: git clean -f deletes untracked files, which nothing can bring back.
+List them with `git clean -n`, then rm the ones you made by name.
+"""
 
 WORKTREE_MSG = """\
 BLOCKED: '{cmd}' makes a new branch's worktree outside gwt's placement.
@@ -485,7 +508,7 @@ def main():
     if not hit:
         return 0
     kind, label = hit
-    msg = {"force": FORCE_MSG, "destroy": DESTROY_MSG, "worktree": WORKTREE_MSG,
+    msg = {"force": FORCE_MSG, "discard": DISCARD_MSG, "clean": CLEAN_MSG, "worktree": WORKTREE_MSG,
            "pkill": PKILL_MSG}[kind]
     sys.stderr.write(msg.format(cmd=command, label=label))
     return 2

@@ -227,3 +227,9 @@ pl-bedrock() {
 # git() — the branch-creation guard and planlab's push --no-verify — lives in
 # ~/.config/zsh/git.zsh. Don't define another git() here: it would replace that
 # one in every interactive shell.
+
+# Claude Code copies this shell's aliases into the ones it runs tools in; a
+# helper it defines there must not collide with a short one (see .zshenv).
+if [[ -n ${CLAUDECODE-} ]]; then
+  unalias -m '?' '??'
+fi

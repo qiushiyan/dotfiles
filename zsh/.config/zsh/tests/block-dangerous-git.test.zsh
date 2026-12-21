@@ -1,5 +1,5 @@
 #!/usr/bin/env zsh
-# Force/mirror pushes, work-destroying git and misordered macOS pkill are refused wherever the shell runs them; leases, daily commands and quoted text pass.
+# Force/mirror pushes, clean -f, discards that skip git() and misordered macOS pkill are refused wherever the shell runs them; leases, daily commands and quoted text pass.
 # covers: claude/.claude/hooks/block-dangerous-git.py claude/.claude/settings.json
 #
 # Drives the WORKING-TREE hook with synthetic PreToolUse payloads on stdin; the
@@ -58,11 +58,10 @@ t 0 "git push -q --force-with-lease=feat:abc123 origin feat"
 t 0 "git push --force-with-lease --force-if-includes origin feat"
 t 0 "git push --delete origin feat"
 
-# --- work-destroying commands: never allowed ----------------------------------
+# --- discards: refused where nothing saves the work first ---------------------
+unset GIT_SAVES_DISCARDS
 t 2 "git reset --hard"
 t 2 "git fetch && git reset --hard origin/main"
-t 2 "git clean -fd"
-t 2 "git clean -xdf"
 t 2 "git checkout ."
 t 2 "git checkout -- ."
 t 2 "git checkout HEAD -- ."
@@ -80,6 +79,19 @@ t 2 "git checkout -f main"
 t 2 "git switch --discard-changes main"
 t 2 "git switch -f main"
 t 2 "git restore :/"
+
+# --- discards: allowed as the git() that saves the work ------------------------
+export GIT_SAVES_DISCARDS=1
+t 0 "git fetch && git reset --hard origin/main"
+t 0 "for d in a b; do git -C \$d checkout .; done"
+t 0 "GIT_PAGER=cat git switch -f main"
+t 2 "command git reset --hard"                           # these skip the function
+t 2 "/usr/bin/git checkout ."
+t 2 "timeout 5 git reset --hard"
+t 2 "git clean -fd"                                      # untracked files are never saved
+t 2 "git clean -xdf"
+t 2 "git push --force"
+unset GIT_SAVES_DISCARDS
 t 0 "git checkout main"
 t 0 "git checkout -b feat"
 t 0 "git switch -c feat"

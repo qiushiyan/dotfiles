@@ -723,11 +723,11 @@ _gwt() {
 }
 
 # --------------------------------------------------------------------
-# git (wrapper) - stale-base branch guard; repository push flags
+# git (wrapper) - stale-base branch guard; repository push flags; Claude's discards
 # --------------------------------------------------------------------
 # The one git() for every shell. .zshenv sources this module everywhere,
 # so a second git() elsewhere (say, in .zshrc) silently replaces this one
-# and disables both behaviors below.
+# and disables every behavior below.
 #
 # Branch guard. Intercepts branch-creating invocations typed at the prompt
 #   git switch -c/-C/--create <name>
@@ -764,6 +764,16 @@ _gwt() {
 # `command git push` (bypasses this function) or force the blobs with
 # `git lfs push --all origin <branch>`. Unlike the guard it needs no
 # terminal, so agent shells get it too. Only `push` spawns the config read.
+#
+# Claude's discards. In a shell Claude Code runs a tool in (CLAUDECODE), a
+# `reset --hard`, a forced checkout or switch, or a whole-tree checkout or
+# restore first saves the uncommitted changes to tracked files under
+# refs/wt-trash, gwt's recovery refs, which gwt expires after recovery.keep.
+# So Claude needs no permission for them and nothing uncommitted is lost. It
+# runs where git runs, so a cd, a -C or a loop variable needs no guessing. A
+# clean tree saves nothing and prints nothing; a save that fails stops the
+# command. claude/.claude/hooks/block-dangerous-git.py lets a discard through
+# only as a plain `git` in a session that inherited GIT_SAVES_DISCARDS.
 # --------------------------------------------------------------------
 
 : ${GIT_GUARD_MAX_AGE:=600}   # seconds a previous fetch counts as fresh
@@ -781,6 +791,12 @@ git() {
         ;;
     esac
   fi
+  if [[ -n ${CLAUDECODE-} ]]; then
+    local -a reply
+    if _git_discards "$@"; then
+      _git_save_discarded "${reply[@]}" || return
+    fi
+  fi
   if [[ "$1" == push ]]; then
     local -a extra
     extra=(${(f)"$(command git config --get-all repo.pushArgs 2>/dev/null)"})
@@ -792,6 +808,68 @@ git() {
     fi
   fi
   command git "$@"
+}
+
+# Tells the hook that a Claude started from this shell gets the git() above in
+# its shell snapshot. Goes with the CLAUDECODE branch: drop both or neither.
+export GIT_SAVES_DISCARDS=1
+
+# True (0) when `git <args>` throws away changes across the tree; leaves the
+# global options before the subcommand (-C and the like) in $reply.
+_git_discards() {
+  emulate -L zsh
+  setopt extended_glob
+  reply=()
+  while [[ "${1-}" == -* ]]; do
+    case "$1" in
+      -C|-c|--git-dir|--work-tree|--namespace|--config-env|--super-prefix|--exec-path)
+        reply+=("$1" "${2-}"); shift ;;
+      *) reply+=("$1") ;;
+    esac
+    (( $# )) && shift
+  done
+  local sub="${1-}" a
+  (( $# )) && shift
+  case "$sub" in
+    reset) (( ${@[(I)--h*]} )); return ;;
+    restore)
+      # --staged alone only unstages
+      (( ${@[(I)(--staged|-S)]} && ! ${@[(I)(--worktree|-W)]} )) && return 1 ;;
+    checkout|switch) ;;
+    *) return 1 ;;
+  esac
+  for a in "$@"; do
+    # a pathspec naming the whole tree (`.`, `:/`, `*`), or a force flag
+    [[ "$a" == ([./\*:]##|:\(*|--f*|--di*|-[a-zA-Z]#f[a-zA-Z]#) ]] && return 0
+  done
+  return 1
+}
+
+# Commit the tracked files as they stand to a recovery ref, through a copy of
+# the index so the real one is untouched, conflicts included.
+_git_save_discarded() {
+  emulate -L zsh
+  local index tmp tree commit ref
+  local -a head
+  index=$(command git "$@" rev-parse --path-format=absolute --git-path index 2>/dev/null) || return 0
+  [[ -n "$(command git "$@" status --porcelain --untracked-files=no 2>/dev/null)" ]] || return 0
+  zmodload zsh/datetime
+  ref="refs/wt-trash/$EPOCHSECONDS.$$/$RANDOM-discarded"
+  tmp=$(mktemp "${${TMPDIR:-/tmp}%/}/git-discard.XXXXXX") || return
+  {
+    command git "$@" rev-parse -q --verify HEAD >/dev/null && head=(-p HEAD)
+    command cp "$index" "$tmp" &&
+      GIT_INDEX_FILE="$tmp" command git "$@" add -u -- :/ 2>/dev/null &&
+      tree=$(GIT_INDEX_FILE="$tmp" command git "$@" write-tree) &&
+      commit=$(command git "$@" commit-tree "$tree" "${head[@]}" -m "uncommitted changes Claude discarded") &&
+      command git "$@" update-ref "$ref" "$commit"
+  } always {
+    command rm -f "$tmp" "$tmp.lock"
+  } || {
+    print -u2 "git: could not save the uncommitted changes this discards, so it did not run"
+    return 1
+  }
+  print -u2 "↳ uncommitted changes saved: git restore --source=$ref -- <path>"
 }
 
 # True (0) only for a branch creation based on HEAD — the case where a

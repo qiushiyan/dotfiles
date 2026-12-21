@@ -1,5 +1,5 @@
 #!/usr/bin/env zsh
-# Under the real git config, planlab clone and worktree pushes get `repo.pushArgs` and skip the pre-push hook; pushes elsewhere run their hook.
+# Under the real git config, planlab clone and worktree pushes get `repo.pushArgs` and skip the pre-push hook; pushes elsewhere run their hook. In Claude's shell a discard saves uncommitted work first.
 # covers: zsh/.config/zsh/git.zsh git/.gitconfig git/.config/git/planlab.gitconfig
 #
 # Every repository is local (a bare origin in the sandbox), so no case needs
@@ -111,8 +111,62 @@ test_other_push_runs_hook() {
   [[ -e "$SB/hook-ran-other" ]] || { print -r -- "the other repo's pre-push hook did not run"; return 1 }
 }
 
+# Every spelling the hook lets through leaves the uncommitted line in a recovery
+# ref gwt can expire (<epoch>.<pid>/<n>-<name>), run from outside the repository
+# too, and from a merge conflict, where `git stash create` would fail.
+test_claude_discards_are_saved() {
+  sandbox
+  local repo="$SB/other" cmd ref out
+  print base >"$repo/f"; command git -C "$repo" add f; command git -C "$repo" commit -qm f
+  command git -C "$repo" branch side
+  for cmd in 'git reset --hard' 'git checkout .' 'git checkout HEAD -- .' 'git restore :/' \
+             'git checkout -qf side' 'git switch --discard-changes main' 'cd /; git -C '"$repo"' checkout -- ./'; do
+    print -r -- "work: $cmd" >"$repo/f"
+    out=$(CLAUDECODE=1 probe "$repo" "$cmd" 2>&1) || { print -r -- "$cmd failed: $out"; return 1 }
+    eq "base" "$(<$repo/f)" "f after $cmd" || return 1
+    ref=${${out#*--source=}%% *}
+    [[ "$ref" == refs/wt-trash/<->.<->/<->-discarded ]] || { print -r -- "$cmd named no ref: $out"; return 1 }
+    eq "work: $cmd" "$(command git -C "$repo" show "$ref:f")" "what $cmd saved" || return 1
+  done
+  command git -C "$repo" switch -q side; print theirs >"$repo/f"; command git -C "$repo" commit -qam theirs
+  command git -C "$repo" switch -q main; print ours >"$repo/f"; command git -C "$repo" commit -qam ours
+  command git -C "$repo" merge side >/dev/null 2>&1
+  CLAUDECODE=1 probe "$repo" 'git reset -q --hard' 2>/dev/null || { print -r -- "reset in a conflict failed"; return 1 }
+  eq "ours" "$(<$repo/f)" "f after a reset in a conflict"
+}
+
+# Nothing to lose, nothing discarded, or not Claude: no ref and no output.
+test_other_checkouts_save_nothing() {
+  sandbox
+  local repo="$SB/other" cmd out
+  print base >"$repo/f"; command git -C "$repo" add f; command git -C "$repo" commit -qm f
+  out=$(CLAUDECODE=1 probe "$repo" 'git reset -q --hard' 2>&1)
+  eq "" "$out" "a reset of a clean tree" || return 1
+  print work >"$repo/f"
+  for cmd in 'git restore --staged .' 'git checkout -q -b feat' 'git reset -q --soft HEAD'; do
+    out=$(CLAUDECODE=1 probe "$repo" "$cmd" 2>&1); eq "" "$out" "$cmd" || return 1
+  done
+  (unset CLAUDECODE; probe "$repo" 'git reset -q --hard' 2>/dev/null)
+  eq "" "$(command git -C "$repo" for-each-ref refs/wt-trash)" "recovery refs"
+}
+
+# A save that cannot be made stops the discard.
+test_failed_save_stops_the_discard() {
+  sandbox
+  local repo="$SB/other"
+  print base >"$repo/f"; command git -C "$repo" add f; command git -C "$repo" commit -qm f
+  print work >"$repo/f"
+  CLAUDECODE=1 TMPDIR=/nonexistent probe "$repo" 'git reset -q --hard' 2>/dev/null && {
+    print -r -- "the reset ran"; return 1
+  }
+  eq "work" "$(<$repo/f)" "f after the refused reset"
+}
+
 t "planlab pushes (clone and worktree) skip the hook"      test_planlab_push_skips_hook
 t "other pushes run the hook"                              test_other_push_runs_hook
+t "Claude's discards save uncommitted work"                test_claude_discards_are_saved
+t "other checkouts save nothing"                           test_other_checkouts_save_nothing
+t "a failed save stops the discard"                        test_failed_save_stops_the_discard
 
 rm -rf "${TMPDIR:-/tmp}"/gw-test.*(N)
 print -r -- "----"

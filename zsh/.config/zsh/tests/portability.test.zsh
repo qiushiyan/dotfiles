@@ -1,5 +1,5 @@
 #!/usr/bin/env zsh
-# Every machine's zsh starts silent from an empty environment, loads every module and its host file, keeps EQUALS off, git.zsh's git(), one fpath, Homebrew first.
+# Every machine's zsh starts silent from an empty environment, loads every module and its host file, keeps EQUALS off, takes Claude's bash globs and helper names, git.zsh's git(), one fpath, Homebrew first.
 # covers: zsh/.zshenv zsh/.zshrc zsh/.config/zsh/*.zsh zsh/.config/zsh/hosts/*.zsh
 #
 #   zsh ~/.config/zsh/tests/portability.test.zsh
@@ -188,6 +188,17 @@ test_hyperlinks_reach_claude_not_its_tools() {
     zsh -c "$read")" "a Claude Code tool shell in a Rex pane on the mini"
 }
 
+# Claude writes bash: a glob that matches nothing is an argument, and a helper
+# may be named c or g. Both aborted the eval'd line. A person's shell keeps
+# zsh's error and the aliases.
+test_claude_shell_takes_bash_habits() {
+  sandbox
+  local cmd='eval "echo --include=*.nope; c() { echo helper }; c"'
+  eq $'--include=*.nope\nhelper' "$(command "${CLEAN_ENV[@]}" CLAUDECODE=1 zsh -c "$cmd" 2>&1)" \
+    "an unmatched glob and a helper named c, in Claude's shell" || return 1
+  eq "nomatch cursor" "$(probe -c 'print -r -- ${${options[nomatch]/on/nomatch}} $aliases[c]')" "a person's shell"
+}
+
 # Homebrew's environment is toolchain.zsh's, set without running brew, so a
 # machine needs no `brew shellenv` line in ~/.zprofile (the bare $HOME has no
 # ~/.zprofile at all). A login shell runs /etc/zprofile's path_helper, which
@@ -230,6 +241,7 @@ t "interactive git() is git.zsh's, not shadowed"           test_interactive_git_
 t "fpath ignores what the shell inherited"                 test_fpath_ignores_inheritance
 t "~/.config/machine loads its tracked host file"          test_marker_loads_its_host
 t "FORCE_HYPERLINK reaches Claude, not its tool shells"   test_hyperlinks_reach_claude_not_its_tools
+t "Claude's shell takes bash globs and helper names"       test_claude_shell_takes_bash_habits
 t "Homebrew leads /usr/bin with no ~/.zprofile line"       test_homebrew_leads_without_a_profile_line
 t "tool init is cached and follows the binary"             test_tool_init_is_cached_and_follows_the_binary
 

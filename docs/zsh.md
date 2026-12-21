@@ -244,6 +244,20 @@ Read before editing.
   bash-flavoured `echo ====` aborts the rest of the eval'd line. A script
   that wants the default back uses `emulate zsh` or `zsh -f`. Pinned by
   `zsh/.config/zsh/tests/portability.test.zsh`.
+- **Claude's tool shells take bash habits.** With `CLAUDECODE` set, `.zshenv`
+  turns `NOMATCH` off, so `grep --include=*.ts` reaches grep as written instead
+  of aborting the line, and `.zshenv` and `.zshrc` drop the one- and two-letter
+  aliases, which break a helper function of the same name. A person's shell
+  keeps both. Pinned by `zsh/.config/zsh/tests/portability.test.zsh`.
+- **Claude's git discards are saved, not refused.** In those shells `git()`
+  (`git.zsh`) commits the uncommitted changes to tracked files to
+  `refs/wt-trash/<epoch>.<pid>/<n>-discarded` before a `reset --hard`, a forced
+  checkout or a whole-tree restore, prints the `git restore --source=` that
+  brings them back, and gwt expires the ref with its own.
+  `block-dangerous-git.py` lets the command through only when the session
+  inherited `GIT_SAVES_DISCARDS`: Claude Code snapshots functions as a session
+  starts, so an older session still runs the `git()` of its start. Untracked
+  files are not saved, so `git clean -f` stays refused.
 - **`FORCE_HYPERLINK` is for Claude Code's own screen.** `rex.zsh` and the
   mini's host file set it where Claude Code cannot tell that the terminal takes
   OSC 8 links. Every other program that reads it writes links into pipes too,

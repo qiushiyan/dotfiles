@@ -49,6 +49,13 @@ fi
 # reads the sequences as text. After the host file, so nothing sets it again.
 if [[ -n ${CLAUDECODE-} ]]; then
   unset FORCE_HYPERLINK
+
+  # Claude writes bash. An unmatched glob reaches the command as written, as
+  # in bash, instead of aborting the line (`grep --include=*.ts`), and no one-
+  # or two-letter alias breaks a helper named like it (`c() { … }`).
+  # .zshrc drops oh-my-zsh's, which load after this.
+  unsetopt NOMATCH
+  unalias -m '?' '??'
 fi
 
 # ── EQUALS off ────────────────────────────────────────────  docs/zsh.md
