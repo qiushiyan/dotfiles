@@ -92,8 +92,11 @@ Sources and receipts: [pin](../claude/.claude/skills/obelisk/.upstream/PINNED.tx
 Keep [free-disk-space](../claude/.claude/skills/free-disk-space/SKILL.md)
 manual. Review new cleanup targets against its
 [pin](../claude/.claude/skills/free-disk-space/.upstream/PINNED.txt).
-Route worktree removal through `clean-worktrees` so `gwt` checks merge
-status and keeps a recovery ref. Preserve both APFS caveats. Clones share
+Use the [clean-worktrees audit](../claude/.claude/skills/clean-worktrees/SKILL.md)
+and restrict disk cleanup to verified merges. Its draft can include inactive
+unmerged checkouts. The runner keeps branches and skips the merge check.
+
+Preserve both APFS caveats. Clones share
 blocks, so rank build output separately. Local snapshots can delay the
 space returning to `df`.
 
