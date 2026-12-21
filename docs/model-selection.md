@@ -1,7 +1,7 @@
 # Choosing the model for each session
 
 Propose a builder for each task and say why. The user approves builders
-with the plan. The driver chooses reviewers and can reconsider at PR filing.
+with the plan. Reviewers are the driver's to choose.
 
 ## Launch defaults
 
@@ -34,17 +34,17 @@ study of 5.6. Let the work in front of you break a tie.
   plan, the screens, text the product's own model reads, and whether the
   evidence supports the claim.
 - Worth a second look: it tests what it added and seldom what must keep
-  happening around it, so tell the builder what that is. Opus 5.5 also
-  tested settled states more than the steps between them, and called work
-  ready beyond what it had verified.
+  happening around it, so say what that is when you send the build step.
+  Opus 5.5 also tested settled states more than the steps between them, and
+  called work ready beyond what it had verified.
 
 **Astra 6.3**
 
 - Work where an experiment, a reproduction or a measurable target settles
   the design, large builds included: performance, reliability, a hotfix.
 - Fixing the cause behind a problem. It also changes related behavior
-  nobody asked about, and says so, so tell the builder when the scope is
-  fixed.
+  nobody asked about, and says so. When the scope is fixed, say that in the
+  build step.
 - Reviewing what happens between steps: mid-deploy, rollback, a retry, a
   race, and who may see or own each row. Its first verdict comes back fast.
 - Worth a second look: each part can be right while its effect on the whole
@@ -85,8 +85,9 @@ headroom models     # in the target repository
 The percentages are the share of a limit already used. `ready` means the
 next launch has room, not the whole batch, so count what the plan adds. On
 `low`, lean to the other model for new sessions; on `blocked`, use the
-other model. `unknown` means stale or unreadable figures, not a refusal. If room rules out a builder the user approved, ask
-whether to switch or wait, and carry on with the rest.
+other model. `unknown` means stale or unreadable figures, not a refusal.
+If room rules out a builder the user approved, ask whether to switch or
+wait, and carry on with the rest.
 
 Astra is the scarcer of the two, since Codex has fewer accounts (`room=`
 shows the counts). As a rough guide, an Astra build takes 5 to 10 points of

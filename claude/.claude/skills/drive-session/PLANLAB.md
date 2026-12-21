@@ -205,15 +205,17 @@ merge, and when unsure, don't:
 - **One read plainly could not cover the PR,** and a missed defect would
   reach every customer or could not be undone.
 
-Open it on the other model from the first review once that fold has
-settled, as the last session before merge. It takes the PR over as the first
-did from the builder. Two is the limit: if the design still moves after the
-second, ask the user. Say in the report which signal you saw.
+Open it on the other model from the first review once that review has
+settled, as the last session before merge. It folds its own findings. Two is
+the limit: if the design still moves, ask the user. Say in the report which
+signal you saw.
 
 ```bash
-drive send sr-summary-decisions@… --snippet strategic-review-brief 'For a second reviewer, on the settled head. Say what your fold replaced.'
-# Astra reviewed first. Opus reviews second.
-drive open sr2-summary-decisions --dir ~/dev/planlab/main --goal 'Second review of #9531: does what the fold replaced hold?' "${review_line:?}"
+drive send sr-summary-decisions@… --snippet strategic-review-brief 'For a second reviewer. Say what your fold put in and what you read thinly.'
+# Astra reviewed first
+drive open sr2-summary-decisions --dir ~/dev/planlab/main --goal 'Second review of #9531: does the new data path hold?' "${review_line:?}"
+drive send sr-summary-decisions@… --snippet recap
+drive close sr-summary-decisions@… --asks-to sr2-summary-decisions
 ```
 
 ### Merge and release the verified SHA
