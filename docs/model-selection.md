@@ -58,6 +58,16 @@ finding by what it showed and who it reaches, not by its label.
 - **Reviewer:** plan the other model from the builder. When the PR is
   filed, look again at what was actually built; you may switch between
   Opus and Astra without asking, and say why in the report.
+- **Trial, for the next three planlab PRs Opus 5.6 builds** (the user's
+  word, 2026-12-21). Open two strategic reviews on the same head: Astra's,
+  which takes the PR over as usual, and one by a fresh Opus 5.6 session,
+  which ends at its report. Tell neither about the other. Once both have
+  reported, send Astra's session the fold with whatever only Opus found.
+  Then add a line to
+  `~/dev/agent-experiments/runs/opus56-models-1221/live.md` on mini2 with
+  the PR, the head and both session ids. With three lines there, the trial
+  is over. It shows whether the other model finds more in Opus 5.6's own
+  code than a fresh Opus does.
 
 One clause per session in the plan carries it:
 
