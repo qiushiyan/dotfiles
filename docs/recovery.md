@@ -98,32 +98,48 @@ taken: each is a read-only APFS snapshot, deletable only whole, so an
 exclusion applies from the next backup and the old copies leave as thinning
 ages their backups out.
 
-Dependency folders and high-churn rebuildable caches are excluded as well, by
-asimov (the Brewfile's mini2 section) with `~/.config/asimov/config`
-(`scripts/.config/asimov/config`): it gives each `node_modules`, `.venv`,
-`.next` / `.next-{smoke,bench,verify}` folder beside its manifest — plus
-`~/dev/agent-experiments/local-fixtures`, `~/Library/pnpm/store`, and
-`~/Library/Caches/ms-playwright` as fixed directories — Time Machine's sticky
-exclusion, which travels with the folder, while the source around it (and
-`~/dev/agent-experiments/runs`, which `twin` does not carry) is still backed up.
-mini2 needs it because every agent worktree installs its own
-dependencies and Next.js caches: without the exclusion copying them keeps
-`backupd` busy through most of each hour, load a Mac shows as heat. The
-`com.qiushi.asimov` agent in `launchd-mini2/` runs
-`~/.local/share/dotfiles/asimov/run` every 30 minutes: a cached home run
-followed by a depth-bounded xattr scan of `~/dev/.worktrees`, because cached
-runs discover new projects through Spotlight (`mdfind`), which skips hidden
-directories such as `.worktrees`. The interval trades the run's cost against the
-chance that the hourly backup reaches a new worktree's dependencies first; a
-folder it reaches first is copied once and skipped from the next backup on.
-brew's own `asimov` service runs daily, too slow for worktrees, and stays off.
+**Whatever a command can rebuild stays off the drive; whatever it cannot is
+backed up, gitignored or not.** Dependencies, build output, tool caches and
+toolchains carry Time Machine's sticky exclusion, which travels with the
+folder. Agent worktrees rebuild all of these all day, and copying them keeps
+`backupd` busy through most of each hour, load a Mac shows as heat. Three
+places own the list:
 
-Time Machine exclusions keep rebuildable churn off the T7, but APFS local
-snapshots are whole-volume and still pin deleted blocks on the internal SSD for
-up to 24 hours; on machines with a configured Time Machine destination (mini2),
-`tmp-sweep` thins old local snapshots automatically when real free space on
-`/System/Volumes/Data` drops below 150 GiB, leaving the 7-day sole-recovery
-local snapshots on mac and mini untouched.
+- **asimov** (the Brewfile's mini2 section) knows the common dependency
+  folders and finds projects through Spotlight.
+- **`~/.config/asimov/config`** (`scripts/.config/asimov/config`) names fixed
+  folders, such as toolchains and the agent-experiments fixtures.
+- **`~/.local/share/dotfiles/asimov/run`** wraps asimov and then scans the
+  worktrees, planlab's main checkout and each repo's `.claude/worktrees`
+  itself, because Spotlight skips hidden folders. It also holds the build
+  output asimov does not know. A new kind of build output goes here.
+
+Build output is matched by name only beside a `package.json`, because planlab
+tracks source under `src/generated` and `public/generated`; the suite guards
+that. `~/dev/agent-experiments/runs`, the ccclean mirror and obelisk's index
+stay backed up: none can be rebuilt whole.
+
+The `com.qiushi.asimov` agent in `launchd-mini2/` runs the wrapper every 30
+minutes. The interval trades the run's cost against the chance that the
+hourly backup reaches a new worktree's dependencies first; a folder it
+reaches first is copied once and skipped from the next backup on. brew's own
+`asimov` service runs daily, too slow for worktrees, and stays off.
+
+**Exclusions do nothing for the internal disk.** A local snapshot holds the
+whole volume, excluded folders too, so scratch that is written and deleted
+within a day keeps its space for up to 24 hours: a day of builds and
+experiments can fill the disk while `du` finds nothing. The
+`com.qiushi.snapshot-thin` agent answers that every hour through `tmp-sweep`,
+which owns the free-space floor and also runs the check in its daily sweep.
+It frees only what deleted files hold, never a disk full of live ones.
+
+It thins only when a backup finished recently. With the drive unplugged or
+backups failing, the local snapshots are the only copy of a recently deleted
+file, so it keeps them and logs why; a low disk then needs a person. It reads
+the drive's snapshot list because `tmutil latestbackup` needs Full Disk
+Access, which a terminal has and a launchd job does not: try any change to it
+under launchd. On mac and mini, which have no destination, nothing thins the
+daily snapshots.
 
 The agent puts `~/.local/share/dotfiles/asimov` first on PATH, where a
 `tmutil` shim answers asimov's `addexclusion` by writing the exclusion
@@ -169,6 +185,7 @@ tmutil listbackups                           # backups on the drive (needs Full 
 tmutil isexcluded <path>                     # whether a path is backed up
 asimov --dry-run                             # dependency folders asimov would exclude now
 tail ~/Library/Logs/asimov.log               # what the scheduled runs excluded
+tail ~/Library/Logs/snapshot-thin.log        # free space each hour, and what was thinned or kept
 /usr/bin/log show --last 1d --info --predicate 'subsystem == "com.apple.TimeMachine" AND (eventMessage CONTAINS "Successfully completed" OR eventMessage CONTAINS "Backup failed")'   # each run's outcome
 ```
 
