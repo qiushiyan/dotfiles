@@ -6,146 +6,37 @@ and leaves a pointer there.
 
 ## Decisions that stand
 
-Each with the entry that holds its evidence. A pass that would undo one
-reads that entry first. Review decisions whose evidence is in this log are
-listed here; consult decisions bought on 09-14 and 09-15 are in
-`../review/EVIDENCE.md`.
-
-- **A position that rests on a number this session measured carries the
-  data block, and the voice judges the method before any conclusion**, in
-  consult and in both review briefs, with `DATA-BLOCK.md` the one home
-  (09-22: "methodolog" in 0 / 43 briefs after data work, and each of the 3
-  sessions where the user asked for the method to be judged returned a real
-  defect).
-- **One consult with no modes: every voice checks the problem, then judges
-  the approach** (09-25: approach rounds redefined the problem in 13/43
-  results by the host's read, and 14/14 diagnosis results carried a full
-  fix design).
-- **The voice's read comes before the reading list and before our
-  position** (09-25, the user's choice; 40/62 round-1 approach results had
-  declared their sketch non-blind).
-- **"What we observe" is its own section whether or not the cause is
-  thought settled, the falsifying observation keeps its own output item,
-  and "not carried by the evidence" is a verdict** (09-25: adopted from
-  both voices of the pass's own round; 0/82 approach briefs had an observed
-  section).
-- **The read is asked for as the opening section of the answer, never as a
-  note to write down and report verbatim**, in `BRIEF.md` and
-  `../review/GOAL-BRIEF.md` (10-04: cold Claude voices were blocked on 15
-  of 39 briefs carrying the phrase and 0 of 16 carrying neither).
-- **"Before reading on" in the heading and "or read past this heading"
-  stay** (10-04: they are the text the replay ran, where 8 of 8 voices
-  opened with the read and 0 of 8 added the caveat).
-- **The body stays short, and a shortening is cold-read old against new
-  before it ships** (10-28: the cold read found 14 of 47 behaviors lost or
-  weakened in the first cut; all were restored).
-- **Every voice's standing rules ride in `VOICE.md` as
-  `--instructions-file`, for consult and review; the brief carries the
-  problem and the ask** (10-28: 27–35% of a median 2,770-word brief
-  instructed the voice).
-- **Briefs are written by hand from the template; no engine builds them**
-  (10-28: 0 of 400 rounds had the user correct the brief or dispatch, and
-  the median from invocation to dispatch was 2.9 min for consult).
-- **A consult's decisions stay with the user** (11-05: sampled decisions
-  are product calls the user often answers against the recommendation; 5
-  of 94 follow-ups asked what one meant, all before the 10-28 rewrite).
-- **Both skills open on the three names the user dispatches by, with opus,
-  sol, efforts and brief splits in More control at the end** (11-17: since
-  10-27 consult asks named astra 56, fable 48, opus 0).
-- **The procedures carry only what nothing else carries**: what the brief
-  templates and the user's always-loaded closing rule say is not repeated
-  (11-17: consult 1,431 → 1055 words, review 2,749 → 2320; every rule
-  bought by a failure stayed).
-- **Review's verify-and-fix steps stay though most of them have no entry**
-  (11-17: a model does not do it by default), and review keeps the
-  `VOICE.md` refusal fallback (11-17: cut and restored the same day).
-- **A consult round's cap is 45 minutes** (11-18: 2 of 18 Carbon dispatches
-  failed, one at the 30-minute cap).
-- **No voice gets its own concision or labelling instruction** (11-18,
-  measured on Carbon: neither rule moved its unsourced numbers, and under
-  the sharper one fully right claims fell to 15 of 30 against 22).
-- **Fable is the voice when none is named, in consult and review** (11-20,
-  the user's word; before a review the user named no voice 118 times since
-  09-15).
-- **Neon on high is the Gemini voice, and no line tells the lead to check
-  its numbers** (11-24, the user's word; the 11-18 line was measured on
-  Carbon).
-- **A voice's reading list lives in `VOICE.md` and nowhere else: the brief
-  templates name a lesson by its idea, and no custom subagent holds one**
-  (11-26, the user's call on subagents; 365 Claude and 476 Codex sessions
-  read a lesson since 10-01, and a real brief with no path had all three
-  providers open what it named).
+- Investigate and form a position before dispatch. Open with the user’s
+  goal and the decision. A question can challenge its own premise. Keep
+  observations, uncertainty and a way to disprove a diagnosis (09-25,
+  12-21). Carry the method behind measured claims (09-22).
+- Give independent readers the problem before revealing anyone’s answer.
+  A critique can start with the proposal. Choose what two readers see by
+  the work they need to do (09-14 in review, 12-21 here).
+- Authors choose the shape. Shared standing instructions and lesson paths
+  travel in VOICE.md. Keep the resume fallback, the 45 minute consult cap,
+  Fable default and voice names (10-28, 11-17 to 11-26).
+- Test the actual consequence before settling objections. Surface decisions
+  for the user and pass the selected member forward (11-05, 12-21).
+  See [design](DESIGN.md) and [review evidence](../review/EVIDENCE.md).
 
 ## Open comparisons
 
-Each is a measurement a pass can run. The first is this log's newest.
-Where an entry names no result that would reverse its change, the item
-says so.
+1. On the next ten independent asks with an open proposal, compare the
+   actual first message with the request. Did it disclose the preferred
+   answer or lose the risk? Both occurred in the four adaptive drafts
+   (12-21). If either recurs twice, replay those asks with a worked example
+   before adding structure. If sparse, use the saved writer cases.
+2. On decisions involving shared capacity, check whether the reader identifies
+   the concurrent user and a measurement through completion, and whether the
+   lead settles it. Baseline 0/8 initial reads on one decision. If a live
+   decision accepts a proxy despite an available end-to-end check, replay
+   the missed decision and strengthen the step where it was lost.
 
-1. **Lessons named by idea, after 11-26.** In rounds whose brief names a
-   lesson without its path: the share where the voice opens that lesson,
-   per provider (the voice check: 3 of 3 providers, one brief; 09-27: 49
-   of 195 cited files never tried), and hosts that read `VOICE.md` or
-   check a lesson path before a round 1 (10-29 to 11-26: 150 and up to 128
-   of 246 sessions; the replay: 0 of 6). Put a path back in a template
-   bullet if a provider skips its lesson in more than a quarter of rounds;
-   look for another cause if hosts still open `VOICE.md` in half.
-2. **Neon, after 11-24.** Unsourced numbers per verdict in Neon answers,
-   against Carbon's 2.4 (Astra 0), and Neon dispatch failures, against
-   Carbon's 2 of 18 (11-18). The step-4 numbers line cut on 11-24 returns
-   if Neon states unmeasured numbers as fact; no threshold recorded.
-3. **Names outside the table, after 11-17.** Asks naming opus or sol, and
-   rounds where the agent typed a voice or member name the table does not
-   hold. Baseline since 10-27: consult opus 0, review opus 4. No reversing
-   result recorded.
-4. **What the trims could have lost (11-17, 10-28).** After 11-17: briefs
-   that put the session's own analysis under the goal's constraints,
-   syntheses that misname a one-voice consult, review rounds that skip a
-   step-4 pin. After 10-28: the brief's observed/inferred marking and the
-   synthesis leading with decisions, rounds after against rounds before.
-   No baseline recorded; these are where a behavior lost to a trim would
-   show.
-5. **Briefs since `VOICE.md` (10-28).** Brief size against the median 2,770
-   words (expected: about two thirds), and whether voices still return the
-   asked-for output sections with the design bar applied where shape was at
-   stake. No round had run end to end when the entry was written. No
-   reversing result recorded.
-6. **The opening read's wording, after 10-04.** `provider_refusal` records
-   among cold Claude voices on the new wording: two or more in the next 15
-   removes the section for Claude voices, with the two-turn withhold where
-   independence matters (September: 15 of 39 on the old wording). And
-   self-declared non-blind reads on real rounds, against the replay's 0/8
-   new and 6/8 old: revise the wording if the opening read stops appearing
-   or arrives after the first tool call. `GOAL-BRIEF.md`'s wording has not
-   been run, and `../write-spec/COLD-READ.md` still asks its reader to
-   write down a reconstruction: look there first if a cold reader is
-   refused.
-7. **Cited files the voice never opens (09-27).** The share of cited
-   outside files a fresh round never tries, against 49/195, and whether a
-   round that skipped a lesson still used its vocabulary; one that did not
-   is the case for a brief change. Since 10-28 the design-bar lessons are
-   cited from `VOICE.md`, not the brief.
-8. **Problem verdicts under one brief (09-25).** Verdicts other than
-   "confirmed", against about 27 % of approach rounds and about 5/14
-   diagnosis rounds: revise if they collapse toward "matches your framing".
-   Rounds on a believed cause that carry "What we observe" and get a
-   falsifier back (14/14 diagnosis rounds named one; 0/82 approach briefs
-   had the section). Hosts improvising hybrid sections and users naming a
-   mode: both should reach 0.
-9. **The data block in use (09-22).** Rounds after data work whose brief
-   carries the section (0 / 43 by the word, 6 / 43 by a predicate named),
-   method items returned and what they found (sound, limit named, count
-   overturned), and sessions where the user still types a methodology ask
-   (3 in five weeks). No reversing result recorded.
-
-Retired: 09-25's non-blind reads under the commit-first order (the 10-04
-replay answered it, 0 of 8 against 6 of 8, and 6 carries the live count);
-09-25's single outcome to follow (one case, reverses nothing); 09-25's
-steward brief (the user's change in planlab, not a measure of this skill);
-09-22's queries saved beside the brief and method findings that moved the
-position (secondary to 9); 11-18's syntheses adopting a Carbon number and
-Carbon members at the cap (Carbon was replaced by Neon on 11-24 and the
-numbers line cut; 2 carries both for Neon).
+Retired on 12-21. The opening read, section counts, literal verdicts and
+template length measured a format we removed. Lesson opens, skipped files,
+model names, Neon counts and the earlier trims remain diagnostic history.
+Use the dated entries if method, routing, safety or coverage regress.
 
 ## 2026-09-22 — the data behind a position goes on trial before the conclusion
 
@@ -841,3 +732,38 @@ rollback/compat safeguards or unexamined multi-day waits (was 15 explicit
 rollback-safe sessions and 56 wait/soak sessions over 6 weeks) and (b) missed
 genuine permission-leak, data-loss, or supported-recovery defects. Revert or
 tighten if real supported-recovery regressions slip past review.
+
+## 2026-12-21 — Give the reader the problem and the decision
+
+Private receipts on mini2 in ~/dev/agent-experiments/runs/peer-1221.
+See protocol.md, observations.csv, assessment.md and the batch maps.
+The archived comparison used ac1d3eaa, the same skill texts as 60953038.
+44 completed sessions, three historical decisions, Fable and Astra,
+manual assessment with the variants known. Isolated copies of rendered
+instructions passed six policy probes on both providers. This doesn't
+establish identical startup text or permissions on arbitrary checkouts.
+Use the target checkout and point to exceptional requirements.
+
+The old opening sought a view uncontaminated by the proposed answer.
+A reader can see the whole message. Withhold the answer for independent
+work and reveal it for critique. The heading wasn't proof of independence.
+Project introductions were only a small part of the briefs. Across four
+writer pairs the adaptive drafts used 5,044 words against 11,024 from the
+templates. One lost an important doubt and another repeated the implementer's
+story. Keep the uncertainty explicit. Restore a specific prompt for lost
+evidence if the writer comparison above fails. Word savings alone don't
+establish a cost saving. Tool calls rose from 260 to 278 across the six
+initial pairs.
+
+Eight first answers on one bulk operation missed an adequate check on
+completion time for concurrent ordinary work (including 7963cab and
+07d2d02). Combining two answers couldn't supply it. With the objection
+given, one Fable lead accepted the wait (f3a6c62). Asked to try the user's
+case it protected that work (c14e44d). Astra protected it both ways.
+Keep the lead responsible for that check. No default split of two readers.
+Nine more decisions were held back after the [review regression](../review/EVIDENCE.md).
+
+In the isolated dispatch exercise 1251a63 inspected the prototype and sent
+one job with the same question to two readers, keeping a binding constraint
+and withholding an open preference. The local Envoy stand-in records the
+command and files. No actual second model or live resume ran there.

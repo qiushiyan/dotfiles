@@ -108,3 +108,13 @@ expand = "Build the settled design end to end. Take your recommendations on open
 key = "review-then-closeout"
 expand = """
 run a full review with astra through the review skill, then close the branch out"""
+
+# Openings before the unified review request.
+
+[[snippets]]
+key = "review-verify"
+expand = "Run a full review with astra through the review skill. While it runs, re-prove the intended behavior with throwaway spikes"
+
+[[snippets]]
+key = "review-then-closeout"
+expand = "Run a full review with astra through the review skill. Fix confirmed findings, build the ideas you accept"

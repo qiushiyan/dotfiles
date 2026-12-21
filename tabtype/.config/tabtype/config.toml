@@ -84,7 +84,7 @@ Report the defaults, spike verdicts, final goal and checks, and what changed fro
 [[snippets]]
 key = "consult-docs"
 expand = '''
-Run a consult round to assess whether the docs, handoffs or design model this session produced prepare future sessions for success. Write a tailored brief cut to this review rather than BRIEF.md's cause-and-approach template: give cold context on what these artifacts are for and where they live, and ask each voice to judge them as a capable session picking this work up weeks from now after the code and data have moved.
+Run a consult round to assess whether the docs, handoffs or design model this session produced prepare future sessions for success. Tell the readers what the artifacts are for and where to find them. Ask each voice to judge them as a capable session picking this work up weeks from now after the code and data have moved.
 
 The bar is not completeness or polish: are the goals and mental model clear enough to judge and criticise against? Do the artifacts carry the philosophy, tradeoffs and layers of consideration behind the current direction rather than bare conclusions, so later sessions can challenge and refine the thinking itself? Do they pass on the hard-won facts, data and findings worth inheriting without misleading claims or implementation trivia? Where they propose a shape or sequence, do they leave room for a later session to find a better design rather than dictating exact tasks? And do they stay concise with a single source of truth, pointing rather than restating?
 
@@ -131,7 +131,7 @@ $0'''
 [[snippets]]
 key = "review-verify"
 expand = '''
-Run a full review with astra through the review skill. While it runs, re-prove the intended behavior with throwaway spikes — read ~/dotfiles/claude/.claude/skills/spike/SKILL.md and treat this as its verification moment. Report its verdicts with the review's findings.'''
+Run a review with astra through the review skill. While it runs, re-prove the intended behavior with throwaway spikes — read ~/dotfiles/claude/.claude/skills/spike/SKILL.md and treat this as its verification moment. Report its verdicts with the review's findings.'''
 [[snippets]]
 key = "strategic-review-brief"
 expand = '''
@@ -248,7 +248,7 @@ Work already on main skips the merge in step 2 and all of step 4, and its docs p
 [[snippets]]
 key = "review-then-closeout"
 expand = '''
-Run a full review with astra through the review skill. Fix confirmed findings, build the ideas you accept, and run the second round for substantive fixes. Stop at the report if anything needs me, including a foundational finding or a design objection you rebutted. Otherwise run `drive snippet closeout` in this project's checkout and follow it for the whole branch including review fixes. $0'''
+Run a review with astra through the review skill. Fix confirmed findings, build the ideas you accept, and run the second round for substantive fixes. Stop at the report if anything needs me, including a foundational finding or a design objection you rebutted. Otherwise run `drive snippet closeout` in this project's checkout and follow it for the whole branch including review fixes. $0'''
 
 [settings]
 scan_depth = 5

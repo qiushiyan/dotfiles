@@ -1,25 +1,52 @@
 ---
 name: review
-description: Review committed work with a fresh model session, then apply what survives. Use when the user asks for a review round, or a goal or full review.
+description: Review committed work with an independent reader, verify the findings and fix what survives. Use when the user asks for a review round.
 ---
 
-# Review: an independent read of committed work
+# Review committed work
 
-Whoever wrote the code is never its only reviewer. A fresh session, the
-reviewer, reads the commits and reports findings; you verify each one
-against the code, fix what survives, and answer to the user for every
-verdict. Beside its findings it may suggest up to two ideas, small changes
-that would make the work better to use or harder to break; you judge each
-and build the ones you recommend. The review being bought is strategic:
-findings that reshape the design (a new module, a shared extraction, a
-collapsed call path), not tweaks inside the implementation's frame. The
-round is done when every finding has a verdict, the fixes are green, and
-the user has a report they can decide from alone.
+You are the lead. Find out whether the change delivers what the user
+needed and whether the implementation holds up. A colleague investigates
+independently. You verify their findings, fix confirmed defects and report
+what remains for the user.
 
-## Voices
+## Prepare
 
-The user names the voice after the word: "review with fable", "astra full
-review", "fable full review, then closeout". With no voice named, it is fable.
+Inspect the work yourself. Recover the user's goal and form your own
+judgment before asking for another. Use the requested base, the recorded
+build baseline or the merge base with the default branch. Confirm the
+checkout, branch and range with `git status --short --branch` and
+`git log <base>..HEAD --oneline`. If relevant work is uncommitted, follow
+the caller's commit instructions or settle the scope with the user first.
+Tell the user in one line what the review will examine and who will read it.
+
+## Brief the readers
+
+Write a scratch brief using [the shared guidance](../consult/BRIEF.md).
+Give the **goal and question** and the **exact commit range**. Honor the
+user's emphasis. Judge outcome and implementation together.
+
+- Give the independent reader a way into the work. For a change crossing
+  boundaries, say who relies on the result and what decision they make
+  with it. Ask the reader to follow a real case through those consumers,
+  including unchanged callers. Leave the investigation open beyond the map.
+- Carry over relevant decisions, evidence the diff can't show and what
+  hasn't been verified. Use the implementer's or delegate's report as a
+  source. Keep its narrative out of the independent brief. Attribute
+  reconstructed intent to the commits. Cite prior checks only from the
+  record. A new counterexample reopens settled findings.
+- On a milestone, identify what's still to come. Ask for tenets the
+  remaining work should inherit and corrections to existing ones. Pass
+  on explicit limits such as no ideas or report only.
+- Give a returning consultant the same goal, range and evidence, plus
+  what was agreed, what changed and the traps they identified. Ask them
+  to check follow-through. They already know the proposal.
+
+## Dispatch
+
+Use the reader the user names, defaulting to Fable. Run from the checkout
+holding the reviewed revision. Pass absolute paths, including `--cwd`
+even on resume, so the earlier job's directory cannot redirect the review.
 
 | name | `--with` | member name |
 |---|---|---|
@@ -27,217 +54,91 @@ review", "fable full review, then closeout". With no voice named, it is fable.
 | **astra**, "codex" | `codex:gpt-6.3-astra:high` | `codex-gpt-6.3-astra` |
 | **neon**, "gemini" | `agy:gemini-4-neon:high` | `agy-gemini-4-neon` |
 
-Use one cold voice for goal (45 minutes) or full without a relevant
-consult (60).
-
 ```sh
-envoy run review-r1 --with claude:claude-fable-5-2 --prompt-file <brief> \
+envoy run review-r1 --cwd <checkout> --with claude:claude-fable-5-2 --prompt-file <brief> \
   --instructions-file ~/.agents/skills/consult/VOICE.md --baseline <base-sha> --timeout-min 60
 ```
 
-After a relevant consult, full review pairs the consultant with a cold
-voice (step 3). Here the user requested Astra after a Fable consult.
+When a consult informed the design this range implements, pair the fresh
+reader with the consultant whose advice the build followed. Copy the
+absolute `@` reference from the latest collect's `resume:` line. For a
+fan-out, use the specific member. The group resumes everyone. Here the
+user requested Astra after a Fable consult.
 
 ```sh
-envoy run review-r1 --with @/path/to/consult-job --with codex:gpt-6.3-astra:high \
-  --cwd <review-checkout> --prompt-file <brief> \
+envoy run review-r1 --cwd <checkout> --with @/path/to/consult-r1/claude-claude-fable-5-2=<follow-through-brief> \
+  --with codex:gpt-6.3-astra:high=<independent-brief> \
   --instructions-file ~/.agents/skills/consult/VOICE.md --baseline <base-sha> --timeout-min 60
 ```
 
-Any other model, effort or brief split: § More control.
+Use a single fresh reader if the consult addressed a different design,
+the user asks for that reader alone or wants the cheaper dispatch.
+Resume only the consultant when explicitly requested and report that as
+follow-through. Resume several members only on request, one `--with` each.
 
-## 1. Fix the range
+Dispatch as one background task named for the round. On completion use
+`envoy collect <job-path>` and follow [Delivery](../consult/BRIEF.md#delivery).
 
-The unit of review is commits. Take the baseline sha the conversation knows
-(a delegate baseline, the merge-base with the default branch) or the one the
-user names, and confirm the range with `git log <base>..HEAD --oneline`. A
-dirty tree escapes review: have the user commit, stash, or accept reviewing
-the commits alone.
+## Judge each finding
 
-## 2. Pick the question and the mode, then write the brief
+Retrace the claim from the cited evidence. Agreement carries no extra
+weight. Before accepting or dismissing a concern, try the proposed
+resolution on the same person's case, through the decision that matters.
+Settle disputed measurements by checking the method and varying the
+measurement where possible. Name any evidence still needed.
 
-| the request says | the question | mode |
-|---|---|---|
-| "goal", "high level", "step back", "from first principles", "one last look", "I'm confident in the internals, catch the obvious mistakes" | did we build the right thing? | **goal** |
-| "full", "deep", or nothing about altitude | is it built right? | **full** |
+- **Critical or moderate wrong behavior.** Before designing the fix, pin
+  the reported case with a new or sharpened test. Red for the claimed
+  reason confirms it. Green rebuts it only if the test exercises that path.
+  When no test can reach it, verify against the sources and say why.
+- **Missing or misleading tests.** Revert the behavior in a scratch copy.
+  Only an existing test that runs at the gate and goes red for the right
+  reason rebuts missing coverage. Fill a gap with a test that passes on
+  the change and fails on the revert.
+- **Design and composition.** Walk the actual callers. Judge what each
+  step adds and whether a simpler structure serves them. Passing tests
+  don't excuse a second mechanism. Rebut a proposed reshape if it loses
+  necessary behavior or depends on a caller nobody has.
+- **Expectations.** Compare what a reasonable user would expect against
+  the observed result, even with green tests. For a challenge to the goal
+  or a settled decision, verify its premise, form your own view and
+  present both to the user before changing direction or dropping a
+  capability.
+- **Ideas.** Verify the friction and decide whether the improvement earns
+  its cost. Promote actual defects to findings. Across readers keep the
+  best two or three ideas.
 
-A good ask carries the goal in the user's terms, what something outside this
-session settled, and what the round should not be spent on; supply what a
-one-word ask leaves out from the session. Say the pick back in one line
-before writing anything, voices included: "this round buys *is it built
-right*, full mode, @consult-r1 warm beside a cold fable". That line is the
-user's one chance to redirect the round; stop to ask only where the pick is
-genuinely balanced.
+## Fix and verify
 
-**goal** ([GOAL-BRIEF.md](GOAL-BRIEF.md)) is the cheap read at altitude,
-before any other round or as the closing one. It withholds the design: the
-reviewer gets the goal, the facts outside the diff, the standards and what
-has already judged the range, and states its expectation before opening the
-code. Compile "already judged" from the session's record (earlier rounds
-through `envoy collect review-r1`, the fix commits that carry their round
-coordinates), never from memory.
+Unless the caller limited action, fix every confirmed defect, including
+minors. Implement the structural correction a finding warrants. A narrow
+patch that turns the test green can leave the original problem intact.
 
-**full** ([BRIEF-TEMPLATE.md](BRIEF-TEMPLATE.md)) is the deep read. The
-reviewer gets the implementation report and, where something outside this
-session settled the direction, a fence of settled decisions; with nothing
-outside, delete the fence and say the design is open too. The report comes
-by provenance:
+- Check that the regression test closes the gap or replace a weak test.
+  Remove tests whose subject disappeared. Fix misleading model-facing
+  guidance now, even when descriptive documentation waits.
+- Write comments and tests for the next reader. Put the round, finding
+  ID, class and reviewer member name in the fix commit message.
+- Judge milestone tenets against `~/.config/lessons/collaboration/tenets.md`.
+  Record survivors in the spec's `## Tenets`, retaining struck decisions
+  with their reasons. Treat lesser suggestions on their merits.
+- Build the small ideas you recommend in a separate revertible commit,
+  testing new behavior. Leave product choices, actions outside your
+  authority and explicitly deferred ideas for the user.
 
-- A /delegate built it: its `result.md` report, verbatim.
-- This session built it: write it now. What and why, the change map with the
-  load-bearing files marked, key decisions, deviations from spec or plan,
-  test coverage and its altitude, and where to look hardest, including where
-  the build fought back, stated as struggle, not defended.
-- The user built it elsewhere: reconstruct only the what and why and the
-  change map from the commits, and open with "reconstructed from commits,
-  not implementer-authored".
+Get the project checks green or report the blocker. For substantive fixes,
+use collect's resume command with the reviewed checkout for `review-r2`.
+Send the same readers each resolution and rebuttal. Ask whether the fixes
+hold and what regressed. Leave ideas out. For light fixes the tests that
+pinned them suffice.
 
-Write the brief from the mode's template into `review-r1.md`; its «slots»
-say what each section holds, the data section included when the range rests
-on a number this session measured. Done when a cold reader could deliver the
-review without this conversation.
+## Report
 
-## 3. Dispatch
-
-Run the mode's command (§ Voices) as one background Bash task named for the
-round (`review-r1`, then `review-r2`), and return.
-
-**goal** is one cold voice, single turn, never a fan-out on its own: a warm
-voice holds the design, which is what goal must judge without.
-
-**full** adds a warm voice if a consult in this session weighed the
-design this range implements.
-
-- **Resume the voice whose advice the build followed.** Copy its absolute
-  `@` reference from the consult's last `envoy collect` (`resume:`).
-  Short names depend on the checkout. Without `--cwd`, both voices
-  inherit the resumed job's directory. For a fan-out use the member's
-  line. The group reference resumes everyone without a cold voice.
-  Seat all members warm only on request, one `--with` each.
-- **The cold voice is the one the user names, or fable with none named.**
-  Two voices of one model mostly find the same things, so the stage
-  snippets name astra for a review after a fable consult.
-- **Warm judges follow-through**: did the build integrate what was agreed
-  and dodge the traps its rounds discussed. It is a poor judge of the design
-  it committed to, and it takes only a full brief. When the user wants the
-  design re-judged too, add a cold voice on a goal brief to the same job
-  (§ More control).
-
-Collapse to the single cold turn when the user asks for that voice alone,
-when the consult weighed a different design than this range implements, or
-when the user prefers the cheaper dispatch. Warm-only, the user asking the
-consult voice itself to review, is a follow-through check rather than an
-independent review: run it and call it that in the report.
-
-## 4. Judge every finding
-
-On the completion notice, `envoy collect review-r1` prints the findings.
-Verify every finding against the code before accepting it: read the cited
-lines and retrace the claimed failure path. Reviewers state hallucinated
-issues with the same confidence as real ones. Weight by position, never by
-count: neither the warm voice endorsing its own design nor agreement between
-reviewers earns anything. You wrote this code, so adopting findings to be
-agreeable and rebutting them to defend your work are equal failures; a
-narrower local patch is no rebuttal of a structural reframing.
-
-- **Wrong behavior, critical or moderate:** reading is not verification,
-  because you retrace the code with the mental model that wrote the bug. Pin
-  it with a test before thinking about a fix: a new case, or an existing one
-  sharpened to reach the cited path. Red for the claimed reason confirms the
-  finding and becomes the regression test; green, where the test really
-  exercises the path, is the strongest rebuttal there is.
-- **Nothing executable to pin** (reshapes, doc claims, test-quality
-  findings, paths no harness reaches) stays read-verified. Verify a
-  composition finding by walking its trace: the hops it names exist and do
-  what it says, then judge the join yourself. The code working is no
-  rebuttal, nor is the reshape being larger than the patch; a hop that adds
-  something the reviewer could not see is, and so is a second caller the
-  reshape would have to invent. A range with nothing executable at all (a
-  proposal, a docs pass, eval cases) is judged against its sources, at
-  undiminished scrutiny.
-- **Unpinned behaviour:** run the reviewer's revert test yourself. Revert
-  the behaviour in a scratch copy and run the test it named, or write the
-  one it could not. Red rebuts the finding; green over a reverted behaviour
-  proves it, and the fix is the test, not the code.
-- **A goal round** returns judgments, headed by the **did it land** verdict.
-  For an expectation violation, confirm the code does what the reviewer
-  says, then judge the expectation against the goal: one a reasonable user
-  would hold is a real defect with every test green; one that contradicts
-  the goal is rebutted on that ground. Confirm the verdict against the code
-  and report your own, restated after the fixes. Each design objection is
-  foundational: confirm its premise, form your own position, and put both
-  to the user. A line-level defect the earlier rounds missed is still a real
-  finding; take it, and note that already judged over-claimed.
-- **Tenets** from a milestone round meet the bar in
-  `~/.config/lessons/collaboration/tenets.md`; one that fails it is a tip,
-  at whatever severity its content earns.
-- **Ideas** get a take, not a verdict: confirm the friction or risk is real
-  and unhandled, then decide whether you recommend it and why. An idea that
-  meets the review bar for a defect (or a case the goal implies) joins the
-  findings at its earned severity (in a goal round, among the obvious
-  mistakes). With several voices, keep the best two or three.
-
-Done when every finding is confirmed, rebutted with a first-principles
-reason, or foundational for the user to decide; every critical or moderate
-behavioral verdict names the test that decided it, or why none could; and
-every idea has a take.
-
-## 5. Fix, and account for the tests
-
-Fix every confirmed finding, minors included unless the ask says otherwise;
-an unpinned-behaviour finding is fixed by writing its test. A goal round's
-confirmed obvious mistakes count as moderate, pinned in step 4 and fixed
-here. Its design objections, and the weight the reviewer would delete, wait
-for the user: applying one unasked is the failure there.
-
-- **Design the fix from the finding, not from the red test.** The cheapest
-  change that greens it is usually the local patch the reviewer stepped past.
-  A confirmed structural or compositional finding gets the actual reshape,
-  not a shrunken local version or a deferral: a deferred composition finding
-  ships the second mechanism.
-- **Write for the next reader,** who never sees this review: comments and
-  test titles state the behavior and its reason in the present tense. The
-  round's coordinates go in the commit message: `(review r2)`, the finding
-  id, in a full round its class tag, and the reviewer's member name.
-- **A confirmed `model-facing` finding is a product fix** and lands now,
-  whatever rule defers documentation to a later pass.
-- **Every confirmed bug indicts the suite,** which was green over it:
-  decide whether the step-4 test filled a gap or must replace a weak test,
-  and delete a test whose subject the fix removed rather than invert it.
-- **Tenets go into the spec** on a milestone round, as `## Tenets` beside its
-  phases, revised in place by later milestones with each struck tenet kept
-  with its reason; the build rereads the spec after every compaction, and a
-  tenet left in this conversation is lost at the next one.
-- **Build the ideas you recommend, without asking,** after the fixes, in a
-  commit of their own the user can revert, with a test where an idea adds
-  behaviour. Leave one unbuilt only when it is a product decision the user
-  should make (a new mode, flag, command or option, or a change in what
-  users can do), needs authority this session lacks, or the ask says ideas
-  wait.
-
-Done when the project's checks are green over the fixes and the ideas built.
-
-## 6. Round 2, when the fixes were substantive
-
-A full round only; goal has none unless the user asks. Send a per-finding
-summary of what changed, rebuttals included, into the same session (one
-voice or the whole fan-out) with the `resume:` command collect printed,
-named `review-r2`. The question is narrow: was each point integrated or
-hand-waved, and did the fixes regress anything? Converge; do not relitigate.
-Leave the ideas out. For light fixes, the tests that pinned them are the
-cheap substitute.
-
-## 7. Report
-
-Lead with what needs the user, each foundational objection or design
-decision in none of the round's vocabulary; where nothing does, say so in
-the first line. Then the question the round bought and its mode; the verdict
-per finding (fixed, rebutted with the reason, or escalated); what the fixes
-changed and the check results; on a milestone round the tenets as written
-and those struck; and the job name, so the session stays continuable. Ideas
-come last, after anything the caller's ask appends: one line for each idea
-built, then one for each left unbuilt with your reason. They never count as
-something that needs the user.
+Lead with decisions the user still owns, or say nothing needs them.
+Give your verdict on the outcome after fixes. Account for each finding,
+the change or reason for rebuttal, the deciding check and any limits.
+Include objections even when you disagree, milestone tenet changes and
+the job name for continuation. Close with ideas built or left out and why.
 
 ## More control
 
@@ -247,16 +148,3 @@ something that needs the user.
 | sol | `--with codex:gpt-6.2-sol:xhigh` |
 | an effort ("astra on xhigh") | that effort in the voice: `codex:gpt-6.3-astra:xhigh` |
 | a model id spelled out | as written, on `high` for Astra or Neon and `xhigh` for another codex model |
-
-A warm voice beside a cold one on a goal brief takes each brief as
-`<voice>=<brief>`, still one job:
-
-```sh
-envoy run review-r1 --with @/path/to/consult-r1/codex-gpt-6.3-astra=<full-brief> --with claude:claude-fable-5-2=<goal-brief> \
-  --cwd <review-checkout> --instructions-file ~/.agents/skills/consult/VOICE.md --baseline <base-sha> --timeout-min 60
-```
-
-If Envoy refuses new or changed standing instructions, omit
-`--instructions-file` and start each brief with “Read
-`~/.agents/skills/consult/VOICE.md` first.” The warm voice keeps its
-original instructions, if any.
