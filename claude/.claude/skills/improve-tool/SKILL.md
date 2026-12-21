@@ -39,11 +39,11 @@ Read as needed:
 
 Follow whichever answer surprises you, and ask better questions of your own.
 
-- **What was it for?** Name who uses the result and what they have to get
-  right. Then tally what happens. The gap is often the finding.
+- **What was it for?** Name who uses the result and what they must get right.
+  Then tally what happens. The gap is often the finding.
 - **What did they do instead?** A workaround is a design someone needed badly
   enough to improvise. One agent fetched a failed job's log and fixed the test
-  while our review tool still said to wait. The tool now works that way.
+  while our review tool said to wait. The tool now works that way.
 - **Have I answered this already?** The session that drives others for me had
   one such answer in its guide for weeks, yet left it out of 25 of 58
   messages. It needed delivery, not a second rule.
@@ -72,12 +72,12 @@ Diagnoses usually hold. Fixes are what break, often on evidence the pass
 already had. Try yours on the record before anyone pays for it.
 
 - **Play it back over the episodes you read.** What would it have changed,
-  missed or broken? A rule we wrote from four failures turned out to cover
-  two of them. Report those numbers, and which parts you haven't tried.
-- **See how little you can bet.** Imagine the step, list or rule gone and a
-  capable model deciding, or the platform already doing it. Tell me what we
-  would lose. A line we added to a brief template got filled in 9 briefs of
-  12, needed or not.
+  missed or broken? A rule we wrote from four failures covered two of them.
+  Report those numbers, and which parts you haven't tried.
+- **See how little you can bet.** Beside your fix, show me the version where
+  the step, list or rule is gone, and what we would lose. A capable model may
+  choose better, or the platform may already do it. One template line got
+  filled in 9 briefs of 12, needed or not.
 - **Place it where it can act.** Group failures by cause first. An engine,
   check, default, example or caller usually beats another instruction.
   Judgment often belongs in review, and always-loaded text comes last. Some
@@ -98,9 +98,9 @@ surface, or changing an engine's contract, waits for my yes on a concrete
 design with its consumers checked. A rejected design stays rejected until
 I reopen it. Ask only what the record cannot settle, default first.
 
-1. **Case first.** Before any edit, turn a finding one headless session can
-   reproduce into a failing case. An engine defect also gets a failing test.
-   Check the installed version, not just the source.
+1. **Case first.** Before any edit, engine or text, write the failing case for
+   a finding one headless session can reproduce. An engine defect needs a
+   failing test as well. Check the installed version too.
 2. **Engine next,** with its help, results and errors, installed before any
    instruction relies on it. Hand off engines someone else owns.
 3. **Then the text,** through [revise-prompt](../revise-prompt/SKILL.md). Pay
@@ -121,7 +121,7 @@ receipts, changes, checks and what each cut guarded. The log opens with
 standing decisions and one or two comparisons worth running, each with a
 baseline and what would reverse it. DESIGN.md keeps the purpose.
 
-Report to someone who wasn't watching. Lead with the verdict and what
+Write for someone who wasn't watching. Lead with the verdict and what
 changes for me, by hand and through the driver. Separate what you ran,
 played back and only read. Account for every finding. Close with my decisions
 and what one go-ahead would build, review, verify and record.
