@@ -155,8 +155,8 @@ waits for the user (stage 9):
 
 ```bash
 drive send invite-links@… --snippet strategic-review-brief   # replies with the review's opening line
-drive open sr-invite-links --dir ~/dev/itell/apps/platform --goal 'Review #412 before it merges: where its design or evidence could be wrong.' '/strategic-review 412 @<the brief file>'
-# variants on that open: --cli codex for Astra (~/dotfiles/docs/model-selection.md); on the user's word, --cli neon or --model fable
+drive open sr-invite-links --cli codex --dir ~/dev/itell/apps/platform --goal 'Review #412 before it merges: where its design or evidence could be wrong.' '/strategic-review 412 @<the brief file>'
+# Omit --cli codex for Opus. On the user's word, --cli neon or --model fable
 drive send invite-links@… --snippet recap                    # check the handoff per SKILL.md § Each step
 drive close invite-links@… --asks-to sr-invite-links        # once clear
 drive send sr-invite-links@… 'Fold all in, minors included, and leave F3 for me. I agree with your recommendations; I answer F2 before the merge.'   # on its report: F3 has no recommendation, F2 is asked

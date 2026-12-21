@@ -100,8 +100,21 @@ cat "$HOME/pickup.json"
         self.launch("--cli", "codex", "--pickup", self.pickup)
         self.assertFalse((self.home / "calls").exists())
         self.assertEqual(self.log.read_text().split("\0"), [
-            str(self.checkout), "headroom", "launch", "--vendor", "codex", "--", "--",
-            "$" + POINTER[1:], ""])
+            str(self.checkout), "headroom", "launch", "--vendor", "codex", "--",
+            "--model", "gpt-6.3-astra", "-c", "model_context_window=400000",
+            "-c", "model_auto_compact_token_limit=360000", "--", "$" + POINTER[1:], ""])
+
+    def test_driver_effort_even_when_first_prompt_is_onboarding(self):
+        for extra, effort in [((), "medium"), (("--effort", "high"), "high")]:
+            self.launch("--driver", *extra, LINE)
+            self.assertEqual(self.log.read_text().split("\0")[4:], [
+                "--dangerously-skip-permissions", "--effort", effort, "--", LINE, ""])
+            self.log.unlink()
+
+    def test_explicit_codex_model_replaces_astra(self):
+        self.launch("--cli", "codex", "--model", "other", "--effort", "high", LINE)
+        self.assertEqual(self.log.read_text().split("\0")[6:], [
+            "--model", "other", "-c", "model_reasoning_effort=high", "--", LINE, ""])
 
     def test_saved_pickup_after_branch_switch(self):
         self.git("init", "-q", "-b", "feat/demo")

@@ -6,57 +6,53 @@ argument-hint: "[briefs or prompts] [optional CLI and Rex layout]"
 
 # Start sessions
 
-Read the **rex** skill. Use the selected recap lines as written.
-Default to one named background tab per task. Honor requested layouts
-and target explicitly.
+Read **rex**. Preserve selected recap lines. Target explicitly, one named
+background tab per task unless directed otherwise.
 
-For `brief start <slug>`, **place before opening**, serially per project.
-From the project checkout:
+Follow the plan (`~/dotfiles/docs/model-selection.md`). Default `x`,
+`--cli codex` for Astra (`astra --long`), `--cli neon` on request.
+Override with `--effort` or `--model` (explicit Codex models use `cx`).
+
+**Place briefs serially per project before opening.** Astra example
+from the project checkout:
 
 ```sh
 file=$(mktemp) && echo "$file" &&
   ~/.local/bin/brief start --json -- "$slug" >"$file" &&
   rex window new "$name" -s "$session" -c "$PWD" --focus=false --json -- \
-    start-session --pickup "$file"
+    start-session --cli codex --pickup "$file"
 ```
 
-Remove your temporary file after startup or confirmed failure. Continue
-independent tasks after refusals.
+Remove the file after startup or confirmed failure. Continue independent tasks.
 
 Pass literal prompts as one argument in the requested checkout (default
 main). Writers move to separate worktrees before building.
 
+For a driver (`x --effort medium`), even when onboarding comes first:
+
 ```sh
-start-session '/pl-loopy-onboarding topic-and-requirements'
+start-session --driver "$first_prompt"
 ```
 
-Default to `x`, or the plan's model
-(`~/dotfiles/docs/model-selection.md`). Both forms accept `--cli codex` or
-`--cli neon`.
-
-Once up, check `drive read "$block" --user` (no batch). Codex gets local
-`/skill` as `$skill`. A prompt can appear before permission clears.
-Check state and capture dialogs or ambiguous panes.
-
-Report each tab's task, CLI, checkout and state. Flag uncertain deliveries
-without resending. Leave subsequent turns to the user.
+Verify prompt and state with `drive read "$block" --user`. Codex gets
+installed `/skill` as `$skill`. Capture dialogs or ambiguous panes.
+Report task, CLI, checkout and state per tab. Flag uncertainty without
+resending. Leave subsequent turns to the user.
 
 ## Reply to a tab the user drives
 
-On the user's word, send the reply from a file with this skill's script:
+On the user's word, send a file against the view from `drive read "$block"`:
 
 ```sh
 ~/.claude/skills/start-session/scripts/reply-to-tab "$block" "$view" "$file"
 ```
 
-`$view` is what `drive read "$block"` printed when you wrote the reply. A
-refusal types nothing and says what to do. `--driven` sends past a driver,
-when the user asks for that. On exit 3, read the tab before sending again.
+Refusals type nothing. Use `--driven` to send past a driver only on request.
+On exit 3, reread before sending again.
 
 ## Ask a tab
 
-A question of your own (what a tab decided, what a number rests on, what
-it waits for) needs no word from the user. Send it by the same script, the
-file opening `From the planning session, not the owner:`, since a tab takes
-a bare message for the user's. Ask; decide and direct nothing. A refused
-question goes to the user.
+Ask factual questions yourself (decisions, evidence, blockers) by the same
+script. Begin the file with `From the planning session, not the owner:`
+so the tab knows who asks. Decide and direct nothing. Take refused
+questions to the user.

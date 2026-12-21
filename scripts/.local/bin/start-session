@@ -9,12 +9,6 @@ import re
 import subprocess
 import sys
 
-LAUNCHERS = {
-    "x": ("x", "--"),
-    "codex": ("cx", "--"),
-    "neon": ("neon", "--prompt-interactive"),
-}
-
 # x can also resolve to an X11 executable if the shell setup is missing.
 LAUNCH = '''
 if (( $+functions[$1] )); then
@@ -67,15 +61,39 @@ def codex_prompt(prompt):
     return prompt
 
 
+def launch_args(args):
+    if args.cli == "codex":
+        # Astra pins its model. An explicit model goes straight to cx.
+        argv = ["cx", "--model", args.model] if args.model else ["astra", "--long"]
+        if args.effort:
+            argv.extend(["-c", f"model_reasoning_effort={args.effort}"])
+        return [*argv, "--"]
+
+    argv = [args.cli]
+    if args.model:
+        argv.extend(["--model", args.model])
+    effort = args.effort or ("medium" if args.driver else None)
+    if effort:
+        argv.extend(["--effort", effort])
+    return [*argv, "--prompt-interactive" if args.cli == "neon" else "--"]
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
-    parser.add_argument("--cli", choices=LAUNCHERS, default="x",
-                        help="use x (default), cx for Codex, or neon")
+    parser.add_argument("--cli", choices=("x", "codex", "neon"), default="x",
+                        help="use x (default), astra --long for Codex, or neon")
+    parser.add_argument("--driver", action="store_true", help="launch the driver with x --effort medium")
+    parser.add_argument("--effort", help="override reasoning effort for this session")
+    parser.add_argument("--model", help="choose a Claude or Codex model (uses cx for explicit Codex models)")
     source = parser.add_mutually_exclusive_group(required=True)
     source.add_argument("--brief", metavar="SLUG", help="pick up a brief by slug, fragment or path")
     source.add_argument("--pickup", type=Path, metavar="FILE", help="use saved brief start --json output")
     source.add_argument("prompt", nargs="?", help="one quoted opening prompt in this directory")
     args = parser.parse_args()
+    if args.driver and args.cli != "x":
+        parser.error("--driver requires x")
+    if args.model and args.cli == "neon":
+        parser.error("neon already pins its model")
     if not sys.stdin.isatty() or not sys.stdout.isatty():
         parser.error("run in a terminal so the agent stays interactive")
     # As the terminal's initial process we have no shell to return to.
@@ -89,7 +107,7 @@ def main():
         if args.cli == "codex":
             prompt = codex_prompt(prompt)
         # Pass the prompt as data to the user's managed login-shell function.
-        os.execl("/bin/zsh", "zsh", "-lic", command, "start-session", *LAUNCHERS[args.cli], prompt)
+        os.execl("/bin/zsh", "zsh", "-lic", command, "start-session", *launch_args(args), prompt)
     except (OSError, ValueError) as error:
         print(f"start-session: {error}", file=sys.stderr)
         if not initial:
