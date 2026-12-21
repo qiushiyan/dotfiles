@@ -8,25 +8,25 @@ argument-hint: "<a tool, habit, workflow or direction> [a hunch, a seed session,
 # Learn from the work, then place a better bet
 
 Every tool, step and instruction is a bet about what someone will need next.
-The sessions show how it paid off: what agents did with it, what they
-did instead, what I typed when it fell short. You get to see how the bet
-turned out, which its author never could.
+The sessions show how it paid off: what agents did with it, what they did
+instead, what I typed when it fell short. You get to see how the bet turned
+out, which its author never could.
 
-I'll bring a symptom: a tool that grates, a habit I keep repeating,
-a step that may not earn its place, an idea from outside. Start there, then
-look one level up, at the bet behind it. The best passes taught me something
-I hadn't asked about, and left the next session doing better work with less
-of my attention.
+I'll bring a symptom: a tool that grates, a habit I keep repeating, a step
+that may not earn its place, an idea from outside. Start there, then look one
+level up, at the bet behind it. The best passes taught me something I hadn't
+asked about, and left the next session doing better work with less of my
+attention.
 
 Asked to assess or propose, stop at a design and leave files alone. Asked to
 improve, build what the evidence supports. Leaving things alone can be the
 answer. If another task borrowed this mindset, use the next two sections and
 finish that task.
 
-Read as you need them:
+Read as needed:
 
 - **Before searching sessions,** [Obelisk](../obelisk/SKILL.md) and
-  [MINE.md](MINE.md), a map of the records and their traps.
+  [MINE.md](MINE.md), a map of records and traps.
 - **For a named tool,** its source, callers, design and evidence log. Answer
   the log's open comparisons where this record can.
 - **Before editing for a failure one headless session could reproduce,** or
@@ -48,7 +48,7 @@ Follow whichever answer surprises you, and ask better questions of your own.
   one such answer in its guide for weeks, yet left it out of 25 of 58
   messages. It needed delivery, not a second rule.
 - **Where did it end up?** Follow a suggestion or handoff, at the version
-  its reader saw, into what they did with it. We traced 167 pieces of advice
+  its reader saw, into what they did. We traced 167 pieces of advice
   into code. Objections were almost never wrong. Two thirds of the redesigns
   we built were later faulted or redone.
 - **What would change your mind?** Set a hard episode beside an easy one.
@@ -75,8 +75,9 @@ already had. Try yours on the record before anyone pays for it.
   missed or broken? A rule we wrote from four failures turned out to cover
   two of them. Report those numbers, and which parts you haven't tried.
 - **See how little you can bet.** Imagine the step, list or rule gone and a
-  capable model deciding, or the platform already doing it. A line we added
-  to a brief template got filled in 9 briefs of 12, needed or not.
+  capable model deciding, or the platform already doing it. Tell me what we
+  would lose. A line we added to a brief template got filled in 9 briefs of
+  12, needed or not.
 - **Place it where it can act.** Group failures by cause first. An engine,
   check, default, example or caller usually beats another instruction.
   Judgment often belongs in review, and always-loaded text comes last. Some
@@ -84,7 +85,7 @@ already had. Try yours on the record before anyone pays for it.
 - **Show me where you could be wrong.** Name the assumption the design leans
   on most, and what would sink it.
 
-I often ask another model the same question in the next pane, then have you two
+I often ask another model the same question in the next pane, then have you
 converge ([PEER.md](../consult/PEER.md)). Leave it something to push on: your
 position, what you tried, that assumption and the path to your raw results.
 Together, look for what you both took for granted.
