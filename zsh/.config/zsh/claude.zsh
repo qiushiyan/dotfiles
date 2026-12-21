@@ -64,7 +64,7 @@
 # on all of them or none. permissions.deny rules survive bypass.
 #
 # Every launcher above that starts a session also takes `--fast`: that one
-# session runs in fast mode, and nothing is saved (_claude_fast_args).
+# session runs in fast mode, and nothing is saved (_claude_launch_args).
 #
 typeset -g CLAUDE_ACCOUNTS_ROOT="$HOME/.claude-accounts"
 typeset -ga CLAUDE_X_BYPASS=(--dangerously-skip-permissions)
@@ -320,7 +320,7 @@ _claude_launch() {
   # temp files — child-process caches included) land in ./.tmp instead;
   # cleanup becomes manual, so it stays off by default.
   # CLAUDE_CODE_TMPDIR="$PWD/.tmp" \
-  _claude_fast_args "$@" || return
+  _claude_launch_args "$@" || return
   set -- "${reply[@]}"
   _claude_overlay "$@"
   set -- "${reply[@]}"
@@ -336,6 +336,8 @@ _claude_launch() {
   fi
 }
 
+# Keep x-fable, start-session and Drive (including account switches) on
+# the same Fable release. Only rewrite options before the prompt separator.
 # `--fast` starts one session in fast mode: the wrapper swaps it for
 # `--settings '{"fastMode":true}'`, which Claude Code applies to that session
 # and never saves; settings.json's fastModePerSessionOptIn keeps a mid-session
@@ -343,14 +345,17 @@ _claude_launch() {
 # own. Only words before a `--` are flags. One --settings per launch: --fast
 # beside an explicit --settings is refused rather than letting one silently
 # replace the other. The rewritten argv lands in $reply.
-_claude_fast_args() {
+_claude_launch_args() {
   emulate -L zsh
-  local a fast=0 ended=0
+  local a fast=0 ended=0 fable=claude-fable-5-2
   reply=()
   for a in "$@"; do
-    if (( ! ended )) && [[ "$a" == --fast ]]; then
-      fast=1
-      continue
+    if (( ! ended )); then
+      case "$a" in
+        --fast) fast=1; continue ;;
+        --model=fable) a="--model=$fable" ;;
+        fable) [[ "${reply[-1]-}" == --model ]] && a=$fable ;;
+      esac
     fi
     [[ "$a" == -- ]] && ended=1
     reply+=("$a")
@@ -390,7 +395,7 @@ _claude_x() {
 # Bypassed permissions on the least-loaded account: headroom places it.
 x() { _claude_x "" "$@" }
 # x on Fable, placed the same way.
-x-fable() { x --model claude-fable-5-2 "$@" }
+x-fable() { x --model fable "$@" }
 
 # Every interactive Claude Code session on this machine, newest first, in
 # fzf; Enter resumes the one picked. claude-sessions (scripts/) reads the

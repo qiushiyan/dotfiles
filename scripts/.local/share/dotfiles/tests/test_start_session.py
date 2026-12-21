@@ -111,6 +111,11 @@ cat "$HOME/pickup.json"
                 "--dangerously-skip-permissions", "--effort", effort, "--", LINE, ""])
             self.log.unlink()
 
+    def test_fable_pickup_pins_the_shell_model(self):
+        self.launch("--model", "fable", "--brief", "demo")
+        self.assertEqual(self.log.read_text().split("\0")[4:], [
+            "--dangerously-skip-permissions", "--model", "claude-fable-5-2", "--", POINTER, ""])
+
     def test_explicit_codex_model_replaces_astra(self):
         self.launch("--cli", "codex", "--model", "other", "--effort", "high", LINE)
         self.assertEqual(self.log.read_text().split("\0")[6:], [

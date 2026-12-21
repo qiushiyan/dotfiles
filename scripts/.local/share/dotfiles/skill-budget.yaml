@@ -143,7 +143,8 @@ skills:
   # raised 2026-12-20 on the user's word: the plan names a builder and a reviewer model
   # per session and launch follows it, pointing to docs/model-selection.md, in place of
   # `x` unless asked and a review on the default model (+13 body, +40 total)
-  drive-session: {body: 1896, total: 10002}
+  # raised 2026-12-21 on the user’s word: pair each launch with its shell equivalent and preserve Astra’s long window
+  drive-session: {body: 1933, total: 10030}
   # raised 2026-11-05: MAINTAIN.md, the recurring maintenance pass over a tool, which
   # sessions had assembled by hand in five waves since 09-29 (tabtype/EVIDENCE.md), and
   # the body's one-line route to it
@@ -281,7 +282,8 @@ skills:
   # raised 2026-12-17 on the user's word: replying to a started tab outside a batch, with its script (+69)
   # raised 2026-12-18 on the user's word: a planning session asks a tab a question in its own name (+66)
   # raised 2026-12-20 on the user's word: a planned session opens on the plan's model (+5)
-  start-session: {body: 246, total: 246}
+  # raised 2026-12-21 on the user’s word: pair each launch with its shell equivalent and preserve Astra’s long window
+  start-session: {body: 275, total: 275}
   reflect: {body: 615, total: 615}
 # Every lesson file at its word count, under the same ratchet: the consult and
 # review voices read these each round. Dot-directories (the pinned upstream

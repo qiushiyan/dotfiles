@@ -186,6 +186,16 @@ EOS
     || { print -r -- "workspace-trust ran as: ${(qqq)got}"; return 1 }
 }
 
+# Drive can resume on another account. Its model must match the hand launch.
+test_fable_launch() {
+  sandbox yan@a.com || return 1
+  local B='--dangerously-skip-permissions --model claude-fable-5-2'
+  expect "$(probe 'resume_other() { x-yan --model fable --effort high --resume abc }
+    route x-fable resume_other')" \
+    x-fable "launch -- $B" \
+    resume_other "launch --account yan@a.com -- $B --effort high --resume abc"
+}
+
 # Inside a dir CLAUDE_X_EFFORT lists, a launch gets its --effort; x --fast
 # becomes the one-session fastMode setting, and claude never sees a --fast.
 test_launch_carries_effort_and_fast() {
@@ -236,6 +246,7 @@ t "x-* launchers: names and the account each reaches"   test_claude_launcher_nam
 t "cx-* launchers: the Codex delta"                      test_codex_launcher_names
 t "Codex sessions use headroom, scripts and command codex bypass it" test_codex_session_launchers
 t "session launchers run workspace-trust first"         test_launchers_record_trust_first
+t "Fable stays pinned on an account switch" test_fable_launch
 t "a launch carries workspace effort and --fast"        test_launch_carries_effort_and_fast
 t "claude launches take the overlay's args"             test_launchers_take_the_overlay_args
 

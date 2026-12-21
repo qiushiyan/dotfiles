@@ -9,10 +9,17 @@ argument-hint: "[briefs or prompts] [optional CLI and Rex layout]"
 Read **rex**. Target explicitly. Default to one named background tab per
 task. Preserve recap lines.
 
-Follow the plan (`~/dotfiles/docs/model-selection.md`). Default to Opus (`x`),
-`--cli codex` for Astra (`astra --long`), `--cli neon` on request.
+Choose one launch per tab from the plan (`~/dotfiles/docs/model-selection.md`).
+Fable and `--cli neon` require approval. For Astra, omit `--model` to keep
+the long window.
 
-**Place briefs serially from each project checkout.** Astra example:
+```sh
+start-session --pickup "$file"                # x (Opus)
+start-session --cli codex --pickup "$file"    # astra --long
+start-session --model fable --pickup "$file"  # x-fable
+```
+
+**Place briefs serially per project from its checkout.** Astra example:
 
 ```sh
 file=$(mktemp) && echo "$file" &&
@@ -21,16 +28,16 @@ file=$(mktemp) && echo "$file" &&
     start-session --cli codex --pickup "$file"
 ```
 
-Remove pickups after startup or confirmed failure. Continue independent tasks.
+Delete pickups after startup or confirmed failure. Continue independent tasks.
 
 Quote literal prompts in the requested checkout (default main). Writers
 build in separate worktrees.
 
-Launch drivers with `x --effort medium`, including onboarding:
+Driver, including onboarding:
 
 ```sh
 rex window new driver -s "$session" -c "$PWD" --focus=false --json -- \
-  start-session --driver "$first_prompt"
+  start-session --driver "$first_prompt"  # x --effort medium
 ```
 
 Set `block` from `.block_ids[0]`. Verify prompt and state with
