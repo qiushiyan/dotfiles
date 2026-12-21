@@ -44,6 +44,18 @@ Retired, superseded by later passes: the Edit-row delta sign (2026-09-04,
 (09-28), description firing counts (10-28; skill-sync's budget now holds
 them), and the dated-clause count (10-30).
 
+## 2026-12-21 — the Opus 5.6 guide, and no rule from it
+
+`references/opus-prompting-guide.md` now holds the vendor's 5.6 page, fetched
+that day. It says to keep 5.5 prompts and change them only where a behavior it
+describes shows up, and that Claude Code needs none of its prompts, so no rule
+here changed. It names no effect on skills, subagents or reviews.
+
+**Open.** `runs/opus56-1221` (`~/dev/agent-experiments`, mini2) replays nine
+driver, review and prompt-writing cases on 5.5 and 5.6, n=3; its `protocol.md`
+fixes the bar. A skill changes only for a check 5.5 passes 3/3 and 5.6 passes
+at most once.
+
 ## 2026-12-01 — the review pass moves into the rules, and revise-prompt opens on the polish
 
 **Question**, the user's: they paste `writing-for-agents` beside
