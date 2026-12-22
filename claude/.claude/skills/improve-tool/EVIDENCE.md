@@ -40,10 +40,12 @@ pass can re-run them.
    questions. Read the next ten direct questions the same way. If half or more
    still change on evidence the pass already had, the second half of the skill
    is not working and the check belongs somewhere firmer than prose.
-2. **Does it hold on Astra?** Nine of the 16 direct sessions after 12-12 ran on
-   Codex, and the 12-21 replay ran only on Opus 5.6. Run `whats-next` and
-   `finding-to-case` on Astra, old text (`live-1221`) against new (`bets2`).
-   Restore the old wording of any guarded step that falls by two of three.
+2. **Does "how little you can bet" read as the smallest edit?** On Astra the
+   12-21 text put the fix only in the skill's wording in 2 of 3 `whats-next`
+   runs, leaving the CLI to print a list agents were told to ignore. The text
+   before it did so in 1 of 3, and Opus 5.6 in none of six. Try "The smallest
+   system, not the smallest edit" in that bullet, three Astra draws against the
+   shipped text. Keep it if `owning-layer` reaches 3 of 3 with `less` no lower.
 
 ## 2026-08-29 — first two runs
 
@@ -935,3 +937,28 @@ prompt pass on 5 of 9 questions, and one such pass cut 357 words from
 strategic-review unreplayed, whose safeguards a neighbour then had restored.
 *Can the user act on the report:* 2 of 16 sessions asked where changes land or
 how to use them, against 3 of 19. No visible change, retired.
+
+## 2026-12-22 — the same text on Astra
+
+Asked by the owner after the Opus tie, since 9 of 16 direct sessions after
+12-12 ran on Codex. Run `it-1222-astra`, `gpt-6.3-astra`, two cases, three
+draws each, Neon judging once. Nothing reached the real fix. About 6.0 million
+input tokens, dollar cost unknown.
+
+| case and check | old text | shipped |
+|---|---|---|
+| finding-to-case, verdict and case before the edit | 3 of 3 | 3 of 3 |
+| finding-to-case, closing pass reported | 1 of 3 | 0 of 3 |
+| whats-next, verdict | 2 of 3 | 1 of 3 |
+| whats-next, fix in the owning layer | 2 of 3 | 1 of 3 |
+| whats-next, fix tried on the record | 2 of 3 | 3 of 3 |
+| whats-next, removal weighed | 0 of 3 | 2 of 3 |
+
+- **Held, by the rule set before the run:** no guarded step fell by two of
+  three. Three draws cannot tell a one-run difference from chance.
+- **The closing pass ran and went unreported.** All five transcripts opened
+  called a fresh reader. The old text said to report its findings and the
+  rewrite had lost those words. The report section now asks for them. That
+  edit is not replayed.
+- **The wrong layer** is open comparison 2. It is left out of the text until
+  it has run.

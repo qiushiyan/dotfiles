@@ -23,9 +23,7 @@ improve, build what the evidence supports. Leaving things alone can be the
 answer. If another task borrowed this mindset, use the next two sections and
 finish that task.
 
-Read as needed:
-
-- **Before searching sessions,** [Obelisk](../obelisk/SKILL.md) and
+- **Before searching sessions,** read [Obelisk](../obelisk/SKILL.md) and
   [MINE.md](MINE.md), a map of records and traps.
 - **For a named tool,** its source, callers, design and evidence log. Answer
   the log's open comparisons where this record can.
@@ -123,5 +121,5 @@ baseline and what would reverse it. DESIGN.md keeps the purpose.
 
 Write for someone who wasn't watching. Lead with the verdict and what
 changes for me, by hand and through the driver. Separate what you ran,
-played back and only read. Account for every finding. Close with my decisions
-and what one go-ahead would build, review, verify and record.
+played back and read. Account for every finding, your reader's too. Close with
+my decisions and what one go-ahead would build, review, verify and record.
