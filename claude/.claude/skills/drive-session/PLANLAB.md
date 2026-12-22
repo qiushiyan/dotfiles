@@ -14,7 +14,7 @@ A rare rebuild costs less than parking overnight. Skip settled designs.
 After onboarding, send each unsettled session the same design stage:
 
 ```bash
-drive send summary-decisions@… --snippet consult-design   # astra and fable settle the design; it ends with its decisions
+drive send summary-decisions@… --snippet consult-design   # opus and astra settle the design; it ends with its decisions
 drive send summary-decisions@… --snippet spike-check      # next, where the design rests on an assumption reading cannot settle
 ```
 

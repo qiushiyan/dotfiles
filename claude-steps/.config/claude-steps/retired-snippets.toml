@@ -118,3 +118,13 @@ expand = "Run a full review with astra through the review skill. While it runs, 
 [[snippets]]
 key = "review-then-closeout"
 expand = "Run a full review with astra through the review skill. Fix confirmed findings, build the ideas you accept"
+
+# Openings before the consult pair became Opus and Astra (2026-12-22).
+
+[[snippets]]
+key = "consult-design"
+expand = "Agreeing with the general direction. Now run consult with fable and astra. Settle the design, implementation tenets and acceptance criteria."
+
+[[snippets]]
+key = "consult-then-build"
+expand = "Agreeing with the general direction, now run a consult with fable, one round — settle the design, then build without waiting for me."

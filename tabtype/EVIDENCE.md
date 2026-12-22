@@ -11,6 +11,16 @@ miss that skill. On the next no-spec builds, compare review requests for
 a missing regression test against the previous build prompt. Restore its
 explicit explanation if builders skip the test because the cue was unclear.
 
+## 2026-12-22 — both consult snippets ask Opus and Astra
+
+`consult-design` named Fable and Astra, `consult-then-build` Fable alone. The
+comparison and its limits are in the consult skill's `EVIDENCE.md`, same day.
+The owner approved the pair for both. Planlab's copy of `consult-then-build`
+is PR #14807, iTELL's private copy changed in place, and the personal Burns
+desk key now says Opus and Astra. The batch-notes consult keeps Fable and
+Astra: judging notes was not compared. `retired-snippets.toml` holds the old
+openings so earlier sessions still show their step.
+
 ## 2026-12-22 — the brief's builder stops its own wait
 
 `strategic-review-brief` asks the builder to stop any local wait or poll on

@@ -66,6 +66,8 @@ finding by what it showed and who it reaches, not by its label.
 - **Reviewer:** plan the other model from the builder. When the PR is
   filed, look again at what was actually built; you may switch between
   Opus and Astra without asking, and say why in the report.
+- **Consults:** Opus and Astra together, as both consult snippets name
+  them, whichever model builds ([why](consultation.md#design-consultation)).
 
 One clause per session in the plan carries it:
 
@@ -93,4 +95,5 @@ wait, and carry on with the rest.
 Astra is the scarcer of the two, since Codex has fewer accounts (`room=`
 shows the counts). As a rough guide, an Astra build takes 5 to 10 points of
 one account's week (one day-long build took about 20) and a review 2 to 6.
-When Astra is running short, keep it for the reviews that matter most.
+When Astra is running short, keep it for the reviews that matter most and
+run `consult-then-build` with Opus alone.

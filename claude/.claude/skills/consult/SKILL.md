@@ -10,17 +10,19 @@ You own the recommendation and the evidence for it.
 
 ## Voices
 
-The user names the voice after the word: "consult with fable", "one round
-with astra", "consult astra and fable". With no voice named, it is fable.
+The user names the voices after the word: "consult with opus and astra",
+"one round with fable". With none named, run opus and astra.
 
 | name | `--with` | member name |
 |---|---|---|
-| **fable**, "claude", or none named | `claude:claude-fable-5-2` | `claude-claude-fable-5-2` |
+| **opus**, "claude" | `claude:claude-opus-5-6` | `claude-claude-opus-5-6` |
 | **astra**, "codex" | `codex:gpt-6.3-astra:high` | `codex-gpt-6.3-astra` |
+| **fable** | `claude:claude-fable-5-2` | `claude-claude-fable-5-2` |
 | **neon**, "gemini" | `agy:gemini-4-neon:high` | `agy-gemini-4-neon` |
 
 ```sh
-envoy run consult-r1 --cwd <checkout> --with claude:claude-fable-5-2 --prompt-file <brief> \
+envoy run consult-r1 --cwd <checkout> --with claude:claude-opus-5-6 \
+  --with codex:gpt-6.3-astra:high --prompt-file <brief> \
   --instructions-file ~/.agents/skills/consult/VOICE.md --timeout-min 45
 ```
 
@@ -97,7 +99,6 @@ Pass it to review, including across a handoff.
 
 | the user asks for | what to pass |
 |---|---|
-| opus | `--with claude:claude-opus-5-6` |
 | sol | `--with codex:gpt-6.2-sol:xhigh` |
 | an effort ("astra on xhigh") | that effort in the voice: `codex:gpt-6.3-astra:xhigh` |
 | a model id spelled out | as written, on `high` for Astra or Neon and `xhigh` for another codex model |
@@ -107,6 +108,6 @@ Use `<voice>=<brief>` for separate briefs. A voice without one takes
 `--prompt-file`. Keep one job and one collect.
 
 ```sh
-envoy run consult-r1 --cwd <checkout> --with claude:claude-fable-5-2=<critique-brief> --with codex:gpt-6.3-astra:high=<survey-brief> \
+envoy run consult-r1 --cwd <checkout> --with claude:claude-opus-5-6=<critique-brief> --with codex:gpt-6.3-astra:high=<survey-brief> \
   --instructions-file ~/.agents/skills/consult/VOICE.md --timeout-min 45
 ```

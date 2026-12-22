@@ -14,8 +14,10 @@ and leaves a pointer there.
   A critique can start with the proposal. Choose what two readers see by
   the work they need to do (09-14 in review, 12-21 here).
 - Authors choose the shape. Shared standing instructions and lesson paths
-  travel in VOICE.md. Keep the resume fallback, the 45 minute consult cap,
-  Fable default and voice names (10-28, 11-17 to 11-26).
+  travel in VOICE.md. Keep the resume fallback, the 45 minute consult cap
+  and voice names (10-28, 11-17 to 11-26).
+- Opus and Astra are the standing pair, in both snippets and unnamed. Fable
+  by name, for the shape of a new system (12-22).
 - Test the actual consequence before settling objections. Surface decisions
   for the user and pass the selected member forward (11-05, 12-21).
   See [design](DESIGN.md) and [review evidence](../review/EVIDENCE.md).
@@ -32,6 +34,11 @@ and leaves a pointer there.
    lead settles it. Baseline 0/8 initial reads on one decision. If a live
    decision accepts a proxy despite an available end-to-end check, replay
    the missed decision and strengthen the step where it was lost.
+
+3. On the next ten consults an Opus 5.6 session leads, note which reader's
+   points changed the plan. The leads behind the 12-22 pair were mostly Opus
+   5.5, so an Opus reader may now repeat its lead. If Opus adds nothing the
+   lead lacked in eight of ten, give its seat to Fable.
 
 Retired on 12-21. The opening read, section counts, literal verdicts and
 template length measured a format we removed. Lesson opens, skipped files,
@@ -785,3 +792,38 @@ another workspace through its first successful search. The question did
 not name the queue or the test. This supports keeping the open consequence
 in the brief. I supplied it by hand. Whether leads reliably recover it
 is still open. Across both skills these checks added 12 Astra sessions.
+
+## 2026-12-22 — Opus 5.6 and Astra replace Fable and Astra
+
+Session mac e6e7ba81. Records on mini2 in
+~/dev/.worktrees/agent-experiments/reader-seat/runs/readers-1221
+(protocol.md fixed before any run, results.md, analysis/). Five past
+Planlab designs, each asked once of Fable (high), Opus 5.6 (xhigh) and
+Astra (high) with the shipped VOICE.md and the lead's position withheld.
+
+| of 50 points | known (24) | changes the decision (26) | false claims |
+|---|---:|---:|---:|
+| Fable | 14 | 13 | 9 |
+| Opus 5.6 | 15 | 23 | 3 |
+| Astra | 15 | 18 | 2 |
+| Fable + Astra | 15 | 22 | |
+| Fable + Opus | 16 | 24 | |
+| Opus + Astra | 17 | 25 | |
+| all three | 17 | 26 | |
+
+**How they differ.** Neon ranked the answers unnamed in two orders. Opus
+came first on three designs both times, for the framing and the people
+affected. Astra came first on one and split one, for the audit of states
+and clocks. Fable came last on four, and second on the library, where Neon
+preferred its design both times. Fable's clearest errors claimed something
+was missing that was there. It made about two thirds of Opus's tool calls.
+
+**Why the light path changed most.** `consult-then-build` had Fable alone
+and builds with nobody checking the advice (26 sends since 1 December
+against 11 to 14 of `consult-design`).
+
+**Limits.** One answer each. The checkers and the session were Opus 5.6,
+names hidden, and about half of Fable's false claims were clear errors on a
+recheck. Known points came from rounds Fable and Astra had answered. Long
+design conversations and new systems were not tested. No reader timed a
+fresh upload end to end, so that check stays with the lead.

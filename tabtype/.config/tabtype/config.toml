@@ -60,7 +60,7 @@ Read ~/dotfiles/claude/.claude/skills/emil-design/SKILL.md and follow its finish
 [[snippets]]
 key = "consult-design"
 expand = '''
-Agreeing with the general direction. Now run consult with fable and astra. Settle the design, implementation tenets and acceptance criteria. Challenge my starting goal and checks too. Put open decisions to the round with my preferences.
+Agreeing with the general direction. Now run consult with opus and astra. Settle the design, implementation tenets and acceptance criteria. Challenge my starting goal and checks too. Put open decisions to the round with my preferences.
 
 Read ~/.agents/skills/codebase-design/SKILL.md. For a repeating shape (a pattern others will copy, a new path beside an old one, or a fault that recurs or spans sites), walk the next change. Include what catches a missed edit in the acceptance criteria.
 
@@ -71,11 +71,11 @@ Return a decision brief with the settled goal and checks, and what changed and w
 [[snippets]]
 key = "consult-then-build"
 expand = '''
-Agreeing with the general direction, now run a consult with fable, one round — settle the design, then build without waiting for me.
+Agreeing with the general direction, now run a consult with opus and astra, one round — settle the design, then build without waiting for me.
 
 Read ~/.agents/skills/codebase-design/SKILL.md. For a repeating shape (a pattern others will copy, a new path beside an old one, or a fault that recurs or spans sites), walk the next change. Include what catches a missed edit in the acceptance criteria.
 
-Challenge the goal, checks, technical assumptions and unanswered questions with your proposed defaults. Stop only if a sensible default cannot settle an unresolved disagreement, a problem the voice replaced or found unsupported, or a new choice costly to undo. Otherwise take the converged design. Where it rests on an assumption that reading the code cannot settle, settle that first with throwaway spikes (read ~/dotfiles/claude/.claude/skills/spike/SKILL.md, its design moment) and let the verdicts amend the direction.
+Challenge the goal, checks, technical assumptions and unanswered questions with your proposed defaults. Stop only if a sensible default cannot settle an unresolved disagreement, a problem a voice replaced or found unsupported, or a new choice costly to undo. Otherwise take the converged design. Where it rests on an assumption that reading the code cannot settle, settle that first with throwaway spikes (read ~/dotfiles/claude/.claude/skills/spike/SKILL.md, its design moment) and let the verdicts amend the direction.
 
 Implement end to end, committing at major milestones. Apply the revert test. For each behaviour whose regression matters, name the test that would fail on revert. Add or extend one where missing.
 

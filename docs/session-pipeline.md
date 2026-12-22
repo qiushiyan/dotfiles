@@ -72,11 +72,11 @@ when the user asks (`drive open --cli neon` in driven batches). It has no
      [desk-session.md](desk-session.md) owns why it exists, who owns what
      and what each step leaves.
 2. **Design.** Chosen by path (§ Choosing the path):
-   - **Light:** `consult-then-build` — one consult round with open questions
-     on trial, a spike if an assumption cannot be settled by reading, then
-     the build (stages 3 and 4 inside it), stopping only when a default
-     cannot settle it.
-   - **Heavy:** `consult-design` (or "consult with fable and astra") —
+   - **Light:** `consult-then-build` — one round with Opus and Astra with
+     open questions on trial, a spike if an assumption cannot be settled by
+     reading, then the build (stages 3 and 4 inside it), stopping only when
+     a default cannot settle it.
+   - **Heavy:** `consult-design` (or "consult with opus and astra") —
      settles the design, implementation tenets and acceptance criteria.
      Its decision brief shows what each option changes for whom and
      recommends one. Both consult snippets use the repeating shape rule in

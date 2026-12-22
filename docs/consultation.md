@@ -43,8 +43,15 @@ the peer to.
 
 Use `;;consult-design` for a design decision or `;;consult-then-build`
 when the lead may also implement it. For advice alone, ask for
-`/consult with fable and astra`. The lead investigates first so it can
+`/consult with opus and astra`. The lead investigates first so it can
 judge the answers.
+
+Opus and Astra are the standing pair because they miss different things.
+Opus asks what the change does to people nobody mentioned. Astra audits
+what the code does between steps. Name Fable when the open question is the
+shape of a new system, where it proposes the simplest one. Check what it
+says is missing. The comparison behind this covered five Planlab designs,
+one answer each (consult's `EVIDENCE.md`, 2026-12-22).
 
 Suppose the proposal is to stagger a nightly import. Someone uploading
 a file during the import needs to find it promptly. Give both readers
