@@ -7,6 +7,11 @@ bot follows `DOGFOOD.md`.
 
 ## Decisions that stand
 
+- **Build from the consult by default** (12-22). Only a user request for
+  that session adds a formal spec. Builders choose their own notes. Each
+  harness manages compaction. Send the reviewer the agreement and its
+  changes, distinguishing approvals from provisional choices.
+
 - **Planlab strategic review begins at filing** (12-19). Hand over the
   obligation to settle the final head. Continue through directed rework
   churn. Preserve the release hold for merge and closeout.
@@ -60,7 +65,7 @@ bot follows `DOGFOOD.md`.
   side by side and its three-PR trial, neither of which any driver had
   used). It is Planlab's alone, so it lives in PLANLAB.md and nothing other
   projects or the strategic-review skill read mentions it.
-- **A light session that writes a short spec of its own is left to it**
+- **A session that writes a short spec of its own is left to it**
   (11-27, the user's word). By hand, a design that converges after a
   consult ends with the session offering a spec and the build, and on "go
   ahead" it commits one with no `/write-spec` call: `mini2:ac313b2f`
@@ -181,6 +186,28 @@ per PR (7 of 8 sampled, one skipped on a grant); "holds typed text" refusals
 (none in three batches). Retired, not reached: the iTELL comparisons of
 10-30 (no iTELL batch on mini2 since); a Rex restart's reopen; the 11-07
 worktree counts, which need a pass of their own.
+
+## 2026-12-22 — what needs to survive the consult
+
+The local agent-experiments runs `spec-value-1222` and `spec-return-1222`
+cover the pilot and follow-up. All 24 fresh builds passed the core checks
+on three synthetic tasks with two models and four routes. Full specs cost
+3,200 extra worker seconds across six builds compared with direct builds.
+The tasks cannot establish parity over long unattended sessions.
+
+Exercising a competing action under load exposed failures the core checks
+missed. Adding a mandatory note to that check had no consistent advantage.
+In review, a short statement of intended behaviour and changed limits helped
+recover historical misses. An outdated decision could undo an approved change.
+Carry the latest decision and its authority through the existing handoff.
+
+Retain the formal route for a reader who needs a durable agreement, such
+as another builder responsible for rollback. Keep the build moving unless
+a real dependency blocks it. A cold read caught ambiguity about defaults
+and gaps in the optional build prompts. The two checkpoint cases in
+`drive-step` now reject an unsolicited spec. On later real changes, look
+for missed commitments that a formal spec would have preserved and check
+whether the reviewer received the agreement before revisiting the default.
 
 ## 2026-12-21 — the same choice with Opus 5.6
 

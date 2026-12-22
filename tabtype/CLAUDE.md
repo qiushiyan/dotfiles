@@ -22,18 +22,15 @@ Read only the branch being edited.
 
 ## Invariants
 
-- **Artifact altitude:** the spec owns behavior, boundaries, target shape, and
-  test strategy; the plan owns slices, cases, fixtures, and line-level anchors;
-  implementation owns code bodies.
-- **Design before tactics:** `design-it-twice` runs while shaping the spec, not
-  after an interface has already been committed.
+- **Design before tactics:** settle behaviour, boundaries and checks before
+  implementation. Run `design-it-twice` before committing an interface.
+  An optional spec records the design. The build owns tactics and test cases.
 - **Independent judgment:** an author does not supply the only review of its
   design or code. A report or handoff orients the reviewer; it does not grade
   the work.
 - **Reflect before expensive change:** code-review responses assess findings and
   test implications before editing. Narrow round-two fixes may apply inline.
-- **Context follows the next phase:** compaction keeps what the next action
-  consumes and drops the journey that produced it.
+- **Context:** leave compaction to the harness.
 
 ## Snippet schema
 

@@ -21,9 +21,10 @@ wants the shape of the skill's history before the receipts.
   anyway.
 - **The validation consult stays** (11-10): 5 to 10 minutes, code-cited
   defects, none of ten voices raising a foundational objection.
-- **The user does not read the spec** (their word, 11-10). Its readers are
-  the cold validator and the build after each compaction; the report is the
-  user's surface.
+- **Write for the reader who must act on the agreement** (12-22).
+  The user reads the report. A separate builder or validator may need the
+  full agreement. A reviewer usually needs the intent, recent decisions
+  and evidence. See drive-session/EVIDENCE.md for the 12-22 comparison.
 
 ## Open comparisons
 
@@ -41,12 +42,10 @@ adding more.
 3. **Rules the checks added that the build or its review removed.**
    Baseline: 2 of 9 runs (`f9153d42`, `56d867aa`). After the reaches test
    for folds and the check of a reader's claim at the file: the next nine.
-4. **Re-anchoring after a compaction.** Predicate: of mid-build compactions,
-   the share followed within 40 tool calls by a read covering § Summary or §
-   Tenets. Baseline: 17 and 14 of 77; rules forgotten by a build, 2 of 56,
-   both stated in the Summary. After `implement-spec` asks for the reread:
-   the next ten builds. If the share does not move, the line did not survive
-   compaction and the home is a hook at compaction.
+4. **Retired on 12-22.** Reads within 40 calls of compaction covered
+   Summary in 17 of 77 cases and Tenets in 14. A read count alone cannot
+   establish that the builder kept a commitment. Leave context management
+   to the harness and check the resulting behaviour.
 5. **Size, as telemetry.** First commit median 5,971 words, final 6,810
    (n=9). No action is tied to it unless run time grows with it.
 

@@ -53,8 +53,8 @@ astra --high resume --last     # explicitly choose High
 These choices apply to one launch and leave the shared config untouched.
 In a running Astra chat, `/persistent` toggles the mode.
 
-Drive and `start-session` default to `astra --long` for Codex. The wrapper
-owns the model and window and calls `cx` for Headroom placement. An explicit
+Drive and `start-session` default to `astra` for Codex. Codex manages its
+window. The wrapper selects the model and calls `cx` for Headroom placement. An explicit
 `--model` goes directly to `cx` so the launch has only one model setting.
 Interactive `codex` also uses `cx`, including for login. Use `cx-<name> login`
 to choose the account explicitly. `command codex` and non-interactive

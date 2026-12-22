@@ -2,10 +2,9 @@
 
 How durable knowledge crosses coding-agent sessions: **the project's docs are the
 memory; each session deserializes them at start (onboarding) and serializes what
-it learned at end (update-docs / handoff)**. Sessions are ephemeral; a fresh
-session with a distilled artifact beats a long session with `/compact`. Between
-those bookends a branch goes through the stages in `docs/session-pipeline.md`
-— design, spec, build, review, landing — each started by the user's prompt.
+it learned at end (update-docs / handoff)**. A handoff carries the work another
+session needs. The [session pipeline](session-pipeline.md) covers design,
+optional specification, implementation, review and landing.
 The skills never fire themselves.
 
 ## The loop
@@ -135,7 +134,7 @@ Shared lessons belong in
 
 ```text
 session knowledge → docs (durable model) or handoff (next-session state)
-artifact boundary → compact or hand off
+change of owner → hand off
 a moved boundary, invariant, decision or route → update-docs
 merged branch → distill-handoffs
 ```

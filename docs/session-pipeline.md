@@ -3,8 +3,8 @@
 A coding session takes one branch from its first prompt to a finish. Each
 stage starts with a prompt the user sends — a TabType snippet, named here by
 its key, or a slash command — and ends in something the next stage reads: an
-analysis, a settled direction, a spec, commits, a review report, a PR. This
-doc owns the order of the stages, the light and heavy paths, what finishes
+analysis, a settled direction, commits, a review report, a PR. This
+doc owns the order of the stages, when to pause, what finishes
 each kind of project, and who decides what. The user follows it by
 habit; `drive-session` (`claude/.claude/skills/drive-session/SKILL.md`)
 follows it while the user is away.
@@ -70,14 +70,14 @@ when the user asks (`drive open --cli neon` in driven batches). It has no
      `driver-handoff`, each acting on the tabs the conversation started.
      [desk-session.md](desk-session.md) owns why it exists, who owns what
      and what each step leaves.
-2. **Design.** Chosen by path (§ Choosing the path):
-   - **Light:** `consult-then-build` — one consult round with open
-     questions on trial, a spike if an assumption cannot be settled by
-     reading, then the build (stages 3 and 4 inside it), stopping only when
-     a default cannot settle it.
-   - **Heavy:** `consult-design` settles the design, implementation tenets
-     and acceptance criteria. Its decision brief shows what each option changes for whom and
-     recommends one. Both consult snippets use the repeating shape rule in
+2. **Design.** Choose where to stop (§ Choosing the path).
+   - `consult-then-build` runs one round, tests unresolved assumptions
+     and builds unless a decision has no sensible default.
+   - `consult-design` stops at the decision brief. Keep the intended
+     benefit, who else could be affected, the merge conditions and
+     measurements due later in the conclusion. Recommend an answer to
+     each open question and explain the consequences.
+   - Both consult snippets use the repeating shape rule in
      `~/.config/lessons/codebase-design/steering.md`. Walk the next change
      and identify what catches a missed edit.
    - **Blind first pass.** Use `blind-pair` to compare independent answers
@@ -97,13 +97,13 @@ when the user asks (`drive open --cli neon` in driven batches). It has no
      and replay the same action after integration. The private
      `~/dev/aiforui-skills/README.md` opens with a symptom guide. Search
      its skill clusters and project notes as needed.
-3. **Spec** (heavy). `/write-spec <answers to consult decisions>` — runs
-   thin spikes on remaining unknowns, commits the spec, validates it cold
-   via consult, and ends with any decisions of its own (written into the
-   spec before building).
-4. **Build.** Heavy: `/compact`, then `implement-spec` (rebuilds model from
-   the committed spec). For a settled design without a spec, ask directly
-   to build it, commit at milestones and stop if code disproves a decision.
+3. **Optional spec.** On request, `/write-spec <answers>` tests premises,
+   commits the agreement and checks it with a cold reader and a consult.
+   Fold settled answers into it before sending `implement-spec`.
+4. **Build.** Normally tell the session to build the settled design
+   directly. Commit at milestones and stop if code disproves a decision.
+   When work competes for a resource, exercise the other caller while it
+   is busy. Name the workload and what remains unverified.
    For each consequential behaviour, name the test that would fail on
    revert. Add or extend one if needed. When review flags unpinned
    behaviour, verify the finding in a scratch copy with the test in
@@ -144,7 +144,10 @@ when the user asks (`drive open --cli neon` in driven batches). It has no
      For a single manual pass over comments use `handle-review`.
 9. **Strategic review** (Planlab default, elsewhere on request or an
    itell driver's judgment). A fresh session runs `/strategic-review <PR>`
-   and stops at its report. On instruction it folds in all recommendations,
+   and stops at its report. The brief carries the original commitments
+   from consult or the request, later changes and their approval status.
+   Check competing callers of changed limits and whether the promised
+   measurements will be possible. On instruction it folds in all recommendations,
    minors included. Build recommended design choices and ask about them.
    Leave choices without a recommendation open. Ask about unrun checks
    the verdict depends on and hold merge (§ Who decides).
@@ -179,39 +182,44 @@ pick (never rewrite a brief or open the next session on recommendation
 alone). If the user diverges from the plan, that session updates the
 sequence and next brief.
 
-A brief written to start another session must list every stage by name from
+A brief written to start another session must list every applicable stage by name from
 entry to finish so none are silently dropped.
 
 Every judging stage (consult, spike, review) buys judgment the author
 cannot make about itself: an author is never its only judge, and outside
 findings are checked against source before acting (peer = evidence, not
-authority). Compact at artifact boundaries once a spec or commit range
-carries the state.
+authority). Each harness manages its own context and compaction.
 
 ## Choosing the path
 
-The user's word decides. Without it, the onboarding analysis's account of
-risk is the evidence:
+By hand, use `consult-design` to decide before implementation, or
+`consult-then-build` to continue in one turn. A settled design needs
+only a build request. Keep a working spec current if one exists.
 
-- **Heavy:** infrastructure or runtime work with a large blast radius — the
-  pool, the master, migrations, production data, a change across packages —
-  or a problem complex or consequential enough that a written spec pays for
-  itself. In planlab, `infra-runtime` worktrees usually take it.
-- **Light:** a contained feature or fix; nearly every personal tool.
+In a batch, take unsettled sessions through `consult-design`. Follow the
+user's scope. Build on recommendations and hold merge for open design
+decisions (the project checkpoint in `PLANLAB.md` or `ITELL.md`). Use
+`spike-check` when a premise still needs testing.
 
-A batch that `drive-session` starts with unsettled designs decides later:
-each session runs `consult-design` and takes `/write-spec` or the build
-message in `drive-session/SKILL.md` § Sending. The driver keeps settled
-answers and takes recommendations on open questions. The user sees all
-designs together. A merge waits only for a design question still open
-(`PLANLAB.md` § The design checkpoint, and its iTELL form in `ITELL.md`).
+Suggest a formal spec only when a durable agreement would prevent a
+specific mistake. A different builder might inherit the design, several
+implementations might share a contract, or rollout and measurement
+criteria might need recording before results can influence them.
+For example, “I suggest a spec for the migration so the next builder can
+check which old clients must still write during rollback.”
+
+Only the user's explicit choice of that step authorizes the driver to
+send `/write-spec`. A plan veto expiring, accepting design recommendations
+or lifting merge holds overnight does not. Decline or no answer leaves
+the build moving. A suggestion creates no merge hold. A builder may write
+its own working document and continue.
 
 ## Spikes
 
 A spike is throwaway code that settles an assumption reading the code
 cannot, before the build commits to it, and it may kill the approach
-(`claude/.claude/skills/spike/SKILL.md`). `/write-spec` runs them on the
-heavy path, `consult-then-build` after its consult round on the light one,
+(`claude/.claude/skills/spike/SKILL.md`). `/write-spec` runs them when
+requested, `consult-then-build` after its consult round,
 `go-cli-maintain` throughout its pass, and `spike-check` asks for them on
 their own and ends at their verdicts: by hand the build waits for the user
 to read them, and in a driven batch the next step sends it on. In planlab they run on the real stack,
