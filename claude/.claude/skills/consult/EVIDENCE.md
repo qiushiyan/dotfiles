@@ -872,6 +872,13 @@ the printed flags followed `[defaults]` while the launchers do not; and the
 check left out hooks, driver pages and what else a consult change moves.
 Each has its case in `test_models.py`.
 
+**Evaluating was the harder half.** The change steps sent a reader to the
+general experiment guide, which names no case for any job, and the consult
+cases stood only in a worktree on mini2, outside git. Agent-experiments'
+`docs/model-trials.md` now gives each job its cases, today's scores, the cost
+and what result moves it. The private cases are copied to that repository's
+main checkout on mini2.
+
 **Not checked:** a returning consultant under the new pairing, and Opus as
 the reader of a real Astra build.
 

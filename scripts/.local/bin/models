@@ -37,7 +37,7 @@ class Models:
     def __init__(self, root=ROOT):
         data = tomllib.loads((root / SOURCE).read_text())
         self.voices, self.jobs = data["voices"], data["jobs"]
-        self.defaults, self.labels = data["defaults"], data.get("labels", {})
+        self.defaults = data["defaults"]
         for name, voice in self.voices.items():
             if not VOICE.fullmatch(voice):
                 raise Refused(f"{SOURCE}: {name} is {voice!r}, not provider:id or provider:id:effort")
@@ -110,15 +110,25 @@ class Models:
 
     def describe(self, job, names):
         if job == "review":
-            return self.each_author(names)
+            return self.judges(names, self.jobs["build"])
         return (" or " if job == "build" else " and ").join(names)
 
-    def each_author(self, names):
-        """Who judges each builder's work: "astra for opus, opus for astra"."""
-        judges = [(self.not_by(names, b), b) for b in self.jobs["build"]]
-        if len({j for j, _ in judges}) == 1:
-            return f"{judges[0][0]}, whoever did the work"
-        return ", ".join(f"{j} for {b}'s work" for j, b in judges)
+    def judges(self, names, authors):
+        """Who judges each author's work: "astra for opus's, opus for astra's"."""
+        if len(names) == 1:
+            return f"{names[0]}, whoever did the work"
+        return ", ".join(f"{self.not_by(names, a)} for {a}'s" for a in dict.fromkeys(authors))
+
+    def fix_judges(self):
+        """Who checks a strategic review's fixes: its reviewer wrote them."""
+        reviewers = [self.not_by(self.jobs["review"], b) for b in self.jobs["build"]]
+        return self.judges(self.jobs["consult"], reviewers)
+
+    def label(self, name):
+        """agy's own spelling in a settings file, as in Gemini 4 Neon (High)."""
+        _, model, *effort = self.voices[name].split(":")
+        words = " ".join(w.capitalize() for w in model.split("-"))
+        return words + (f" ({effort[0].capitalize()})" if effort else "")
 
 
 # ── check ────────────────────────────────────────────────────────────────────
@@ -126,14 +136,13 @@ class Models:
 # Settings that must hold a literal: path, the literal, what it should say.
 def pins(m, root, home):
     claude, codex, agy = (m.defaults[p] for p in ("claude", "codex", "agy"))
-    label = m.labels.get(agy, m.id(agy))
     fleet = root / "pi/.config/pi/fleet.json"
     lab = home / "dev/agent-experiments/agent_experiments/models.py"
     return [
         (root / "twin/.config/twin/codex/shared.toml", r'^model = "([^"]*)"', m.id(codex)),
         (fleet, r'"defaultModel": "([^"]*)"', m.id(codex)),
         (fleet, r'"openai-codex/(gpt-[\d.]+-sol)"', m.id("sol") if "sol" in m.voices else None),
-        (root / "twin/.config/twin/agy/shared.json", r'"model": "([^"]*)"', label),
+        (root / "twin/.config/twin/agy/shared.json", r'"model": "([^"]*)"', m.label(agy)),
         (lab, r'"opus": "(claude-[^"]*)"', m.id("opus") if "opus" in m.voices else None),
         (lab, r'"astra": "codex:([^"]*)"', m.id("astra") if "astra" in m.voices else None),
         (lab, r'"neon": "agy:([^"]*)"', m.id("neon") if "neon" in m.voices else None),
@@ -154,9 +163,6 @@ def check_pins(m, root, home, fix):
             yield "fixed", f"{short(path, home)}: {hit[1]} → {want}{apart}"
         else:
             yield "wrong", f"{short(path, home)}: {hit[1] if hit else 'no model'}, should be {want}"
-    for name, label in m.labels.items():
-        if name in m.voices and re.findall(r"\d+", m.id(name)) != re.findall(r"\d+", label):
-            yield "wrong", f"{SOURCE}: labels.{name} is {label!r}, which is not {m.id(name)}"
     settings = json.loads((root / "claude/.claude/settings.json").read_text())
     claude = m.defaults["claude"]
     if settings.get("model") not in (claude, m.id(claude)):
@@ -169,7 +175,7 @@ def check_pins(m, root, home, fix):
 # Text an agent acts on. Evidence, research and dated records keep what they said.
 LIVE = ("CLAUDE.md", "docs", ".claude/skills", "claude/.claude/skills", "claude/.claude/hooks",
         "claude/.claude/rules", "zsh/.config/zsh", "scripts/.local/bin", "tabtype/.config/tabtype")
-RECORD = re.compile(r"EVIDENCE|LESSONS|RESEARCH|DOGFOOD|/tests?/|/case-studies/|docs/research/|/(docs|specs)/\d{4}-|\.upstream")
+RECORD = re.compile(r"EVIDENCE|LESSONS|RESEARCH|DOGFOOD|/tests?/|/prompt-engineering/|docs/research/|/(docs|specs)/\d{4}-|\.upstream")
 
 
 def live_files(root):
@@ -198,13 +204,13 @@ def word_patterns(m):
         rf"\b(?:run|start|open|launch)\s(?:[\w-]+\s){{0,4}}?{job}\b(?!\s+route\b)"
         rf"|{job}\s+(?:round\b|skill\b)|(?<!envoy's `)(?<![\w/.-])/(consult|review)(?![\w/.-])(?!` briefs)"
         rf"|\bmodels (?:with|voice) (consult|review|delegate)\b|\breview\s+this\s+branch\b()"
-        rf"|<(review)er flags>", re.I)
+        rf"|<(review)er flags>|\bdrive open (?:sr|review)[\w-]*()", re.I)
     named = re.compile(
         rf"{job}\w*\b[^.\n]{{0,45}}?\b(?:with|run|ask|to)\s(?:both\s)?({names})\b"
         rf"|\b({name}(?:, | and |, and ){names})\s(?:review|consult)\b"
         rf"|(?<![\w/.-])/(?:consult|review)\s({names})\b"
         rf"|\bdefault(?:s|ing)?\s+to\s+({names})\b"
-        rf"|\bbuilds,\s+({name})\s+reviews\b", re.I)
+        rf"|\bbuilds\b[^.\n]{{0,60}}?,\s+({name})\s+reviews\b", re.I)
     return starts, named
 
 
@@ -251,7 +257,7 @@ def survey(m, root, home):
         if ids.search(text):
             found.append(("id", f"{where}: {ids.search(text)[0]}"))
         # A doc describes a stage; a snippet or a skill starts it.
-        if is_snippet or re.match(r"claude/\.claude/(skills/(?!.*DESIGN).*\.md$|hooks/)", where):
+        if is_snippet or re.match(r"(claude/)?\.claude/(skills/(?!.*DESIGN).*\.md$|hooks/)", where):
             for job in {job_of(h) for h in starts.finditer(text)}:
                 begun[job].append(where)
 
@@ -292,8 +298,8 @@ def check(m, root=ROOT, home=None, fix=False):
         for where in places:
             print(f"  {where}")
         if job == "consult":
-            print(f"  and one of them checks a strategic review's fixes: {m.each_author(m.jobs[job])}")
-            print("  and whoever's advice a build followed returns in its review")
+            print(f"  one of them checks a strategic review's fixes: {m.fix_judges()}")
+            print("  one who advised a build returns in its review, unless that is the reviewer's model")
     print(f"build: {m.describe('build', m.jobs['build'])}, chosen per task by the plan (docs/model-selection.md)")
     says = {"fixed": "updated", "wrong": "wrong setting", "names": "names a model, so it will not follow",
             "id": "holds an exact ID, so it will go stale"}

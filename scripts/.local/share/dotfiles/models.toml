@@ -19,7 +19,8 @@ neon  = "agy:gemini-4-neon:high"
 [jobs]
 # Everyone listed answers. Two more things follow this line: a strategic
 # review's fixes go to the first here who is not from the reviewer's provider,
-# and the consultant whose advice a build followed returns in its review.
+# and a consultant returns in the review of what they advised on, unless they
+# are the reviewer's model.
 consult = ["opus", "astra"]
 # One reads: the first from another provider than the work's author, else the
 # first. A single name reviews everything.
@@ -35,7 +36,3 @@ delegate = ["sol"]
 claude = "opus"
 codex  = "astra"
 agy    = "neon"
-
-# How a settings file spells a model where that is not its ID.
-[labels]
-neon = "Gemini 4 Neon (High)"

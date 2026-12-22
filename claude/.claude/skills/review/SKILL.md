@@ -45,11 +45,11 @@ user's emphasis. Judge outcome and implementation together.
 
 ## Dispatch
 
-Send one fresh reader who did not do the work, or the one the user names.
-`--author` is the model that did it: yours when this session built the
-range, otherwise the brief's build session or a commit's co-author. Codex
-commits name none, so a missing line proves nothing. Look the session up
-with [obelisk](../obelisk/SKILL.md), or ask.
+Send one fresh reader who did not do the work, or the one the user
+names. If several review, `--author` is who did it: you if this session
+built it, else the brief's build session or a commit's co-author.
+Codex commits name none, so its absence means nothing. Look the
+session up with [obelisk](../obelisk/SKILL.md), or ask.
 
 Run from the checkout holding the reviewed revision. Pass absolute paths
 and `--cwd`, even on resume, or the earlier job's directory wins. Keep the quotes: a failed lookup then stops the run.

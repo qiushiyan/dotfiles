@@ -34,8 +34,6 @@ delegate = ["astra"]
 claude = "opus"
 codex  = "astra"
 agy    = "neon"
-[labels]
-neon = "Gemini 4 Neon (High)"
 """
 
 
@@ -198,9 +196,10 @@ class Checking(Sandbox):
         self.assertNotIn("study", out)
         self.assertNotIn("EVIDENCE", out)
 
-    def test_a_label_left_on_the_old_release_is_reported(self):
-        self.edit("gemini-4-neon", "gemini-5-neon")
-        self.assertIn("labels.neon", self.check()[1])
+    def test_the_gemini_settings_take_the_release_and_effort(self):
+        self.edit("gemini-4-neon:high", "gemini-5-neon:xhigh")
+        self.check(fix=True)
+        self.assertIn('"Gemini 5 Neon (Xhigh)"', (self.root / "twin/.config/twin/agy/shared.json").read_text())
 
     def test_a_hook_a_driver_page_and_what_a_consult_change_reaches_are_listed(self):
         self.write("claude/.claude/hooks/gate.py", 'ITEM = "- Review: `/review` for multi-module logic"')
@@ -210,7 +209,29 @@ class Checking(Sandbox):
         self.assertIn("  claude/.claude/hooks/gate.py", out)
         self.assertIn("  claude/.claude/skills/drive/APP.md", out)
         self.assertRegex(out, r"names a model[^\n]*drive/SKILL.md")
-        self.assertIn("strategic review's fixes: astra for opus's work, opus for astra's work", out)
+        self.assertIn("strategic review's fixes: opus for astra's, astra for opus's", out)
+
+    def test_a_strategic_fix_is_the_reviewers_work(self):
+        self.edit('neon  = "agy', 'nova = "codex:gpt-7-nova:high"\nneon  = "agy')
+        self.assertIn("fixes: opus for nova's\n", self.with_jobs('["nova"]', '["opus", "astra"]'))
+        self.assertIn("fixes: opus for astra's\n", self.with_jobs('["astra", "opus"]', '["opus"]'))
+
+    def with_jobs(self, review, build):
+        path = self.root / models.SOURCE
+        text = models.re.sub(r"review = .*", f"review = {review}", path.read_text())
+        path.write_text(models.re.sub(r"build = .*", f"build = {build}", text))
+        return self.check()[1]
+
+    def test_starts_this_repository_has_worn(self):
+        self.write("claude/.claude/skills/drive/OLD.md", "drive open sr-summary-decisions --cli codex --goal 'Review #1'")
+        self.write("claude/.claude/skills/drive/PLAN.md", "- **4** (light): Opus builds (UI), Astra reviews. …")
+        self.write(".claude/skills/local/SKILL.md", "Run a consult on the palette.")
+        self.write("claude/.claude/skills/prompt-engineering/GUIDE.md", "Say `run a consult`, not how.")
+        _, out = self.check()
+        for place in ("  claude/.claude/skills/drive/OLD.md", "  .claude/skills/local/SKILL.md"):
+            self.assertIn(place, out)
+        self.assertRegex(out, r"names a model[^\n]*drive/PLAN.md")
+        self.assertNotIn("prompt-engineering", out)
 
     def test_an_absent_project_and_old_worktrees_are_said(self):
         self.write(".tabtype.toml", self.keys(v="Run a review with astra through the review skill."), self.project)

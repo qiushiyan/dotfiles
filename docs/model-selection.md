@@ -26,16 +26,19 @@ A model the user names always wins, for that request.
    dotfiles` carries the change; run `models check` on the laptop too, which
    alone holds iTELL's snippets.
 4. **Jobs are a separate decision.** A new release of a model keeps its jobs.
-   A new model gets one by evidence. Replay the saved cases for that job
-   (`~/dev/agent-experiments/docs/experiments.md`), take the result to the
-   user, then change the line under `[jobs]` and run step 2 again.
+   A new model gets one by evidence. `~/dev/agent-experiments/docs/model-trials.md`
+   has the saved cases for each job, what the current models scored on them,
+   the cost and what result moves a job. Propose the trial and its cost, and
+   run it on the user's yes. Take the result back to them, then change the
+   line under `[jobs]` and run step 2 again. Asked to "evaluate" a model, this
+   is the step, for every job `models check` lists.
 5. **Read this page whole.** The reasons, strengths and costs below were
    measured on particular releases. Correct what the change made false, and
    mark what was not measured again.
 
-One move reaches further than its line. A review also resumes the
-consultant whose advice the build followed, so a change to `consult` changes
-who takes part in reviews.
+One move reaches further than its line. A review also resumes a consultant
+who shaped the build and is not the reviewer's own model, so a change to
+`consult` changes who takes part in reviews.
 
 ## Why the choices stand
 
