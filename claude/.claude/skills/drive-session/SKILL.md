@@ -137,13 +137,13 @@ or a session's, listed under **Done without asking**:
 - `drive cleanup` after a session's last step (`left by` lines report once,
   never ask).
 
-**Workers.** Choose one launch per brief. Fable and `--cli neon` require
-approval. For Astra, omit `--model` to keep the long window.
+**Workers.** Choose one model per brief. Run `models` for the flags that
+open it and for who reviews what it builds. One outside its `build` line
+needs the user's yes.
 
 ```sh
-drive open "$label" --brief "$slug" --goal "$goal"                # x (Opus)
-drive open "$label" --cli codex --brief "$slug" --goal "$goal"    # astra --long
-drive open "$label" --model fable --brief "$slug" --goal "$goal"  # x-fable
+drive open "$label" --brief "$slug" --goal "$goal"              # x
+drive open "$label" --cli codex --brief "$slug" --goal "$goal"  # astra --long
 ```
 
 - Codex and Neon lack `--queue`, `--account` and `claude-steps`. Check

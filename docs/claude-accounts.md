@@ -75,8 +75,8 @@ Everything derives from that tree:
 ## Use patterns
 
 - **Daily** use `x`. For Fable use `x-fable`. The managed Claude launchers
-  pin `--model fable` to the same release so a desk launch, a Drive launch
-  and an account switch agree.
+  read `--model fable` from [`models.toml`](model-selection.md), so a desk
+  launch, a Drive launch and an account switch run the same release.
 - **Effort per workspace**: list the dir in `CLAUDE_X_EFFORT` in `claude.zsh`;
   a launch inside it adds `--effort <level>` for that session only, over
   `settings.json`'s default. Precedence is in the comment above the table.

@@ -41,7 +41,7 @@ branch again but never refreshes the brief. For a later pickup, place afresh.
 
 Choose the role at launch. A driver can start with ordinary onboarding,
 so the prompt alone cannot identify it. Keep Claude builders on workspace
-effort and use the [Codex wrapper](agent-clis.md#codex-launchers) for Astra.
+effort. `models` prints the flags that open each model.
 The same options work for a literal prompt, `--brief` or `--pickup`.
 
 ```sh

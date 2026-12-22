@@ -42,16 +42,9 @@ the peer to.
 ## Design consultation
 
 Use `;;consult-design` for a design decision or `;;consult-then-build`
-when the lead may also implement it. For advice alone, ask for
-`/consult with opus and astra`. The lead investigates first so it can
-judge the answers.
-
-Opus and Astra are the standing pair because they miss different things.
-Opus asks what the change does to people nobody mentioned. Astra audits
-what the code does between steps. Name Fable when the open question is the
-shape of a new system, where it proposes the simplest one. Check what it
-says is missing. The comparison behind this covered five Planlab designs,
-one answer each (consult's `EVIDENCE.md`, 2026-12-22).
+when the lead may also implement it. For advice alone, use `/consult`.
+The lead investigates first so it can judge the answers. Who answers, and
+why them, is in [model selection](model-selection.md#why-the-choices-stand).
 
 Suppose the proposal is to stagger a nightly import. Someone uploading
 a file during the import needs to find it promptly. Give both readers
@@ -68,11 +61,12 @@ might lack. See [Planlab overlay](planlab-overlay.md) for that boundary.
 
 ## Verification
 
-Ask for `/review with astra` to check both the outcome and the
-implementation. A fresh reviewer gets the goal, evidence and committed
-range. If the build followed a consultant's advice, keep that reader's
-resume reference through handoff. The [review skill](../claude/.claude/skills/review/SKILL.md)
-can then ask them to check the agreement alongside the fresh review.
+Use `/review` to check both the outcome and the implementation. A fresh
+reviewer gets the goal, evidence and committed range. If the build
+followed a consultant's advice, keep that reader's resume reference
+through handoff.
+The [review skill](../claude/.claude/skills/review/SKILL.md) can then ask
+them to check the agreement alongside the fresh review.
 
 `;;peer-review` uses a neighbour who may already know the design.
 For an independent check follow the [review stages](session-pipeline.md#the-stages).

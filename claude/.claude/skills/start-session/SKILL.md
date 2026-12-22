@@ -9,17 +9,16 @@ argument-hint: "[briefs or prompts] [optional CLI and Rex layout]"
 Read **rex**. Target explicitly. Default to one named background tab per
 task. Preserve recap lines.
 
-Choose one launch per tab from the plan (`~/dotfiles/docs/model-selection.md`).
-Fable and `--cli neon` require approval. For Astra, omit `--model` to keep
-the long window.
+Choose one model per tab from the plan (`~/dotfiles/docs/model-selection.md`).
+Run `models` for the flags that open it. One outside its `build` line needs
+the user's yes.
 
 ```sh
-start-session --pickup "$file"                # x (Opus)
-start-session --cli codex --pickup "$file"    # astra --long
-start-session --model fable --pickup "$file"  # x-fable
+start-session --pickup "$file"              # x
+start-session --cli codex --pickup "$file"  # astra --long
 ```
 
-**Place briefs serially per project from its checkout.** Astra example:
+**Place briefs serially per project from its checkout.** Example:
 
 ```sh
 file=$(mktemp) && echo "$file" &&

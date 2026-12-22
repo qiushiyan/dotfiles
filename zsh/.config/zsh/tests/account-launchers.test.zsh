@@ -15,6 +15,8 @@ DOT="${0:A:h:h:h:h:h}"
 MODS="$DOT/zsh/.config/zsh"
 ZSH_BIN=$(whence -p zsh)
 typeset -i PASS=0 FAIL=0
+# The release models.toml gives a name, read apart from the code under test.
+model_id() { sed -n "s/^$1 *= *\"[a-z]*:\([^:\"]*\).*/\1/p" "$DOT/scripts/.local/share/dotfiles/models.toml" }
 
 t() {
   local name="$1"; shift
@@ -141,7 +143,7 @@ test_codex_session_launchers() {
   ln -s /bin/echo "$SB/bin/codex"
   local V='launch --vendor codex --'
   local long='-c model_context_window=400000 -c model_auto_compact_token_limit=360000'
-  local astra="$V --model gpt-6.3-astra"
+  local astra="$V --model $(model_id astra)"
   expect "$(probe 'route codex astra astra-medium
     astra-medium --long resume --last; print -r -- "shortcut => $(<$log)"
     astra --long --medium; print -r -- "medium => $(<$log)"
@@ -189,7 +191,7 @@ EOS
 # Drive can resume on another account. Its model must match the hand launch.
 test_fable_launch() {
   sandbox yan@a.com || return 1
-  local B='--dangerously-skip-permissions --model claude-fable-5-2'
+  local B='--dangerously-skip-permissions'" --model $(model_id fable)"
   expect "$(probe 'resume_other() { x-yan --model fable --effort high --resume abc }
     route x-fable resume_other')" \
     x-fable "launch -- $B" \

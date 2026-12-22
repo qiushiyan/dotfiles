@@ -110,7 +110,9 @@ subcommand, e.g. astra --long --medium resume --last. See codex --help.'
     esac
     shift
   done
-  cx --model gpt-6.3-astra "${window[@]}" "${effort[@]}" "$@"
+  local REPLY
+  _model_id astra || return
+  cx --model "$REPLY" "${window[@]}" "${effort[@]}" "$@"
 }
 
 astra-medium() { astra --medium "$@" }

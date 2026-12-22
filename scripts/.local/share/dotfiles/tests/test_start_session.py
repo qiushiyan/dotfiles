@@ -10,10 +10,12 @@ import pty
 import subprocess
 import tempfile
 import termios
+import tomllib
 import unittest
 
 ROOT = Path(__file__).resolve().parents[5]
 START = ROOT / "scripts/.local/bin/start-session"
+VOICES = tomllib.loads((ROOT / "scripts/.local/share/dotfiles/models.toml").read_text())["voices"]
 LINE = """/example What's $(touch surprise) worth? "$HOME" — `pwd`"""
 POINTER = LINE + "\n\nBrief: /a file\nDrift: brief drift demo\nPickup gate: /gate\n"
 
@@ -101,7 +103,7 @@ cat "$HOME/pickup.json"
         self.assertFalse((self.home / "calls").exists())
         self.assertEqual(self.log.read_text().split("\0"), [
             str(self.checkout), "headroom", "launch", "--vendor", "codex", "--",
-            "--model", "gpt-6.3-astra", "-c", "model_context_window=400000",
+            "--model", VOICES["astra"].split(":")[1], "-c", "model_context_window=400000",
             "-c", "model_auto_compact_token_limit=360000", "--", "$" + POINTER[1:], ""])
 
     def test_driver_effort_even_when_first_prompt_is_onboarding(self):
@@ -114,7 +116,7 @@ cat "$HOME/pickup.json"
     def test_fable_pickup_pins_the_shell_model(self):
         self.launch("--model", "fable", "--brief", "demo")
         self.assertEqual(self.log.read_text().split("\0")[4:], [
-            "--dangerously-skip-permissions", "--model", "claude-fable-5-2", "--", POINTER, ""])
+            "--dangerously-skip-permissions", "--model", VOICES["fable"].split(":")[1], "--", POINTER, ""])
 
     def test_explicit_codex_model_replaces_astra(self):
         self.launch("--cli", "codex", "--model", "other", "--effort", "high", LINE)
@@ -141,7 +143,7 @@ cat "$HOME/pickup.json"
         self.launch("--cli", "neon", LINE)
         self.assertFalse((self.home / "calls").exists())
         self.assertEqual(self.log.read_text().split("\0"), [
-            str(self.project), "agy", "--model", "gemini-4-neon", "--prompt-interactive", LINE, ""])
+            str(self.project), "agy", "--model", VOICES["neon"].split(":")[1], "--prompt-interactive", LINE, ""])
 
     def test_no_launch_on_refusal_or_incomplete_placement(self):
         self.assertIn("candidates", self.launch("--brief", "ambiguous", code=2))

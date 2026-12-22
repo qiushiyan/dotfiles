@@ -26,5 +26,7 @@ agy() {
 # Explicit Neon launcher; delegates through agy() so folder trust still applies.
 neon() {
   emulate -L zsh
-  agy --model gemini-4-neon "$@"
+  local REPLY
+  _model_id neon || return
+  agy --model "$REPLY" "$@"
 }

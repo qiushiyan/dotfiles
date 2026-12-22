@@ -45,30 +45,31 @@ user's emphasis. Judge outcome and implementation together.
 
 ## Dispatch
 
-Use the reader the user names, defaulting to Fable. Run from the checkout
-holding the reviewed revision. Pass absolute paths, including `--cwd`
-even on resume, so the earlier job's directory cannot redirect the review.
+Send one fresh reader who did not do the work, or the one the user names.
+`--author` is the model that did it: yours when this session built the
+range, otherwise the brief's build session or a commit's co-author line.
+Codex commits carry none, so a missing line proves nothing. Else pass
+`unknown`.
 
-| name | `--with` | member name |
-|---|---|---|
-| **fable**, "claude", or none named | `claude:claude-fable-5-2` | `claude-claude-fable-5-2` |
-| **astra**, "codex" | `codex:gpt-6.3-astra:high` | `codex-gpt-6.3-astra` |
-| **neon**, "gemini" | `agy:gemini-4-neon:high` | `agy-gemini-4-neon` |
+Run from the checkout holding the reviewed revision. Pass absolute paths,
+including `--cwd` even on resume, so the earlier job's directory cannot
+redirect the review. Keep the quotes: a failed lookup then stops the run.
 
 ```sh
-envoy run review-r1 --cwd <checkout> --with claude:claude-fable-5-2 --prompt-file <brief> \
+envoy run review-r1 --with "$(models voice review --author <model>)" --cwd <checkout> --prompt-file <brief> \
   --instructions-file ~/.agents/skills/consult/VOICE.md --baseline <base-sha> --timeout-min 60
 ```
 
 When a consult informed the design this range implements, pair the fresh
-reader with the consultant whose advice the build followed. Copy the
-absolute `@` reference from the latest collect's `resume:` line. For a
-fan-out, add `/<member name>`. The group resumes everyone. Here the user
-asked for Astra after consulting Fable alone.
+reader with the consultant whose advice the build followed. If that is the
+fresh reader's own model, take a consultant that is not. If there is none,
+send the fresh reader alone with what was agreed in its brief. Copy the
+consultant's absolute `@` reference from the latest collect. The group's
+resumes everyone.
 
 ```sh
-envoy run review-r1 --cwd <checkout> --with @/path/to/consult-r1=<follow-through-brief> \
-  --with codex:gpt-6.3-astra:high=<independent-brief> \
+envoy run review-r1 --cwd <checkout> --with @/path/to/consult-r1/<member>=<follow-through-brief> \
+  --with "$(models voice review --author <model>)=<independent-brief>" \
   --instructions-file ~/.agents/skills/consult/VOICE.md --baseline <base-sha> --timeout-min 60
 ```
 
@@ -143,9 +144,5 @@ the job name for continuation. Close with ideas built or left out and why.
 
 ## More control
 
-| the user asks for | what to pass |
-|---|---|
-| opus | `--with claude:claude-opus-5-6` |
-| sol | `--with codex:gpt-6.2-sol:xhigh` |
-| an effort ("astra on xhigh") | that effort in the voice: `codex:gpt-6.3-astra:xhigh` |
-| a model id spelled out | as written, on `high` for Astra or Neon and `xhigh` for another codex model |
+For a named model use `--with "$(models voice <name>)"`. Efforts, exact IDs
+and group members go as in [consult](../consult/SKILL.md#more-control).

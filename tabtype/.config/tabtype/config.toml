@@ -60,7 +60,7 @@ Read ~/dotfiles/claude/.claude/skills/emil-design/SKILL.md and follow its finish
 [[snippets]]
 key = "consult-design"
 expand = '''
-Agreeing with the general direction. Now run consult with opus and astra. Settle the design, implementation tenets and acceptance criteria. Challenge my starting goal and checks too. Put open decisions to the round with my preferences.
+Agreeing with the general direction. Now run a consult. Settle the design, implementation tenets and acceptance criteria. Challenge my starting goal and checks too. Put open decisions to the round with my preferences.
 
 Read ~/.agents/skills/codebase-design/SKILL.md. For a repeating shape (a pattern others will copy, a new path beside an old one, or a fault that recurs or spans sites), walk the next change. Include what catches a missed edit in the acceptance criteria.
 
@@ -71,7 +71,7 @@ Return a decision brief with the settled goal and checks, and what changed and w
 [[snippets]]
 key = "consult-then-build"
 expand = '''
-Agreeing with the general direction, now run a consult with opus and astra, one round — settle the design, then build without waiting for me.
+Agreeing with the general direction, now run a consult, one round — settle the design, then build without waiting for me.
 
 Read ~/.agents/skills/codebase-design/SKILL.md. For a repeating shape (a pattern others will copy, a new path beside an old one, or a fault that recurs or spans sites), walk the next change. Include what catches a missed edit in the acceptance criteria.
 
@@ -131,7 +131,7 @@ $0'''
 [[snippets]]
 key = "review-verify"
 expand = '''
-Run a review with astra through the review skill. While it runs, re-prove the intended behavior with throwaway spikes — read ~/dotfiles/claude/.claude/skills/spike/SKILL.md and treat this as its verification moment. Report its verdicts with the review's findings.'''
+Run a review through the review skill. While it runs, re-prove the intended behavior with throwaway spikes — read ~/dotfiles/claude/.claude/skills/spike/SKILL.md and treat this as its verification moment. Report its verdicts with the review's findings.'''
 [[snippets]]
 key = "strategic-review-brief"
 expand = '''
@@ -250,7 +250,7 @@ Work already on main skips the merge in step 2 and all of step 4, and its docs p
 [[snippets]]
 key = "review-then-closeout"
 expand = '''
-Run a review with astra through the review skill. Fix confirmed findings, build the ideas you accept, and run the second round for substantive fixes. Stop at the report if anything needs me, including a foundational finding or a design objection you rebutted. Otherwise run `drive snippet closeout` in this project's checkout and follow it for the whole branch including review fixes. $0'''
+Run a review through the review skill. Fix confirmed findings, build the ideas you accept, and run the second round for substantive fixes. Stop at the report if anything needs me, including a foundational finding or a design objection you rebutted. Otherwise run `drive snippet closeout` in this project's checkout and follow it for the whole branch including review fixes. $0'''
 
 [settings]
 scan_depth = 5

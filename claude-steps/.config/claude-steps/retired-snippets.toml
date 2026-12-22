@@ -138,3 +138,38 @@ expand = "Agreeing with the general direction. Now run consult with fable and as
 [[snippets]]
 key = "consult-then-build"
 expand = "Agreeing with the general direction, now run a consult with fable, one round — settle the design, then build without waiting for me."
+
+# Openings from when snippets named the models (2026-12-22). `models` decides
+# now, so a change of model no longer retires an opening.
+
+[[snippets]]
+key = "consult-design"
+expand = "Agreeing with the general direction. Now run consult with opus and astra. Settle the design, implementation tenets and acceptance criteria."
+
+[[snippets]]
+key = "consult-then-build"
+expand = "Agreeing with the general direction, now run a consult with opus and astra, one round — settle the design, then build without waiting for me."
+
+[[snippets]]
+key = "review-verify"
+expand = "Run a review with astra through the review skill. While it runs, re-prove the intended behavior with throwaway spikes"
+
+[[snippets]]
+key = "review-then-closeout"
+expand = "Run a review with astra through the review skill. Fix confirmed findings, build the ideas you accept"
+
+[[snippets]]
+key = "review-verify"
+expand = "1. Commit the finished work if any is uncommitted, then start a full review round with astra, through the review skill; it runs in the background."
+
+[[snippets]]
+key = "review-then-closeout"
+expand = "Review this branch with astra through the review skill. In parallel, use pl-verify where tests cannot prove the branch's claims."
+
+[[snippets]]
+key = "itell-review-verify"
+expand = "Run a review with astra through the review skill. While it runs, verify this branch with the verify skill in its lane (pnpm verify), and report its verdicts on two fronts."
+
+[[snippets]]
+key = "review-then-closeout"
+expand = "Run a review with astra through the review skill. While it runs, verify this branch with the verify skill in its lane (pnpm verify) on its two fronts, the target this branch delivers"

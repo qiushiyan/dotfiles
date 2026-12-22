@@ -60,7 +60,7 @@ Two traps:
   key (`--settings: unknown setting "effort"`), so the source sets
   `"model": "Gemini 4 Neon (High)"`, the user's pick over Neon's XHigh;
   `agy models` lists the names. The command line takes model and effort
-  apart (`--model gemini-4-neon --effort high`) and never reads the
+  apart (`--model <id> --effort high`) and never reads the
   settings' effort, so a command that names the model names the effort too.
 
 The tracked `statusLine` runs `~/.local/bin/agy-statusline` stacked beneath

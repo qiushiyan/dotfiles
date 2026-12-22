@@ -139,7 +139,7 @@ nvim --clean --headless "+set rtp+=$HOME/.config/nvim" "+colorscheme $DASHED" "$
 nvim --headless "+colorscheme $DASHED" "$BAND" +qa
 oh-my-posh cache clear
 theme-set $NAME               # → "rex app:" and "pi:" name the theme; "not switched" there exits 1
-printf '{"model":{"id":"claude-fable-5-1"},"workspace":{"current_dir":"/tmp"},"session_id":"x","context_window":{"context_window_size":200000,"total_input_tokens":1000,"total_output_tokens":0}}' \
+printf '{"model":{"id":"claude-example-1"},"workspace":{"current_dir":"/tmp"},"session_id":"x","context_window":{"context_window_size":200000,"total_input_tokens":1000,"total_output_tokens":0}}' \
   | bash claude/.claude/commands/statusline-command.sh 2>&1 | cat -v | head -1  # → six escapes render, no "unknown theme"
 ```
 

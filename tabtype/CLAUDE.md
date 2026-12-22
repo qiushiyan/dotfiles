@@ -68,4 +68,5 @@ the list into this file. After editing:
 
 ```bash
 python3 -c "import tomllib; tomllib.load(open('tabtype/.config/tabtype/config.toml', 'rb'))"
+models check   # a snippet says "run a consult" or "run a review", never who
 ```

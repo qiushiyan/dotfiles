@@ -1,24 +1,69 @@
-# Choosing the model for each session
+# Which model does which job
 
-Propose a builder for each task and say why. The user approves builders
-with the plan. Reviewers are the driver's to choose.
+Every default is one line in
+[`models.toml`](../scripts/.local/share/dotfiles/models.toml): the exact
+release behind each name, and which names consult, review, build and
+delegate. Skills and snippets reach it through `models` and the launchers
+read it, so none of them says which model it uses. `models` alone prints
+the choices and the flags that open each one. This page holds what the file
+cannot: how to pick a builder, why the choices stand, and how to change one.
 
-## Launch defaults
+A model the user names always wins, for that request.
 
-| Shell equivalent | Role | Default |
-|---|---|---|
-| `x` | Opus 5.6 builder or reviewer | Inherit the user's configured effort |
-| [`astra --long`](agent-clis.md#codex-launchers) | Astra 6.3 builder or reviewer in Codex | Use the longer context window for both builds and reviews |
-| [`x-fable`](claude-accounts.md#use-patterns) | Fable 5.2 builder or reviewer | Use only with the user's approval |
-| `x --effort medium` | Opus driver | Use medium effort even when onboarding comes first |
+## When a model arrives, or a job moves
 
-The desk opens tabs with [`start-session`](../claude/.claude/skills/start-session/SKILL.md).
-The driver opens workers with [`drive open`](../claude/.claude/skills/drive-session/SKILL.md).
-Both default to Opus. Choose `--cli codex` for Astra or `--model fable`
-for Fable. The desk uses `start-session --driver` for the driver itself.
-Leave effort to the launcher unless the user requests an override.
+1. **Release.** Change its line under `[voices]`. A model new to the stack
+   gets a line of its own; a new Claude one also needs its effort in
+   `claude/.claude/settings.json`.
+2. **Run `models check --fix`.** It updates the settings that must hold an
+   exact ID, then lists what starts a consult or a review, including those
+   that name no model. Fix what it reports.
+3. **See that every machine can run it.** An old client can refuse a new
+   model with an error that blames the account
+   ([Codex](twin.md#codex-config)), so run one turn on each. `twin sync
+   dotfiles` carries the change; run `models check` on the laptop too, which
+   alone holds iTELL's snippets.
+4. **Jobs are a separate decision.** A new release of a model keeps its jobs.
+   A new model gets one by evidence. Replay the saved cases for that job
+   (`~/dev/agent-experiments/docs/experiments.md`), take the result to the
+   user, then change the line under `[jobs]` and run step 2 again.
+5. **Read this page whole.** The reasons, strengths and costs below were
+   measured on particular releases. Correct what the change made false, and
+   mark what was not measured again.
 
-## What each is good at
+One move reaches further than its line. A review also resumes the
+consultant whose advice the build followed, so a change to `consult` changes
+who takes part in reviews.
+
+## Why the choices stand
+
+- **Consult: Opus and Astra.** They miss different things. Opus asks what
+  the change does to people nobody mentioned. Astra audits what the code
+  does between steps. On five Planlab designs, one answer each, the two
+  covered 42 of the 50 points that mattered, Fable and Astra 37 and Fable
+  alone 27 (consult's `EVIDENCE.md`, 2026-12-22).
+- **Review: whichever did not build it.** A reviewer that did not build the
+  change matters more than which model it is, and the two find different
+  defects. Opus reviewing Astra's builds is the less proven half: on four
+  past changes it found 10 of 19 known points, Astra 13 and Fable 14
+  (review's `EVIDENCE.md`, 2026-12-22). The user accepted it.
+- **Strategic review: the same rule,** applied when its tab is opened. Look
+  again at what was actually built when the PR is filed; you may switch to
+  the other without asking, and say why in the report.
+- **A strategic review's fixes** go to the consultant that did not write
+  them, one reader. That choice was not replayed.
+- **Fable has no job.** It proposes the simplest shape for a new system, so
+  name it when that is the question, and check what it says is missing.
+- **The driver runs on Opus at medium effort,** which `start-session
+  --driver` sets. It was not measured on 5.6.
+
+## Choosing the builder
+
+Propose one for each task and say why. The user approves builders with the
+plan, and a model outside `build` only by name. Start near an even split and
+move away from it when the work, the user's preferences or room call for it.
+A session you adopt keeps the model it runs on. Leave effort to the launcher
+unless the user asks.
 
 These are tendencies from a few mixed batches, on Opus 5.5, and one small
 study of 5.6. Let the work in front of you break a tie.
@@ -54,20 +99,8 @@ study of 5.6. Let the work in front of you break a tie.
 **Fable 5.2** is for open-ended design or architecture that neither suits.
 When asking for approval, say what it would add.
 
-Two things hold for both. A reviewer that did not build the change matters
-more than which model it is. And their severity labels differ, so judge a
-finding by what it showed and who it reaches, not by its label.
-
-## The default
-
-- **Builders:** start near an even split and move away from it when the
-  work, the user's preferences or room call for it. A session you adopt
-  keeps the model it runs on.
-- **Reviewer:** plan the other model from the builder. When the PR is
-  filed, look again at what was actually built; you may switch between
-  Opus and Astra without asking, and say why in the report.
-- **Consults:** Opus and Astra together, as both consult snippets name
-  them, whichever model builds ([why](consultation.md#design-consultation)).
+Severity labels differ between models, so judge a finding by what it showed
+and who it reaches.
 
 One clause per session in the plan carries it:
 
@@ -96,4 +129,5 @@ Astra is the scarcer of the two, since Codex has fewer accounts (`room=`
 shows the counts). As a rough guide, an Astra build takes 5 to 10 points of
 one account's week (one day-long build took about 20), a review 2 to 6, and
 a consult about half a point. When Astra is running short, keep it for the
-reviews that matter most and run `consult-then-build` with Opus alone.
+reviews that matter most: name Opus after the `consult-then-build` key, and
+its consult asks Opus alone.

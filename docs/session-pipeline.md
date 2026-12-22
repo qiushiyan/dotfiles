@@ -37,10 +37,9 @@ since other sessions share the main checkout. Tool fixes outside this
 pipeline commit where the tool's `CLAUDE.md` says (usually `main`);
 `~/dotfiles` commits on `main` and its `closeout` skips the merge.
 
-**CLI choice:** `x` (Claude Code, Opus) or `astra --long` (Codex) for a build,
-and normally the other one for its strategic review;
-[model-selection.md](model-selection.md) says what each is good at and how
-a driver or desk session chooses. Codex builds use the same review brief.
+**Models:** the stages below name none. [model-selection.md](model-selection.md)
+says how a driver or desk session chooses the builder and who then consults
+and reviews. Codex builds use the same review brief.
 The brief identifies the build conversation. Obelisk groups delegated
 Codex work under its parent, so a child thread alone can look empty.
 `neon` (Antigravity CLI) is an option for either stage
@@ -72,13 +71,12 @@ when the user asks (`drive open --cli neon` in driven batches). It has no
      [desk-session.md](desk-session.md) owns why it exists, who owns what
      and what each step leaves.
 2. **Design.** Chosen by path (§ Choosing the path):
-   - **Light:** `consult-then-build` — one round with Opus and Astra with
-     open questions on trial, a spike if an assumption cannot be settled by
+   - **Light:** `consult-then-build` — one consult round with open
+     questions on trial, a spike if an assumption cannot be settled by
      reading, then the build (stages 3 and 4 inside it), stopping only when
      a default cannot settle it.
-   - **Heavy:** `consult-design` (or "consult with opus and astra") —
-     settles the design, implementation tenets and acceptance criteria.
-     Its decision brief shows what each option changes for whom and
+   - **Heavy:** `consult-design` settles the design, implementation tenets
+     and acceptance criteria. Its decision brief shows what each option changes for whom and
      recommends one. Both consult snippets use the repeating shape rule in
      `~/.config/lessons/codebase-design/steering.md`. Walk the next change
      and identify what catches a missed edit.

@@ -99,7 +99,7 @@ GH_VALUED_LONG = {
 GH_VALUED_SHORT = set("aBbFHlmpRrTt")
 
 REVIEW_ITEM = (
-    "- Review: `/review` (`review with astra`) — for multi-module logic, "
+    "- Review: `/review` — for multi-module logic, "
     "unpinned behaviour, or model-facing text.\n"
 )
 VERIFY_ITEM = (

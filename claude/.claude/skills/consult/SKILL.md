@@ -10,24 +10,13 @@ You own the recommendation and the evidence for it.
 
 ## Voices
 
-The user names the voices after the word: "consult with opus and astra",
-"one round with fable". With none named, run opus and astra.
-
-| name | `--with` | member name |
-|---|---|---|
-| **opus**, "claude" | `claude:claude-opus-5-6` | `claude-claude-opus-5-6` |
-| **astra**, "codex" | `codex:gpt-6.3-astra:high` | `codex-gpt-6.3-astra` |
-| **fable** | `claude:claude-fable-5-2` | `claude-claude-fable-5-2` |
-| **neon**, "gemini" | `agy:gemini-4-neon:high` | `agy-gemini-4-neon` |
+A consult asks every model on the consult list. Models the user names
+replace the list for that round. Tell the user in one line who is asked.
 
 ```sh
-envoy run consult-r1 --cwd <checkout> --with claude:claude-opus-5-6 \
-  --with codex:gpt-6.3-astra:high --prompt-file <brief> \
+envoy run consult-r1 $(models with consult) --cwd <checkout> --prompt-file <brief> \
   --instructions-file ~/.agents/skills/consult/VOICE.md --timeout-min 45
 ```
-
-Two names are one job with two `--with`. See More control for other models,
-efforts and separate briefs.
 
 ## Before asking
 
@@ -91,23 +80,23 @@ Lead with any decision for the user, including a replaced or unsupported
 goal or a consequential fork you couldn't resolve. Give the alternatives,
 consequences and your recommendation. Account for what you adopted,
 rebutted or left open and why, including changes to checks and tenets.
-Name the latest job and each member of a fan-out. Keep the exact absolute
-`@` reference from collect for the reader whose advice the build follows.
-Pass it to review, including across a handoff.
+Name the latest job. Keep the exact absolute `@` reference collect prints
+for each reader and say whose advice the build follows. Pass them to
+review, including across a handoff.
 
 ## More control
 
 | the user asks for | what to pass |
 |---|---|
-| sol | `--with codex:gpt-6.2-sol:xhigh` |
-| an effort ("astra on xhigh") | that effort in the voice: `codex:gpt-6.3-astra:xhigh` |
-| a model id spelled out | as written, on `high` for Astra or Neon and `xhigh` for another codex model |
-| one member of a fan-out | `--with @/path/to/consult-r1/<member name>` |
+| models by name | `$(models with <name> <name>)`. `models` lists the names |
+| an effort | `--with "$(models voice <name> --effort xhigh)"` |
+| a model ID spelled out | `--with <provider>:<id>:<effort>`, at the effort `models` shows for that provider unless they name one |
+| one member of a fan-out | the `@` reference collect prints for it |
 
 Use `<voice>=<brief>` for separate briefs. A voice without one takes
 `--prompt-file`. Keep one job and one collect.
 
 ```sh
-envoy run consult-r1 --cwd <checkout> --with claude:claude-opus-5-6=<critique-brief> --with codex:gpt-6.3-astra:high=<survey-brief> \
+envoy run consult-r1 --cwd <checkout> --with "$(models voice <name>)=<critique-brief>" --with "$(models voice <other>)=<survey-brief>" \
   --instructions-file ~/.agents/skills/consult/VOICE.md --timeout-min 45
 ```

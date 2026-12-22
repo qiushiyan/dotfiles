@@ -155,7 +155,7 @@ waits for the user (stage 9):
 
 ```bash
 drive send invite-links@… --snippet strategic-review-brief   # review_line is the builder’s reply
-# Astra built it. Opus reviews.
+# Astra built it
 drive open sr-invite-links --dir ~/dev/itell/apps/platform --goal 'Review #412 before it merges: where its design or evidence could be wrong.' "${review_line:?}"
 drive send invite-links@… --snippet recap                    # check the handoff per SKILL.md § Each step
 drive close invite-links@… --asks-to sr-invite-links        # once clear

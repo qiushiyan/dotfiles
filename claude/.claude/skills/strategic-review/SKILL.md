@@ -66,8 +66,7 @@ would improve it. Stop at the report. Change the PR only when asked to
    cross-package architecture, reverses a spec'd or user-settled decision,
    or orders a production migration, cutover, or multi-step rollout.
 
-   Unless a voice is named, ask the other model: `codex:gpt-6.3-astra:high`
-   from Claude, `claude:claude-opus-5-6` from Codex. Brief it only on
+   Ask one consultant, not your own model (`--author`). Brief it only on
    qualifying findings, proposed fixes and `file:line` citations, asking
    *"Break this fix: what caller, invariant, or rollout ordering does it
    break, and is there a simpler reshape that deletes a concept? Answer in
@@ -77,7 +76,7 @@ would improve it. Stop at the report. Change the PR only when asked to
    `resume:` for the fold's `/review`.
 
    ```sh
-   envoy run sr-fix-consult --with <voice> \
+   envoy run sr-fix-consult --with "$(models voice consult --author <model>)" \
      --instructions-file ~/.agents/skills/consult/VOICE.md \
      --prompt-file <scratchpad>/sr-fix-consult.md --timeout-min 15
    envoy collect sr-fix-consult

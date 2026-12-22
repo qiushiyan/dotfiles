@@ -98,8 +98,7 @@ tool or says nothing guards it.
 | Hand over | `driver-handoff` | the context file and a running driver |
 | Reflect | the user's ask | an entry in [`tabtype/EVIDENCE.md`](../tabtype/EVIDENCE.md) and snippet edits |
 
-Use `start-session --cli codex --pickup "$file"` for an Astra builder
-(`astra --long`). At hand-over open the driver tab with
+Open each builder with the flags `models` prints for it. At hand-over open the driver tab with
 `start-session --driver "$first_prompt"` (`x --effort medium`). When onboarding comes first, the desk
 checks the driver's reply against the context file and sends the approved
 `/drive-session` prompt separately. That second turn completes the handoff.

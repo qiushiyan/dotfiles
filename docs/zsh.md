@@ -85,7 +85,7 @@ zsh/.config/zsh/
   cwd-guard.zsh    # deleted-cwd defenses: _cwd_guard at startup, zshreload (tests/ has its harness)
   claude.zsh       # multi-account launchers (x, x-<name>) — see claude-accounts.md
   codex.zsh        # Codex and Astra launchers through Headroom (agent-clis.md § Codex launchers)
-  agy.zsh          # agy() trusts the launch folder for that session; neon() invokes it with gemini-4-neon (antigravity-cli.md)
+  agy.zsh          # agy() trusts the launch folder for that session; neon() names Neon from models.toml (antigravity-cli.md)
   xcode.zsh
   rex.zsh          # inside Rex: starts rexd, reports long commands as status (docs/rex.md)
   cout.zsh        # execution boundaries for the cout recorder (~/dev/cout)

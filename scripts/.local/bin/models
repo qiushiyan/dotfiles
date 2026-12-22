@@ -1,0 +1,319 @@
+#!/usr/bin/env python3
+"""models — which model a name means and which model does which job.
+
+  models                              the names, the jobs and how to open each
+  models with consult                 --with … --with …, for `envoy run`
+  models with fable neon              the same for models the user named
+  models voice review --author opus   the one voice that reviews opus's work
+  models voice astra --effort xhigh   one voice, at another effort
+  models id fable                     the exact model ID
+  models check [--fix]                what starts each job, and what disagrees
+
+The choices are in ~/dotfiles/scripts/.local/share/dotfiles/models.toml.
+"""
+
+import argparse
+import json
+from pathlib import Path
+import re
+import subprocess
+import sys
+import tomllib
+
+ROOT = Path(__file__).resolve().parents[3]
+SOURCE = "scripts/.local/share/dotfiles/models.toml"
+FLAGS = {"claude": "", "codex": "--cli codex", "agy": "--cli neon"}
+
+
+class Refused(Exception):
+    pass
+
+
+class Models:
+    def __init__(self, root=ROOT):
+        data = tomllib.loads((root / SOURCE).read_text())
+        self.voices, self.jobs = data["voices"], data["jobs"]
+        self.defaults, self.labels = data["defaults"], data.get("labels", {})
+        for where, names in [*self.jobs.items(), ("defaults", self.defaults.values())]:
+            for name in names:
+                if name not in self.voices:
+                    raise Refused(f"{SOURCE}: {where} names {name!r}, which [voices] does not define")
+        for provider, name in self.defaults.items():
+            if self.provider(name) != provider:
+                raise Refused(f"{SOURCE}: defaults.{provider} is {name}, a {self.provider(name)} model")
+
+    def provider(self, name):
+        return self.voices[name].split(":")[0]
+
+    def id(self, name):
+        return self.voices[self.known(name)].split(":")[1]
+
+    def known(self, name):
+        if name not in self.voices:
+            raise Refused(f"no model is named {name!r}. Names: {', '.join(self.voices)}. "
+                          "Pass an exact ID to envoy as provider:id:effort")
+        return name
+
+    def not_by(self, names, author):
+        """The first of names from another provider than the author, else the first."""
+        if author in self.voices:
+            author = self.provider(author)
+        elif author not in (*self.defaults, "unknown"):
+            raise Refused(f"--author {author!r} is no model name. Names: {', '.join(self.voices)}, or unknown")
+        return next((n for n in names if self.provider(n) != author), names[0])
+
+    def pick(self, word, author=None):
+        """The one model a name or a job means."""
+        if word not in self.jobs:
+            return self.known(word)
+        names = self.jobs[word]
+        if len(names) == 1:
+            return names[0]
+        if author is None:
+            raise Refused(f"{word} depends on who did the work: add --author with the model that did it, "
+                          "or unknown" + (". For every consultant use: models with consult" if word == "consult" else ""))
+        return self.not_by(names, author)
+
+    def voice(self, name, effort=None):
+        provider, model, *own = self.voices[name].split(":")
+        effort = effort or (own[0] if own else None)
+        return ":".join([provider, model, *([effort] if effort else [])])
+
+    def opens(self, name):
+        """The flags start-session and drive open take for this model."""
+        provider = self.provider(name)
+        flags = [FLAGS[provider]] if FLAGS[provider] else []
+        if self.defaults.get(provider) != name:
+            flags.append(f"--model {self.id(name)}")
+        return " ".join(flags)
+
+    def table(self):
+        rows = [(n, self.voice(n), self.opens(n) or "(no flag)") for n in self.voices]
+        wide = [max(len(r[i]) for r in rows) for i in (0, 1)]
+        out = ["start-session and drive open take these flags:"]
+        out += [f"  {n:{wide[0]}}  {v:{wide[1]}}  {o}" for n, v, o in rows]
+        out.append("\nUnless the user names a model:")
+        for job, names in self.jobs.items():
+            out.append(f"  {job:8}  {self.describe(job, names)}")
+        return "\n".join(out)
+
+    def describe(self, job, names):
+        if job == "review" and len(names) > 1:
+            other = self.not_by(names, names[0])
+            return names[0] + (f"; {other} for work {names[0]} did" if other != names[0] else "")
+        return (" or " if job == "build" else " and ").join(names)
+
+
+# ── check ────────────────────────────────────────────────────────────────────
+
+# Settings that must hold a literal: path, the literal, what it should say.
+def pins(m, root, home):
+    claude, codex, agy = (m.defaults[p] for p in ("claude", "codex", "agy"))
+    label = m.labels.get(agy, m.id(agy))
+    lab = home / "dev/agent-experiments/agent_experiments/models.py"
+    return [
+        (root / "twin/.config/twin/codex/shared.toml", r'^model = "([^"]*)"', m.id(codex)),
+        (root / "pi/.config/pi/fleet.json", r'"defaultModel": "([^"]*)"', m.id(codex)),
+        (root / "twin/.config/twin/agy/shared.json", r'"model": "([^"]*)"', label),
+        (lab, r'"opus": "(claude-[^"]*)"', m.id("opus") if "opus" in m.voices else None),
+        (lab, r'"astra": "codex:([^"]*)"', m.id("astra") if "astra" in m.voices else None),
+        (lab, r'"neon": "agy:([^"]*)"', m.id("neon") if "neon" in m.voices else None),
+    ]
+
+
+def check_pins(m, root, home, fix):
+    for path, pattern, want in pins(m, root, home):
+        if want is None or not path.exists():
+            continue
+        text = path.read_text()
+        hit = re.search(pattern, text, re.M)
+        if hit and hit[1] == want:
+            continue
+        if hit and fix:
+            path.write_text(text[:hit.start(1)] + want + text[hit.end(1):])
+            yield "fixed", f"{short(path, home)}: {hit[1]} → {want}"
+        else:
+            yield "wrong", f"{short(path, home)}: {hit[1] if hit else 'no model'}, should be {want}"
+    settings = json.loads((root / "claude/.claude/settings.json").read_text())
+    claude = m.defaults["claude"]
+    if settings.get("model") not in (claude, m.id(claude)):
+        yield "wrong", f"claude/.claude/settings.json: model is {settings.get('model')!r}, should be {claude!r}"
+    for name in m.voices:
+        if m.provider(name) == "claude" and m.id(name) not in settings.get("modelSettings", {}):
+            yield "wrong", f"claude/.claude/settings.json: modelSettings sets no effort for {m.id(name)}"
+
+
+# Text an agent acts on. Evidence, research and dated records keep what they said.
+LIVE = ("CLAUDE.md", "docs", ".claude/skills", "claude/.claude/skills", "claude/.claude/hooks",
+        "claude/.claude/rules", "zsh/.config/zsh", "scripts/.local/bin", "tabtype/.config/tabtype")
+RECORD = re.compile(r"EVIDENCE|LESSONS|RESEARCH|DOGFOOD|/tests?/|docs/research/|/(docs|specs)/\d{4}-|\.upstream")
+
+
+def live_files(root):
+    names = subprocess.run(["git", "-C", root, "ls-files", "-z", "--", *LIVE], capture_output=True,
+                           text=True, check=True).stdout.split("\0")
+    for name in filter(None, names):
+        path = root / name
+        if not RECORD.search("/" + name) and path.is_file() and not path.is_symlink():
+            try:
+                yield name, path.read_text()
+            except UnicodeDecodeError:
+                continue
+
+
+def id_pattern(m):
+    """Any release of a family the file names, so an old one is caught too."""
+    shapes = {re.sub(r"\d+(?:\\?[.-]\d+)*", r"\\d+(?:[.-]\\d+)*", re.escape(m.id(n))) for n in m.voices}
+    return re.compile(r"(?<![\w-])(?:" + "|".join(sorted(shapes)) + r")(?![\w])")
+
+
+def word_patterns(m):
+    name = r"(?:" + "|".join(m.voices) + r")"
+    names = rf"{name}(?:(?:, | and |, and | or ){name})*"
+    job = r"(?<!strategic )(?<!peer-)\b(consult|review)"
+    starts = re.compile(
+        rf"\b(?:run|start|open|launch)\s(?:[\w-]+\s){{0,4}}?{job}\b(?!\s+route\b)"
+        rf"|{job}\s+(?:round\b|skill\b)|(?<!envoy's `)(?<![\w/.-])/(consult|review)(?![\w/.-])(?!` briefs)"
+        rf"|\bmodels (?:with|voice) (consult|review)\b|\breview\s+this\s+branch\b()", re.I)
+    named = re.compile(
+        rf"{job}\w*\b[^.\n]{{0,45}}?\b(?:with|run|ask|to)\s(?:both\s)?({names})\b"
+        rf"|\b({name}(?:, | and |, and ){names})\s(?:review|consult)\b"
+        rf"|(?<![\w/.-])/(?:consult|review)\s({names})\b"
+        rf"|\bdefault(?:s|ing)?\s+to\s+({names})\b", re.I)
+    return starts, named
+
+
+def snippet_layers(root, home):
+    """The global snippet file and each project's two, from the board's own list."""
+    yield root / "tabtype/.config/tabtype/config.toml"
+    board = tomllib.loads((root / "claude-steps/.config/claude-steps/config.toml").read_text())
+    seen = set()
+    for entry in board.get("snippets", []):
+        path = Path(entry.replace("~", str(home), 1))
+        if path.name.startswith(".tabtype") and path.parent not in seen:
+            seen.add(path.parent)
+            yield path.parent / ".tabtype.toml"
+            yield path.parent / ".tabtype.local.toml"
+
+
+def snippets(path):
+    for s in tomllib.loads(path.read_text()).get("snippets", []):
+        yield s["key"], s.get("expand", "")
+
+
+def short(path, home):
+    path = Path(path)
+    for base, sign in ((ROOT, ""), (home, "~/")):
+        if path.is_relative_to(base):
+            return sign + str(path.relative_to(base))
+    return str(path)
+
+
+def job_of(hit):
+    return next((g.lower() for g in hit.groups() if g), "review")
+
+
+def survey(m, root, home):
+    """What starts each job, what names a model instead, and what holds an ID."""
+    ids = id_pattern(m)
+    starts, named = word_patterns(m)
+    begun = {"consult": [], "review": []}
+    found = []
+
+    def read(where, text, is_snippet):
+        for hit in named.finditer(text):
+            found.append(("names", f"{where}: “{' '.join(hit[0].split())}”"))
+        if ids.search(text):
+            found.append(("id", f"{where}: {ids.search(text)[0]}"))
+        # A doc describes a stage; a snippet or a skill starts it.
+        if is_snippet or where.endswith("SKILL.md"):
+            for job in {job_of(h) for h in starts.finditer(text)}:
+                begun[job].append(where)
+
+    for name, text in live_files(root):
+        if name.startswith("tabtype/"):
+            continue
+        read(name, text, False)
+    missing = []
+    for path in snippet_layers(root, home):
+        if path.exists():
+            for key, text in snippets(path):
+                read(f"{short(path, home)} [{key}]", text, True)
+        elif not path.parent.is_dir():
+            missing.append(short(path.parent, home))
+    return begun, found, sorted(set(missing))
+
+
+def old_worktrees(m, root, home):
+    """Other worktrees of a project whose snippets still name a model."""
+    _, named = word_patterns(m)
+    for repo in {p.parent for p in snippet_layers(root, home) if p.name == ".tabtype.toml" and p.exists()}:
+        listed = subprocess.run(["git", "-C", repo, "worktree", "list", "--porcelain"],
+                                capture_output=True, text=True).stdout
+        trees = [Path(l[9:]) for l in listed.splitlines() if l.startswith("worktree ")]
+        old = [t for t in trees if t.resolve() != repo.resolve() and (f := t / ".tabtype.toml").exists()
+               and any(named.search(text) for _, text in snippets(f))]
+        if old:
+            yield f"{len(old)} worktrees of {short(repo, home)} still name models in their snippets; each follows once it merges the default branch"
+
+
+def check(m, root=ROOT, home=None, fix=False):
+    home = home or Path.home()
+    problems = 0
+    pinned = list(check_pins(m, root, home, fix))
+    begun, found, missing = survey(m, root, home)
+    for job in ("consult", "review"):
+        print(f"{job}: {m.describe(job, m.jobs[job])}. Started by:")
+        for where in begun[job]:
+            print(f"  {where}")
+    says = {"fixed": "updated", "wrong": "wrong setting", "names": "names a model, so it will not follow",
+            "id": "holds an exact ID, so it will go stale"}
+    for kind, text in [*pinned, *found]:
+        problems += kind != "fixed"
+        print(f"\n{says[kind]}: {text}", end="")
+    print()
+    for line in old_worktrees(m, root, home):
+        print(f"note: {line}")
+    for name in missing:
+        print(f"note: {name} is not on this machine; run models check on one that has it")
+    print(f"{problems} to fix" if problems else "ok: nothing disagrees with models.toml")
+    return 1 if problems else 0
+
+
+def main(argv=None):
+    p = argparse.ArgumentParser(prog="models", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = p.add_subparsers(dest="verb", metavar="VERB")
+    w = sub.add_parser("with", help="--with flags for envoy run")
+    w.add_argument("words", nargs="+", metavar="JOB|NAME")
+    v = sub.add_parser("voice", help="one provider:id:effort")
+    v.add_argument("word", metavar="JOB|NAME")
+    v.add_argument("--author", help="the model that did the work, or unknown")
+    v.add_argument("--effort")
+    i = sub.add_parser("id", help="the exact model ID")
+    i.add_argument("name")
+    c = sub.add_parser("check", help="what starts each job, and what disagrees with models.toml")
+    c.add_argument("--fix", action="store_true", help="update the settings that hold an exact ID")
+    a = p.parse_args(argv)
+    try:
+        m = Models()
+        if a.verb is None:
+            print(m.table())
+        elif a.verb == "with":
+            if "review" in a.words:
+                raise Refused('a review has one reader: --with "$(models voice review --author NAME)"')
+            names = [n for w in a.words for n in (m.jobs[w] if w in m.jobs else [m.known(w)])]
+            print(" ".join(f"--with {m.voice(n)}" for n in dict.fromkeys(names)))
+        elif a.verb == "voice":
+            print(m.voice(m.pick(a.word, a.author), a.effort))
+        elif a.verb == "id":
+            print(m.id(a.name))
+        else:
+            return check(m, fix=a.fix)
+    except Refused as e:
+        print(f"models: {e}", file=sys.stderr)
+        return 2
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

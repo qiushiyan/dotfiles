@@ -20,10 +20,9 @@ lists the decisions that stand and the comparisons still open.
 
 ## Which model runs it
 
-Prefer a model of the other family from the one that built the change:
-Astra for an Opus build, Opus for an Astra build. Whoever opens the review
-chooses, by `~/dotfiles/docs/model-selection.md`: the user, a driver or a
-desk session. `SKILL.md` and `BAR.md` say nothing of it, since the model
+The one `models` gives for the builder. Whoever opens the review chooses,
+by `~/dotfiles/docs/model-selection.md`: the user, a driver or a desk
+session. `SKILL.md` and `BAR.md` say nothing of it, since the model
 reading them is already chosen; keep it out of them. What counts most is
 that the reviewer did not build the change.
 

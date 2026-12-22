@@ -38,27 +38,19 @@ duet instead. Don't grow the engine.
 - **Human at every boundary.** Dispatch, collection, round 2, verdicts — a
   person (or the host acting in front of one) sits between every stage.
   That is what lets the engine stay judgment-free.
-- **The skills resolve the model; the engine never does.** consult and
-  review open on a **Voices** table: the three names the user dispatches by
-  (astra, fable, neon), each with its exact voice and member name, the
-  default, and the command to type; every other model and control sits in a
-  **More control** table at the end, since the user names little else
-  (`../consult/EVIDENCE.md`, 2026-11-17). delegate keeps its own
-  **Resolving the voice** block. So every voice is dispatched with the model
-  written out, and a job's record never depends on whatever the provider's
-  config held that day. Effort follows the provider: codex and agy voices
-  carry the effort their row names (`xhigh` for sol; `high` for astra and neon) unless the user names another; a claude voice
-  passes one only when the user asks, and otherwise the provider's
-  configured level governs. The engine stays default-free: a bare provider
-  still means the provider's config, and envoy never substitutes a model. A
-  model roll is one edit per skill (consult, review, delegate), made
-  together.
-- **Independence picks the default provider.** The host is usually Claude
-  Code, so a codex sidekick buys cross-family review for free; both bill a
-  flat subscription, so cost isn't the tiebreaker. Default codex; claude is
-  opt-in by name.
+- **`models` resolves the model; the engine never does.** The skills ask it
+  for a job or a name (`scripts/.local/share/dotfiles/models.toml`), and envoy
+  receives the exact model and effort. So every voice is dispatched with the
+  model written out, and a job's record never depends on whatever the
+  provider's config held that day. A claude voice leaves effort to the
+  provider's settings. Teaching envoy the names was turned down on
+  2026-12-22: its record would then hold a name whose meaning moves.
+- **Whoever judges did not do the work.** Reviews and the check on a
+  strategic review's fixes go to another provider than the author's. The
+  caller states the author, because the CLI it runs in says nothing about
+  who built a branch.
 - **One job, however many voices.** Several takes — on one brief, or each
-  voice on its own (`--with codex=survey.md --with claude:claude-opus-5-6=critique.md`)
+  voice on its own (`--with <voice>=survey.md --with <voice>=critique.md`)
   — are a single job with several `--with` voices: one completion, so "one
   voice is back: wait or synthesize?" never becomes a question the host
   holds. The fan-out absorbs the ledger, not the prompt; a voice given a

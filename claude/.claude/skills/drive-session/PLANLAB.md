@@ -14,7 +14,7 @@ A rare rebuild costs less than parking overnight. Skip settled designs.
 After onboarding, send each unsettled session the same design stage:
 
 ```bash
-drive send summary-decisions@… --snippet consult-design   # opus and astra settle the design; it ends with its decisions
+drive send summary-decisions@… --snippet consult-design   # the consultants settle the design; it ends with its decisions
 drive send summary-decisions@… --snippet spike-check      # next, where the design rests on an assumption reading cannot settle
 ```
 
@@ -146,15 +146,15 @@ On older branches append `SR next. Request codereview, skip ci and
 polling.` to either filing key when review follows. Request the brief at
 once: the snippet stops its local poll. Add nothing about waits.
 
-Open on the other model from the builder unless the finished build calls
-for another (`~/dotfiles/docs/model-selection.md`). Recap immediately and
+Open it on the reviewer `models` gives for the builder, unless the finished
+build calls for another (`~/dotfiles/docs/model-selection.md`). Recap immediately and
 relay corrections and gaps. Finish or transfer live work, then close the
 builder with asks
 transferred. Keep the worktree. Only then send the fold.
 
 ```bash
 drive send summary-decisions@… --snippet strategic-review-brief 'Include pending checks and where churn recurred.'  # review_line is the reply
-# Opus built it. Astra reviews.
+# Opus built it
 drive open sr-summary-decisions --cli codex --dir ~/dev/planlab/main --goal 'Review #9531 before it merges: where its design or evidence could be wrong.' "${review_line:?}"
 # Set --effort xhigh explicitly only on request.
 drive send summary-decisions@… --snippet recap

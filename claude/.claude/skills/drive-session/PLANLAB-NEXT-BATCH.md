@@ -85,8 +85,7 @@ drive send batch-review@… --snippet loopy-batch-notes 'The folder is ~/dev/.ha
 ```
 
 - **The ask carries** the sessions in start order with a line each, naming
-  its builder model (`~/dotfiles/docs/model-selection.md`; Astra opens with
-  `--cli codex`), what the review merged, split or dropped, and what the
+  its builder model (`~/dotfiles/docs/model-selection.md`), what the review merged, split or dropped, and what the
   batch would later need
   from the user: each customer write and message to a person. A yes starts
   the batch, and each of those is asked again at its own step (PLANLAB.md §
@@ -95,8 +94,8 @@ drive send batch-review@… --snippet loopy-batch-notes 'The folder is ~/dev/.ha
   back.
 - **The folder is in the handoffs clone,** `_batches/<today's date>/`: a
   session opens from its note days later, on any machine. The snippet has
-  Opus and Astra review the notes before it publishes them, a round an
-  adapted copy keeps.
+  the notes consulted on before it publishes them, a round an adapted copy
+  keeps.
 - **An answer that amends the batch** goes to the same session in the
   user's words, to fold into the notes.
 
