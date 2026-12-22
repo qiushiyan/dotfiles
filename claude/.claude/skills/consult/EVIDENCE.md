@@ -16,8 +16,9 @@ and leaves a pointer there.
 - Authors choose the shape. Shared standing instructions and lesson paths
   travel in VOICE.md. Keep the resume fallback, the 45 minute consult cap
   and voice names (10-28, 11-17 to 11-26).
-- Opus and Astra are the standing pair, in both snippets and unnamed. Fable
-  by name, for the shape of a new system (12-22).
+- Opus and Astra are the standing pair (12-22). Fable by name, for the
+  shape of a new system. `models.toml` holds the choice for every job, and
+  no skill or snippet repeats it (12-22, the models entry).
 - Test the actual consequence before settling objections. Surface decisions
   for the user and pass the selected member forward (11-05, 12-21).
   See [design](DESIGN.md) and [review evidence](../review/EVIDENCE.md).
@@ -827,3 +828,48 @@ names hidden, and about half of Fable's false claims were clear errors on a
 recheck. Known points came from rounds Fable and Astra had answered. Long
 design conversations and new systems were not tested. No reader timed a
 fresh upload end to end, so that check stays with the lead.
+
+## 2026-12-22 — One file decides the models
+
+**Question**, the user's: a new model means changing IDs, defaults and
+heuristics scattered over skills, snippets, docs and launchers, and they had
+to remind each session of the next place. Session `d431d96a`.
+
+**What went wrong was the job, not the ID.** The four version changes since
+November edited 3 to 9 files each and left no live default behind, and one
+of 2,214 envoy turns on mini2 started cold on a retired ID. Moving a job
+missed places each time: the user asked about snippets, the desk or the
+drive skill in three sessions (12-11, 12-21 twice). The 12-22 consult pair
+stood in 12 places over three repositories. A second hand sweep that day
+found four more, and two unnamed consults (`consult-docs`, `/write-spec`)
+had changed model without anyone being told. Of 161 consult and review asks
+matched since 11-20, 112 came from snippets and none left the model out, so
+the unnamed defaults in the skills hardly ever ran.
+
+**What it beat.** A ledger of every place that repeats a choice: it manages
+copies that need not exist. Names translated by envoy: its record would hold
+a name whose meaning moves (Astra, consult r1). A wrapper around envoy and
+drive, a builder record and a hand-kept list of dependents: more parts than
+the failures called for. Astra's r2 reproduced a failed lookup that opened a
+default session and one that dropped the fresh reader, so a voice is quoted
+and a tab opens on flags the caller has read.
+
+**Checks.** `test_models.py` plants the four leftovers, the two unnamed
+starts and the neighbour routes that must not count. Real sessions, one from
+each CLI, on a scratch repository: the Claude build was read by Astra, the
+Codex build by Opus, and both consults asked the pair. Three cold agents in
+copies, given one plain request each:
+
+| Request | Behaviour changed in | Also |
+|---|---|---|
+| Astra 6.4 | one line, two settings written by `--fix` | marked its strengths as measured on 6.3 |
+| Fable for Opus as consultant | one line | listed who it reached; objected that the saved evals say otherwise |
+| Nova, the only reviewer | two lines | had to edit the driver's examples and a test, since fixed |
+
+**Not checked:** a returning consultant under the new pairing, and Opus as
+the reader of a real Astra build.
+
+**Reconsider if** a session names a wrong author twice in the next twenty
+reviews (compare `--author` with who committed), or if `models check` passes
+while a stale choice is found by hand. The first wants the author read from
+the session record, the second a wider pattern and its case.

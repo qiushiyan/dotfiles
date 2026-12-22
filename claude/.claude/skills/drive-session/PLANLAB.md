@@ -146,7 +146,7 @@ On older branches append `SR next. Request codereview, skip ci and
 polling.` to either filing key when review follows. Request the brief at
 once: the snippet stops its local poll. Add nothing about waits.
 
-Open it on the reviewer `models` gives for the builder, unless the finished
+Open it on the reviewer, with the flags `models` prints, unless the finished
 build calls for another (`~/dotfiles/docs/model-selection.md`). Recap immediately and
 relay corrections and gaps. Finish or transfer live work, then close the
 builder with asks
@@ -154,8 +154,7 @@ transferred. Keep the worktree. Only then send the fold.
 
 ```bash
 drive send summary-decisions@… --snippet strategic-review-brief 'Include pending checks and where churn recurred.'  # review_line is the reply
-# Opus built it
-drive open sr-summary-decisions --cli codex --dir ~/dev/planlab/main --goal 'Review #9531 before it merges: where its design or evidence could be wrong.' "${review_line:?}"
+drive open sr-summary-decisions <reviewer flags> --dir ~/dev/planlab/main --goal 'Review #9531 before it merges: where its design or evidence could be wrong.' "${review_line:?}"
 # Set --effort xhigh explicitly only on request.
 drive send summary-decisions@… --snippet recap
 drive close summary-decisions@… --asks-to sr-summary-decisions
@@ -205,15 +204,14 @@ merge, and when unsure, don't:
 - **One read plainly could not cover the PR,** and a missed defect would
   reach every customer or could not be undone.
 
-Open it on the other model from the first review once that review has
+Open it on another reviewer than the first, if `models` lists one, once that review has
 settled, as the last session before merge. It folds its own findings. Two is
 the limit: if the design still moves, ask the user. Say in the report which
 signal you saw.
 
 ```bash
 drive send sr-summary-decisions@… --snippet strategic-review-brief 'For a second reviewer. Say what your fold put in and what you read thinly.'
-# Astra reviewed first
-drive open sr2-summary-decisions --dir ~/dev/planlab/main --goal 'Second review of #9531: does the new data path hold?' "${review_line:?}"
+drive open sr2-summary-decisions <reviewer flags> --dir ~/dev/planlab/main --goal 'Second review of #9531: does the new data path hold?' "${review_line:?}"
 drive send sr-summary-decisions@… --snippet recap
 drive close sr-summary-decisions@… --asks-to sr2-summary-decisions
 ```

@@ -155,8 +155,7 @@ waits for the user (stage 9):
 
 ```bash
 drive send invite-links@… --snippet strategic-review-brief   # review_line is the builder’s reply
-# Astra built it
-drive open sr-invite-links --dir ~/dev/itell/apps/platform --goal 'Review #412 before it merges: where its design or evidence could be wrong.' "${review_line:?}"
+drive open sr-invite-links <reviewer flags> --dir ~/dev/itell/apps/platform --goal 'Review #412 before it merges: where its design or evidence could be wrong.' "${review_line:?}"
 drive send invite-links@… --snippet recap                    # check the handoff per SKILL.md § Each step
 drive close invite-links@… --asks-to sr-invite-links        # once clear
 drive send sr-invite-links@… 'Fold all in, minors included, and leave F3 for me. I agree with your recommendations; I answer F2 before the merge.'   # on its report: F3 has no recommendation, F2 is asked

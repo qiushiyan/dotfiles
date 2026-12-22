@@ -45,9 +45,9 @@ duet instead. Don't grow the engine.
   provider's config held that day. A claude voice leaves effort to the
   provider's settings. Teaching envoy the names was turned down on
   2026-12-22: its record would then hold a name whose meaning moves.
-- **Whoever judges did not do the work.** Reviews and the check on a
-  strategic review's fixes go to another provider than the author's. The
-  caller states the author, because the CLI it runs in says nothing about
+- **Whoever judges did not do the work.** Where a job lists several models
+  and one answers, `models` picks from another provider than the author's.
+  The caller states the author, because the CLI it runs in says nothing about
   who built a branch.
 - **One job, however many voices.** Several takes — on one brief, or each
   voice on its own (`--with <voice>=survey.md --with <voice>=critique.md`)

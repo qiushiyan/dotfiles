@@ -115,8 +115,11 @@ class Choosing(Sandbox):
             self.edit('review = ["astra", "opus"]', 'review = ["nova"]')
 
     def test_a_failed_lookup_prints_nothing_to_dispatch_on(self):
+        cli = self.root / BIN.relative_to(REPO)  # reads the models.toml beside it, not the live one
+        cli.parent.mkdir(parents=True)
+        shutil.copy(BIN, cli)
         for args in (["with", "nope"], ["voice", "review"], ["with", "review"]):
-            r = subprocess.run([BIN, *args], capture_output=True, text=True)
+            r = subprocess.run([cli, *args], capture_output=True, text=True)
             self.assertEqual((r.returncode, r.stdout), (2, ""), args)
 
 

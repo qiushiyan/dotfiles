@@ -13,6 +13,9 @@ their briefs, dispatch, and reports are one workflow.
 - Follow changed contracts into other consumers and agent surfaces. Check
   what fails on revert and whether the test runs at the gate. Retain finding
   classes and commit attribution (10-07, 12-21).
+- The fresh reader is the first on `models.toml`'s review list from another
+  provider than the author. It was Fable when none was named (12-22, the
+  user's word; [the models entry](../consult/EVIDENCE.md)).
 - Verify, pin and fix confirmed defects including minors. Keep milestone
   tenets, build recommended small ideas separately within authority, and
   lead the report with decisions the user owns (09-14, 09-15, 11-05).
