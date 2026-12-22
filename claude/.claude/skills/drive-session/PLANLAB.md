@@ -143,8 +143,9 @@ shipping a verified commit.
 Follow explicit directions. Otherwise skip only when the diff confirms
 the builder's stage 8 exception.
 On older branches append `SR next. Request codereview, skip ci and
-polling.` to either filing key when review follows. If already waiting,
-stop the local poll and request the brief now. Leave remote jobs running.
+polling.` to either filing key when review follows. Request the brief at
+once, even while the builder waits: the snippet has it stop its local
+poll, so add nothing about waits.
 
 Open on the other model from the builder unless the finished build calls
 for another (`~/dotfiles/docs/model-selection.md`). Recap immediately and

@@ -149,6 +149,8 @@ Save the brief in your scratchpad (use `mktemp` in Codex). Write the first line 
 - Codex — `Build session: codex:$CODEX_THREAD_ID`
 - Neon — `Build session: antigravity-cli:$ANTIGRAVITY_CONVERSATION_ID`
 
+Before you reply, stop any wait or poll you run locally on this PR. CI and the review bots go on without it, the reviewer reads the PR from here, and a wait that ends would resume you and bury the line below.
+
 Reply with only this line:
 
 ```
