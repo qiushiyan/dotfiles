@@ -187,6 +187,20 @@ per PR (7 of 8 sampled, one skipped on a grant); "holds typed text" refusals
 10-30 (no iTELL batch on mini2 since); a Rex restart's reopen; the 11-07
 worktree counts, which need a pass of their own.
 
+## 2026-12-22 — prompt review after rollout
+
+A peer caught that the direct build example had lost its recognised
+opening. Replaying the old and revised messages as isolated transcripts
+gave an empty build row and then `pasted build-from-design`. Retain that
+opening when adapting the message. Give the builder the competing-action
+check directly and relay only actual holds. Quote the commitments in the
+review brief and ask about missing approvals before proposing a reversal.
+
+Personal tools can combine consult and build unless a checkpoint or spec
+was requested. Suggest a spec before work starts. A later yes applies at
+the next milestone. The `drive-step` cases distinguish commissioning a
+spec from approving the design or a merge.
+
 ## 2026-12-22 — what needs to survive the consult
 
 The local agent-experiments runs `spec-value-1222` and `spec-return-1222`

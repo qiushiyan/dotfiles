@@ -101,7 +101,9 @@ when the user asks (`drive open --cli neon` in driven batches). It has no
    commits the agreement and checks it with a cold reader and a consult.
    Fold settled answers into it before sending `implement-spec`.
 4. **Build.** Normally tell the session to build the settled design
-   directly. Commit at milestones and stop if code disproves a decision.
+   directly. Commit at milestones. When code disproves a decision,
+   adapt the approach and report it. Pause the affected work if the
+   agreed goal or a promised behaviour must change.
    When work competes for a resource, exercise the other caller while it
    is busy. Name the workload and what remains unverified.
    For each consequential behaviour, name the test that would fail on
@@ -144,8 +146,11 @@ when the user asks (`drive open --cli neon` in driven batches). It has no
      For a single manual pass over comments use `handle-review`.
 9. **Strategic review** (Planlab default, elsewhere on request or an
    itell driver's judgment). A fresh session runs `/strategic-review <PR>`
-   and stops at its report. The brief carries the original commitments
-   from consult or the request, later changes and their approval status.
+   and stops at its report. The brief quotes the commitments from
+   the consult or request, including exact thresholds. Recover them from
+   the source or identify the gap. Pass on later changes, approvals and
+   outstanding holds. Ask about unclear approval before recommending
+   reversal on those grounds.
    Check competing callers of changed limits and whether the promised
    measurements will be possible. On instruction it folds in all recommendations,
    minors included. Build recommended design choices and ask about them.
@@ -196,10 +201,12 @@ By hand, use `consult-design` to decide before implementation, or
 `consult-then-build` to continue in one turn. A settled design needs
 only a build request. Keep a working spec current if one exists.
 
-In a batch, take unsettled sessions through `consult-design`. Follow the
-user's scope. Build on recommendations and hold merge for open design
-decisions (the project checkpoint in `PLANLAB.md` or `ITELL.md`). Use
-`spike-check` when a premise still needs testing.
+For personal tools, the driver normally sends `consult-then-build`.
+Use `consult-design` when the user wants a design checkpoint or a formal
+spec before implementation. Planlab and iTELL use that checkpoint for
+unsettled designs. Build on recommendations and hold merge for open
+design decisions under `PLANLAB.md` or `ITELL.md`. Use `spike-check` when
+a premise still needs testing.
 
 Suggest a formal spec only when a durable agreement would prevent a
 specific mistake. A different builder might inherit the design, several
@@ -208,10 +215,13 @@ criteria might need recording before results can influence them.
 For example, “I suggest a spec for the migration so the next builder can
 check which old clients must still write during rollback.”
 
+Make the suggestion in the plan or separately before sending the build.
 Only the user's explicit choice of that step authorizes the driver to
 send `/write-spec`. A plan veto expiring, accepting design recommendations
 or lifting merge holds overnight does not. Decline or no answer leaves
-the build moving. A suggestion creates no merge hold. A builder may write
+the build moving. A suggestion creates no merge hold. If the user opts
+in mid-build, have the builder cover the remaining work at the next
+milestone. A builder may write
 its own working document and continue.
 
 ## Spikes
