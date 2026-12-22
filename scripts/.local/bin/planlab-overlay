@@ -137,11 +137,17 @@ def in_planlab(cwd):
 
     A checkout-shaped fixture or a nested Git repository must not qualify.
     The common Git directory identifies worktrees even for branches with slashes.
+    An empty directory among the worktrees is what gwt remove leaves for a
+    session still running there; Codex reruns this hook after each compaction,
+    so that session would otherwise lose the rules.
     """
     dev = Path.home() / "dev"
     main = dev / "planlab" / "main"
-    if not (cwd.is_relative_to(main.resolve()) or cwd.is_relative_to((dev / ".worktrees/main").resolve())):
+    worktrees = (dev / ".worktrees/main").resolve()
+    if not (cwd.is_relative_to(main.resolve()) or cwd.is_relative_to(worktrees)):
         return False
+    if cwd != worktrees and cwd.is_relative_to(worktrees) and not any(cwd.iterdir()):
+        return True
     git = subprocess.run(["git", "rev-parse", "--path-format=absolute", "--git-common-dir"],
                          cwd=cwd, capture_output=True, text=True)
     return git.returncode == 0 and git.stdout.strip() == str((main / ".git").resolve())

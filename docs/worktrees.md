@@ -27,6 +27,11 @@ auditing and clearing old worktrees  → clean-worktrees skill
 Every remover here goes through `gwt remove`: `brief closeout` and the
 clean-worktrees skill add only their own prompts.
 
+Removing a worktree another session still runs in leaves an empty directory at
+its path. Codex starts every hook there, and with the directory missing each one
+fails with `Hook failed: No such file or directory (os error 2)`. gwt's README
+(§ Held paths) owns when it is left and cleared.
+
 The zsh `gwt` function adds the parent-shell cd behind `--cd` and forwards
 everything else. It and its completion share one subcommand list,
 `_gwt_commands` in `git.zsh`; a binary subcommand missing from it turns

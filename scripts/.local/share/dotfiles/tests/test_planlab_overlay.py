@@ -269,6 +269,13 @@ if want("O14"):  # run the actual Codex hook definition, including its stowed co
     result = session(root / "application")
     ok("O14 main and worktree get the same context", (0, result.stdout),
        (result.returncode, session(worktree).stdout))
+    held = worktree.with_name("removed")
+    held.mkdir()
+    ok("O14 a session in the empty directory gwt leaves of its worktree keeps the context", (0, result.stdout),
+       (session(held).returncode, session(held).stdout))
+    (held / "file").write_text("x")
+    ok("O14 a directory with files and no Git there gets nothing", (0, ""),
+       (session(held).returncode, session(held).stdout))
     folder = SCRIPT.parents[1] / "share/dotfiles"
     choices = tomllib.loads((folder / "planlab-overlay.toml").read_text())
     rules = [(folder / "planlab-rules" / name).read_text().strip() for name in choices["agents"]["rules"]]

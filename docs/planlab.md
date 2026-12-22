@@ -44,7 +44,8 @@ across providers and when to revisit the architecture. Three rules shape it:
   path. Resuming through `x -c` or `x --resume <id>` from a checkout keeps
   the overlay.
 - **Codex and agy** get personal context only in the main Planlab checkout
-  and its linked worktrees under `~/dev/.worktrees/main/`. If the startup
+  and its linked worktrees under `~/dev/.worktrees/main/`, and in the empty
+  directory `gwt remove` leaves for a session still running in one. If the startup
   hook is skipped or a launch bypasses the agy wrapper, both rely on the
   agent following the fallback instruction in
   `agents/.agents/rules/planlab-context.md`.
