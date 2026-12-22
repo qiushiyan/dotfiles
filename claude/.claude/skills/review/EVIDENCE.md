@@ -34,6 +34,11 @@ their briefs, dispatch, and reports are one workflow.
    A confirmed serious defect closed without verification warrants a replay
    of the lead’s decision and a correction there.
 
+3. In the next ten rounds whose brief carried the caller list, count the
+   listed calls and the confirmed findings that sit in one. If none does in
+   ten, or readers spend the round walking a list past 100 calls, drop the
+   script and its line in the brief.
+
 Retired on 12-21. Mode counts, mandatory slots and goal-only reports no
 longer apply. The old tenet, ideas, scope and report measures remain in
 their dated entries for investigating regressions.
@@ -660,3 +665,29 @@ Delivery to where the brief is written. As the returning consultant, the
 other answered the agreement question first, still reported an unrelated
 defect and gave no release verdict, although VOICE.md asks for the user
 outcome first. VOICE.md therefore stays as it was. One simulated read each.
+
+## 2026-12-22 — The brief carries the unchanged callers
+
+Records as in [consult's entry](../consult/EVIDENCE.md) of the same day.
+
+**The default reader kept missing one kind of defect.** On the 12-21 replay,
+where an unchanged caller judges a result again by other rules, the shipped
+VOICE.md got Fable to it in 0 of 3 reads, and it never opened the line.
+With Astra's earlier runs that is 0 of 8. Given a list of the 12 unchanged
+calls, it opened the line in 3 of 3 and caught the defect in 2. Opus 5.6
+caught it in 2 of 3 without the list. Names were hidden and Neon's grades
+matched the hand reading on all nine.
+
+**What the list is worth elsewhere is modest.** In 36 past Planlab review
+ranges, 14 were followed by a fix to production code outside the diff. The
+list named one of those files in 4 of the 14. A fix can land away from the
+caller that showed the fault, so this undercounts, but most such fixes would
+not have been pointed at. The list held 72 calls at the median and 212 at
+the 90th percentile, against 12 in the replay. Following helpers inside the
+same file added two files and nearly doubled the list, so it stays out.
+
+**Other readers on four new reviews.** Known points of 19: Fable 14, Astra
+13, Opus 10. Fable and Astra together 17. The default stays Fable. On six
+frozen Planlab PRs through strategic-review, Fable cost about $40 a review
+against $7 for Opus and named the main blocker in 3 of 7 reads against 7 of
+12, so those stay with Opus and Astra.

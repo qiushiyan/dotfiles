@@ -26,10 +26,11 @@ Write a scratch brief using [the shared guidance](../consult/BRIEF.md).
 Give the **goal and question** and the **exact commit range**. Honor the
 user's emphasis. Judge outcome and implementation together.
 
-- Give the independent reader a way into the work. For a change crossing
-  boundaries, say who relies on the result and what decision they make
-  with it. Ask the reader to follow a real case through those consumers,
-  including unchanged callers. Leave the investigation open beyond the map.
+- Give the independent reader a way in. Say who relies on the result and
+  what they decide with it. Ask for one real case followed to that decision.
+  Append the output of `~/.agents/skills/review/scripts/callers <base>`, the
+  unchanged code that calls what changed. Leave the investigation open
+  beyond both.
 - Carry over relevant decisions, evidence the diff can't show and what
   hasn't been verified. Use the implementer's or delegate's report as a
   source. Keep its narrative out of the independent brief. Attribute

@@ -1,0 +1,161 @@
+#!/usr/bin/env python3
+"""Print the unchanged code that calls what a commit range changed, for a review brief.
+
+    callers <base> [<head>]
+
+Run in the checkout under review, once the work is committed. Prints a block
+to append to the fresh reader's brief. When there is nothing to append, prints
+nothing and says why on stderr.
+
+It matches names, not types, in TypeScript, JavaScript, Go and Python.
+"""
+import re
+import subprocess
+import sys
+
+COMMON = 40  # past this many matches a name is too common to be this function's callers
+# Per language: a definition's name, a line that starts any top-level statement, and a line that calls nothing.
+LANGUAGES = {
+    (".ts", ".tsx", ".mts", ".cts", ".js", ".jsx", ".mjs", ".cjs"): (
+        re.compile(r"(?:export\s+)?(?:default\s+)?(?:async\s+)?(?:abstract\s+)?(?:function\*?|const|let|class)\s+([A-Za-z_$][\w$]*)"),
+        re.compile(r"(?:export|function|async|const|let|var|class|abstract|interface|type|enum|import|declare)\b"),
+        re.compile(r"\s*(?:import\b|//|\*|/\*)")),
+    (".go",): (
+        re.compile(r"func\s+(?:\([^)]*\)\s*)?([A-Za-z_]\w*)"),
+        re.compile(r"(?:func|type|var|const|import)\b"),
+        re.compile(r"\s*//")),
+    (".py",): (
+        re.compile(r"(?:async\s+)?(?:def|class)\s+([A-Za-z_]\w*)"),
+        re.compile(r"[A-Za-z_@]"),
+        re.compile(r"\s*(?:#|import\b|from\b)")),
+}
+TEST = re.compile(r"(?:^|/)(?:tests?|__tests__|testdata|fixtures?|test-support)/|[._-](?:test|spec|fixtures?)\.|_test\.|(?:^|/)test_|\.d\.ts$|\.gen\.")
+
+
+SCRIPT = next(iter(LANGUAGES.values()))
+
+
+def git(*args):
+    return subprocess.run(["git", *args], capture_output=True, text=True, errors="replace", check=True).stdout
+
+
+def language(path):
+    return next((v for k, v in LANGUAGES.items() if path.endswith(k)), None)
+
+
+def owner(lines, number, defines, starts):
+    """The top-level definition holding a line, or None for a line outside one."""
+    for i in range(min(number, len(lines)) - 1, -1, -1):
+        if starts.match(lines[i]):
+            m = defines.match(lines[i])
+            return m and (m[1], i)
+    return None
+
+
+def contents(head, paths):
+    """Every path's text at head, read in one git process."""
+    raw = subprocess.run(["git", "cat-file", "--batch"], input="".join(f"{head}:{p}\n" for p in paths).encode(),
+                         capture_output=True, check=True).stdout
+    texts, at = {}, 0
+    for path in paths:
+        end = raw.index(b"\n", at)
+        header = raw[at:end].split()
+        if header[-1] == b"missing":
+            at = end + 1
+            continue
+        size = int(header[-1])
+        texts[path] = raw[end + 1:end + 1 + size].decode(errors="replace").split("\n")
+        at = end + 2 + size
+    return texts
+
+
+def changed_lines(base, head):
+    """The lines each changed code file gained, or the line a deletion follows."""
+    touched, path = {}, None
+    for line in git("diff", "-U0", "--no-color", "--no-ext-diff", "--diff-filter=MR", base, head).split("\n"):
+        if line.startswith("+++ "):
+            path = line[6:].rstrip("\t") if line.startswith("+++ b/") else None
+            if path and (not language(path) or TEST.search(path)):
+                path = None
+        elif path and (m := re.match(r"@@ -\S+ \+(\d+)(?:,(\d+))? @@", line)):
+            first, count = int(m[1]), int(m[2] or 1)
+            touched.setdefault(path, []).extend(range(first, first + max(count, 1)))
+    return touched
+
+
+def changed_names(base, head):
+    """The definitions other files can call whose own lines changed, each with its file."""
+    names, touched = {}, changed_lines(base, head)
+    for path, lines in contents(head, list(touched)).items():
+        defines, starts, _ = language(path)
+        hit = {found for n in touched[path] if (found := owner(lines, n, defines, starts))}
+        for name, i in hit:
+            exported = lines[i].startswith("export") if language(path) is SCRIPT else not name.startswith("_")
+            if exported and len(name) > 2:
+                names.setdefault(name, path)
+    return names
+
+
+def callers(names, base, head):
+    """Where unchanged code calls each name: {name: {path: [line, ...]}}."""
+    changed = set(git("diff", "-z", "--name-only", base, head).split("\0"))
+    found, ordered = {}, sorted(names)
+    if not ordered:
+        return found
+    any_name = "|".join(map(re.escape, sorted(ordered, key=len, reverse=True)))
+    call = r"(?<![\w$])(" + any_name + r")(?:<[^()]*>)?\(|<(" + any_name + r")(?![\w$])"
+    # git grep exits 1 for no match, which is an answer here.
+    hits = subprocess.run(["git", "grep", "-n", "-I", "-P", call, head, "--",
+                           *["*" + e for exts in LANGUAGES for e in exts]], capture_output=True, text=True, errors="replace")
+    if hits.returncode > 1:
+        sys.exit(f"callers: git grep failed: {hits.stderr.strip()}")
+    call = re.compile(call)
+    for line in hits.stdout.split("\n"):
+        parts = line.split(":", 3)
+        if len(parts) < 4 or parts[1] in changed or TEST.search(parts[1]):
+            continue
+        lang = language(parts[1])
+        if lang[2].match(parts[3]):
+            continue
+        defined = lang[0].match(parts[3].strip())
+        for n in {a or b for a, b in call.findall(parts[3])}:
+            if language(names[n]) is lang and not (defined and defined[1] == n):
+                found.setdefault(n, {}).setdefault(parts[1], []).append(parts[2])
+    return found
+
+
+INTRO = """\
+## Unchanged code that calls what this range changed
+
+From a text search of the committed range. It misses methods called through an
+object, functions passed by name and callers in another language. Open each
+call and ask whether it still gets the right answer, starting with the ones
+that make a decision. A caller that is fine needs no mention.
+"""
+
+
+def main():
+    if len(sys.argv) not in (2, 3) or sys.argv[1].startswith("-"):
+        sys.exit(__doc__.strip())
+    base, head = sys.argv[1], sys.argv[2] if len(sys.argv) == 3 else "HEAD"
+    try:
+        names = changed_names(base, head)
+        found = callers(names, base, head)
+    except subprocess.CalledProcessError as error:
+        sys.exit(f"callers: {' '.join(error.cmd[:3])} failed: {str(error.stderr).strip()}")
+    if not found:
+        why = (f"no unchanged code calls the {len(names)} definitions it changed" if names else
+               "it changed no TypeScript, JavaScript, Go or Python definition other files can call")
+        print(f"callers: nothing to append for {base}..{head}: {why}", file=sys.stderr)
+        return
+    print(INTRO)
+    for name in sorted(found):
+        places = found[name]
+        total = sum(map(len, places.values()))
+        listed = (", ".join(f"{path}:{','.join(lines)}" for path, lines in sorted(places.items())) if total <= COMMON
+                  else f"{total} matches for this common name, not listed")
+        print(f"- `{name}` ({names[name]}): {listed}")
+
+
+if __name__ == "__main__":
+    main()
