@@ -11,6 +11,20 @@ miss that skill. On the next no-spec builds, compare review requests for
 a missing regression test against the previous build prompt. Restore its
 explicit explanation if builders skip the test because the cue was unclear.
 
+## 2026-12-22 — the brief's builder stops its own wait
+
+`strategic-review-brief` asks the builder to stop any local wait or poll on
+the PR before it replies. On 2026-12-21 two drivers had told builders to keep
+their wait running; one wait ended 90 s after the brief, resumed the builder
+and buried the line under a turn that waited two hours. The stop belongs in
+the snippet because it is the builder's act and the owner sends the key by
+hand too, so `PLANLAB.md` tells the driver to add nothing about waits. In 6
+of 6 real builders told to stop a wait before writing the brief, the stopped
+job's notification landed inside that same turn. "Reads the PR from here"
+became "as it stands": a kept builder could read the first as the reviewer
+taking the PR over. Pacing the brief's wake is drive's (`EVIDENCE.md`,
+2026-12-22 there).
+
 ## 2026-12-17 — attended pairs and finishes
 
 Screened December 3–17 across three machines with Obelisk and checked
