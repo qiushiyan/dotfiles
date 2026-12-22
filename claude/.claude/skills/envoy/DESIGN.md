@@ -1,4 +1,4 @@
-# Design philosophy — /consult, /delegate & /review
+# Design philosophy — /consult & /review
 
 The skill bodies say what to do; this file records **why** — the assumptions
 and rejected alternatives a future redesign needs but can't see in the skills
@@ -112,35 +112,10 @@ duet instead. Don't grow the engine.
   stand as before" sends the user back to reconstruct them (receipts in
   `../review/EVIDENCE.md`, 2026-09-14).
 
-## /delegate — implement a written spec
-
-- **The spec is the entry ticket and is out of scope.** Delegation quality
-  is mostly spec quality; the skill can't fix a bad spec and doesn't try.
-- **The audience model: a senior engineer who hasn't made the journey.**
-  Capability is assumed — no babysitting, no how-to — but the exploration
-  behind the spec is not, so the dispatch prompt's real cargo is the
-  hard-won context the conversation paid for. *Transfer context, not
-  competence.*
-- The dispatch prompt owns exactly two things, and nothing the spec owns:
-  **task instructions** (baseline, commit discipline, conventions, checks,
-  report shape) and **onboarding** (the reading list, the key files, the
-  hard-won context). WHAT lives in the spec; HOW lives in the prompt.
-- **Clean baseline is the load-bearing invariant** — it makes the review
-  diff exact and the work revertible. Same-tree dispatch +
-  host-freezes-its-hands is the default; a worktree is opt-in, because a
-  fresh one lacks installed dependencies and env files.
-- **The handoff report is shaped by the review that consumes it**: each
-  section pre-loads an evaluation axis; where-to-look-hardest points but
-  never self-grades. Test results account for every test file *touched*,
-  not just suites run — an edited-but-never-run suite is invisible inside a
-  "tests pass" claim.
-- **Trust but verify:** the host re-runs the project's checks itself,
-  always.
-
 ## /review — independent review of committed work
 
-- **The mirror of /delegate, and the invariant both serve:** whoever wrote
-  the code never gets to be its only reviewer.
+- **The invariant it serves:** whoever wrote the code never gets to be its
+  only reviewer.
 - **Two modes, named by what the reviewer is handed.** `goal` withholds the
   design: the reviewer gets the goal in the user's terms, the facts outside
   the diff, the standards, and an honest account of what has already judged
@@ -161,8 +136,7 @@ duet instead. Don't grow the engine.
   evidence-gating (cite code or don't report) is the strongest
   false-positive filter.
 - **Report by provenance.** The reviewer's map comes from wherever the work
-  came from: delegate → its handoff report verbatim; host-built → written
-  fresh in the handoff shape; user-built → reconstructed from commits and
+  came from: host-built → written fresh in the handoff shape; user-built → reconstructed from commits and
   labeled as such.
 - **"Already judged" records what was examined, never immunity.** It stops
   a cold read re-finding fixed defects and stops it assuming defects were
@@ -194,7 +168,7 @@ duet instead. Don't grow the engine.
 - No effort aliases, no model fallbacks, no automatic provider selection.
 - No activity-based "hung" detector. Healthy reasoning and stalled work
   overlap in silence; the wall-clock cap is only a safety bound. Timeout
-  policy follows task scale — consult 30, review 60, delegate 180 minutes —
+  policy follows task scale — consult 30, review 60 minutes —
   and applies equally to resumed turns.
 
 ## The improvement loop

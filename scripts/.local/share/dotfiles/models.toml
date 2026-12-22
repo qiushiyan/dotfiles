@@ -28,7 +28,6 @@ review = ["astra", "opus"]
 # Who builds. The plan picks one per task (docs/model-selection.md); any other
 # model builds only with the user's yes.
 build = ["opus", "astra"]
-delegate = ["sol"]
 
 # What each CLI's own settings run when no model is named. start-session and
 # drive open `x`, `astra --long` or `neon` whatever this says.

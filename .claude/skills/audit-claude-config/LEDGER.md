@@ -17,7 +17,6 @@ when its per-request cost grew or what it depends on changed.
 | `spike`, `codebase-design` | reached by file path from other skills and briefs, which obelisk does not count as a use | 2026-12-04 |
 | `socratic-tutor` | new skill, not yet in use | 2026-12-04 |
 | `add-theme` | rare by nature: runs when a theme is ported | 2026-12-04 |
-| `delegate` | the steward's implement step reads it (restored in `3178d084`) | 2026-12-04 |
 | `claude-accounts` | reference for the account launchers and the status line | 2026-12-03 |
 | `find-docs` hidden, not deleted | the `context7.md` rule reaches it by path; without it, Claude skipped checks on libraries it thought it knew (spike, mini2 `8ac18888`) | 2026-12-10 |
 | easel chart tool | wanted for charts; one deferred name | 2026-12-04 |

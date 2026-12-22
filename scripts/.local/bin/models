@@ -211,7 +211,7 @@ def word_patterns(m):
     starts = re.compile(
         rf"\b(?:run|start|open|launch)\s(?:[\w-]+\s){{0,4}}?{job}\b(?!\s+route\b)"
         rf"|{job}\s+(?:round\b|skill\b)|(?<!envoy's `)(?<![\w/.-])/(consult|review)(?![\w/.-])(?!` briefs)"
-        rf"|\bmodels (?:with|voice) (consult|review|delegate)\b|\breview\s+this\s+branch\b()"
+        rf"|\bmodels (?:with|voice) (consult|review)\b|\breview\s+this\s+branch\b()"
         rf"|<(review)er flags>|\bdrive open (?:sr|review)[\w-]*()", re.I)
     named = re.compile(
         rf"{job}\w*\b[^.\n]{{0,45}}?\b(?:with|run|ask|to)\s(?:both\s)?({names})\b"
@@ -256,7 +256,7 @@ def survey(m, root, home):
     """What starts each job, what names a model instead, and what holds an ID."""
     ids = id_pattern(m)
     starts, named = word_patterns(m)
-    begun = {"consult": [], "review": [], "delegate": []}
+    begun = {"consult": [], "review": []}
     found = []
 
     def read(where, text, is_snippet):

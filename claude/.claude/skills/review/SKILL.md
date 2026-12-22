@@ -32,7 +32,7 @@ user's emphasis. Judge outcome and implementation together.
   unchanged code that calls what changed. Leave the investigation open
   beyond both.
 - Carry over relevant decisions, evidence the diff can't show and what
-  hasn't been verified. Use the implementer's or delegate's report as a
+  hasn't been verified. Use the implementer's report as a
   source. Keep its narrative out of the independent brief. Attribute
   reconstructed intent to the commits. Cite prior checks only from the
   record. A new counterexample reopens settled findings.

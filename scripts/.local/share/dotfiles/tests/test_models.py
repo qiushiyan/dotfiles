@@ -29,7 +29,6 @@ neon  = "agy:gemini-4-neon:high"
 consult = ["opus", "astra"]
 review = ["astra", "opus"]
 build = ["opus", "astra"]
-delegate = ["astra"]
 [defaults]
 claude = "opus"
 codex  = "astra"
