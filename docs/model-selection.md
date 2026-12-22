@@ -14,10 +14,12 @@ A model the user names always wins, for that request.
 
 1. **See that every machine can run it.** An edit here is live at once, and
    consults and reviews ask for the exact ID, so an ID that does not answer
-   stops them. Run one turn with it on each machine first. An old client can
+   stops them. Run one turn with it on each machine and each account first,
+   since headroom may place a session on any of them. An old client can
    refuse a new model with an error that blames the account
    ([Codex](twin.md#codex-config)). `x` follows Claude Code's own `opus`, so
-   it moves only when the client knows the new Opus.
+   it moves only when the client knows the new Opus, and until then builds and
+   consults run on different releases.
 2. **Release.** Change its line under `[voices]`. A model new to the stack
    gets a line of its own; a new Claude one also needs its effort in
    `claude/.claude/settings.json`, beside the old release's while sessions
