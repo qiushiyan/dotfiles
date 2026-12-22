@@ -512,9 +512,7 @@ A new model can need a newer `codex` than a machine has, and the old client's
 error blames the account ("not supported when using Codex with a ChatGPT
 account"), as Astra 6.3 did one patch release before the client that runs it.
 Before naming a new model in [`models.toml`](model-selection.md), run one
-`codex exec -m <model>` turn on each machine. Planlab's steward runs the skills from this repository's
-`main` within minutes of a push, on the Codex version pinned in its own
-`services/steward/host/versions.json`.
+`codex exec -m <model>` turn on each machine.
 
 The Antigravity CLI's settings are rendered the same way from
 `twin/.config/twin/agy/`, except that the source owns only the keys it sets

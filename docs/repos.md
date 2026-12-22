@@ -75,6 +75,19 @@ along a skill or doc here.
 
 - **wiki** (`~/wiki`): the personal wiki behind the `wiki` skill.
 
+## Dormant
+
+Nobody uses these, and it does not matter if they break or fall behind. Leave
+them out of upgrades, sweeps, compatibility checks, plans and reports, and
+let no change wait for them. The user reopens one by asking for it.
+
+- **greenflag** (`~/dev/greenflag`): retired. It still turns up in a search
+  of `~/dev`.
+- **Planlab's steward** (`services/steward` in planlab, with its skills and
+  its host): frozen. It follows this repository's `main` by itself, and what
+  that does to it needs no attention. Envoy and headroom keep the contracts
+  it once used only while they cost nothing.
+
 ## On the laptop only
 
 iTELL work belongs to the laptop, so `twin` registers neither of its
