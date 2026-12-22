@@ -3,8 +3,8 @@
 Every default is one line in
 [`models.toml`](../scripts/.local/share/dotfiles/models.toml): the exact
 release behind each name, and which names consult, review, build and
-delegate. Skills and snippets reach it through `models` and the launchers
-read it, so none of them says which model it uses. `models` alone prints
+delegate. Skills, snippets and launchers reach it through `models`, so none
+of them says which model it uses. `models` alone prints
 the choices and the flags that open each one. This page holds what the file
 cannot: how to pick a builder, why the choices stand, and how to change one.
 

@@ -147,9 +147,8 @@ polling.` to either filing key when review follows. Request the brief at
 once: the snippet stops its local poll. Add nothing about waits.
 
 Open it on the reviewer (`~/dotfiles/docs/model-selection.md`), with the
-flags `models` prints. Recap immediately and
-relay corrections and gaps. Finish or transfer live work, then close the
-builder with asks
+flags `models` prints. Recap immediately and relay corrections and gaps.
+Finish or transfer live work, then close the builder with asks
 transferred. Keep the worktree. Only then send the fold.
 
 ```bash
@@ -204,10 +203,10 @@ merge, and when unsure, don't:
 - **One read plainly could not cover the PR,** and a missed defect would
   reach every customer or could not be undone.
 
-Open it on another reviewer than the first, if `models` lists one, once that review has
-settled, as the last session before merge. It folds its own findings. Two is
-the limit: if the design still moves, ask the user. Say in the report which
-signal you saw.
+Open it on another reviewer than the first, if `models` lists one, once
+that review has settled, as the last session before merge. It folds its
+own findings. Two is the limit: if the design still moves, ask the user.
+Say in the report which signal you saw.
 
 ```bash
 drive send sr-summary-decisions@… --snippet strategic-review-brief 'For a second reviewer. Say what your fold put in and what you read thinly.'

@@ -124,6 +124,17 @@ class Choosing(Sandbox):
         self.assertEqual(launched("opus"), "x --model claude-opus-5-6 --")
         self.assertEqual(launched("fable"), "x --")
 
+    def test_a_vendor_word_means_the_model_its_cli_defaults_to(self):
+        m = models.Models(self.root)
+        self.assertEqual([m.pick(w) for w in ("claude", "codex", "gemini", "agy")], ["opus", "astra", "neon", "neon"])
+        self.assertEqual(m.pick("review", "claude"), "astra")
+
+    def test_the_builder_is_the_plans_to_pick(self):
+        for args in (["with", "build"], ["voice", "build", "--author", "opus"]):
+            r = subprocess.run([BIN, *args], capture_output=True, text=True)
+            self.assertEqual((r.returncode, r.stdout), (2, ""), args)
+            self.assertIn("per task", r.stderr)
+
     def test_a_voice_without_an_id_is_refused(self):
         with self.assertRaisesRegex(models.Refused, "astra"):
             self.edit("codex:gpt-6.3-astra:high", "codex::high")

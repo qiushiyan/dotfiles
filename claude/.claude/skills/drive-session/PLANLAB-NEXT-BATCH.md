@@ -85,9 +85,8 @@ drive send batch-review@… --snippet loopy-batch-notes 'The folder is ~/dev/.ha
 ```
 
 - **The ask carries** the sessions in start order with a line each, naming
-  its builder model (`~/dotfiles/docs/model-selection.md`), what the review merged, split or dropped, and what the
-  batch would later need
-  from the user: each customer write and message to a person. A yes starts
+  its builder model (`~/dotfiles/docs/model-selection.md`), what the review
+  merged, split or dropped, and what the batch would later need from the user: each customer write and message to a person. A yes starts
   the batch, and each of those is asked again at its own step (PLANLAB.md §
   Who can be hurt). It also lists the briefs and cards the reports would
   retire or close, which wait for this yes because the pick can bring one

@@ -66,8 +66,8 @@ would improve it. Stop at the report. Change the PR only when asked to
    cross-package architecture, reverses a spec'd or user-settled decision,
    or orders a production migration, cutover, or multi-step rollout.
 
-   Ask one consultant, not your own model (`--author`). Brief it only on
-   qualifying findings, proposed fixes and `file:line` citations, asking
+   Ask one consultant. `--author` is your model, so another answers.
+   Brief it on qualifying findings, their fixes and `file:line`, asking
    *"Break this fix: what caller, invariant, or rollout ordering does it
    break, and is there a simpler reshape that deletes a concept? Answer in
    <= 400 words citing file:line; do not re-review the rest of the PR."*

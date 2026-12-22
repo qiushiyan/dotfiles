@@ -3,7 +3,7 @@
 
   models                              the names, the jobs and how to open each
   models with consult                 --with … --with …, for `envoy run`
-  models with fable neon              the same for models the user named
+  models with fable gemini            the same for models the user named
   models voice review --author opus   the one voice that reviews opus's work
   models voice astra --effort xhigh   one voice, at another effort
   models id fable                     the exact model ID
@@ -26,6 +26,7 @@ VOICE = re.compile(r"(claude|codex|agy):[A-Za-z0-9][\w.-]*(:[a-z]+)?")
 # What the launchers open without --model: x follows settings.json, whose model
 # check compares; --cli codex runs `astra --long` and --cli neon runs neon,
 # whatever [defaults] says.
+VENDOR = {"gemini": "agy", "claude": "claude", "codex": "codex", "agy": "agy"}
 SHORTCUT = {"astra": "--cli codex", "neon": "--cli neon"}
 
 
@@ -56,6 +57,8 @@ class Models:
         return self.voices[self.known(name)].split(":")[1]
 
     def known(self, name):
+        if name not in self.voices and VENDOR.get(name) in self.defaults:
+            return self.defaults[VENDOR[name]]  # "consult with codex"
         if name not in self.voices:
             raise Refused(f"no model is named {name!r}. Names: {', '.join(self.voices)}. "
                           "Pass an exact ID to envoy as provider:id:effort")
@@ -63,17 +66,22 @@ class Models:
 
     def not_by(self, names, author):
         """The first of names from another provider than the author, else the first."""
-        if author in self.voices:
-            author = self.provider(author)
-        elif author not in self.defaults:
-            raise Refused(f"--author {author!r} is no model name. Names: {', '.join(self.voices)}")
+        if author not in self.voices and author not in VENDOR:
+            raise Refused(f"--author {author!r} is no model name, and a guess could send work back to its author. "
+                          f"Find who did it, or ask the user. Names: {', '.join(self.voices)}")
+        author = self.provider(self.known(author))
         return next((n for n in names if self.provider(n) != author), names[0])
+
+    def answering(self, word):
+        """The models a name or a job means."""
+        if word == "build":
+            raise Refused("the plan picks a builder per task (~/dotfiles/docs/model-selection.md). "
+                          "Name the model; `models` prints the flags that open it")
+        return self.jobs[word] if word in self.jobs else [self.known(word)]
 
     def pick(self, word, author=None):
         """The one model a name or a job means."""
-        if word not in self.jobs:
-            return self.known(word)
-        names = self.jobs[word]
+        names = self.answering(word)
         if len(names) == 1:
             return names[0]
         if author is None:
@@ -322,8 +330,8 @@ def main(argv=None):
     w.add_argument("words", nargs="+", metavar="JOB|NAME")
     v = sub.add_parser("voice", help="one provider:id:effort")
     v.add_argument("word", metavar="JOB|NAME")
-    v.add_argument("--author", help="the model that did the work")
-    v.add_argument("--effort")
+    v.add_argument("--author", help="the model that did the work, so another one judges it")
+    v.add_argument("--effort", help="in place of the one models.toml gives it")
     i = sub.add_parser("id", help="the exact model ID")
     i.add_argument("name")
     c = sub.add_parser("check", help="what starts each job, and what disagrees with models.toml")
@@ -336,7 +344,7 @@ def main(argv=None):
         elif a.verb == "with":
             if "review" in a.words:
                 raise Refused('a review has one reader: --with "$(models voice review --author NAME)"')
-            names = [n for w in a.words for n in (m.jobs[w] if w in m.jobs else [m.known(w)])]
+            names = [n for w in a.words for n in m.answering(w)]
             print(" ".join(f"--with {m.voice(n)}" for n in dict.fromkeys(names)))
         elif a.verb == "voice":
             print(m.voice(m.pick(a.word, a.author), a.effort))

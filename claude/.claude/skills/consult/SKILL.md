@@ -10,8 +10,9 @@ You own the recommendation and the evidence for it.
 
 ## Voices
 
-A consult asks every model on the consult list. Models the user names
-replace the list for that round. Tell the user in one line who is asked.
+`models with consult` gives the standing consultants, and all answer. Models
+the user names replace them for that round. Tell the user in one line who is
+asked.
 
 ```sh
 envoy run consult-r1 $(models with consult) --cwd <checkout> --prompt-file <brief> \
