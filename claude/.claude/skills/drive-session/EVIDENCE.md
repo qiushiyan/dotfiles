@@ -233,6 +233,14 @@ Astra's live reviews found.
   `decide_access_request.ts` says it cannot give one; Astra, that a file list
   prepared in private survives a change of audience.
 
+**Reviews of two Astra builds**, keyed on Opus 5.5's live reviews. Opus 5.6
+named the main blocker and held the merge for it in 4 of 4: the EU and US
+release freeze on 14488, the queue on one file's lock on 14492. Of the other
+findings it named 3 and 5 of 8, and 1 and 3 of 6. The guide's line on what
+Opus reviews well stands. The contrast with the Opus builds above does not
+show that the builder's family matters: each set is keyed on the family that
+reviewed it live, and both briefs pointed near the blocker.
+
 **Second reviews in live use.** The first answer to those misses was two
 reviews side by side on PRs touching access or customer data. The user
 replaced it with a rare second review after a fold that changed a lot, or on
@@ -253,10 +261,8 @@ those a third. All 14 ran on Claude models.
 - **Where the user put it:** "keep it as the last session before the merge"
   (12-21, on a PR whose merge could not be undone).
 
-**Open.** 14488 and 14492, which test Opus as the reviewer of Astra's builds,
-were still running. Not tested: a day-long build, 5.6's
-own code under review, Opus 5.6 as a driver, and
-whether 5.6 still calls work ready too early.
+**Open.** Not tested: a day-long build, 5.6's own code under review, Opus 5.6
+as a driver, and whether 5.6 still calls work ready too early.
 
 ## 2026-12-20 — choosing models per session
 
