@@ -22,7 +22,11 @@ import tomllib
 
 ROOT = Path(__file__).resolve().parents[3]
 SOURCE = "scripts/.local/share/dotfiles/models.toml"
-FLAGS = {"claude": "", "codex": "--cli codex", "agy": "--cli neon"}
+VOICE = re.compile(r"(claude|codex|agy):[A-Za-z0-9][\w.-]*(:[a-z]+)?")
+# What the launchers open without --model: x follows settings.json, whose model
+# check compares; --cli codex runs `astra --long` and --cli neon runs neon,
+# whatever [defaults] says.
+SHORTCUT = {"astra": "--cli codex", "neon": "--cli neon"}
 
 
 class Refused(Exception):
@@ -34,6 +38,9 @@ class Models:
         data = tomllib.loads((root / SOURCE).read_text())
         self.voices, self.jobs = data["voices"], data["jobs"]
         self.defaults, self.labels = data["defaults"], data.get("labels", {})
+        for name, voice in self.voices.items():
+            if not VOICE.fullmatch(voice):
+                raise Refused(f"{SOURCE}: {name} is {voice!r}, not provider:id or provider:id:effort")
         for where, names in [*self.jobs.items(), ("defaults", self.defaults.values())]:
             for name in names:
                 if name not in self.voices:
@@ -58,8 +65,8 @@ class Models:
         """The first of names from another provider than the author, else the first."""
         if author in self.voices:
             author = self.provider(author)
-        elif author not in (*self.defaults, "unknown"):
-            raise Refused(f"--author {author!r} is no model name. Names: {', '.join(self.voices)}, or unknown")
+        elif author not in self.defaults:
+            raise Refused(f"--author {author!r} is no model name. Names: {', '.join(self.voices)}")
         return next((n for n in names if self.provider(n) != author), names[0])
 
     def pick(self, word, author=None):
@@ -70,8 +77,8 @@ class Models:
         if len(names) == 1:
             return names[0]
         if author is None:
-            raise Refused(f"{word} depends on who did the work: add --author with the model that did it, "
-                          "or unknown" + (". For every consultant use: models with consult" if word == "consult" else ""))
+            raise Refused(f"{word} depends on who did the work: add --author with the model that did it"
+                          + (". For every consultant use: models with consult" if word == "consult" else ""))
         return self.not_by(names, author)
 
     def voice(self, name, effort=None):
@@ -82,13 +89,17 @@ class Models:
     def opens(self, name):
         """The flags start-session and drive open take for this model."""
         provider = self.provider(name)
-        flags = [FLAGS[provider]] if FLAGS[provider] else []
-        if self.defaults.get(provider) != name:
-            flags.append(f"--model {self.id(name)}")
-        return " ".join(flags)
+        if name in SHORTCUT:
+            return SHORTCUT[name]
+        if provider == "claude":
+            return "(no flag)" if self.defaults["claude"] == name else f"--model {self.id(name)}"
+        if provider == "agy":
+            return "(not from here: --cli neon opens only Neon)"
+        effort = self.voice(name).split(":")[2:]
+        return " ".join([f"--cli codex --model {self.id(name)}", *(f"--effort {e}" for e in effort)])
 
     def table(self):
-        rows = [(n, self.voice(n), self.opens(n) or "(no flag)") for n in self.voices]
+        rows = [(n, self.voice(n), self.opens(n)) for n in self.voices]
         wide = [max(len(r[i]) for r in rows) for i in (0, 1)]
         out = ["start-session and drive open take these flags:"]
         out += [f"  {n:{wide[0]}}  {v:{wide[1]}}  {o}" for n, v, o in rows]
@@ -98,10 +109,16 @@ class Models:
         return "\n".join(out)
 
     def describe(self, job, names):
-        if job == "review" and len(names) > 1:
-            other = self.not_by(names, names[0])
-            return names[0] + (f"; {other} for work {names[0]} did" if other != names[0] else "")
+        if job == "review":
+            return self.each_author(names)
         return (" or " if job == "build" else " and ").join(names)
+
+    def each_author(self, names):
+        """Who judges each builder's work: "astra for opus, opus for astra"."""
+        judges = [(self.not_by(names, b), b) for b in self.jobs["build"]]
+        if len({j for j, _ in judges}) == 1:
+            return f"{judges[0][0]}, whoever did the work"
+        return ", ".join(f"{j} for {b}'s work" for j, b in judges)
 
 
 # ── check ────────────────────────────────────────────────────────────────────
@@ -110,10 +127,12 @@ class Models:
 def pins(m, root, home):
     claude, codex, agy = (m.defaults[p] for p in ("claude", "codex", "agy"))
     label = m.labels.get(agy, m.id(agy))
+    fleet = root / "pi/.config/pi/fleet.json"
     lab = home / "dev/agent-experiments/agent_experiments/models.py"
     return [
         (root / "twin/.config/twin/codex/shared.toml", r'^model = "([^"]*)"', m.id(codex)),
-        (root / "pi/.config/pi/fleet.json", r'"defaultModel": "([^"]*)"', m.id(codex)),
+        (fleet, r'"defaultModel": "([^"]*)"', m.id(codex)),
+        (fleet, r'"openai-codex/(gpt-[\d.]+-sol)"', m.id("sol") if "sol" in m.voices else None),
         (root / "twin/.config/twin/agy/shared.json", r'"model": "([^"]*)"', label),
         (lab, r'"opus": "(claude-[^"]*)"', m.id("opus") if "opus" in m.voices else None),
         (lab, r'"astra": "codex:([^"]*)"', m.id("astra") if "astra" in m.voices else None),
@@ -131,9 +150,13 @@ def check_pins(m, root, home, fix):
             continue
         if hit and fix:
             path.write_text(text[:hit.start(1)] + want + text[hit.end(1):])
-            yield "fixed", f"{short(path, home)}: {hit[1]} → {want}"
+            apart = "" if path.is_relative_to(root) else " (another repository: commit it there)"
+            yield "fixed", f"{short(path, home)}: {hit[1]} → {want}{apart}"
         else:
             yield "wrong", f"{short(path, home)}: {hit[1] if hit else 'no model'}, should be {want}"
+    for name, label in m.labels.items():
+        if name in m.voices and re.findall(r"\d+", m.id(name)) != re.findall(r"\d+", label):
+            yield "wrong", f"{SOURCE}: labels.{name} is {label!r}, which is not {m.id(name)}"
     settings = json.loads((root / "claude/.claude/settings.json").read_text())
     claude = m.defaults["claude"]
     if settings.get("model") not in (claude, m.id(claude)):
@@ -146,7 +169,7 @@ def check_pins(m, root, home, fix):
 # Text an agent acts on. Evidence, research and dated records keep what they said.
 LIVE = ("CLAUDE.md", "docs", ".claude/skills", "claude/.claude/skills", "claude/.claude/hooks",
         "claude/.claude/rules", "zsh/.config/zsh", "scripts/.local/bin", "tabtype/.config/tabtype")
-RECORD = re.compile(r"EVIDENCE|LESSONS|RESEARCH|DOGFOOD|/tests?/|docs/research/|/(docs|specs)/\d{4}-|\.upstream")
+RECORD = re.compile(r"EVIDENCE|LESSONS|RESEARCH|DOGFOOD|/tests?/|/case-studies/|docs/research/|/(docs|specs)/\d{4}-|\.upstream")
 
 
 def live_files(root):
@@ -174,12 +197,14 @@ def word_patterns(m):
     starts = re.compile(
         rf"\b(?:run|start|open|launch)\s(?:[\w-]+\s){{0,4}}?{job}\b(?!\s+route\b)"
         rf"|{job}\s+(?:round\b|skill\b)|(?<!envoy's `)(?<![\w/.-])/(consult|review)(?![\w/.-])(?!` briefs)"
-        rf"|\bmodels (?:with|voice) (consult|review)\b|\breview\s+this\s+branch\b()", re.I)
+        rf"|\bmodels (?:with|voice) (consult|review|delegate)\b|\breview\s+this\s+branch\b()"
+        rf"|<(review)er flags>", re.I)
     named = re.compile(
         rf"{job}\w*\b[^.\n]{{0,45}}?\b(?:with|run|ask|to)\s(?:both\s)?({names})\b"
         rf"|\b({name}(?:, | and |, and ){names})\s(?:review|consult)\b"
         rf"|(?<![\w/.-])/(?:consult|review)\s({names})\b"
-        rf"|\bdefault(?:s|ing)?\s+to\s+({names})\b", re.I)
+        rf"|\bdefault(?:s|ing)?\s+to\s+({names})\b"
+        rf"|\bbuilds,\s+({name})\s+reviews\b", re.I)
     return starts, named
 
 
@@ -217,7 +242,7 @@ def survey(m, root, home):
     """What starts each job, what names a model instead, and what holds an ID."""
     ids = id_pattern(m)
     starts, named = word_patterns(m)
-    begun = {"consult": [], "review": []}
+    begun = {"consult": [], "review": [], "delegate": []}
     found = []
 
     def read(where, text, is_snippet):
@@ -226,7 +251,7 @@ def survey(m, root, home):
         if ids.search(text):
             found.append(("id", f"{where}: {ids.search(text)[0]}"))
         # A doc describes a stage; a snippet or a skill starts it.
-        if is_snippet or where.endswith("SKILL.md"):
+        if is_snippet or re.match(r"claude/\.claude/(skills/(?!.*DESIGN).*\.md$|hooks/)", where):
             for job in {job_of(h) for h in starts.finditer(text)}:
                 begun[job].append(where)
 
@@ -262,10 +287,14 @@ def check(m, root=ROOT, home=None, fix=False):
     problems = 0
     pinned = list(check_pins(m, root, home, fix))
     begun, found, missing = survey(m, root, home)
-    for job in ("consult", "review"):
+    for job, places in begun.items():
         print(f"{job}: {m.describe(job, m.jobs[job])}. Started by:")
-        for where in begun[job]:
+        for where in places:
             print(f"  {where}")
+        if job == "consult":
+            print(f"  and one of them checks a strategic review's fixes: {m.each_author(m.jobs[job])}")
+            print("  and whoever's advice a build followed returns in its review")
+    print(f"build: {m.describe('build', m.jobs['build'])}, chosen per task by the plan (docs/model-selection.md)")
     says = {"fixed": "updated", "wrong": "wrong setting", "names": "names a model, so it will not follow",
             "id": "holds an exact ID, so it will go stale"}
     for kind, text in [*pinned, *found]:
@@ -276,7 +305,7 @@ def check(m, root=ROOT, home=None, fix=False):
         print(f"note: {line}")
     for name in missing:
         print(f"note: {name} is not on this machine; run models check on one that has it")
-    print(f"{problems} to fix" if problems else "ok: nothing disagrees with models.toml")
+    print(f"{problems} to fix" if problems else "ok: found nothing that disagrees with models.toml (a choice in unusual wording can escape this)")
     return 1 if problems else 0
 
 
@@ -287,7 +316,7 @@ def main(argv=None):
     w.add_argument("words", nargs="+", metavar="JOB|NAME")
     v = sub.add_parser("voice", help="one provider:id:effort")
     v.add_argument("word", metavar="JOB|NAME")
-    v.add_argument("--author", help="the model that did the work, or unknown")
+    v.add_argument("--author", help="the model that did the work")
     v.add_argument("--effort")
     i = sub.add_parser("id", help="the exact model ID")
     i.add_argument("name")

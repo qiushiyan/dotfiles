@@ -90,20 +90,45 @@ class Choosing(Sandbox):
     def test_the_reviewer_is_from_another_provider_than_the_author(self):
         m = models.Models(self.root)
         for author, reviewer in [("opus", "astra"), ("fable", "astra"), ("astra", "opus"),
-                                 ("codex", "opus"), ("unknown", "astra")]:
+                                 ("codex", "opus")]:
             self.assertEqual(m.pick("review", author), reviewer, author)
         self.assertEqual(m.pick("consult", "astra"), "opus")
         with self.assertRaisesRegex(models.Refused, "--author"):
             m.pick("review")
         with self.assertRaises(models.Refused):
             m.pick("review", "opsu")
+        with self.assertRaises(models.Refused):  # a guess here lets a model review its own work
+            m.pick("review", "unknown")
 
     def test_a_new_model_as_the_only_reviewer_reviews_everyone(self):
         m = self.edit('neon  = "agy', 'nova = "codex:gpt-7-nova:high"\nneon  = "agy')
         m = self.edit('review = ["astra", "opus"]', 'review = ["nova"]')
         self.assertEqual({m.pick("review", a) for a in ("opus", "astra", "nova", None)}, {"nova"})
-        self.assertEqual(m.opens("nova"), "--cli codex --model gpt-7-nova")
+        self.assertEqual(m.opens("nova"), "--cli codex --model gpt-7-nova --effort high")
         self.assertEqual(m.opens("astra"), "--cli codex")
+
+    def test_the_flags_open_the_model_they_stand_for_whatever_the_defaults(self):
+        self.edit('neon  = "agy', 'sol = "codex:gpt-6.2-sol:xhigh"\nneon  = "agy')
+        self.edit('codex  = "astra"', 'codex  = "sol"')
+        m = self.edit('claude = "opus"', 'claude = "fable"')
+        spec = importlib.util.spec_from_loader("start", importlib.machinery.SourceFileLoader(
+            "start", str(REPO / "scripts/.local/bin/start-session")))
+        start = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(start)
+        def launched(name):
+            flags = m.opens(name)
+            args = dict(cli="x", model=None, effort=None, driver=False)
+            words = [] if flags.startswith("(") else flags.split()
+            args.update({k.lstrip("-"): v for k, v in zip(words[::2], words[1::2])})
+            return " ".join(start.launch_args(models.argparse.Namespace(**args)))
+        self.assertEqual(launched("astra"), "astra --long --")
+        self.assertEqual(launched("sol"), "cx --model gpt-6.2-sol -c model_reasoning_effort=xhigh --")
+        self.assertEqual(launched("opus"), "x --model claude-opus-5-6 --")
+        self.assertEqual(launched("fable"), "x --")
+
+    def test_a_voice_without_an_id_is_refused(self):
+        with self.assertRaisesRegex(models.Refused, "astra"):
+            self.edit("codex:gpt-6.3-astra:high", "codex::high")
 
     def test_a_consultant_swap_leaves_the_reviewers_alone(self):
         m = self.edit('consult = ["opus", "astra"]', 'consult = ["fable", "astra"]')
@@ -172,6 +197,20 @@ class Checking(Sandbox):
         self.assertIn("docs/guide.md: gpt-6.3-astra", out)
         self.assertNotIn("study", out)
         self.assertNotIn("EVIDENCE", out)
+
+    def test_a_label_left_on_the_old_release_is_reported(self):
+        self.edit("gemini-4-neon", "gemini-5-neon")
+        self.assertIn("labels.neon", self.check()[1])
+
+    def test_a_hook_a_driver_page_and_what_a_consult_change_reaches_are_listed(self):
+        self.write("claude/.claude/hooks/gate.py", 'ITEM = "- Review: `/review` for multi-module logic"')
+        self.write("claude/.claude/skills/drive/APP.md", "drive open sr-x <reviewer flags> --goal g")
+        self.write("claude/.claude/skills/drive/SKILL.md", "- **pool** (heavy; Opus builds, Astra reviews): ready")
+        code, out = self.check()
+        self.assertIn("  claude/.claude/hooks/gate.py", out)
+        self.assertIn("  claude/.claude/skills/drive/APP.md", out)
+        self.assertRegex(out, r"names a model[^\n]*drive/SKILL.md")
+        self.assertIn("strategic review's fixes: astra for opus's work, opus for astra's work", out)
 
     def test_an_absent_project_and_old_worktrees_are_said(self):
         self.write(".tabtype.toml", self.keys(v="Run a review with astra through the review skill."), self.project)

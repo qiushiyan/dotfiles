@@ -38,7 +38,7 @@ Park and note a step Drive cannot take.
    it can still change.
 
    <example>
-   - **1 · pool-drain** (heavy; Opus builds, Astra reviews): onboarded → consult-design → /write-spec + build on recommendations, review-verify, land-pr, strategic review → merged & released once design questions are answered. Defaults: Q1 oldest first, Q2 no flag.
+   - **1 · pool-drain** (heavy; Opus builds, <reviewer> reviews): onboarded → consult-design → /write-spec + build on recommendations, review-verify, land-pr, strategic review → merged & released once design questions are answered. Defaults: Q1 oldest first, Q2 no flag.
    - **3 · zsh-faster** (dotfiles): built → review-then-closeout → merged & synced.
 
    **Needs you:** window 1 needs workspaces `loopy-drain-a` and `loopy-drain-b`; it builds and reviews without them and stops before the experiment.

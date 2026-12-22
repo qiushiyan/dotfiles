@@ -123,11 +123,11 @@ expand = "Run a full review with astra through the review skill. Fix confirmed f
 
 [[snippets]]
 key = "itell-review-verify"
-expand = "/review fable full review. While you are waiting, verify this branch with the verify skill in its lane (pnpm verify), and report its verdicts on two fronts."
+expand = "verify this branch with the verify skill in its lane (pnpm verify), and report its verdicts on two fronts."
 
 [[snippets]]
 key = "review-then-closeout"
-expand = "/review fable full review. While you are waiting, verify this branch with the verify skill in its lane (pnpm verify) on its two fronts, the target this branch delivers"
+expand = "verify this branch with the verify skill in its lane (pnpm verify) on its two fronts, the target this branch delivers"
 
 # Openings before the consult pair became Opus and Astra (2026-12-22).
 
@@ -165,11 +165,3 @@ expand = "1. Commit the finished work if any is uncommitted, then start a full r
 [[snippets]]
 key = "review-then-closeout"
 expand = "Review this branch with astra through the review skill. In parallel, use pl-verify where tests cannot prove the branch's claims."
-
-[[snippets]]
-key = "itell-review-verify"
-expand = "Run a review with astra through the review skill. While it runs, verify this branch with the verify skill in its lane (pnpm verify), and report its verdicts on two fronts."
-
-[[snippets]]
-key = "review-then-closeout"
-expand = "Run a review with astra through the review skill. While it runs, verify this branch with the verify skill in its lane (pnpm verify) on its two fronts, the target this branch delivers"

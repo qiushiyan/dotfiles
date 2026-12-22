@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # One pickup, one interactive prompt, in the placed checkout through the managed launchers.
-# covers: scripts/.local/bin/start-session zsh/.config/zsh/claude.zsh zsh/.config/zsh/codex.zsh zsh/.config/zsh/agy.zsh
+# covers: scripts/.local/bin/start-session scripts/.local/bin/models scripts/.local/share/dotfiles/models.toml zsh/.config/zsh/claude.zsh zsh/.config/zsh/codex.zsh zsh/.config/zsh/agy.zsh
 
 import fcntl
 import json
@@ -8,6 +8,7 @@ import os
 from pathlib import Path
 import pty
 import subprocess
+import sys
 import tempfile
 import termios
 import tomllib
@@ -46,6 +47,7 @@ echo "$@" >> "$HOME/calls"
 if [ "$4" = ambiguous ]; then echo candidates >&2; exit 2; fi
 cat "$HOME/pickup.json"
 ''')
+        self.stub("models", f"exec '{sys.executable}' '{ROOT}/scripts/.local/bin/models' \"$@\"")
         for name in ("headroom", "agy"):
             self.stub(name, r'''printf '%s\0' "$PWD" "${0##*/}" "$@" >> "$HOME/launched"''')
 

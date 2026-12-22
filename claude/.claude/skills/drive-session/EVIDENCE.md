@@ -46,14 +46,16 @@ bot follows `DOGFOOD.md`.
 - **An emergency merge is the driver's to take, without asking, when every
   red check fails the same way on develop and does not depend on the diff**
   (12-20, from the user's word of 12-18, said three times in two batches).
-- **The plan names a builder and a reviewer per session, Opus or Astra;
-  the reviewer is the other model from the builder and the driver's to
-  change; Fable, and `--effort xhigh`, only on the user's yes** (12-20, the
+- **The plan names a builder and a reviewer per session, from `models`; the
+  reviewer is the driver's to change; a builder it does not list, and
+  `--effort xhigh`, only on the user's yes** (12-20, moved to `models.toml`
+  on 12-22; the
   user's word, replacing 11-27's review on the default model and the
   launch on `x` unless asked). `docs/model-selection.md` holds what each is
   good at, as a feel and not as rules.
 - **A second strategic review needs a strong signal, comes after the first
-  one's fold, and runs on the other model; two is the limit** (12-21, the
+  one's fold, and runs on another reviewer where there is one; two is the
+  limit** (12-21, the
   user's word, replacing that day's rule that both models review some PRs
   side by side and its three-PR trial, neither of which any driver had
   used). It is Planlab's alone, so it lives in PLANLAB.md and nothing other

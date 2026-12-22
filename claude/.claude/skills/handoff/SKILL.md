@@ -187,7 +187,8 @@ too vague; sharpen it.
 - The goal and the invocation live in the head only. A copy in the body
   gives the next session two versions to disagree.
 - Every path is repo-relative, since the next session works in another
-  worktree. Cite specs, PRs and issues by path or URL.
+  worktree. The exception is a consultant's `@` reference, kept absolute,
+  every one of them. Cite specs, PRs and issues by path or URL.
 - Call it "this brief", never a file: the text outlives its filename.
 
 Point rather than pre-chew. Carry the goal, the constraints and the evidence

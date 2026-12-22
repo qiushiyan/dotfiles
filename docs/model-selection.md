@@ -16,8 +16,10 @@ A model the user names always wins, for that request.
    gets a line of its own; a new Claude one also needs its effort in
    `claude/.claude/settings.json`.
 2. **Run `models check --fix`.** It updates the settings that must hold an
-   exact ID, then lists what starts a consult or a review, including those
-   that name no model. Fix what it reports.
+   exact ID, agent-experiments' included, which you commit in that
+   repository. Then it lists what starts each job, including what names no
+   model. Fix what it reports. `x` follows Claude Code's own `opus`, so a
+   new Opus also needs a client that knows it.
 3. **See that every machine can run it.** An old client can refuse a new
    model with an error that blames the account
    ([Codex](twin.md#codex-config)), so run one turn on each. `twin sync
@@ -105,8 +107,8 @@ and who it reaches.
 One clause per session in the plan carries it:
 
 ```text
-- **2 · sync-cutover** (heavy): Astra builds (settled by measurement), Opus reviews. …
-- **4 · share-dialog** (light): Opus builds (UI), Astra reviews. …
+- **2 · sync-cutover** (heavy): Astra builds (settled by measurement), <reviewer> reviews. …
+- **4 · share-dialog** (light): Opus builds (UI), <reviewer> reviews. …
 ```
 
 ## Room

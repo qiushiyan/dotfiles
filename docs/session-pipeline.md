@@ -149,8 +149,8 @@ when the user asks (`drive open --cli neon` in driven batches). It has no
    Leave choices without a recommendation open. Ask about unrun checks
    the verdict depends on and hold merge (§ Who decides).
 
-   When a consultant helped design a fix, pair them with a fresh reviewer.
-   The consultant knows the intent and has a stake in the solution.
+   When a consultant helped design a fix, `/review` decides whether they
+   return beside the fresh reviewer.
    In Planlab refresh bot findings before reporting and folding. The fold
    settles the final head with `pl-land`. Without a fold the driver sends
    that step separately. By hand, `merge-when-ready` can settle and merge

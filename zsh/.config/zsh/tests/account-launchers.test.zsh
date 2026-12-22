@@ -1,6 +1,6 @@
 #!/usr/bin/env zsh
 # Which account each x-*/cx-* launcher hands headroom, and what a launch carries: effort, --fast, overlay args; workspace-trust runs first and never blocks.
-# covers: zsh/.config/zsh/claude.zsh zsh/.config/zsh/codex.zsh zsh/.config/zsh/agy.zsh
+# covers: scripts/.local/bin/models scripts/.local/share/dotfiles/models.toml zsh/.config/zsh/claude.zsh zsh/.config/zsh/codex.zsh zsh/.config/zsh/agy.zsh
 #
 # A short alias that pointed at the wrong account would start a
 # bypass-permissions session there. Each probe is a `zsh -f` sourcing the
@@ -14,6 +14,7 @@ setopt pipe_fail no_unset
 DOT="${0:A:h:h:h:h:h}"
 MODS="$DOT/zsh/.config/zsh"
 ZSH_BIN=$(whence -p zsh)
+PYTHON=$(whence -p python3)
 typeset -i PASS=0 FAIL=0
 # The release models.toml gives a name, read apart from the code under test.
 model_id() { sed -n "s/^$1 *= *\"[a-z]*:\([^:\"]*\).*/\1/p" "$DOT/scripts/.local/share/dotfiles/models.toml" }
@@ -51,7 +52,9 @@ if [ "\$1 \$2" = "accounts add" ]; then
   mkdir -p "\$root/\$last"
 fi
 EOS
-  chmod +x "$SB/bin/headroom"
+  print -r -- "#!/bin/sh
+exec '$PYTHON' '$DOT/scripts/.local/bin/models' \"\$@\"" >"$SB/bin/models"
+  chmod +x "$SB/bin/headroom" "$SB/bin/models"
 }
 
 # probe <script> [-i]: the launcher modules, sourced as .zshenv does, then

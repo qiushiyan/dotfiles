@@ -62,8 +62,8 @@ might lack. See [Planlab overlay](planlab-overlay.md) for that boundary.
 ## Verification
 
 Use `/review` to check both the outcome and the implementation. A fresh
-reviewer gets the goal, evidence and committed range. If the build
-followed a consultant's advice, keep that reader's resume reference
+reviewer gets the goal, evidence and committed range. If a
+consult shaped the build, keep every consultant's resume reference
 through handoff.
 The [review skill](../claude/.claude/skills/review/SKILL.md) can then ask
 them to check the agreement alongside the fresh review.

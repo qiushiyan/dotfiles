@@ -336,20 +336,6 @@ _claude_launch() {
   fi
 }
 
-# The exact ID models.toml gives a name, in $REPLY; status 2 when it has none.
-# Read here, not through `models`, so a launch starts no Python.
-_MODELS_FILE="${${(%):-%x}:A:h:h:h:h}/scripts/.local/share/dotfiles/models.toml"
-_model_id() {
-  emulate -L zsh
-  setopt extended_glob
-  local -a rows=( ${(M)${(f)"$(<$_MODELS_FILE)"}:#$1[[:space:]]#=[[:space:]]#\"[a-z]##:*} )
-  REPLY=${${(s.:.)${rows[1]-}#*\"}[2]-}
-  REPLY=${REPLY%%\"*}
-  [[ -n $REPLY ]] && return
-  print -u2 "$1: $_MODELS_FILE gives it no model ID — nothing was started"
-  return 2
-}
-
 # Keep x-fable, start-session and Drive (including account switches) on
 # the same Fable release. Only rewrite options before the prompt separator.
 # `--fast` starts one session in fast mode: the wrapper swaps it for
@@ -361,17 +347,16 @@ _model_id() {
 # replace the other. The rewritten argv lands in $reply.
 _claude_launch_args() {
   emulate -L zsh
-  local a fast=0 ended=0 REPLY
+  local a fast=0 ended=0
   reply=()
   for a in "$@"; do
     if (( ! ended )); then
       case "$a" in
         --fast) fast=1; continue ;;
-        --model=fable) _model_id fable || return; a="--model=$REPLY" ;;
+        --model=fable) a=$(command models id fable) || return; a="--model=$a" ;;
         fable)
           if [[ "${reply[-1]-}" == --model ]]; then
-            _model_id fable || return
-            a=$REPLY
+            a=$(command models id fable) || return
           fi ;;
       esac
     fi

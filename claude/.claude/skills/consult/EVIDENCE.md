@@ -864,7 +864,13 @@ copies, given one plain request each:
 |---|---|---|
 | Astra 6.4 | one line, two settings written by `--fix` | marked its strengths as measured on 6.3 |
 | Fable for Opus as consultant | one line | listed who it reached; objected that the saved evals say otherwise |
-| Nova, the only reviewer | two lines | had to edit the driver's examples and a test, since fixed |
+| Nova, the only reviewer | two lines | edited ten files in all, five once the driver's examples and a test stopped repeating the choice |
+
+Astra's review (`review-r1`) then found what those runs had not: an unknown
+author sent Astra's work to Astra, so the author is looked up or asked for;
+the printed flags followed `[defaults]` while the launchers do not; and the
+check left out hooks, driver pages and what else a consult change moves.
+Each has its case in `test_models.py`.
 
 **Not checked:** a returning consultant under the new pairing, and Opus as
 the reader of a real Astra build.

@@ -146,8 +146,8 @@ On older branches append `SR next. Request codereview, skip ci and
 polling.` to either filing key when review follows. Request the brief at
 once: the snippet stops its local poll. Add nothing about waits.
 
-Open it on the reviewer, with the flags `models` prints, unless the finished
-build calls for another (`~/dotfiles/docs/model-selection.md`). Recap immediately and
+Open it on the reviewer (`~/dotfiles/docs/model-selection.md`), with the
+flags `models` prints. Recap immediately and
 relay corrections and gaps. Finish or transfer live work, then close the
 builder with asks
 transferred. Keep the worktree. Only then send the fold.

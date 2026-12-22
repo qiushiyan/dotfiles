@@ -47,9 +47,9 @@ user's emphasis. Judge outcome and implementation together.
 
 Send one fresh reader who did not do the work, or the one the user names.
 `--author` is the model that did it: yours when this session built the
-range, otherwise the brief's build session or a commit's co-author line.
-Codex commits carry none, so a missing line proves nothing. Else pass
-`unknown`.
+range, otherwise what the brief's build session or a commit's co-author line
+says. Codex commits carry none, so a missing line proves nothing. Look the
+session up with [obelisk](../obelisk/SKILL.md), or ask.
 
 Run from the checkout holding the reviewed revision. Pass absolute paths,
 including `--cwd` even on resume, so the earlier job's directory cannot

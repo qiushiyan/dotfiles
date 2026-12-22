@@ -8,7 +8,7 @@
 # docs/model-selection.md.
 
 # name = "provider:id[:effort]", as envoy's --with takes it. A Claude voice
-# leaves effort to claude/.claude/settings.json. One line each: zsh reads them.
+# leaves effort to claude/.claude/settings.json.
 [voices]
 opus  = "claude:claude-opus-5-6"
 fable = "claude:claude-fable-5-2"
@@ -17,7 +17,9 @@ sol   = "codex:gpt-6.2-sol:xhigh"
 neon  = "agy:gemini-4-neon:high"
 
 [jobs]
-# Everyone listed answers.
+# Everyone listed answers. Two more things follow this line: a strategic
+# review's fixes go to the first here who is not from the reviewer's provider,
+# and the consultant whose advice a build followed returns in its review.
 consult = ["opus", "astra"]
 # One reads: the first from another provider than the work's author, else the
 # first. A single name reviews everything.
@@ -27,7 +29,8 @@ review = ["astra", "opus"]
 build = ["opus", "astra"]
 delegate = ["sol"]
 
-# What each CLI runs when no model is named.
+# What each CLI's own settings run when no model is named. start-session and
+# drive open `x`, `astra --long` or `neon` whatever this says.
 [defaults]
 claude = "opus"
 codex  = "astra"
