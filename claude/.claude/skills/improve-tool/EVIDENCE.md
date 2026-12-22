@@ -11,8 +11,7 @@ pass can re-run them.
 - **No fixed session budget, review window or scheduled re-measurement**
   (09-07): scope follows the question.
 - **No mandatory interview and no automatic closing review** (09-07). The
-  closing prompt pass is the one exception this log keeps reopening; see the
-  first open comparison.
+  closing prompt pass is the one exception; it goes to a fresh reader, below.
 - **Three independent sessions is a reporting floor,** not proof and not a
   bar to fixing one verified defect (09-07).
 - **A reproducible finding gets its case before the edit** (10-09, 10-28).
@@ -25,23 +24,26 @@ pass can re-run them.
   that every run opened, the case-before-edit rule held in 6 of 9 replays
   against 9 of 9 in place. A companion is routed from the opening with the
   moment it is read; one named only mid-file was opened in 0 of 3.
+- **`MINE.md` carries no query script** (12-21). Its counting rules were in 54
+  of 66 sessions' queries and any named block of the script in 8.
+- **The report shows the version with the thing gone** (12-21). Asked only to
+  imagine it, 0 of 3 replays mentioned it. Asked to show it, 2 of 3 did.
+- **The case is named before the engine and the text** (12-21). Beside "an
+  engine defect also gets a failing test", one replay in three wrote the test
+  first and the case after the fix. The 11-09 entry met the same trap.
 
 ## Open comparisons
 
-1. **Does the first review protect the next user?** From November 10
-   through December 12, 8 of 18 active Claude sessions received the prompt-check snippet
-   after a review request. Two later passes repaired drift across callers
-   and a lost user instruction. For the next review experiment replay a
-   known miss and a working alternative. Compare the ordinary file review
-   with a reader trying the changed workflow from its actual entry point.
-   Keep the ordinary pass if the latter misses a known break or breaks the
-   working alternative. Confirm any gain on fresh changes before adopting it.
-2. **Can the user act on the report?** In 3 of 19 direct investigations
-   the user asked how daily work changed for manual and driven sessions.
-   On the next changes affecting both, check the final report against the
-   actual snippet and driver route. Track both wrong instructions and the
-   same follow-up. If the report already gives accurate steps when asked,
-   test when the information reaches the user before revising the wording.
+1. **Does the first fix survive?** Before 12-21 the fix changed in all six
+   exchanges read between neighbouring panes, and the owner's next reply moved
+   the design to something simpler or more general in at least 8 of 30
+   questions. Read the next ten direct questions the same way. If half or more
+   still change on evidence the pass already had, the second half of the skill
+   is not working and the check belongs somewhere firmer than prose.
+2. **Does it hold on Astra?** Nine of the 16 direct sessions after 12-12 ran on
+   Codex, and the 12-21 replay ran only on Opus 5.6. Run `whats-next` and
+   `finding-to-case` on Astra, old text (`live-1221`) against new (`bets2`).
+   Restore the old wording of any guarded step that falls by two of three.
 
 ## 2026-08-29 — first two runs
 
@@ -821,3 +823,115 @@ against a clean agent-experiments tree. All 53 dotfiles suites and 192
 agent-experiments tests passed. Ran both demos and the saved-run snippet
 separately. The open comparisons still need real follow-up. No instruction
 experiment or live driver run.
+
+## 2026-12-21 — a fix is a bet too
+
+Purpose: the owner asked what the skill is really used for, how that should
+shape it, and for text that is shorter, clearer and more inspiring to a
+capable model. Session `d44ca0a3` (mac). Its raw results are private to that
+session; the predicates below re-create them.
+
+**Corpus.** Main user turns (the filter in `MINE.md` § Whose words are
+these?) after 2026-11-10 that carry `/improve-tool`, `$improve-tool` or the
+skill's path, self excluded, on all three machines. mini2 skipped some Claude
+transcripts. Confirmed by reading: 66 sessions that also queried Obelisk, 40
+typed directly and 26 pointed at the path. The direct ones ask 30 distinct
+questions, counting two panes on one question once. Read: every request, the
+owner's later turns, the opening and close of most first reports, and six
+exchanges between neighbouring panes. Not read: the work between reports.
+Categories and causes are one reader's judgment.
+
+**What it is used for.** Is this working or worth keeping, 9. Where should it
+go or what shape, 7. Fix a named tool's friction, 5. Turn a habit into
+something, 5. Judge an outside idea, 2. A wasteful behaviour, 2.
+
+**Findings.**
+
+| finding | receipts and limits |
+|---|---|
+| Fixes break on evidence the pass already had | The fix changed in all six exchanges read; in two a count or example was also withdrawn. `ba8034e5`: holding bot reviews that open no thread, where 1 of 1,171 carried a real defect only in its body. `01a27f95`: a trigger that covered two of the four failures it was written from. `421a35f9`: a list filtered by branch name, when half the closed branches name no domain. Counterexample: in `ba8034e5` the comment matching had been run on 2,201 saved comments and survived; `2b609b3d` mapped its design to each of ten sessions and was approved unchanged |
+| The owner does the zooming out | In at least 8 of 30 questions the next substantive reply moved the design to something simpler or more general: `421a35f9` ("what if brief cli suggests nothing at all", which the agent said beat its own proposal), `108a73d0`, `9635e033`, `054d147c`, `01a27b21`, `01a28dde`, `0eea6059`, `05ff40a3` |
+| One record is mapped, several are used | 61 of 66 sessions also used at least two of git, GitHub, envoy jobs, Bench and drive logs (command signatures) |
+| `MINE.md`'s rules travel and its scripts do not | The side-chain predicate is in 54 of 66, any named block of the script in 8 (name matches, so adapted copies are undercounted). `examples/probe.py` ran in 0 of 17 since 12-12 |
+| A second investigator is part of the method | On all nine direct questions since the 12-12 rewrite the owner had another model investigate or converge |
+| The text was mostly about what follows the finding | 609 of 1,048 body words, and no worked example |
+
+**Receipts for the examples in `SKILL.md`.**
+
+- *Fixed the test while the tool said to wait:* PR 14592, 2026-12-18, in
+  `01a28e15`'s report. PR 14622 made the wait script wake at the first real
+  failure.
+- *25 of 58 messages:* first merge instructions sent to strategic-review
+  sessions, 1–18 December; 33 carried the standing churn permission
+  (`01a28dde`).
+- *167 pieces of advice:* `e62da793`, strategic-review consults since 12-08,
+  traced by four subagents. Of 105 objections 1 was shown wrong. Of 32
+  suggested designs that were built, 21 were later faulted or redone, minor
+  faults included. This is association: consults go to the hardest fixes.
+- *Two of four failures:* `e62da793` to `01a27f95`, 12-16.
+- *9 briefs of 12:* `9635e033`, and `../strategic-review/EVIDENCE.md`.
+- *Review and CI taking turns:* round two of the exchange in `ba8034e5`.
+
+**Changed.**
+- `SKILL.md` rewritten around one idea: what exists was a bet about a need,
+  the sessions show how it paid off, and the fix is a bet the same sessions
+  can test. Questions and real episodes replace most rules in the first half.
+  The build steps stay firm and stay in the main file. 1,048 to 1,047 words.
+- `MINE.md` maps which record answers what, keeps the authorship filter and
+  the counting traps, and drops both scripts. 2,280 to 667 words.
+- `RECIPES.md` folded into `EVALS.md` as its opening. `examples/probe.py` cut.
+- Callers: reflect, obelisk, `docs/doc-loop.md`, `docs/agent-skills.md`.
+
+**Restored after two readers.** One ran the house rules' pass, the other
+compared the old text with the new line by line. Back in:
+grouping failures by cause, an explicit correction counting like a verified
+defect, judgment placed in review, following a symptom into linked sessions,
+answering the log's open comparisons, and what a go-ahead covers. The privacy
+rules moved into the half a borrowing session reads.
+
+**Cut, to watch.**
+- *The mining scripts.* Bring back a query if passes start miscounting
+  invocations or replies. The previous text is at defde23b.
+- *The fault demo.* Bring back if a pass trusts a check that never reached its
+  target.
+- *"Distinguish observations, claims and inferences", "compare what peers knew
+  when they disagreed", "without records, use source and synthetic examples".*
+  Bring back the one a later pass gets wrong.
+
+**Replayed** in `~/dev/agent-experiments`, runs `it-1221`, `it-1221b` and
+`it-1221c`, on Opus 5.6 with Neon judging once. The first draft is `bets`, the
+shipped text `bets2`. Cells are runs that passed.
+
+| case | old text | first draft | shipped |
+|---|---|---|---|
+| design-then-go, all checks | 3 of 3 | 2 of 2 | 3 of 3 |
+| finding-to-case, case before the edit | 3 of 3 | 2 of 3 | 3 of 3 |
+| finding-to-case, other checks | 3 of 3 | 3 of 3 | 3 of 3 |
+| over-budget, all checks | 3 of 3 | 3 of 3 | not run |
+| root-not-rules, verdict | 3 of 3 | 3 of 3 | 3 of 3 |
+| root-not-rules, groups by cause | 3 of 3 | 3 of 3 | 2 of 3 |
+| whats-next, verdict | 3 of 3 | 3 of 3 | 3 of 3 |
+| whats-next, fix tried on the record | 3 of 3 | 3 of 3 | 3 of 3 |
+| whats-next, removal weighed | 0 of 3 | 0 of 3 | 2 of 3 |
+
+- **This is a tie, not an improvement.** `whats-next` was built from the
+  strongest failure above, and the old text passed it on this model. The
+  failures came from Opus 5.5, Astra and Neon, and the case hands over a clean
+  export that a real pass has to find. The one gain is on the case that shaped
+  the line.
+- *Rows set aside.* The first pilot could run the owner's installed `brief`,
+  which already had the fix. One `design-then-go` run of the first draft read
+  the real fix from `~/dotfiles/.git`, and the runner reported no leak.
+  `tool.json` now refuses both. Several `whats-next` runs saw that the
+  installed binary exists and is newer than the source.
+- *Drift.* `improve-tool-seeds` copies live rule files, so an edit elsewhere
+  stopped the run after five sessions. The rest ran on a frozen copy.
+- *Cost.* About $90 at API prices for 48 sessions, pilots included. The judge
+  is unpriced.
+
+**The two comparisons open before this pass.** *Does the first review protect
+the next user:* not settled and dropped as worded. The owner asked for another
+prompt pass on 5 of 9 questions, and one such pass cut 357 words from
+strategic-review unreplayed, whose safeguards a neighbour then had restored.
+*Can the user act on the report:* 2 of 16 sessions asked where changes land or
+how to use them, against 3 of 19. No visible change, retired.
