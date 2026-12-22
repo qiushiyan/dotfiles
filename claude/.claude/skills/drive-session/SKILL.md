@@ -73,9 +73,8 @@ before advancing. Infer nothing else from missing runs or commit counts
 - **Continue** on recommendations within scope. Once the design settles,
   send the build message in § Sending. Keep open decisions and strategic
   review limits for the report.
-- **Optional spec.** Suggest one in the plan or at design only when you
-  can name who needs it and what mistake it would prevent (§ Choosing
-  the path). Send `/write-spec` only on the user’s explicit yes for that session.
+- **Optional spec.** Suggest one only for a specific reader and risk
+  (session-pipeline.md § Choosing the path). Send `/write-spec` only on the user’s explicit yes for that session.
   Otherwise build, even overnight.
   Leave builders free to write their own notes or specs.
 - **Hold only dependent work.** Name what waits in the step ("D3 has
@@ -182,15 +181,15 @@ reader (§ Messages in REPORTING.md). On each wake act on open asks and
 ## Sending
 
 Append instructions to snippets. Send land, merge and closeout **by snippet
-key in separate steps** to preserve stops. Use the user's own words in
-first person. Omit yourself, chat and ask IDs. Agreement accepts all
-recommendations. Name any holds.
+key in separate steps** to preserve stops. Use first person. Omit driver mechanics and ask IDs.
+Distinguish user decisions from provisional defaults. Pass approvals and
+holds to review.
 
-If approved, send `/write-spec` with the answers. Settle its decisions
+On explicit spec approval, send `/write-spec` with the answers. Settle its decisions
 in the spec, then send `implement-spec`. Otherwise send:
 
 <example>
-Build the settled design end to end. Take your recommendations on open questions.
+Build the settled design end to end. Use your recommendations provisionally.
 Commit at milestones. Stop if code disproves a decision. For each
 consequential behaviour, name the test that fails on revert and add
 missing tests. I answer design questions before merge.

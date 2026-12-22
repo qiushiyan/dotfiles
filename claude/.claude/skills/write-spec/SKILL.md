@@ -64,8 +64,8 @@ and carry through the steps they touch:
      docs define it. The reader's task was the spec, so check what it says
      the code does at the file before that enters the spec.
    - **Validation consult.** Continue a prior consult's latest job when it
-     is in reach (this session's synthesis, or the handoff), by `/consult`
-     step 6 with the spec as the updated proposal, so the voices judge
+     is in reach (this session's synthesis, or the handoff), via `/consult`’s
+     `resume:` with the spec as the updated proposal, so the voices judge
      follow-through. Otherwise open a fresh `/consult` on the spec. Judge
      the findings by `/consult`'s own process. A finding that opens a
      technical unknown returns to step 1. A disagreement that needs the
