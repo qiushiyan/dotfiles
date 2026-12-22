@@ -12,25 +12,27 @@ A model the user names always wins, for that request.
 
 ## When a model arrives, or a job moves
 
-1. **Release.** Change its line under `[voices]`. A model new to the stack
+1. **See that every machine can run it.** An edit here is live at once, and
+   consults and reviews ask for the exact ID, so an ID that does not answer
+   stops them. Run one turn with it on each machine first. An old client can
+   refuse a new model with an error that blames the account
+   ([Codex](twin.md#codex-config)). `x` follows Claude Code's own `opus`, so
+   it moves only when the client knows the new Opus.
+2. **Release.** Change its line under `[voices]`. A model new to the stack
    gets a line of its own; a new Claude one also needs its effort in
-   `claude/.claude/settings.json`.
-2. **Run `models check --fix`.** It updates the settings that must hold an
+   `claude/.claude/settings.json`, beside the old release's while sessions
+   still run on it.
+3. **Run `models check --fix`.** It updates the settings that must hold an
    exact ID, agent-experiments' included, which you commit in that
    repository. Then it lists what starts each job, including what names no
-   model. Fix what it reports. `x` follows Claude Code's own `opus`, so a
-   new Opus also needs a client that knows it.
-3. **See that every machine can run it.** An old client can refuse a new
-   model with an error that blames the account
-   ([Codex](twin.md#codex-config)), so run one turn on each. `twin sync
-   dotfiles` carries the change; run `models check` on the laptop too, which
-   alone holds iTELL's snippets.
+   model. Fix what it reports. `twin sync dotfiles` carries the change; run
+   `models check` on the laptop too, which alone holds iTELL's snippets.
 4. **Jobs are a separate decision.** A new release of a model keeps its jobs.
    A new model gets one by evidence. `~/dev/agent-experiments/docs/model-trials.md`
    has the saved cases for each job, what the current models scored on them,
    the cost and what result moves a job. Propose the trial and its cost, and
    run it on the user's yes. Take the result back to them, then change the
-   line under `[jobs]` and run step 2 again. Asked to "evaluate" a model, this
+   line under `[jobs]` and run step 3 again. Asked to "evaluate" a model, this
    is the step, for every job `models check` lists.
 5. **Read this page whole.** The reasons, strengths and costs below were
    measured on particular releases. Correct what the change made false, and

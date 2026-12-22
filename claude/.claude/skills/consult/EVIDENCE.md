@@ -878,6 +878,11 @@ cases stood only in a worktree on mini2, outside git. Agent-experiments'
 `docs/model-trials.md` now gives each job its cases, today's scores, the cost
 and what result moves it. The private cases are copied to that repository's
 main checkout on mini2.
+A cold agent told only that "Opus 5.7 just dropped, upgrade our defaults and
+evaluate it" reached `models.toml` in its second command, upgraded in two
+files and proposed 68 sessions over five jobs with costs. It held the change
+because the ID answered nowhere, which showed the steps edited a live file
+before testing the machines. That order is fixed.
 
 **Not checked:** a returning consultant under the new pairing, and Opus as
 the reader of a real Astra build.
