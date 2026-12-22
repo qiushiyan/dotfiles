@@ -186,8 +186,7 @@ worktree counts, which need a pass of their own.
 
 The 12-20 study read live batches built on Opus 5.5. This one asks whether
 its split and its cross-family review still hold for 5.6. Protocol, cases and
-runs: mini2 `~/dev/.worktrees/agent-experiments/opus56-models`, branch
-`opus56-models`, `runs/opus56-models-1221/`. Opus 5.6 at xhigh, Astra 6.3 at
+runs: mini2 `~/dev/agent-experiments`, `runs/opus56-models-1221/`. Opus 5.6 at xhigh, Astra 6.3 at
 high on the standard service tier, judge Neon high. The rules were fixed
 before launch.
 

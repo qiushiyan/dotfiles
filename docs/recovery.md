@@ -108,7 +108,7 @@ places own the list:
 - **asimov** (the Brewfile's mini2 section) knows the common dependency
   folders and finds projects through Spotlight.
 - **`~/.config/asimov/config`** (`scripts/.config/asimov/config`) names fixed
-  folders, such as toolchains and the agent-experiments fixtures.
+  folders, such as toolchains and the agent-experiments fixtures and runs.
 - **`~/.local/share/dotfiles/asimov/run`** wraps asimov and then scans the
   worktrees, planlab's main checkout and each repo's `.claude/worktrees`
   itself, because Spotlight skips hidden folders. It also holds the build
@@ -116,8 +116,14 @@ places own the list:
 
 Build output is matched by name only beside a `package.json`, because planlab
 tracks source under `src/generated` and `public/generated`; the suite guards
-that. `~/dev/agent-experiments/runs`, the ccclean mirror and obelisk's index
-stay backed up: none can be rebuilt whole.
+that. The ccclean mirror and obelisk's index stay backed up: neither can be
+rebuilt whole.
+
+**`~/dev/agent-experiments/runs` is the exception:** it cannot be rebuilt, and
+it is left out anyway (the User's choice, 2026-12-22). Old results are almost
+never read again: 8 of 734 reads by a session came more than a week after the
+run was first used. A lost disk loses them; the cases and recipes are in git,
+and a finding worth keeping belongs in an `EVIDENCE.md`.
 
 The `com.qiushi.asimov` agent in `launchd-mini2/` runs the wrapper every 30
 minutes. The interval trades the run's cost against the chance that the

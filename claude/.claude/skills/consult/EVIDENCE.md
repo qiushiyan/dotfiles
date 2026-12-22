@@ -797,7 +797,7 @@ is still open. Across both skills these checks added 12 Astra sessions.
 ## 2026-12-22 — Opus 5.6 and Astra replace Fable and Astra
 
 Session mac e6e7ba81. Records on mini2 in
-~/dev/.worktrees/agent-experiments/reader-seat/runs/readers-1221
+~/dev/agent-experiments/runs/readers-1221
 (protocol.md fixed before any run, results.md, analysis/). Five past
 Planlab designs, each asked once of Fable (high), Opus 5.6 (xhigh) and
 Astra (high) with the shipped VOICE.md and the lead's position withheld.
