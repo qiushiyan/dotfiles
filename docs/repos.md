@@ -88,7 +88,7 @@ let no change wait for them. The user reopens one by asking for it.
   that does to it needs no attention. Envoy and headroom keep the contracts
   it once used only while they cost nothing.
 
-## On the laptop only
+## On the laptop only (qiushi-mac)
 
 iTELL work belongs to the laptop, so `twin` registers neither of its
 repositories: `itell`, learlab's iTELL platform, where sessions start in
