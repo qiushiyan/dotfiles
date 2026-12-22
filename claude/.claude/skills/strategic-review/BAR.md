@@ -13,8 +13,7 @@ Read each applicable standard in full:
 - `~/.agents/skills/codebase-design/SKILL.md`, for codebase design and steering;
 - `~/.config/lessons/testing/test-quality.md`, for tests;
 - `~/dotfiles/claude/.claude/skills/prompt-engineering/SKILL.md`, when the
-  PR changes prompts, tool descriptions, results, command help, refusals,
-  errors, skills or tool behaviour. Read it with the project's prompting guide (Planlab:
+  PR changes text a model reads or how an agent’s tool behaves. Read it with the project's prompting guide (Planlab:
   `docs/loopy/prompting-guide.md` and the onboarding's
   `routes/prompting.md`). Otherwise skip the "What the model is told" lens too;
 - the emil design skills' review,

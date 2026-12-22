@@ -24,9 +24,8 @@ Park and note a step Drive cannot take.
 
 1. **Survey every named session before asking:** `drive adopt` prints prior
    prompts (open any referenced brief), where it stopped, and its stages,
-   commits, and PRs; record its goal (`drive record goal`). Settle each
-   finish, path, stage, whether it is done, what it waits on, and shared
-   worktrees/main checkouts. Explicit instructions in a session ("pause
+   commits, and PRs; record its goal (`drive record goal`). Identify each finish, path,
+   stage, blockers and shared checkouts. Explicit instructions in a session ("pause
    before phase 5 until I name the workspaces") outrank the pipeline.
 2. **Plan in one message with a five-minute veto:** one line per session
    with its builder and reviewer models
@@ -34,8 +33,7 @@ Park and note a step Drive cannot take.
    the user (ask only what blocks, holding
    only the step that needs it). Record the plan (`drive record note 'plan:
    …'`), post it, arm the veto (`drive timer 300 veto`) and send nothing
-   until it ends. A correction that comes later still applies, to whatever
-   it can still change.
+   until it ends. Apply late corrections to remaining work.
 
    <example>
    - **1 · pool-drain** (Opus builds, <reviewer> reviews): onboarded → consult-design → build on recommendations, review-verify, land-pr, strategic review → merged & released once design questions are answered. Defaults: Q1 oldest first, Q2 no flag.
@@ -70,13 +68,14 @@ before advancing. Infer nothing else from missing runs or commit counts
   reviewer, then `drive close BUILDER@… --asks-to SR`. Keep a builder only
   while it owns live work, such as a running verification, never just for
   review, merge or release, and name that work in your next message.
-- **Continue** on recommendations within scope. Once the design settles,
-  send the build message in § Sending. Keep open decisions and strategic
-  review limits for the report.
-- **Optional spec.** Suggest one only for a specific reader and risk
-  (session-pipeline.md § Choosing the path). Send `/write-spec` only on the user’s explicit yes for that session.
-  Otherwise build, even overnight.
-  Leave builders free to write their own notes or specs.
+- **Design.** Personal tools default to `consult-then-build`. For a design
+  checkpoint or requested spec use `consult-design`, then § Sending.
+  Build settled designs on recommendations unless a spec was requested. Report open decisions and review limits.
+- **Optional spec.** Suggest one only for a concrete reader and risk,
+  in the plan or separately before building.
+  Continue without waiting. Only an explicit yes for that session warrants
+  `/write-spec`. A late yes covers remaining work at the next milestone.
+  Builders may write their own notes or specs.
 - **Hold only dependent work.** Name what waits in the step ("D3 has
   no recommendation. Build the rest and stop before the EC2 run.").
   Record the ask immediately. Park (`drive park pool-drain@… "<what it needs>"`)
@@ -110,7 +109,7 @@ yielded prints what was said meanwhile.
 - **Non-drive input in a window** may be the user's: read it first. Record
   any ask settled there alone, then act on the view read; if the user is
   mid-conversation, yield and say so.
-- **Sessions the user said they will start** stay theirs until handed over.
+- Sessions the user plans to start await handover.
 
 ## Acting and asking
 
@@ -180,24 +179,22 @@ reader (§ Messages in REPORTING.md). On each wake act on open asks and
 
 ## Sending
 
-Append instructions to snippets. Send land, merge and closeout **by snippet
-key in separate steps** to preserve stops. Use first person. Omit driver mechanics and ask IDs.
-Distinguish user decisions from provisional defaults. Pass approvals and
-holds to review.
+Send land, merge and closeout separately by snippet key to preserve stops.
+Append instructions. Use first person without driver mechanics or ask IDs.
+Relay actual approvals, provisional choices and outstanding holds through review.
 
-On explicit spec approval, send `/write-spec` with the answers. Settle its decisions
-in the spec, then send `implement-spec`. Otherwise send:
+On spec approval send `/write-spec` with the answers. Have the session commit
+settled decisions there before `implement-spec`. Otherwise adapt this,
+omitting inapplicable holds:
 
 <example>
-Build the settled design end to end. Use your recommendations provisionally.
-Commit at milestones. Stop if code disproves a decision. For each
-consequential behaviour, name the test that fails on revert and add
-missing tests. I answer design questions before merge.
+Build the settled design end to end. Take your recommendations on open questions.
+They're provisional. D2 holds merge. Commit at milestones. If code disproves
+a decision, report the alternative. Stop if a promise must change.
+If work competes for a resource, test another action while it’s busy. Fix failures
+in scope. Report checks and gaps. Name each consequential behaviour’s
+test that fails on revert. Add missing tests.
 </example>
-
-When a change affects shared resources, add the competing action to
-exercise ("Try Stop during a slow save. Fix failures and report what you
-couldn't test.").
 
 - **First steps:** open with the entry skill and task, placing where it
   stops below it (naming a finish skips intermediate stops). Use `--from`
@@ -206,7 +203,7 @@ couldn't test.").
   label after its work (adopt windows under their tab name).
 
 - A snippet key resolving to another project's file is a stop, not a fallback.
-- Return any handoff brief that drops a stage (`session-pipeline.md`) to its author.
+- Return handoffs missing a required stage (`session-pipeline.md`) to its author.
 - **Stay a reader and sender:** route work the user asks *you* to do into a
   new session via `drive open` in the main checkout, ending its first step
   with `This checkout is shared: work in a worktree of your own, and

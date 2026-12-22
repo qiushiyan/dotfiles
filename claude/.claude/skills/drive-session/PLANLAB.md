@@ -150,7 +150,7 @@ Finish or transfer live work, then close the builder with asks
 transferred. Keep the worktree. Only then send the fold.
 
 ```bash
-drive send summary-decisions@… --snippet strategic-review-brief 'Include pending checks and where churn recurred.'  # review_line is the reply
+drive send summary-decisions@… --snippet strategic-review-brief 'I approved D1. D2 remains provisional and holds merge. Include pending checks and recurring churn.'  # review_line is the reply
 drive open sr-summary-decisions <reviewer flags> --dir ~/dev/planlab/main --goal 'Review #9531 before it merges: where its design or evidence could be wrong.' "${review_line:?}"
 # Set --effort xhigh explicitly only on request.
 drive send summary-decisions@… --snippet recap

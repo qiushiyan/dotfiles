@@ -25,9 +25,9 @@ would improve it. Stop at the report. Change the PR only when asked to
 
    State the purpose, audience and benefit. The brief adds leads, never
    limits the review. With a session id, read the build via
-   [obelisk](../obelisk/SKILL.md). Verify decisions, rejected alternatives,
-   measurements and who approved departures. Flag missing evidence of
-   approval as unknown. Explain challenges to the design.
+   [obelisk](../obelisk/SKILL.md). Check decisions, alternatives, measurements and approvals. If approval
+   is unclear, ask. Missing evidence alone never warrants reversal.
+   Explain design challenges.
 2. **Read the bar** yourself, including applicable standards, in full:
    `~/.agents/skills/strategic-review/BAR.md`.
 3. **Review.** A PR too large to read whole in one pass splits into two to

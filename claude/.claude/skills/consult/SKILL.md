@@ -71,11 +71,10 @@ When allowed, use collect’s `resume:` command for
 or testing a consequential disagreement. For a split, give each the
 competing position to challenge.
 
-For designs, state who benefits, who risks harm and what would
-disprove success. Turn reachable traps into checks. Separate merge gates
+For designs, name beneficiaries, potential harm and what disproves success. Turn reachable traps into checks. Separate merge gates
 from later measurements and verify observability. Name exclusions and why.
-Judge tenets against `~/.config/lessons/collaboration/tenets.md`. Update
-any existing spec.
+Check tenets against `~/.config/lessons/collaboration/tenets.md`. Update
+this work’s spec if present.
 
 Lead with any decision for the user, including a replaced or unsupported
 goal or a consequential fork you couldn't resolve. Give the alternatives,

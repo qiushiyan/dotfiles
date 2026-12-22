@@ -77,7 +77,7 @@ Read ~/.agents/skills/codebase-design/SKILL.md. For a repeating shape (a pattern
 
 Challenge the goal, checks, technical assumptions and unanswered questions with your proposed defaults. Stop only if a sensible default cannot settle an unresolved disagreement, a problem a voice replaced or found unsupported, or a new choice costly to undo. Otherwise take the converged design. Where it rests on an assumption that reading the code cannot settle, settle that first with throwaway spikes (read ~/dotfiles/claude/.claude/skills/spike/SKILL.md, its design moment) and let the verdicts amend the direction.
 
-Implement end to end and commit at milestones. When work competes for a shared resource, exercise a competing action while the resource is busy. Fix failures in scope and say what you tested and what remains unproven. Name the test that fails on revert for each consequential behaviour. Add missing tests.
+Implement end to end and commit at milestones. If code disproves a decision, report the change of approach. Stop for a decision only if the agreed goal or promised behaviour must change. When work competes for a shared resource, exercise a competing action while the resource is busy. Fix failures in scope and say what you tested and what remains unproven. Name the test that fails on revert for each consequential behaviour. Add missing tests.
 
 Report the defaults, spike verdicts, final goal and checks, and what changed from the start. Stop before a PR or readiness claim. Review comes next. $0'''
 
@@ -109,7 +109,7 @@ Before we commit to this approach, settle what it rests on with throwaway spikes
 [[snippets]]
 key = "implement-spec"
 expand = '''
-Reread the settled spec to rebuild your mental model on the goals and implementation tenets, then implement end to end. Commit at milestones. Stop if code disproves a decision. For each consequential behaviour, name the test that fails on revert and add missing tests. When work competes for a shared resource, exercise a competing action while the resource is busy. Fix failures in scope and say what you tested and what remains unproven.'''
+Reread the settled spec to rebuild your mental model on the goals and implementation tenets, then implement end to end. Commit at milestones. If code disproves a decision, report the change of approach. Stop for a decision only if the agreed goal or promised behaviour must change. For each consequential behaviour, name the test that fails on revert and add missing tests. When work competes for a shared resource, exercise a competing action while the resource is busy. Fix failures in scope and say what you tested and what remains unproven.'''
 
 # Opt-in Stage 4 build mode for non-analytic empirical optimization against a
 # repeatable metric (tabtype/EVIDENCE.md, 2026-12-12).
@@ -137,7 +137,7 @@ key = "strategic-review-brief"
 expand = '''
 I'm going to run /strategic-review on this PR in a fresh session before it merges. Write that reviewer a brief: what you would tell a peer about to review this change cold.
 
-Give the reviewer the original commitments from the consult or my request, including who should benefit and who must stay unaffected. Keep thresholds exact. Separate what holds merge from later measurements and name the events needed for those. Link the spec if there is one.
+Quote the commitments from the consult reply or my request, including exact thresholds. Retrieve the source if needed. Flag any gap you cannot recover. Say who should benefit and who must stay unaffected. Separate what holds merge from later measurements and name the events needed for those. Link the spec if there is one.
 
 Lead with the costliest risk. Include only what matters here:
 - What changed since design, especially time limits, retries, locks, capacity or access. Who else depends on them? Give the latest decision and its source. Mark missing approval evidence unknown.

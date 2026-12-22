@@ -84,7 +84,7 @@ def main():
                         help="use x (default), astra for Codex, or neon")
     parser.add_argument("--driver", action="store_true", help="start a Claude driver, even for onboarding (default: x --effort medium)")
     parser.add_argument("--effort", help="override this session’s effort, including the driver default")
-    parser.add_argument("--model", help="override the Claude or Codex model (Codex uses cx without Astra’s window settings)")
+    parser.add_argument("--model", help="override the Claude or Codex model (Codex uses cx)")
     source = parser.add_mutually_exclusive_group(required=True)
     source.add_argument("--brief", metavar="SLUG", help="pick up a brief by slug, fragment or path")
     source.add_argument("--pickup", type=Path, metavar="FILE", help="use saved brief start --json output")
