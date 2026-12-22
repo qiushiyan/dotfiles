@@ -40,12 +40,6 @@ pass can re-run them.
    questions. Read the next ten direct questions the same way. If half or more
    still change on evidence the pass already had, the second half of the skill
    is not working and the check belongs somewhere firmer than prose.
-2. **Does "how little you can bet" read as the smallest edit?** On Astra the
-   12-21 text put the fix only in the skill's wording in 2 of 3 `whats-next`
-   runs, leaving the CLI to print a list agents were told to ignore. The text
-   before it did so in 1 of 3, and Opus 5.6 in none of six. Try "The smallest
-   system, not the smallest edit" in that bullet, three Astra draws against the
-   shipped text. Keep it if `owning-layer` reaches 3 of 3 with `less` no lower.
 
 ## 2026-08-29 — first two runs
 
@@ -960,5 +954,16 @@ input tokens, dollar cost unknown.
   called a fresh reader. The old text said to report its findings and the
   rewrite had lost those words. The report section now asks for them. That
   edit is not replayed.
-- **The wrong layer** is open comparison 2. It is left out of the text until
-  it has run.
+- **The wrong layer, tried and left alone.** The guess was that Astra read
+  "how little you can bet" as the smallest edit. Adding "the smallest system,
+  not the smallest edit" to that bullet (`it-1222-line`, three draws) left the
+  fix in the owning layer at 1 of 3 and took removal weighed from 2 of 3 to 1.
+  The rule set before the run asked for 3 and at least 2, so the line was not
+  shipped. The guess is not supported either: Astra had found that
+  `brief ls <domain>` already returns the right list and had the skill call
+  it. Across all three texts it changed the CLI in 4 of 9 runs, Opus 5.6 in 9
+  of 9. That is a design a reader can defend, though it leaves the CLI printing
+  the bad list, so `whats-next` may be too strict on that check. Watch real
+  Codex passes for it before writing another line.
+- *Set aside for that run:* the candidate carried the log from before 12-21,
+  since a rollout installs this file and it now describes the case.
