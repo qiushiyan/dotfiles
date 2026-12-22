@@ -94,6 +94,6 @@ wait, and carry on with the rest.
 
 Astra is the scarcer of the two, since Codex has fewer accounts (`room=`
 shows the counts). As a rough guide, an Astra build takes 5 to 10 points of
-one account's week (one day-long build took about 20) and a review 2 to 6.
-When Astra is running short, keep it for the reviews that matter most and
-run `consult-then-build` with Opus alone.
+one account's week (one day-long build took about 20), a review 2 to 6, and
+a consult about half a point. When Astra is running short, keep it for the
+reviews that matter most and run `consult-then-build` with Opus alone.

@@ -17,9 +17,12 @@ explicit explanation if builders skip the test because the cue was unclear.
 comparison and its limits are in the consult skill's `EVIDENCE.md`, same day.
 The owner approved the pair for both. Planlab's copy of `consult-then-build`
 is PR #14807, iTELL's private copy changed in place, and the personal Burns
-desk key now says Opus and Astra. The batch-notes consult keeps Fable and
-Astra: judging notes was not compared. `retired-snippets.toml` holds the old
-openings so earlier sessions still show their step.
+desk key now says Opus and Astra. The batch-notes consult followed the same
+day, though judging notes was not compared: it checks notes for claims that
+mislead, and Fable made the most false claims. iTELL's two review keys now
+ask Astra, as the global ones do, and drop the retired "full review".
+`retired-snippets.toml` holds the old openings so earlier sessions still
+show their step.
 
 ## 2026-12-22 — the brief's builder stops its own wait
 

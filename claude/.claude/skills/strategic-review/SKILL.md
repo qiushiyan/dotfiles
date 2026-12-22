@@ -66,25 +66,25 @@ would improve it. Stop at the report. Change the PR only when asked to
    cross-package architecture, reverses a spec'd or user-settled decision,
    or orders a production migration, cutover, or multi-step rollout.
 
-   Default to Fable. Use `codex:gpt-6.3-astra:high` when another voice is named.
-   Brief it only on qualifying findings, proposed fixes and `file:line`
-   citations, asking *"Break this fix: what caller,
-   invariant, or rollout ordering does it break, and is there a simpler
-   reshape that deletes a concept? Answer in <= 400 words citing file:line;
-   do not re-review the rest of the PR."*
+   Unless a voice is named, ask the other model: `codex:gpt-6.3-astra:high`
+   from Claude, `claude:claude-opus-5-6` from Codex. Brief it only on
+   qualifying findings, proposed fixes and `file:line` citations, asking
+   *"Break this fix: what caller, invariant, or rollout ordering does it
+   break, and is there a simpler reshape that deletes a concept? Answer in
+   <= 400 words citing file:line; do not re-review the rest of the PR."*
 
    Run from the PR checkout. Keep the absolute `@` reference on
    `resume:` for the fold's `/review`.
 
    ```sh
-   envoy run sr-fix-consult --with claude:claude-fable-5-2 \
+   envoy run sr-fix-consult --with <voice> \
      --instructions-file ~/.agents/skills/consult/VOICE.md \
      --prompt-file <scratchpad>/sr-fix-consult.md --timeout-min 15
    envoy collect sr-fix-consult
    ```
 
-   Re-read cited code for any objection that returns, keep what survives,
-   and note in the report which fix the consult changed.
+   Re-read the code each objection cites, keep what survives, and report
+   which fix the consult changed.
 
 ## The report
 

@@ -95,7 +95,7 @@ drive send batch-review@… --snippet loopy-batch-notes 'The folder is ~/dev/.ha
   back.
 - **The folder is in the handoffs clone,** `_batches/<today's date>/`: a
   session opens from its note days later, on any machine. The snippet has
-  Fable and Astra review the notes before it publishes them, a round an
+  Opus and Astra review the notes before it publishes them, a round an
   adapted copy keeps.
 - **An answer that amends the batch** goes to the same session in the
   user's words, to fold into the notes.

@@ -119,6 +119,16 @@ expand = "Run a full review with astra through the review skill. While it runs, 
 key = "review-then-closeout"
 expand = "Run a full review with astra through the review skill. Fix confirmed findings, build the ideas you accept"
 
+# iTELL's review keys before they asked Astra (2026-12-22).
+
+[[snippets]]
+key = "itell-review-verify"
+expand = "/review fable full review. While you are waiting, verify this branch with the verify skill in its lane (pnpm verify), and report its verdicts on two fronts."
+
+[[snippets]]
+key = "review-then-closeout"
+expand = "/review fable full review. While you are waiting, verify this branch with the verify skill in its lane (pnpm verify) on its two fronts, the target this branch delivers"
+
 # Openings before the consult pair became Opus and Astra (2026-12-22).
 
 [[snippets]]

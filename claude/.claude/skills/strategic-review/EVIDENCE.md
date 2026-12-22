@@ -86,7 +86,7 @@ the selected reviewer by Envoy's `resumedFrom` and inspect the first
 attempt for a wrong job, wrong tree or refused instructions. Trace any
 repeat. With few live resumes, use the linked-worktree check below.
 
-**Consult scope (12-16).** Compare the next ten Fable replies with a
+**Consult scope (12-16).** Compare the next ten replies with a
 400-word limit to the 31 below. Check for findings outside the fixes
 sent. If the median exceeds the previous maximum or the voice reviews
 unrelated work, inspect the extra text before tightening the brief.
@@ -2106,3 +2106,15 @@ missing-label, late-thread, fold and churn sequence and the manual
 no-review override. A parity read of the shorter instructions caught
 the ambiguity in “fold all in” and the handling of remaining search hits.
 Restored both obligations. No live change in detection rate established.
+
+## 2026-12-22 — The fix consult goes to the other of Opus and Astra
+
+Fable was the default. The question asks what caller or rollout step a fix
+breaks. In the reader comparison (consult and review `EVIDENCE.md`, same
+day) Fable missed an unchanged caller in 8 of 8 reads and raised the most
+false claims, where Opus 5.6 caught that caller in 2 of 3 and Astra asked
+about states between steps. The model not doing the review keeps a second
+family on the fix. An earlier replay points the same way: Astra breaking
+each fix found 3.7 of 18 missed defects a run against 1.9 without it
+(`fixes` arm above). The fix consult itself was not replayed with these
+models. Reconsider if the next ten return no objection that changes a fix.
