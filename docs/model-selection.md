@@ -35,8 +35,9 @@ study of 5.6. Let the work in front of you break a tie.
   evidence supports the claim.
 - Worth a second look: it tests what it added and seldom what must keep
   happening around it, so say what that is when you send the build step.
-  Opus 5.5 also tested settled states more than the steps between them, and
-  called work ready beyond what it had verified.
+  As a reviewer it can see a blocker and file it as a known limit, so read
+  those before the merge. Opus 5.5 also tested settled states more than the
+  steps between them, and called work ready beyond what it had verified.
 
 **Astra 6.3**
 

@@ -209,23 +209,29 @@ missed 12/12. Astra's wider fix is why its test pins the whole channel list.
 The rule moved the split only if one model was worse on both. Opus is behind
 on tests and Astra on designs, so it stays near even.
 
-**Reviews, first pair of three** (`model-review`, the PR frozen at the head
-its first strategic review read, no database, network or installed packages).
-The keys are what Astra's live reviews found.
+**Reviews of the four Opus 5.5 builds** (`model-review`, each PR frozen at
+the head its first strategic review read, no database, network or installed
+packages; two Opus reviews a PR, one Astra on two of them). The keys are what
+Astra's live reviews found.
 
-| PR | Main blocker | Other findings, Opus | Other findings, Astra |
+| PR | Main blocker, Opus | Other findings, Opus | Astra, same setup |
 |---|---|---|---|
-| 14470 | missed by both | 1 and 1 of 6 | 4 of 6 |
-| 14482 | missed by both | 4 and 2 of 7 | 7 of 7 |
+| 14470 | missed twice | 1 and 1 of 6 | missed it; 4 of 6 |
+| 14478 | missed; filed as a known limit | 2 and 5 of 9 | not run |
+| 14482 | filed as a wrong doc sentence; called correct | 4 and 2 of 7 | missed it; 7 of 7 |
+| 14605 | filed as a known limit twice | 7 and 3 of 7 | not run |
 
-Astra is scored against its own family's findings, so its lead is partly
-built in, and it missed two blockers it had found live. One Opus review saw
-the title leak on 14482 and filed it as a wrong doc sentence. Each raised
-serious points the live review had not, checked at the head: Opus, that a
-support session opens a customer's earlier files with no approval though
-`decide_access_request.ts` says it cannot give one; Astra, that a file list
-prepared in private survives a change of audience. With two blockers missed,
-the rule can no longer turn cross-family review into a preference.
+- **Opus saw more than it held the merge for.** It described the blocker in 4
+  of 8 reviews and asked for a fix in none, hence the guide's line on known
+  limits.
+- **The rule set before launch** counts a PR as caught when both reviews name
+  the blocker. One of four was, which makes the other family firm for Opus
+  builds. Read it as support for the default, not proof: Astra is scored on
+  its own family's findings and still missed two blockers it had found live.
+- **Each found what the live review had not,** checked at the head: Opus, that
+  a support session opens a customer's earlier files with no approval though
+  `decide_access_request.ts` says it cannot give one; Astra, that a file list
+  prepared in private survives a change of audience.
 
 **Second reviews in live use.** The first answer to those misses was two
 reviews side by side on PRs touching access or customer data. The user
@@ -247,8 +253,8 @@ those a third. All 14 ran on Claude models.
 - **Where the user put it:** "keep it as the last session before the merge"
   (12-21, on a PR whose merge could not be undone).
 
-**Open.** 14478, 14605, 14488 and 14492 were still running. The last two test
-Opus as the reviewer of Astra's builds. Not tested: a day-long build, 5.6's
+**Open.** 14488 and 14492, which test Opus as the reviewer of Astra's builds,
+were still running. Not tested: a day-long build, 5.6's
 own code under review, Opus 5.6 as a driver, and
 whether 5.6 still calls work ready too early.
 
