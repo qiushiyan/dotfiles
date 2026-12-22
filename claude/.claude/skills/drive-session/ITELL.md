@@ -23,13 +23,13 @@ send it to the user at once, and park the session on the ask.
 
 Once a session's design reply is in (it stands in for its recap), record
 its design questions as asks whose `--if-unanswered` says it builds as
-recommended and the merge waits, then send it on: `/write-spec Go with your
-recommendations.` or the no-spec build message in SKILL.md § Sending. A question it gives no
+recommended and the merge waits, then follow SKILL.md § Sending. Build directly
+unless the user chose `/write-spec`. A question it gives no
 recommendation for holds only the work that depends on it. One you judge
 critical by the pipeline doc's § Who decides goes to the user at once, in a
 message of its own that says it is critical, while the session builds on. The
 report gives, per session, the design in a few lines, what the spikes showed
-and your call on a spec; ask the
+and any proposed spec. Ask the
 design questions the pipeline doc's § Who decides names, each as one
 question with what it changes, and list the technical choices as the
 defaults taken. An answer that amends a design goes to its session at once,

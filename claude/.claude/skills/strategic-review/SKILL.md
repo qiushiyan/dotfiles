@@ -23,13 +23,11 @@ would improve it. Stop at the report. Change the PR only when asked to
    and linked docs. Invoking onboarding ends the turn, so read it directly.
    Elsewhere follow the onboarding route in the project's `CLAUDE.md`.
 
-   Write two or three sentences on purpose, audience and benefit. Judge
-   every finding against that intent. The builder's brief gives leads.
-   It can add checks or guide the split in step 3, never narrow the
-   lenses or establish a claim. With a session id, now read the build
-   via [obelisk](../obelisk/SKILL.md). Check decisions, rejected options
-   and measurements against the code. When challenging a decision,
-   explain why and whose call it was.
+   State the purpose, audience and benefit. The brief adds leads, never
+   limits the review. With a session id, read the build via
+   [obelisk](../obelisk/SKILL.md). Verify decisions, rejected alternatives,
+   measurements and who approved departures. Flag missing evidence of
+   approval as unknown. Explain challenges to the design.
 2. **Read the bar** yourself, including applicable standards, in full:
    `~/.agents/skills/strategic-review/BAR.md`.
 3. **Review.** A PR too large to read whole in one pass splits into two to

@@ -118,7 +118,7 @@ class Choosing(Sandbox):
             words = [] if flags.startswith("(") else flags.split()
             args.update({k.lstrip("-"): v for k, v in zip(words[::2], words[1::2])})
             return " ".join(start.launch_args(models.argparse.Namespace(**args)))
-        self.assertEqual(launched("astra"), "astra --long --")
+        self.assertEqual(launched("astra"), "astra --")
         self.assertEqual(launched("sol"), "cx --model gpt-6.2-sol -c model_reasoning_effort=xhigh --")
         self.assertEqual(launched("opus"), "x --model claude-opus-5-6 --")
         self.assertEqual(launched("fable"), "x --")

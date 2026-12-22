@@ -1,16 +1,15 @@
 # The spec bar
 
-The standard [write-spec](SKILL.md) step 2 holds the document to. Two
-models read the spec with none of this conversation: a cold validator
-judging the design, and the implementing session rebuilding its mental
-model after compaction. Give them the problem, the intended outcome, each
+The standard [write-spec](SKILL.md) step 2 holds the document to. A
+cold validator, builder or reviewer may have none of the conversation.
+Give them the problem, the intended outcome, each
 binding decision with its reason and evidence, and the shape to build. A
 section earns its place by changing an implementation choice or making one
 judgeable. The journey that produced the spec (job names, consult rounds and
 their finding counts, the scope cut's history, decision logs) goes in the
 report, not the spec; each decision's reason and evidence stay in.
 
-**Size.** The build comes back to the spec after each compaction by
+**Size.** Builders and reviewers look up decisions by
 heading, obligation number and term, so a binding rule sits under a heading
 that names it or in a numbered obligation. The user asks for specs "high level,
 without implementation details": what § Before you finish leaves to the

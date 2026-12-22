@@ -5,8 +5,7 @@ description: Second opinions from fresh model sessions on the problem and the ap
 
 # Consult
 
-You are the lead. Get a second opinion that can change the decision.
-You own the recommendation and the evidence for it.
+Seek a second opinion that could change your recommendation. Own the decision.
 
 ## Voices
 
@@ -67,15 +66,16 @@ the affected person's case. Check whether the evidence measures the
 consequence they experience. Run the deciding check where possible. If it
 remains open, name what's missing and what result would change the decision.
 
-If another round is allowed, use the `resume:` command from collect for
+When allowed, use collect’s `resume:` command for
 `consult-r2` when revealing the withheld proposal, returning new evidence
 or testing a consequential disagreement. For a split, give each the
 competing position to challenge.
 
-Turn reachable traps into verification obligations. Record what falls
-outside the work and why. Judge tenets against
-`~/.config/lessons/collaboration/tenets.md`. Update the spec's verification
-and tenets in place, or carry them into the synthesis for `/write-spec`.
+For designs, state who benefits, who risks harm and what would
+disprove success. Turn reachable traps into checks. Separate merge gates
+from later measurements and verify observability. Name exclusions and why.
+Judge tenets against `~/.config/lessons/collaboration/tenets.md`. Update
+any existing spec.
 
 Lead with any decision for the user, including a replaced or unsupported
 goal or a consequential fork you couldn't resolve. Give the alternatives,

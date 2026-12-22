@@ -35,13 +35,11 @@ agreed setting, goes straight to its build.
 
 The design reply stands in for a recap, so send no `recap`. Record each
 design question it leaves the user as an ask that says what runs meanwhile,
-then send the session on, by your call on a spec (`session-pipeline.md` §
-Choosing the path):
+then send the build message in SKILL.md § Sending unless the user chose
+`/write-spec`. Keep the merge hold explicit.
 
 ```bash
-drive record ask summary-decisions --question '…' --recommendation '…' --if-unanswered 'It builds as recommended; the merge waits for your answer.'
-drive send summary-decisions@… '/write-spec Go with your recommendations. I answer the design questions before the merge.'   # spec: then /compact, then implement-spec
-# Without a spec send the build message in SKILL.md § Sending.
+drive record ask summary-decisions --question '…' --recommendation '…' --if-unanswered 'It builds as recommended. The merge waits for your answer.'
 ```
 
 A question with no recommendation holds only the work that depends on it;

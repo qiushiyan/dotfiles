@@ -64,7 +64,7 @@ Agreeing with the general direction. Now run a consult. Settle the design, imple
 
 Read ~/.agents/skills/codebase-design/SKILL.md. For a repeating shape (a pattern others will copy, a new path beside an old one, or a fault that recurs or spans sites), walk the next change. Include what catches a missed edit in the acceptance criteria.
 
-Return a decision brief with the settled goal and checks, and what changed and why. For each choice still mine, show what each option changes for whom and recommend one. $0'''
+Return the settled goal, who else could be affected, what must hold before merge and what can only be measured later. Say what changed and why. For each choice still mine, show what each option changes for whom and recommend one. $0'''
 
 # ~/dev/planlab/main/.tabtype.toml replaces this key there, naming that
 # repo's spike toolkit; the rest of the text is the same in both.
@@ -77,7 +77,7 @@ Read ~/.agents/skills/codebase-design/SKILL.md. For a repeating shape (a pattern
 
 Challenge the goal, checks, technical assumptions and unanswered questions with your proposed defaults. Stop only if a sensible default cannot settle an unresolved disagreement, a problem a voice replaced or found unsupported, or a new choice costly to undo. Otherwise take the converged design. Where it rests on an assumption that reading the code cannot settle, settle that first with throwaway spikes (read ~/dotfiles/claude/.claude/skills/spike/SKILL.md, its design moment) and let the verdicts amend the direction.
 
-Implement end to end, committing at major milestones. Apply the revert test. For each behaviour whose regression matters, name the test that would fail on revert. Add or extend one where missing.
+Implement end to end and commit at milestones. When work competes for a shared resource, exercise a competing action while the resource is busy. Fix failures in scope and say what you tested and what remains unproven. Name the test that fails on revert for each consequential behaviour. Add missing tests.
 
 Report the defaults, spike verdicts, final goal and checks, and what changed from the start. Stop before a PR or readiness claim. Review comes next. $0'''
 
@@ -109,7 +109,7 @@ Before we commit to this approach, settle what it rests on with throwaway spikes
 [[snippets]]
 key = "implement-spec"
 expand = '''
-Reread the settled spec to rebuild your mental model on the goals and implementation tenets, then implement end to end, commit at major milestones along the way. After each compaction, reread the spec's Summary and Tenets before you go on.'''
+Reread the settled spec to rebuild your mental model on the goals and implementation tenets, then implement end to end. Commit at milestones and verify the agreed behaviour. When work competes for a shared resource, exercise a competing action while the resource is busy. Fix failures in scope and say what you tested and what remains unproven.'''
 
 # Opt-in Stage 4 build mode for non-analytic empirical optimization against a
 # repeatable metric (tabtype/EVIDENCE.md, 2026-12-12).
@@ -119,7 +119,7 @@ expand = '''
 Run this as a disciplined hill climb: one coherent hypothesis per iteration, repeatable measurement, keep proven wins, revert losers. Use this loop for empirical/black-box tradeoffs, noisy perf targets, and eval-driven tuning — if reading the code already reveals a single clean analytical fix, build and verify it directly instead of splitting ceremony (still recording baseline -> final on the vetted yardstick and stopping at the report).
 
 1. **Vet and freeze the yardstick before Round 1.** Start from a clean tracked tree. Confirm the benchmark or eval exercises the real workload (not a smoke fixture), that its flags/config keys actually reach the code path under test, and that it checks output correctness and error counts. If you find a confirmed measurement wiring bug in the harness, fix and commit that transparently first and record the true baseline. For timing or stochastic metrics, run >= 3–5 reps (preferring CPU time or paired A/B under load) so you know the noise floor. For scored datasets, lock a stratified train / held-out split before editing: diagnose and iterate on train, and reserve held-out for milestone and final checks so it stays uncorrupted. Confirm the regression suite is green.
-2. **Iterate one coherent hypothesis at a time.** Isolate unrelated levers into separate commits so you can attribute wins and catch regressions — while co-adjusting parameters that are structurally coupled (e.g. changing a scoring scale together with its threshold). Stage only the hypothesis's files (never `git add -A`), commit, re-measure on the frozen yardstick and regression gate, and log every attempt (kept or reverted) to `.hillclimb/decisions.tsv` excluded via `$(git rev-parse --git-path info/exclude)` (or stored outside the repo, and re-read after any compaction so dead ends are not retried).
+2. **Iterate one coherent hypothesis at a time.** Isolate unrelated levers into separate commits so you can attribute wins and catch regressions — while co-adjusting parameters that are structurally coupled (e.g. changing a scoring scale together with its threshold). Stage only the hypothesis's files (never `git add -A`), commit, re-measure on the frozen yardstick and regression gate, and log every attempt (kept or reverted) to `.hillclimb/decisions.tsv` excluded via `$(git rev-parse --git-path info/exclude)` (or stored outside the repo, and check it before retrying a discarded approach).
 3. **Keep or revert with judgment, never Goodhart.** Keep only when the metric clears noise with all tests/guardrails green, or when a simplification holds parity. Revert losing or noise-floor edits cleanly (`git reset --hard HEAD~1`). Never override an explicit domain policy, correctness spec, or invariant just to push a flawed eval score up.
 4. **Stop on target or categorize plateaus.** Stop once a stated target is met cleanly and verified on held-out/full regression tests. When 2–3 rounds stall inside noise or a failure cluster resists clean general fixes, stop grinding and bucket remaining failures (capability gap, structural bottleneck, grader/label defect, or noise floor). For a confirmed grader/label contradiction, stop with trace evidence and report raw vs true pass rate rather than hacking workarounds into the product.
 5. **Report** baseline -> final (with rep ranges or train/held-out splits), kept vs reverted iterations, the decision log path, any harness/grader defects uncovered, and the next untried lever. Stop at the report; review comes next.
@@ -137,12 +137,14 @@ key = "strategic-review-brief"
 expand = '''
 I'm going to run /strategic-review on this PR in a fresh session before it merges. Write that reviewer a brief: what you would tell a peer about to review this change cold.
 
-The reviewer reads the whole diff for correctness, tests, design and claims either way; the brief decides where its extra effort goes:
-- what would cost most if wrong, and what you are least sure of, with the files or functions: a fix that took several rounds, an ordering you reasoned about but never drove, the decision you would defend least;
-- who meets this change, and what it takes to meet it as they do: a person at a screen (states, widths and content nobody tried; a design choice open to challenge; for a non-trivial UI or UX change, a review with the emil design skills), a person or model using a CLI, tool, skill, lint or prompt (the jobs it is for, tried cold), a later session copying a pattern (which one, and its easy wrong turn), an operator, a customer whose existing data it reads, whoever hit the failure this fixes. Name the one check worth most, how to exercise it (a command, a preview, how to bring up a lane) and what stopped you;
-- what is unmeasured, only claimed in the PR body, or learned in the build and not yet in the code or tests.
+Give the reviewer the original commitments from the consult or my request, including who should benefit and who must stay unaffected. Keep thresholds exact. Separate what holds merge from later measurements and name the events needed for those. Link the spec if there is one.
 
-Lead with the risks that matter most and skip any angle this change does not raise. Name doubts, not reassurances. Keep it under 300 words.
+Lead with the costliest risk. Include only what matters here:
+- What changed since design, especially time limits, retries, locks, capacity or access. Who else depends on them? Give the latest decision and its source. Mark missing approval evidence unknown.
+- Where you are least sure, with files or functions. Include repeated fixes, gaps in tests or claims, and what you learned that the diff omits.
+- How to try the most revealing check and what stopped you. Consider people with existing data, operators, models using a tool or prompt, and the next developer copying a pattern. For substantial UI changes name untried states and the relevant emil design skills.
+
+Keep it under 300 words. The reviewer still reads the whole diff independently.
 
 Save the brief in your scratchpad (use `mktemp` in Codex). Write the first line for your CLI with the variable expanded so the reviewer can look up the build in Obelisk.
 - Claude Code — `Build session: $CLAUDE_CODE_SESSION_ID`

@@ -6,11 +6,10 @@ disable-model-invocation: true
 
 # Write a spec
 
-Turn the direction this session settled into the document this session
-builds from and returns to after each compaction. The spec settles the
-unknowns the design turns on by running them, so the build starts from
-measured ground, and gives a model with no conversation the whole design,
-each rule where it can be found again.
+Write the agreement a future builder or reviewer needs to implement
+the design and challenge the result. Test the assumptions that could
+change it. Preserve what success means, why each rule matters and when
+the evidence is due.
 
 Everything below is a bar, not a form. Arguments override the defaults
 and carry through the steps they touch:

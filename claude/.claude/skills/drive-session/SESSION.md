@@ -9,7 +9,7 @@ here. Write messages by REPORTING.md.
 your drive commands then act in it without `--batch` or `--driver`. Name
 another driver with `--driver` only when another Claude Code session
 already drives a live batch (`drive batch list`). Start one batch per
-drive; after a compaction, `drive batch` names yours.
+drive. `drive batch` names yours.
 
 Run a command that acts on a session or the record unpiped. Its first line
 says whether it happened; behind `| tail -1` a refusal shows only its
@@ -31,7 +31,7 @@ ranges `drive listen`'s first line names.
 
 **When a wake brings new questions**, record them as you go. Give the
 user one **Needs you** message for the whole wake (REPORTING.md) before
-unrelated sends, recaps or `/compact` can delay it. Then continue the work
+unrelated sends or recaps can delay it. Then continue the work
 and check each send. If you already gave the brief this turn, end with a
 short pointer to it and the page.
 

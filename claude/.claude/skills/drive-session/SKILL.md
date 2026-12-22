@@ -38,14 +38,14 @@ Park and note a step Drive cannot take.
    it can still change.
 
    <example>
-   - **1 · pool-drain** (heavy; Opus builds, <reviewer> reviews): onboarded → consult-design → /write-spec + build on recommendations, review-verify, land-pr, strategic review → merged & released once design questions are answered. Defaults: Q1 oldest first, Q2 no flag.
+   - **1 · pool-drain** (Opus builds, <reviewer> reviews): onboarded → consult-design → build on recommendations, review-verify, land-pr, strategic review → merged & released once design questions are answered. Defaults: Q1 oldest first, Q2 no flag.
    - **3 · zsh-faster** (dotfiles): built → review-then-closeout → merged & synced.
 
    **Needs you:** window 1 needs workspaces `loopy-drain-a` and `loopy-drain-b`; it builds and reviews without them and stops before the experiment.
    Sending starts in 5 minutes; reply to change any of this.
    </example>
-3. **Drive** each session as turns end. After a compaction or reset,
-   decide from `drive status`, `drive log`, `claude-steps summary BLOCK…`
+3. **Drive** each session as turns end. Leave compaction to each harness.
+   Decide from `drive status`, `drive log`, `claude-steps summary BLOCK…`
    (Claude sessions) and the sessions, never from memory.
 4. **Report.**
 
@@ -57,8 +57,7 @@ addition admits only that item. Merge gates stay independent.
 
 ## Each step
 
-A dispatched review still needs its findings addressed. Settle spec
-decisions before building.
+A dispatched review still needs its findings addressed.
 
 Check replies against any wake transcript. If a claimed stage shows
 neither a run (`requested` doesn't count) nor results, ask what returned
@@ -71,24 +70,18 @@ before advancing. Infer nothing else from missing runs or commit counts
   reviewer, then `drive close BUILDER@… --asks-to SR`. Keep a builder only
   while it owns live work, such as a running verification, never just for
   review, merge or release, and name that work in your next message.
-- **Continue** when a stage finishes or the session asks a question inside
-  the change with a recommendation (heavy path included). Send spec
-  decisions back in one line, then build. Unacted decisions and strategic
-  review known limits ride to the report:
-
-  ```bash
-  drive send pool-drain@… 'Go with your recommendations on D1 and D2; write them into the spec and commit.'
-  drive send pool-drain@… /compact                   # once that turn ends
-  drive send pool-drain@… --snippet implement-spec   # once compaction ends
-  ```
-- **Light short specs:** if a light session writes its own short spec
-  without `/write-spec` and builds, leave it.
-- **Hold only what depends on the user's answer:** name what waits in the
-  step (`--snippet implement-spec "D3, which you could not recommend on,
-  and phase 4's EC2 run wait for me: build the rest, commit, and stop
-  before them."`). Record the ask immediately; park (`drive park
-  pool-drain@… "<what it needs>"`) only when nothing else can proceed, and
-  keep driving other sessions.
+- **Continue** on recommendations within scope. Once the design settles,
+  send the build message in § Sending. Keep open decisions and strategic
+  review limits for the report.
+- **Optional spec.** Suggest one in the plan or at design only when you
+  can name who needs it and what mistake it would prevent (§ Choosing
+  the path). Send `/write-spec` only on the user’s explicit yes for that session.
+  Otherwise build, even overnight.
+  Leave builders free to write their own notes or specs.
+- **Hold only dependent work.** Name what waits in the step ("D3 has
+  no recommendation. Build the rest and stop before the EC2 run.").
+  Record the ask immediately. Park (`drive park pool-drain@… "<what it needs>"`)
+  only when nothing else can proceed. Keep driving other sessions.
 - **External waits** (outside the batch) are yours to re-check: park
   `--until` you should look again.
 - **Rex restart:** a resumed session lost its background jobs and agents.
@@ -143,14 +136,13 @@ needs the user's yes.
 
 ```sh
 drive open "$label" --brief "$slug" --goal "$goal"              # x
-drive open "$label" --cli codex --brief "$slug" --goal "$goal"  # astra --long
+drive open "$label" --cli codex --brief "$slug" --goal "$goal"  # astra
 ```
 
 - Codex and Neon lack `--queue`, `--account` and `claude-steps`. Check
   replies, git and `gh pr view`.
 - Adopt Codex after its first prompt. Drive translates `/skill` to
-  `$skill` except built-ins. Use `/compact`, `$review`
-  and `$recap`, never `/new`.
+  `$skill` except built-ins. Use `$review` and `$recap`, never `/new`.
 
 **Overnight grant (`go-to-bed`).** Record the grant. Only for covered
 non-critical design asks with recommendations, run `drive record answer
@@ -194,14 +186,19 @@ key in separate steps** to preserve stops. Use the user's own words in
 first person. Omit yourself, chat and ask IDs. Agreement accepts all
 recommendations. Name any holds.
 
-Without a spec, send:
+If approved, send `/write-spec` with the answers. Settle its decisions
+in the spec, then send `implement-spec`. Otherwise send:
 
 <example>
 Build the settled design end to end. Take your recommendations on open questions.
-Commit at milestones. Stop if code disproves a decision. Apply the revert
-test. For each consequential behaviour, name the test that would fail on
-revert. Add missing tests. I answer design questions before merge.
+Commit at milestones. Stop if code disproves a decision. For each
+consequential behaviour, name the test that fails on revert and add
+missing tests. I answer design questions before merge.
 </example>
+
+When a change affects shared resources, add the competing action to
+exercise ("Try Stop during a slow save. Fix failures and report what you
+couldn't test.").
 
 - **First steps:** open with the entry skill and task, placing where it
   stops below it (naming a finish skips intermediate stops). Use `--from`

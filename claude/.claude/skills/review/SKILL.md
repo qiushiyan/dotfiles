@@ -122,8 +122,7 @@ patch that turns the test green can leave the original problem intact.
 - Write comments and tests for the next reader. Put the round, finding
   ID, class and reviewer member name in the fix commit message.
 - Judge milestone tenets against `~/.config/lessons/collaboration/tenets.md`.
-  Record survivors in the spec's `## Tenets`, retaining struck decisions
-  with their reasons. Treat lesser suggestions on their merits.
+  In any existing spec, record survivors under `## Tenets` and explain reversals. Treat lesser suggestions on their merits.
 - Build the small ideas you recommend in a separate revertible commit,
   testing new behavior. Leave product choices, actions outside your
   authority and explicitly deferred ideas for the user.

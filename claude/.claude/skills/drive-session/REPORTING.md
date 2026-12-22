@@ -4,9 +4,8 @@ Follow this guide whenever you write to the user or the record.
 
 ## The record
 
-Record what drive cannot see as you decide it, the plan first, since a
-driver that comes back after a reset or a compaction starts from the
-record, not from what it remembers. A fact you remember, such as which
+Record what drive cannot see as you decide it, the plan first. A returning
+driver starts from the record. A fact you remember, such as which
 release production serves, is stale until a command shows it again.
 
 **A park keeps the tab.** A parked session whose tab the user closes comes

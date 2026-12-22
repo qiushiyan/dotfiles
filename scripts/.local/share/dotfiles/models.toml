@@ -30,7 +30,7 @@ review = ["astra", "opus"]
 build = ["opus", "astra"]
 
 # What each CLI's own settings run when no model is named. start-session and
-# drive open `x`, `astra --long` or `neon` whatever this says.
+# drive open `x`, `astra` or `neon` whatever this says.
 [defaults]
 claude = "opus"
 codex  = "astra"

@@ -24,7 +24,7 @@ ROOT = Path(__file__).resolve().parents[3]
 SOURCE = "scripts/.local/share/dotfiles/models.toml"
 VOICE = re.compile(r"(claude|codex|agy):[A-Za-z0-9][\w.-]*(:[a-z]+)?")
 # What the launchers open without --model: x follows settings.json, whose model
-# check compares; --cli codex runs `astra --long` and --cli neon runs neon,
+# check compares; --cli codex runs `astra` and --cli neon runs neon,
 # whatever [defaults] says.
 VENDOR = {"gemini": "agy", "claude": "claude", "codex": "codex", "agy": "agy"}
 SHORTCUT = {"astra": "--cli codex", "neon": "--cli neon"}

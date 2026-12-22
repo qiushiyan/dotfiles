@@ -13,13 +13,10 @@ Read each applicable standard in full:
 - `~/.agents/skills/codebase-design/SKILL.md`, for codebase design and steering;
 - `~/.config/lessons/testing/test-quality.md`, for tests;
 - `~/dotfiles/claude/.claude/skills/prompt-engineering/SKILL.md`, when the
-  PR description or the touched files show a model-facing change: a
-  prompt section, tool description, tool result, command help, refusal or
-  error a model reads, a skill an agent loads, or what one of the agent's
-  tools does. Read it with the project's prompting guide (Planlab:
+  PR changes prompts, tool descriptions, results, command help, refusals,
+  errors, skills or tool behaviour. Read it with the project's prompting guide (Planlab:
   `docs/loopy/prompting-guide.md` and the onboarding's
-  `routes/prompting.md`). A PR with no such change skips it, and the
-  "What the model is told" lens with it;
+  `routes/prompting.md`). Otherwise skip the "What the model is told" lens too;
 - the emil design skills' review,
   `~/dev/aiforui-skills/emil-ui-review/SKILL.md`, when the PR makes a
   non-trivial UI or UX change, which the brief usually names, with that
@@ -32,7 +29,9 @@ Read each applicable standard in full:
 - **Correctness and blast radius.** The code does what the intent says.
   Every caller of a changed signature, return shape, default, error mode or
   shared list still holds, including behaviour the PR changed relative to
-  its base without saying so.
+  its base without saying so. Trace changes to locks, timeouts, retries
+  and capacity into competing callers. What can someone else no longer
+  do while a slow operation holds the resource?
 - **Outcomes.** A partial, timed-out or failed result reaches every consumer
   as what it is. A deadline, abort or size cap bounds the work itself, not
   only the wait for it.
@@ -151,5 +150,7 @@ Read each applicable standard in full:
 - **Product scope.** Name any behaviour the PR changes outside what it
   describes, and who it reaches: another upload flow, another consumer of a
   shared type.
-- **Claims.** Every claim in the PR body and spec about what the code does,
-  checked against the code.
+- **Claims.** Check the original agreement and later approvals against
+  the diff. Separate merge conditions from later checks. Verify now
+  that those checks can observe what they promise. Claims in the PR
+  and any spec must be checked against the code.
