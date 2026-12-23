@@ -1,6 +1,6 @@
 ---
 name: start-session
-description: Use when opening Rex coding sessions from briefs or prompts, launching a driver, or sending an approved reply to an attended tab.
+description: Open or message an agent session in another Rex tab. Use when starting one from a prompt or brief, launching a driver, or trading ideas or reviews with neighbouring panes.
 argument-hint: "[briefs or prompts] [optional CLI and Rex layout]"
 ---
 

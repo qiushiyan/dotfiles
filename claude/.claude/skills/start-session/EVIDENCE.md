@@ -1,3 +1,21 @@
+## 2026-12-23 — The description follows how the skill is used
+
+Obelisk on all three machines since 10 December (session `mac:8a5c35c0`;
+mini had none). 35 sessions loaded the skill by the Skill tool or by reading
+its file. Launches from a literal prompt came from 21 sessions, replies to an
+open tab from 18, briefs from 5 and drivers from 3. Some of the prompt and
+reply sessions were testing the tool. Seven of the loads read closely were an
+independent answer or a reader in a neighbouring pane (`blind-pair` and
+`peer` snippets).
+
+The old description opened on briefs and named only "an approved reply to an
+attended tab". It now says what the skill does, then prompts before briefs,
+and names neighbouring panes. `/consult` and `/review` run their voices
+headless, so the description keeps ideas and reviews tied to a pane.
+
+**Next pass compares:** whether a plain "run a consult" starts loading this
+skill, which would mean the wording reaches too far.
+
 ## 2026-12-16 — Attended launches on mini2
 
 The live check used Neon (agy 1.5.21), one disposable Rex session, a
