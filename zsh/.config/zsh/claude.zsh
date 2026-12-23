@@ -39,6 +39,7 @@
 #                         primary's name or a reserved word) a short alias
 #                         exists too (x-yan, …)
 #   x-fable               ≡ x --model <the Fable in models.toml>
+#   x-medium              ≡ x --effort medium
 #   x-sessions / x-resume every interactive session on this machine, newest
 #                         first, in fzf; Enter resumes the one picked with
 #                         x --resume <id>, from the checkout it last ran in
@@ -114,7 +115,7 @@ fi
 # Local parts that never get a short launcher alias: x-<these> are utilities.
 # Purely this file's concern — headroom advertises only the guaranteed
 # x-<email> identities, so there is no naming policy to keep in sync anymore.
-typeset -ga CLAUDE_X_RESERVED=(usage account account-add accounts acc check fable sessions resume)
+typeset -ga CLAUDE_X_RESERVED=(usage account account-add accounts acc check fable medium sessions resume)
 
 # The launch layer both vendors share; codex.zsh, sourced after this file,
 # uses it too.
@@ -399,6 +400,8 @@ _claude_x() {
 x() { _claude_x "" "$@" }
 # x on Fable, placed the same way.
 x-fable() { x --model fable "$@" }
+# x at medium effort, over CLAUDE_X_EFFORT's level for the directory.
+x-medium() { x --effort medium "$@" }
 
 # Every interactive Claude Code session on this machine, newest first, in
 # fzf; Enter resumes the one picked. claude-sessions (scripts/) reads the

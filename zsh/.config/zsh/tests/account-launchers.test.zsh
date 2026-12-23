@@ -201,14 +201,16 @@ test_fable_launch() {
     resume_other "launch --account yan@a.com -- $B --effort high --resume abc"
 }
 
-# Inside a dir CLAUDE_X_EFFORT lists, a launch gets its --effort; x --fast
-# becomes the one-session fastMode setting, and claude never sees a --fast.
+# Inside a dir CLAUDE_X_EFFORT lists, a launch gets its --effort, which
+# x-medium's own replaces; x --fast becomes the one-session fastMode setting,
+# and claude never sees a --fast.
 test_launch_carries_effort_and_fast() {
   sandbox || return 1
   mkdir -p "$H/dotfiles/sub"
   local B='--dangerously-skip-permissions'
-  expect "$(AL_CWD="$H/dotfiles/sub" probe 'route x')" \
-    x     "launch -- --effort high $B" || return 1
+  expect "$(AL_CWD="$H/dotfiles/sub" probe 'route x x-medium')" \
+    x        "launch -- --effort high $B" \
+    x-medium "launch -- $B --effort medium" || return 1
   expect "$(probe 'xfast() { x --fast }; route xfast')" \
     xfast "launch -- --settings {\"fastMode\":true} $B"
 }

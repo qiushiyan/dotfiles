@@ -79,7 +79,9 @@ Everything derives from that tree:
   launch, a Drive launch and an account switch run the same release.
 - **Effort per workspace**: list the dir in `CLAUDE_X_EFFORT` in `claude.zsh`;
   a launch inside it adds `--effort <level>` for that session only, over
-  `settings.json`'s default. Precedence is in the comment above the table.
+  `settings.json`'s default. `x-medium` (`x --effort medium`) runs one session
+  at medium effort anywhere, listed dirs included. Precedence is in the comment
+  above the table.
 - **Fast mode for one session**: `x --fast` (any launcher that starts a
   session) runs that session in fast mode, billed to
   usage credits, and saves nothing. Every session starts with fast mode off
