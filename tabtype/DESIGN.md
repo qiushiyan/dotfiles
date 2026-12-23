@@ -66,7 +66,7 @@ for work already on main. The user can ask for that finish without also
 requesting a new review, merge or release.
 
 The user controls scope and permission separately. `finish-batch` limits
-new work. `go-to-bed` lifts specified merge holds. Either order works.
+new work. `go-to-bed` grants the overnight steps it names. Either order works.
 
 `tabtype/EVIDENCE.md` holds the usage counts a removal or an addition is
 argued from: which snippets sessions expand, which phrases are typed by hand

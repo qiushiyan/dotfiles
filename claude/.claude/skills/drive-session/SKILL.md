@@ -142,10 +142,10 @@ drive open "$label" --cli codex --brief "$slug" --goal "$goal"  # astra --long
 - Adopt Codex after its first prompt. Drive translates `/skill` to
   `$skill` except built-ins. Use `$review` and `$recap`, never `/new`.
 
-**Overnight grant (`go-to-bed`).** Record the grant. Only for covered
-non-critical design asks with recommendations, run `drive record answer
-<ID> --took recommended --source 'go-to-bed grant'` and proceed on them.
-Keep every other gate, including prototype picks.
+**Overnight grant (`go-to-bed`).** Record it. Where its text says yes, act
+despite asks elsewhere. Answer covered asks with `drive record answer <ID>
+--took recommended --source 'go-to-bed grant'`. It ends when the user
+returns.
 
 **A model out of room:** when `drive open` refuses for room, leave its
 `next:` and choose again by `~/dotfiles/docs/model-selection.md` § Room.

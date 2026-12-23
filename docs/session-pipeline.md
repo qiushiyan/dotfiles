@@ -339,14 +339,14 @@ gets its fixes and reviews. A later explicit addition covers only that item.
 The driver records the limit under a `LIMIT:` scope in the batch grants
 so a fresh wake sees it in status. It leaves merge permissions unchanged.
 
-Before stepping away overnight, the user may explicitly send the
-`go-to-bed` snippet (shadowed by Planlab's `.tabtype.toml` and iTELL's
-`.tabtype.local.toml` for each project's finish and gates) to lift merge
-holds on non-critical recommended design questions while keeping critical
-questions (above) and every other gate (questions without a recommendation,
-UI prototype picks, demo workspace writes, unplanned live production data
-mutations, paused releases/cutovers, iTELL production deploys,
-`next-milestone` picks, and out-of-reach limits) intact.
+Before stepping away overnight, the user may send the `go-to-bed` snippet.
+Its text is the grant: what it says yes to goes ahead without asking, and
+what it keeps for the user stays gated. Every version lifts merge holds on
+non-critical design questions that have a recommendation. Planlab's
+(`.tabtype.toml`) also covers expected operational steps, such as
+break-glass applies and emergency merges. iTELL's (`.tabtype.local.toml`)
+keeps production deploys with the user. The grant ends when the user is
+back, unless they extend it.
 
 **Handled without asking**, and reported: anything reversible that reaches
 no customer, such as the test account accepting the terms of service on

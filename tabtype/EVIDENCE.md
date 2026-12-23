@@ -1416,3 +1416,50 @@ authority and facts the reader lacked; the next pass should cut first.
 report; whether the desk asks a tab before it advises on a reply; whether
 the driver's first reply still finds differences other than progress; and
 whether a driver leaves `impressions.md` without being asked again.
+
+## 2026-12-23 — `go-to-bed` grants what was typed after it
+
+Session `mac:8a5c35c0`.
+
+**Corpus.** Obelisk on all three machines: 13 Planlab sends over 11 nights
+since 12-09, all on mini2, with the owner's next three hours and the morning
+after; Drive's asks and grants for the nights from 12-11. iTELL had no bedtime
+send since 11-20. mini2's index skipped some session roots.
+
+**Found.**
+- **The same permissions followed the snippet.** Break-glass on five of nine
+  nights (12-11, 12-17, 12-19, 12-21, 12-23). "Anything to click before
+  bed?" on two. Upstream reds on 12-22, from two drivers, though `PLANLAB.md`
+  already allowed it. Own checks or a missed number not blocking, both 12-21
+  nights. Every open region, 12-23.
+- **Holding rarely changed the outcome.** Of 48 asks open when the owner came
+  back, 29 took the recommendation, 13 were amended, 5 moot, 1 delegated. Six
+  of the 13 were messages or announcements the owner did not want sent; two
+  were "do it ourselves with break-glass". Nine choices were taken on the
+  bedtime grant alone, and the morning turns read showed none reversed.
+- Drivers left out NextEra's break-glass whenever it was not named, and the
+  snippet named only the EU approval inbox.
+
+**Changed.**
+- Planlab `.tabtype.toml` (PR #14953): the grant names break-glass profiles,
+  emergency merges, regions, owed checks, timed runs and expected demo
+  writes. Spend, resizing, others' pauses and messages to people stay gated.
+- Global key: asks first for what only the user can do, takes an uncertain
+  question that can be undone, and lists the user's own checks as owed.
+- `drive-session/SKILL.md` and `docs/session-pipeline.md`: the text is the
+  grant, and it ends when the user returns. The old rule limited it to design
+  asks, which would have undercut the new text.
+- The private Planlab overlay names the snippet as break-glass authorization
+  and excepts demo writes the agreed work names (the owner's yes, 12-23).
+- iTELL's key is unchanged.
+
+**Replayed** on two driver cases, old and new files with their snippet, three
+draws each (Opus workers, Neon judge; `mac:~/dev/agent-experiments/runs/bed-1223c`).
+A previewed one-change break-glass apply: 0/3 to 3/3. Regions, an owed click
+and a missed target: 3/3 on both. The critical question, customer write,
+resize and Slack message stayed with the owner, 3/3 on both. These cases do
+not test emergency merges, demo writes or the opening list.
+
+**Next pass compares:** what is still typed within an hour of the snippet;
+whether a break-glass use went beyond an expected step; and whether a morning
+reverses a choice taken overnight.

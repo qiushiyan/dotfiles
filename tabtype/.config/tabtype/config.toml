@@ -273,15 +273,19 @@ rex_hosts = [
 
 
 # ── Driver ─────────────────────────────────────────────
-# Sent manually to a driver before going to sleep: lifts non-critical merge
-# holds overnight while keeping high-impact decisions and unplanned live
-# production mutations gated. ~/dev/planlab/main/.tabtype.toml and
+# Sent manually to a driver before going to sleep: asks for what only the user
+# can do, then lifts non-critical merge holds overnight while keeping
+# high-impact decisions and unplanned live production mutations gated. ~/dev/planlab/main/.tabtype.toml and
 # ~/dev/itell/.tabtype.local.toml shadow this key with each project's finish
 # and gates.
 [[snippets]]
 key = "go-to-bed"
 expand = '''
-I'm going to bed now. Lift merge holds on non-critical recommended design questions and drive sessions to their finish on their recommended options. Keep gated for me: critical decisions (significant user or production impact, major user-exposed product questions, or permanent schema/API contracts), questions without a recommendation, UI prototype picks, unplanned live production mutations, and next-milestone picks. Record each choice you take and report everything in the morning. $0'''
+I'm going to bed soon. First list anything only I can do tonight, with links. Then keep driving without waiting for my reply.
+
+Lift merge holds on non-critical recommended design questions and drive sessions to their finish on their recommended options. If you're unsure whether a question is critical and it can be undone, take it. A check only I can do doesn't hold the work unless the code depends on its result: list it as owed.
+
+Keep gated for me: critical decisions (significant user or production impact, major user-exposed product questions, or permanent schema/API contracts), questions without a recommendation, UI prototype picks, unplanned live production mutations, and next-milestone picks. Record each choice you take and report everything in the morning. $0'''
 
 # misc helpers
 [[snippets]]
