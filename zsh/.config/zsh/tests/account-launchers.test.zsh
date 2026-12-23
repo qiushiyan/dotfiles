@@ -148,7 +148,7 @@ test_codex_session_launchers() {
   local long='-c model_context_window=400000 -c model_auto_compact_token_limit=360000'
   local astra="$V --model $(model_id astra)"
   expect "$(probe 'route codex astra astra-medium
-    astra-medium --long resume --last; print -r -- "shortcut => $(<$log)"
+    astra-medium resume --last; print -r -- "shortcut => $(<$log)"
     astra --long --medium; print -r -- "medium => $(<$log)"
     astra --medium --long resume --last; print -r -- "resume => $(<$log)"
     astra --persistent --long; print -r -- "persistent => $(<$log)"
@@ -157,7 +157,7 @@ test_codex_session_launchers() {
     command codex direct "=>" vendor' -i)" \
     codex        "$V" \
     astra        "$astra" \
-    astra-medium "$astra -c model_reasoning_effort=medium" \
+    astra-medium "$astra $long -c model_reasoning_effort=medium" \
     shortcut     "$astra $long -c model_reasoning_effort=medium resume --last" \
     medium       "$astra $long -c model_reasoning_effort=medium" \
     resume       "$astra $long -c model_reasoning_effort=medium resume --last" \

@@ -4,7 +4,8 @@ Sessions opened by `start-session` and `drive open` use `astra --long`. The
 user chose this for desk and driver work, so removing explicit `/compact`
 steps or leaving compaction to the harness does not change it. By hand,
 `astra` keeps the model's window; add `--long` when a large comparison needs
-to stay together or a pause would interrupt live pairing.
+to stay together or a pause would interrupt live pairing. `astra-medium`
+always includes `--long`; use `astra --medium` for the default window.
 See [launchers](agent-clis.md#codex-launchers).
 Persistent mode gives the agent more opportunity to keep working; it is not
 a memory setting.

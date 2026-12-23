@@ -43,8 +43,8 @@ for when to use `--long`, the Astra session study and the X survey.
 ```sh
 astra                          # configured effort and model window
 astra --long                   # 400k window, compact at 360k
-astra-medium                   # same as astra --medium
-astra-medium --long            # same as astra --long --medium
+astra --medium                 # Medium effort, default window
+astra-medium                   # same as astra --long --medium
 astra --persistent             # keep iterating with the default window
 astra --long --persistent      # combine both
 astra --high resume --last     # explicitly choose High

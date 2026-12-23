@@ -99,7 +99,7 @@ astra() {
         print -r -- 'astra [--long] [--medium | --high | --persistent] [Codex arguments]
 
   --long          400k context, compact at 360k
-  --medium        Medium reasoning effort (also astra-medium)
+  --medium        Medium reasoning effort (astra-medium adds --long)
   --high          High reasoning effort
   --persistent    Keep working on a long-running task
 
@@ -115,7 +115,7 @@ subcommand, e.g. astra --long --medium resume --last. See codex --help.'
   cx --model "$id" "${window[@]}" "${effort[@]}" "$@"
 }
 
-astra-medium() { astra --medium "$@" }
+astra-medium() { astra --long --medium "$@" }
 
 cx-accounts() { headroom accounts --compact --vendor codex "$@" }
 cx-acc()      { cx-accounts "$@" }
