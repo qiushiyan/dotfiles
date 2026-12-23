@@ -81,8 +81,8 @@ Nobody uses these, and it does not matter if they break or fall behind. Leave
 them out of upgrades, sweeps, compatibility checks, plans and reports, and
 let no change wait for them. The user reopens one by asking for it.
 
-- **greenflag** (`~/dev/greenflag`): retired. It still turns up in a search
-  of `~/dev`.
+- **greenflag** (`~/dev/greenflag`): retired.  
+- **ccclean** (~/dev/ccclean/): retired
 - **Planlab's steward** (`services/steward` in planlab, with its skills and
   its host): frozen. It follows this repository's `main` by itself, and what
   that does to it needs no attention. Envoy and headroom keep the contracts
