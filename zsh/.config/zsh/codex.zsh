@@ -98,13 +98,22 @@ astra() {
       -h|--help)
         print -r -- 'astra [--long] [--medium | --high | --persistent] [Codex arguments]
 
+A wrapper for the Codex CLI: runs codex with the Astra model on the
+least-loaded account. It handles only the switches below; all other
+arguments pass through to codex unchanged. Read codex --help for the
+subcommands and options it accepts, and codex <subcommand> --help for
+one of them.
+
   --long          400k context, compact at 360k
   --medium        Medium reasoning effort (astra-medium adds --long)
   --high          High reasoning effort
   --persistent    Keep working on a long-running task
 
-Omit either choice to keep its default. Put switches before the prompt or
-subcommand, e.g. astra --long --medium resume --last. See codex --help.'
+Omit either choice to keep its default. Put these switches first: from the
+first other argument on, everything goes to codex.
+
+  astra --long --medium resume --last
+  astra --high exec "run the tests"'
         return ;;
       *) break ;;
     esac
