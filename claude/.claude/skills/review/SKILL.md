@@ -18,7 +18,7 @@ build baseline or the merge base with the default branch. Confirm the
 checkout, branch and range with `git status --short --branch` and
 `git log <base>..HEAD --oneline`. If relevant work is uncommitted, follow
 the caller's commit instructions or settle the scope with the user first.
-Tell the user in one line what the review will examine and who will read it.
+Tell the user in one line what the review examines and who reads it.
 
 ## Brief the readers
 
@@ -41,7 +41,7 @@ user's emphasis. Judge outcome and implementation together.
   on explicit limits such as no ideas or report only.
 - Give a returning consultant the goal, range, evidence, what was agreed,
   what changed and the traps they named. Ask whether the build kept the
-  agreement. The fresh reader judges whether to ship.
+  agreement, without a merge verdict. The fresh reader gives that.
 
 ## Dispatch
 

@@ -40,7 +40,12 @@ their briefs, dispatch, and reports are one workflow.
 3. In the next ten rounds whose brief carried the caller list, count the
    listed calls and the confirmed findings that sit in one. If none does in
    ten, or readers spend the round walking a list past 100 calls, drop the
-   script and its line in the brief.
+   script and its line in the brief. After seven lists (12-23), two reviews
+   had findings in listed files, so only the long-list half is still open.
+4. Of the next ten PRs reviewed under the 12-21 text, count those where the
+   first strategic review still finds a critical. Baseline 12 of 28 before,
+   2 of 7 so far. If more than half do, read what the in-session readers
+   were asked on those PRs before changing the brief again.
 
 Retired on 12-21. Mode counts, mandatory slots and goal-only reports no
 longer apply. The old tenet, ideas, scope and report measures remain in
@@ -694,3 +699,38 @@ same file added two files and nearly doubled the list, so it stays out.
 frozen Planlab PRs through strategic-review, Fable cost about $40 a review
 against $7 for Opus and named the main blocker in 3 of 7 reads against 7 of
 12, so those stay with Opus and Astra.
+
+## 2026-12-23 — Before and after the rewrite, and no merge verdict from the consultant
+
+**Question**, the user's: what the 12-21 and 12-22 changes did to live
+rounds. Session mini2 2ba3ea80.
+
+**Corpus.** Envoy's store on mini2, 12-14 to 12-23 13:49 UTC, split by the
+`instructionsSha256` of VOICE.md (`b9f579a3` before, `47214926` after).
+First reads only, one row per distinct brief. Rehearsals, trials and rounds
+named `sr*` left out. Severity is a regex over severity beside class tag.
+
+| | Before | After |
+|---|---:|---:|
+| Consult brief, median words | 1,944 (50) | 1,024 (9) |
+| Consult briefs carrying the lead's position | 42 of 50 | 3 of 9, each asking for critique |
+| Review brief, median words without the caller list | 1,814 (74) | 493 (18) |
+| Median share of a review brief also found in two other jobs | 23% | 0% |
+| Astra's first review, median words | 2,307 (45) | 1,197 (12) |
+| Its median critical / moderate / minor | 1 / 6 / 2 | 2 / 4 / 0 |
+| PRs whose first strategic review found a critical | 12 of 28 | 2 of 7 |
+
+VOICE.md grew from 319 to 490 words as duties moved out of the brief.
+
+**The consultant's verdict was a false all-clear.** In seven of nine pairs
+the fresh reader held the change while the returning one reported nothing
+critical. Two returning answers opened on "can ship" and "ready to merge",
+and one brief had asked about merging. Astra was the fresh reader in all
+seven, so role and model are not separated. The skill now has the lead ask
+for no merge verdict. If a returning reader then sits on a blocker without
+reporting it, take the sentence out.
+
+**Limits.** The lead moved to Opus 5.6 the same evening and the consult pair
+changed the next day. The PRs differ. Consult briefs were already short on
+12-17 and 12-18 (median 582), so the review briefs are the cleaner
+comparison. Building from the consult had no strategic review yet.
