@@ -13,6 +13,15 @@ Each CLI handles its settings file differently, so a change activates differentl
 
 Credentials, OAuth tokens, and session histories stay per-machine and outside Git for every CLI.
 
+## Wrapper help
+
+`x`, `x-<name>`, `claude-account`, `cx`, `cx-<name>`, `astra` and `neon` print
+their own help for a first `--help`: which CLI they wrap, the switches they
+handle, and where to read the vendor's help for the rest. After a subcommand
+(`x mcp --help`) it is the vendor's help. `agy` and interactive `codex` go by
+the vendor's name, so they always print the vendor's. A new wrapper follows
+the same pattern.
+
 ## Subdomains
 
 ### Claude Code

@@ -25,7 +25,7 @@
 #
 #   astra [options] [args] Pin Astra for one session. See astra --help.
 #   cx [args]              Headroom launcher for Drive, scripts and astra.
-#   codex [args]           Same as cx in interactive zsh. Scripts and
+#   codex [args]           Launches as cx does in interactive zsh. Scripts and
 #                          `command codex` reach the vendor binary directly.
 #   cx-<email> [args]      Codex on that account, this session only.
 #                          cx-<local-part> exists when the local part is
@@ -78,13 +78,33 @@ _codex_launch() {
   fi
 }
 
-cx() {
+# _cx <name|""> [codex args...]: what cx and every generated cx-<name> run.
+# Only a first --help is the wrapper's; after a subcommand it is codex's.
+_cx() {
   emulate -L zsh
-  _codex_launch "" "$@"
-}
+  if [[ "${2-}" == (-h|--help) ]]; then
+    print -r -- 'cx [Codex arguments]
 
+A wrapper for the Codex CLI: runs codex on the least-loaded account. It has
+no switches of its own; all arguments pass through to codex unchanged. Read
+codex --help for the subcommands and options it accepts, and
+codex <subcommand> --help for one of them.
+
+  astra           The Astra model, with window and effort switches;
+                  see astra --help
+  cx-<name>       cx on that account; cx-accounts lists them
+
+  cx resume --last
+  cx-<name> login'
+    return
+  fi
+  _codex_launch "$@"
+}
+cx() { _cx "" "$@" }
+
+# Under the vendor's own name, --help stays the vendor's.
 if [[ -o interactive ]]; then
-  codex() { cx "$@" }
+  codex() { _codex_launch "" "$@" }
 fi
 
 astra() {
@@ -144,6 +164,6 @@ cx-account-add() {
 # One cx-<name> per account home; the naming rule is _account_launchers'
 # (claude.zsh).
 _codex_gen_launchers() {
-  _account_launchers cx "$CODEX_ACCOUNTS_ROOT" "$CODEX_PRIMARY_NAME" _codex_launch "${CODEX_CX_RESERVED[@]}"
+  _account_launchers cx "$CODEX_ACCOUNTS_ROOT" "$CODEX_PRIMARY_NAME" _cx "${CODEX_CX_RESERVED[@]}"
 }
 _codex_gen_launchers

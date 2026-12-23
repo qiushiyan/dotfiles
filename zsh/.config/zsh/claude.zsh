@@ -388,10 +388,38 @@ _claude_workspace_effort() {
   [[ -n "$REPLY" ]]
 }
 
+# The x family's own help, printed when <arg>, a launcher's first, asks for
+# it; status 1 otherwise. Later on, --help belongs to a claude subcommand.
+_claude_x_help() {  # <arg>
+  [[ "$1" == (-h|--help) ]] || return 1
+  print -r -- 'x [--fast] [Claude Code arguments]
+
+A wrapper for Claude Code: runs claude with permissions bypassed, on the
+least-loaded account. It handles only the switches below; all other
+arguments pass through to claude. Read claude --help for the commands and
+options it accepts, and claude <command> --help for one of them.
+
+  --fast          Fast mode, for this session only
+  --model fable   The Fable release pinned in models.toml
+
+Without --effort, some directories set their own level (CLAUDE_X_EFFORT).
+
+  x-fable         Same as x --model fable
+  x-medium        Same as x --effort medium
+  x-<name>        x on that account; x-accounts lists them
+  x-account <name>
+                  That account, with permission prompts
+  x-sessions      Pick a past session and resume it
+
+  x --fast --resume <session-id>
+  x -p "summarize this repo"'
+}
+
 # _claude_x <name|""> [claude args...]: a launch with permissions bypassed,
 # what x and every generated x-<name> run.
 _claude_x() {
   emulate -L zsh
+  _claude_x_help "${2-}" && return
   local sel="$1"; shift
   _claude_launch "$sel" "${CLAUDE_X_BYPASS[@]}" "$@"
 }
@@ -399,9 +427,9 @@ _claude_x() {
 # Bypassed permissions on the least-loaded account: headroom places it.
 x() { _claude_x "" "$@" }
 # x on Fable, placed the same way.
-x-fable() { x --model fable "$@" }
+x-fable() { _claude_x_help "${1-}" || x --model fable "$@" }
 # x at medium effort, over CLAUDE_X_EFFORT's level for the directory.
-x-medium() { x --effort medium "$@" }
+x-medium() { _claude_x_help "${1-}" || x --effort medium "$@" }
 
 # Every interactive Claude Code session on this machine, newest first, in
 # fzf; Enter resumes the one picked. claude-sessions (scripts/) reads the
@@ -469,6 +497,15 @@ x-resume() { x-sessions "$@" }
 # Prompted (no bypass) session on the account named.
 claude-account() {
   emulate -L zsh
+  if [[ "${1-}" == (-h|--help) ]]; then
+    print -r -- 'claude-account <name|email> [--fast] [Claude Code arguments]   (also x-account)
+
+A wrapper for Claude Code: runs claude on the account named, with its normal
+permission prompts. Arguments after the name are handled as x handles them:
+see x --help for the switches, and claude --help for everything else.
+x-accounts lists the accounts.'
+    return
+  fi
   if [[ -z "${1-}" ]]; then
     echo "usage: claude-account <name|email> [claude args...]" >&2
     return 1

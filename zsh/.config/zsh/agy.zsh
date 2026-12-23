@@ -24,8 +24,21 @@ agy() {
 }
 
 # Explicit Neon launcher; delegates through agy() so folder trust still applies.
+# agy() keeps the vendor's --help, since it goes by the vendor's name.
 neon() {
   emulate -L zsh
+  if [[ "${1-}" == (-h|--help) ]]; then
+    print -r -- 'neon [agy arguments]
+
+A wrapper for the Antigravity CLI: runs agy with the Neon model, trusting the
+folder it starts in. It has no switches of its own; all arguments pass
+through to agy. Read agy --help for the subcommands and options it accepts,
+and agy help <subcommand> for one of them.
+
+  neon --conversation <id>
+  neon -p "summarize this repo"'
+    return
+  fi
   local id
   id=$(command models id neon) || return
   agy --model "$id" "$@"

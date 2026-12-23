@@ -1,5 +1,5 @@
 #!/usr/bin/env zsh
-# Which account each x-*/cx-* launcher hands headroom, and what a launch carries: effort, --fast, overlay args; workspace-trust runs first and never blocks.
+# Which account each x-*/cx-* launcher hands headroom, and what a launch carries: effort, --fast, overlay args; whose --help each prints; workspace-trust runs first and never blocks.
 # covers: scripts/.local/bin/models scripts/.local/share/dotfiles/models.toml zsh/.config/zsh/claude.zsh zsh/.config/zsh/codex.zsh zsh/.config/zsh/agy.zsh
 #
 # A short alias that pointed at the wrong account would start a
@@ -168,6 +168,51 @@ test_codex_session_launchers() {
   expect "$(probe 'codex script "=>" vendor')" script vendor
 }
 
+# A wrapper answers a first --help itself and starts nothing; after a
+# subcommand, or under the vendor's own name, --help reaches the vendor.
+test_wrapper_help() {
+  sandbox yan@a.com || return 1
+  ln -s /bin/echo "$SB/bin/agy"
+  local B='launch -- --dangerously-skip-permissions' V='launch --vendor codex --'
+  local -a want
+  local c h usage vendor
+  for c usage vendor in \
+      x              'x ?--fast?*' 'Claude Code' \
+      x-yan          'x ?--fast?*' 'Claude Code' \
+      x-fable        'x ?--fast?*' 'Claude Code' \
+      x-medium       'x ?--fast?*' 'Claude Code' \
+      claude-account 'claude-account <*'   'Claude Code' \
+      x-account      'claude-account <*'   'Claude Code' \
+      cx             'cx ?Codex*'         'the Codex CLI' \
+      cx-yan         'cx ?Codex*'         'the Codex CLI' \
+      astra          'astra ?--long?*'   'the Codex CLI' \
+      astra-medium   'astra ?--long?*'   'the Codex CLI' \
+      neon           'neon ?agy*'         'the Antigravity CLI'; do
+    for h in --help -h; do
+      want+=("$c $h" "$usage | A wrapper for $vendor | ")
+    done
+  done
+  expect "$(probe 'first() {
+      : >| $log
+      local -a out=("${(@f)$("$@")}")
+      print -r -- "$* => ${out[1]} | ${out[3]%%:*} | $(<$log)"
+    }
+    for c in x x-yan x-fable x-medium claude-account x-account cx cx-yan astra astra-medium neon; do
+      first $c --help; first $c -h
+    done
+    x mcp --help; print -r -- "x-sub => $(<$log)"
+    cx exec --help; print -r -- "cx-sub => $(<$log)"
+    codex --help; print -r -- "codex => $(<$log)"
+    print -r -- "neon-sub => $(neon mcp --help)"
+    print -r -- "agy => $(agy --help)"' -i)" \
+    "${want[@]}" \
+    x-sub    "$B mcp --help" \
+    cx-sub   "$V exec --help" \
+    codex    "$V --help" \
+    neon-sub "--model $(model_id neon) mcp --help" \
+    agy      "--help"
+}
+
 # Every launcher that starts a session runs workspace-trust before headroom
 # and launches whatever it returns: the stub fails each time, as the real one
 # does while Claude Code holds .claude.json.lock.
@@ -252,6 +297,7 @@ t "Envoy prefixes follow available executables" test_envoy_prefixes
 t "x-* launchers: names and the account each reaches"   test_claude_launcher_names
 t "cx-* launchers: the Codex delta"                      test_codex_launcher_names
 t "Codex sessions use headroom, scripts and command codex bypass it" test_codex_session_launchers
+t "wrappers print their own help, vendors keep theirs"  test_wrapper_help
 t "session launchers run workspace-trust first"         test_launchers_record_trust_first
 t "Fable stays pinned on an account switch" test_fable_launch
 t "a launch carries workspace effort and --fast"        test_launch_carries_effort_and_fast
