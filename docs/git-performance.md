@@ -1,14 +1,15 @@
 # Git speed in planlab's worktrees
 
 planlab (`~/dev/planlab/main`) is about 70k tracked files, worked on in many
-linked worktrees at once on every machine, and `twin` reads every one of
-them: `twin status`, and the closing status of `pp` and `twin sync`. A
+linked worktrees at once on every machine. `twin` reads every one of them when
+planlab is named: `twin status planlab`, and the closing status of `pp` and of
+`twin sync planlab`. The hourly tick reads them all too; a status over every
+target reads only those machines share (`docs/twin.md` § Status). A
 `git status` there is an lstat of every tracked file and the scan for
 untracked files, which the untracked cache lets git skip. A worktree whose
 cache holds answers in about 0.1s; one whose cache has gone stale walks some
-6,000 directories and takes a second. twin reads them all on every run, so a
-finished worktree costs every run until it is removed (the clean-worktrees
-skill, `gwt remove`).
+6,000 directories and takes a second. A finished worktree costs each of those
+runs until it is removed (the clean-worktrees skill, `gwt remove`).
 
 ## What keeps it fast
 

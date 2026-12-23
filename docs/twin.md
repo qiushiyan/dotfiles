@@ -85,6 +85,13 @@ exit 2   the command itself failed
 - **own work** (informational): the same conditions in a linked worktree,
   or on a branch ahead of its upstream that no other machine has checked
   out. It becomes attention once another machine checks out the same branch.
+- **counted earlier** (informational): how many linked worktrees show the
+  uncommitted paths their machine last counted, and from when. Only a status
+  over every target has them, and only where no other machine has the branch
+  checked out; one of them that shows nothing had nothing uncommitted then.
+  `twin status <target>` counts that target's now.
+- **uncommitted unknown:** another machine has the branch checked out, and
+  the worktree's machine could not count it again.
 - **absent:** registered in the manifest, no clone on that machine.
 - **not registered:** another machine's manifest does not list the
   repository; pull and apply dotfiles there.
@@ -478,6 +485,9 @@ the mini        files sync --all first, as the hub
 every machine   repos fetch --all, record its observation, exchange it with every machine that answers
 ```
 
+The tick counts every worktree's uncommitted paths, which a status over every
+target then shows for the worktrees only that machine works in.
+
 It never pulls, installs or applies, so it changes no tracked file and
 nothing a running session has open.
 
@@ -544,6 +554,12 @@ The Antigravity CLI's settings are rendered the same way from
   targets, on every machine at once, so the after-push command and the
   session-start status stay quick for one project. The record each machine
   keeps of the others stays whole, each target stamped with when it was seen.
+- **A status over everything counts now only what machines share.** git reads
+  every file of a worktree to count its uncommitted paths, and most worktrees
+  are one machine's own work, which is information. Those show the last count
+  with its time. Whatever can be attention is counted now, and nothing is
+  taken as unchanged because a file watcher said so: `fseventsd` stalls and
+  misses writes here (`docs/git-performance.md` § Why fsmonitor stays off).
 - **One machine reconciles, and it never sleeps.** One machine holds each
   target's lock and each pair's record, so a carry set is never reconciled
   by concurrent runs. It is the mini because the laptop sleeps: with the
