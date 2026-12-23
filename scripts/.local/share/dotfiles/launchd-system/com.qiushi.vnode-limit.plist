@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Raises the kernel's vnode cache limit at boot, since macOS forgets it.
+     A root LaunchDaemon, installed by hand on each machine as
+     docs/git-performance.md § Why the vnode cache sets the speed says: launchd
+     refuses a root job its user can edit, so the installed file is a copy and
+     an edit here reaches a machine only when it is installed there again. -->
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.qiushi.vnode-limit</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/usr/sbin/sysctl</string>
+    <string>kern.maxvnodes=3000000</string>
+  </array>
+  <key>RunAtLoad</key>
+  <true/>
+</dict>
+</plist>

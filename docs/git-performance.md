@@ -1,6 +1,6 @@
 # Git speed in planlab's worktrees
 
-planlab (`~/dev/planlab/main`) is about 46k tracked files, worked on in many
+planlab (`~/dev/planlab/main`) is about 70k tracked files, worked on in many
 linked worktrees at once on every machine, and `twin` reads every one of
 them: `twin status`, and the closing status of `pp` and `twin sync`. A
 `git status` there is an lstat of every tracked file and the scan for
@@ -25,27 +25,40 @@ skill, `gwt remove`).
   git's incremental schedule over every `maintenance.repo` in
   `git/.gitconfig` on each machine: prefetch and the commit-graph hourly,
   loose objects and an incremental repack daily, packed refs weekly.
-- **Vnode cache:** a kernel limit a machine with many worktrees needs raised
-  by hand (§ Why the vnode cache sets the speed).
+- **Vnode cache:** `com.qiushi.vnode-limit`, a root LaunchDaemon, raises a
+  kernel limit at each boot. Each machine needs it installed once by hand
+  (§ Why the vnode cache sets the speed).
 
 ## Why the vnode cache sets the speed
 
 Each lstat needs a vnode, and the kernel keeps `kern.maxvnodes` of them:
 263,168 by default on every machine here, whatever its memory. That holds
-about five of planlab's worktrees. A pass over more evicts what the next pass
+about three of planlab's worktrees. A pass over more evicts what the next pass
 needs, so every lstat misses: a status recycles one vnode per tracked file
-and takes 0.2s rather than 0.085s, nearly all of it kernel time. The misses
-do not spread across processors: 16 worktrees read side by side take 2s past
-the limit and 0.4s within it. A status waits for its slowest machine, so the machine with the most
-worktrees sets the time for all of them. With the limit raised, a machine
-with 19 worktrees reads itself in 0.75s rather than 3.3s.
+and takes about 0.36s rather than 0.12s, nearly all of it kernel time. The
+misses do not spread across processors, so reading worktrees side by side
+past the limit costs more CPU and saves little time. A status waits for its
+slowest machine, so the machine with the most worktrees sets the time for all
+of them.
+
+macOS forgets a raised limit at every restart, so a LaunchDaemon sets it at
+boot (`scripts/.local/share/dotfiles/launchd-system/com.qiushi.vnode-limit.plist`,
+which holds the number). The limit has to pass tracked files times worktrees
+on the busiest machine. A cache filled to 3,000,000 costs about 2.5GB, at
+some 850 bytes a vnode. Installing it needs the machine's password, so an
+agent hands this step to you, and `twin dotfiles apply` never does it. Run it
+in your own terminal on that machine, or over `ssh -t <host>`, and again
+after an edit to the plist:
 
 ```bash
-sudo sysctl kern.maxvnodes=2000000   # lasts until a restart; nothing restores it
+p=com.qiushi.vnode-limit.plist
+sudo install -o root -g wheel -m 644 ~/dotfiles/scripts/.local/share/dotfiles/launchd-system/$p /Library/LaunchDaemons/$p
+sudo launchctl bootout system/com.qiushi.vnode-limit 2>/dev/null
+sudo launchctl bootstrap system /Library/LaunchDaemons/$p
+sysctl kern.maxvnodes              # the plist's number: it runs on install and at boot
 ```
 
-A full cache costs about 850 bytes a vnode, 1.7GB at this limit. A filled
-cache is not a sign of trouble; recycling is. Read
+A filled cache is not a sign of trouble; recycling is. Read
 `vfs.vnstats.num_recycledvnodes` either side of a status: a rise near tracked
 files times worktrees means the limit is too low for that machine.
 
@@ -103,7 +116,7 @@ pp --trace; twin trace             # which worktrees' git status took the time (
 git-warm -n                        # each worktree whose cache is stale; rewrites nothing
 git-warm                           # rewrite them now
 tail ~/Library/Logs/git-warm.log   # each rewrite, with what the read before it measured
-sysctl kern.maxvnodes              # 263168 after a restart: § Why the vnode cache sets the speed
+sysctl kern.maxvnodes              # 263168 means the boot job is not installed: § Why the vnode cache sets the speed
 ```
 
 A burst of rewrites across every worktree is an exclude file that changed.
