@@ -105,7 +105,8 @@ cat "$HOME/pickup.json"
         self.assertFalse((self.home / "calls").exists())
         self.assertEqual(self.log.read_text().split("\0"), [
             str(self.checkout), "headroom", "launch", "--vendor", "codex", "--",
-            "--model", VOICES["astra"].split(":")[1], "--", "$" + POINTER[1:], ""])
+            "--model", VOICES["astra"].split(":")[1], "-c", "model_context_window=400000",
+            "-c", "model_auto_compact_token_limit=360000", "--", "$" + POINTER[1:], ""])
 
     def test_driver_effort_even_when_first_prompt_is_onboarding(self):
         for extra, effort in [((), "medium"), (("--effort", "high"), "high")]:

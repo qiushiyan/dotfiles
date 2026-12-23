@@ -45,7 +45,7 @@ effort. `models` prints the flags that open each model.
 The same options work for a literal prompt, `--brief` or `--pickup`.
 
 ```sh
-start-session --cli codex --pickup "$file"        # astra
+start-session --cli codex --pickup "$file"        # astra --long
 start-session --cli codex --effort high "$prompt"
 start-session --driver "$first_prompt"           # x --effort medium
 ```

@@ -134,7 +134,7 @@ needs the user's yes.
 
 ```sh
 drive open "$label" --brief "$slug" --goal "$goal"              # x
-drive open "$label" --cli codex --brief "$slug" --goal "$goal"  # astra
+drive open "$label" --cli codex --brief "$slug" --goal "$goal"  # astra --long
 ```
 
 - Codex and Neon lack `--queue`, `--account` and `claude-steps`. Check

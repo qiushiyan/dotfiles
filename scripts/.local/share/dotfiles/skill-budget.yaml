@@ -145,7 +145,8 @@ skills:
   # `x` unless asked and a review on the default model (+13 body, +40 total)
   # raised 2026-12-21 on the user’s word: pair each launch with its shell equivalent and preserve Astra’s long window
   # raised 2026-12-21 on the user's word: PLANLAB.md says when a PR gets a second strategic review
-  drive-session: {body: 1901, total: 10124}
+  # raised 2026-12-23 on the user's word: the Astra launch is astra --long again (+1)
+  drive-session: {body: 1902, total: 10125}
   # raised 2026-11-05: MAINTAIN.md, the recurring maintenance pass over a tool, which
   # sessions had assembled by hand in five waves since 09-29 (tabtype/EVIDENCE.md), and
   # the body's one-line route to it
@@ -283,7 +284,8 @@ skills:
   # raised 2026-12-18 on the user's word: a planning session asks a tab a question in its own name (+66)
   # raised 2026-12-20 on the user's word: a planned session opens on the plan's model (+5)
   # raised 2026-12-21 on the user’s word: pair each launch with its shell equivalent and preserve Astra’s long window
-  start-session: {body: 267, total: 267}
+  # raised 2026-12-23 on the user's word: astra --long is the default again (+1)
+  start-session: {body: 268, total: 268}
   reflect: {body: 615, total: 615}
   free-disk-space: {body: 359, total: 359}
 # Every lesson file at its word count, under the same ratchet: the consult and

@@ -64,7 +64,8 @@ def codex_prompt(prompt):
 def launch_args(args):
     if args.cli == "codex":
         # Astra pins its model. An explicit model goes straight to cx.
-        argv = ["cx", "--model", args.model] if args.model else ["astra"]
+        # --long is the user's choice of window (docs/codex-compaction.md).
+        argv = ["cx", "--model", args.model] if args.model else ["astra", "--long"]
         if args.effort:
             argv.extend(["-c", f"model_reasoning_effort={args.effort}"])
         return [*argv, "--"]
@@ -81,10 +82,10 @@ def launch_args(args):
 def main():
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("--cli", choices=("x", "codex", "neon"), default="x",
-                        help="use x (default), astra for Codex, or neon")
+                        help="use x (default), astra --long for Codex, or neon")
     parser.add_argument("--driver", action="store_true", help="start a Claude driver, even for onboarding (default: x --effort medium)")
     parser.add_argument("--effort", help="override this session’s effort, including the driver default")
-    parser.add_argument("--model", help="override the Claude or Codex model (Codex uses cx)")
+    parser.add_argument("--model", help="override the Claude or Codex model (Codex uses cx with the default window)")
     source = parser.add_mutually_exclusive_group(required=True)
     source.add_argument("--brief", metavar="SLUG", help="pick up a brief by slug, fragment or path")
     source.add_argument("--pickup", type=Path, metavar="FILE", help="use saved brief start --json output")

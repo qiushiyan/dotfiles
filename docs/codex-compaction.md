@@ -1,9 +1,11 @@
 # Codex CLI: when to change the context window
 
-Use `astra` for ordinary builds and driver-managed work. Leave the window
-and automatic threshold unset so they follow the model. Use `astra --long`
-for a single session when a large comparison needs to stay together or a
-pause would interrupt live pairing. See [launchers](agent-clis.md#codex-launchers).
+Sessions opened by `start-session` and `drive open` use `astra --long`. The
+user chose this for desk and driver work, so removing explicit `/compact`
+steps or leaving compaction to the harness does not change it. By hand,
+`astra` keeps the model's window; add `--long` when a large comparison needs
+to stay together or a pause would interrupt live pairing.
+See [launchers](agent-clis.md#codex-launchers).
 Persistent mode gives the agent more opportunity to keep working; it is not
 a memory setting.
 
@@ -28,7 +30,22 @@ before interpreting the status display.
 For the same model through Pi, use [Pi's context rules](pi.md#codex-models-in-pi-context-and-compaction).
 A shared provider does not imply a shared summarizer or trigger.
 
-## Why keep the default?
+## What the long window buys
+
+Launched builds run long enough to compact several times. On mini2, sessions
+from 11–23 December with at least 100 tool calls compared as follows:
+
+| Astra builds | Default (13) | Long (6) |
+|---|---:|---:|
+| Compactions per 1,000 tool calls | 4.9 | 3.6 |
+| Mean input per model call | 145k | 204k |
+
+Across interactive Astra sessions the median pause was about the same (64 s
+and 68 s). About 99% of input was cached in both groups. The tasks differed,
+and neither quality nor quota use was measured. The choice buys fewer
+interruptions, not a proven better result.
+
+## Why does plain `astra` keep the model's window?
 
 The [32-thread Astra audit](research/2026-12-20-codex-compaction-sessions.md)
 found an 80-second median automatic pause. In the ten most frequently
@@ -48,7 +65,7 @@ Astra threshold. The local audit did not compare window sizes either.
   the first conflicting action. Check whether the agent reread the agreed
   spec or received a later change. Put chat-only decisions and rejected
   alternatives in the existing brief; account for dropped scope at delivery.
-  Reconsider the default if independent builds repeatedly lose explicit
+  Reconsider the windows if independent builds repeatedly lose explicit
   decisions across compaction despite rereading them.
 - **Pairing stalls.** Measure time actually blocked, not just compaction
   counts. If this recurs, compare similar sessions with and without `--long`.
@@ -56,10 +73,12 @@ Astra threshold. The local audit did not compare window sizes either.
 - **Compaction repeats immediately.** Compare input before and after each
   event and count intervening tool calls. Context that fails to shrink is a
   different problem from a long task steadily refilling the window.
+- **Quota runs short.** Compare Codex use with and without `--long` before
+  dropping it from the launchers.
 - **A driven session looks idle.** Check the recorded final reply and task
   completion against the driver's outstanding prompt before restarting.
   A missed completion won't improve with more context.
 
-If the evidence is sparse, keep the default and use the per-session exception.
+If the evidence is sparse, keep both defaults.
 Record new measurements separately from the dated reports; change this advice
 when the evidence changes the decision.

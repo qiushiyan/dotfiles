@@ -15,7 +15,7 @@ the user's yes.
 
 ```sh
 start-session --pickup "$file"              # x
-start-session --cli codex --pickup "$file"  # astra
+start-session --cli codex --pickup "$file"  # astra --long
 ```
 
 **Place briefs serially per project from its checkout.** Example:
