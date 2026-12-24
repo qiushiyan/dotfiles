@@ -1,0 +1,114 @@
+#!/usr/bin/env node
+// Prototype: `oq sql "<SELECT>"` and `oq <script.mjs>` over obq, with two extra tables and `self`.
+import { readFileSync, writeFileSync, mkdtempSync, rmSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { join } from 'node:path';
+import { tmpdir, homedir } from 'node:os';
+
+const USAGE = `usage: oq [--on <machine>] sql [--full | --json] ["SELECT ..."]   (statement from the argument or stdin; separate several with ;)
+       oq [--on <machine>] <script.mjs>
+tables: turns(session_id, uuid, timestamp, role, text, title, project, source)
+          what the user typed and what the agent told them, nothing else
+        calls(session_id, id, message_uuid, timestamp, name, command, file_path, input_json, result, is_error, sidechain, title, project, source)
+          one row per tool call with its result; command is the shell command in any harness
+        sessions, messages, tool_calls, tool_results, memories, messages_fts: the base tables
+Your own session is left out of turns and calls; --self puts it back.`;
+const args = process.argv.slice(2);
+let on = [], full = false, json = false, keepSelf = false, mode = null; const rest = [];
+for (let i = 0; i < args.length; i++) {
+  const a = args[i];
+  if (a === '--on') on = ['--on', args[++i]];
+  else if (a === '--full') full = true;
+  else if (a === '--json') json = true;
+  else if (a === '--self') keepSelf = true;
+  else if (a === '-h' || a === '--help') { console.log(USAGE); process.exit(0); }
+  else if (a === 'sql' && !mode) mode = 'sql';
+  else rest.push(a);
+}
+if (!mode && rest.length === 1) mode = 'script';
+if (!mode) { console.error(USAGE); process.exit(2); }
+const selves = ['CLAUDE_CODE_SESSION_ID', 'CODEX_THREAD_ID', 'ANTIGRAVITY_CONVERSATION_ID'].map(k => process.env[k]).filter(v => /^[\w-]{8,}$/.test(v ?? ''));
+
+const prelude = `{
+  const base = sql, mine = ${JSON.stringify(keepSelf ? [] : selves)};
+  const hide = c => mine.map(id => " AND " + c + " <> '" + id + "' AND " + c + " NOT LIKE '%:" + id + "'").join('');
+  const views = \`turns AS NOT MATERIALIZED (
+    SELECT m.session_id, m.uuid, m.timestamp, m.role, m.text, s.title, s.project, s.source
+    FROM messages m JOIN sessions s ON s.id = m.session_id
+    WHERE m.content_type = 'text' AND m.role IN ('user','assistant') AND COALESCE(m.is_meta,0) = 0
+      AND COALESCE(m.is_sidechain,0) = 0 AND COALESCE(m.visibility,'visible') = 'visible'
+      AND m.text NOT LIKE 'This session is being continued%' AND m.text NOT LIKE '[Request interrupted%'\${hide('m.session_id')}),
+  calls AS NOT MATERIALIZED (
+    SELECT tc.session_id, tc.id, tc.message_uuid, m.timestamp, tc.name,
+      CASE WHEN json_valid(tc.input_json) THEN COALESCE(tc.input_json->>'$.command', tc.input_json->>'$.cmd',
+        tc.input_json->>'$.CommandLine', CASE WHEN json_type(tc.input_json) = 'text' THEN tc.input_json->>'$' END) END AS command,
+      tc.file_path, tc.input_json, tr.content AS result, COALESCE(tr.is_error,0) AS is_error,
+      COALESCE(m.is_sidechain,0) AS sidechain, s.title, s.project, s.source
+    FROM tool_calls tc JOIN messages m ON m.uuid = tc.message_uuid JOIN sessions s ON s.id = tc.session_id
+      LEFT JOIN tool_results tr ON tr.tool_use_id = tc.id
+    WHERE COALESCE(m.visibility,'visible') = 'visible'\${hide('tc.session_id')})\`;
+  globalThis.sql = (q, ...p) => {
+    const t = String(q);
+    if (!/\\b(turns|calls)\\b/i.test(t)) return base(t, ...p);
+    const w = /^\\s*WITH\\s+(RECURSIVE\\s+)?/i.exec(t);
+    return base(w ? 'WITH ' + (w[1] ?? '') + views + ', ' + t.slice(w[0].length) : 'WITH ' + views + ' ' + t, ...p);
+  };
+  globalThis.self = ${JSON.stringify(selves[0] ?? null)};
+}
+`;
+let body;
+if (mode === 'script') body = readFileSync(rest[0], 'utf8');
+else {
+  const text = (rest.length ? rest.join(' ') : readFileSync(0, 'utf8'));
+  // split on ; outside quotes and comments
+  const parts = []; let cur = '', q = null;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) { cur += c; if (c === q) q = null; continue; }
+    if (c === '-' && text[i + 1] === '-') { while (i < text.length && text[i] !== '\n') i++; cur += '\n'; continue; }
+    if (c === "'" || c === '"') { q = c; cur += c; continue; }
+    if (c === ';') { parts.push(cur); cur = ''; continue; }
+    cur += c;
+  }
+  parts.push(cur);
+  const stmts = parts.map(s => s.trim()).filter(Boolean);
+  if (!stmts.length) { console.error(USAGE); process.exit(2); }
+  body = `return [${stmts.map(s => `(() => { try { return sql(${JSON.stringify(s)}); } catch (e) { return { failed: e.message }; } })()`).join(', ')}];`;
+}
+const dir = mkdtempSync(join(tmpdir(), 'oq.'));
+const file = join(dir, 'q.mjs');
+writeFileSync(file, prelude + body);
+const r = spawnSync(join(homedir(), '.agents/skills/obelisk/scripts/obq'), [...on, file], { encoding: 'utf8', maxBuffer: 1 << 29 });
+rmSync(dir, { recursive: true, force: true });
+const warn = (r.stderr || '').split('\n').filter(l => l && !/Claude root|skipped claude artifact/.test(l));
+if (warn.length) console.error(warn.join('\n'));
+if (mode === 'script' || json) { process.stdout.write(r.stdout); process.exit(r.status ?? 1); }
+
+let out; try { out = JSON.parse(r.stdout); } catch { process.stdout.write(r.stdout); process.exit(r.status || 1); }
+const WIDTH = 300, BUDGET = Math.floor(28000 / Math.max(1, Object.values(out).filter(s => Array.isArray(s) && s.some(x => !Array.isArray(x) || x.length)).length)); let status = r.status ?? 0;
+const cell = v => v == null ? '' : String(v);
+const flat = v => { const s = cell(v).replace(/\s+/g, ' ').trim(); return s.length > WIDTH ? s.slice(0, WIDTH) + `…(+${s.length - WIDTH})` : s; };
+for (const [machine, sets] of Object.entries(out)) {
+  if (!Array.isArray(sets)) { console.log(`== ${machine}: ${sets?.not_reached ? 'not reached: ' + sets.not_reached : 'error: ' + (sets?.error ?? JSON.stringify(sets))}`); continue; }
+  let used = 0;
+  if (sets.length > 1 && sets.every(x => Array.isArray(x) && !x.length)) { console.log(`== ${machine}: 0 rows from all ${sets.length} statements`); continue; }
+  sets.forEach((rows, i) => {
+    const head = `== ${machine}${sets.length > 1 ? ' #' + (i + 1) : ''}`;
+    if (!Array.isArray(rows)) { status = 1; console.log(`${head}: error: ${rows.failed}`); return; }
+    console.log(`${head}: ${rows.length} row${rows.length === 1 ? '' : 's'}`);
+    if (!rows.length) return;
+    const cols = Object.keys(rows[0]);
+    if (!full) console.log(cols.join(' | '));
+    for (let n = 0; n < rows.length; n++) {
+      const row = rows[n]; let line;
+      if (full) {
+        const long = cols.filter(c => cell(row[c]).length > 80 || /\n/.test(cell(row[c]))), short = cols.filter(c => !long.includes(c));
+        line = `--- ${short.map(c => c + '=' + cell(row[c])).join(' | ')}` + (long.length ? '\n' : '') + long.map(c => (long.length > 1 ? `[${c}]\n` : '') + cell(row[c])).join('\n');
+      } else line = cols.map(c => flat(row[c])).join(' | ');
+      if (used && used + line.length > BUDGET) { console.log(`… ${rows.length - n} of ${rows.length} rows not printed (${machine}'s share of the output is full). Narrow it, use --on ${machine}, or --json > file.`); break; }
+      if (line.length > BUDGET) line = line.slice(0, BUDGET) + `…(+${line.length - BUDGET})`;
+      used += line.length; console.log(line);
+    }
+  });
+}
+process.exit(status);
