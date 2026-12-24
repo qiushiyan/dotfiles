@@ -85,12 +85,11 @@ if (warn.length) console.error(warn.join('\n'));
 if (mode === 'script' || json) { process.stdout.write(r.stdout); process.exit(r.status ?? 1); }
 
 let out; try { out = JSON.parse(r.stdout); } catch { process.stdout.write(r.stdout); process.exit(r.status || 1); }
-const WIDTH = 300, BUDGET = Math.floor(28000 / Math.max(1, Object.values(out).filter(s => Array.isArray(s) && s.some(x => !Array.isArray(x) || x.length)).length)); let status = r.status ?? 0;
+const WIDTH = 300, BUDGET = Math.floor(28000 / Math.max(1, Object.values(out).flatMap(s => Array.isArray(s) ? s : []).filter(x => !Array.isArray(x) || x.length).length)); let status = r.status ?? 0;
 const cell = v => v == null ? '' : String(v);
 const flat = v => { const s = cell(v).replace(/\s+/g, ' ').trim(); return s.length > WIDTH ? s.slice(0, WIDTH) + `…(+${s.length - WIDTH})` : s; };
 for (const [machine, sets] of Object.entries(out)) {
   if (!Array.isArray(sets)) { console.log(`== ${machine}: ${sets?.not_reached ? 'not reached: ' + sets.not_reached : 'error: ' + (sets?.error ?? JSON.stringify(sets))}`); continue; }
-  let used = 0;
   if (sets.length > 1 && sets.every(x => Array.isArray(x) && !x.length)) { console.log(`== ${machine}: 0 rows from all ${sets.length} statements`); continue; }
   sets.forEach((rows, i) => {
     const head = `== ${machine}${sets.length > 1 ? ' #' + (i + 1) : ''}`;
@@ -98,6 +97,7 @@ for (const [machine, sets] of Object.entries(out)) {
     console.log(`${head}: ${rows.length} row${rows.length === 1 ? '' : 's'}`);
     if (!rows.length) return;
     const cols = Object.keys(rows[0]);
+    let used = 0;
     if (!full) console.log(cols.join(' | '));
     for (let n = 0; n < rows.length; n++) {
       const row = rows[n]; let line;
@@ -105,7 +105,7 @@ for (const [machine, sets] of Object.entries(out)) {
         const long = cols.filter(c => cell(row[c]).length > 80 || /\n/.test(cell(row[c]))), short = cols.filter(c => !long.includes(c));
         line = `--- ${short.map(c => c + '=' + cell(row[c])).join(' | ')}` + (long.length ? '\n' : '') + long.map(c => (long.length > 1 ? `[${c}]\n` : '') + cell(row[c])).join('\n');
       } else line = cols.map(c => flat(row[c])).join(' | ');
-      if (used && used + line.length > BUDGET) { console.log(`… ${rows.length - n} of ${rows.length} rows not printed (${machine}'s share of the output is full). Narrow it, use --on ${machine}, or --json > file.`); break; }
+      if (used && used + line.length > BUDGET) { console.log(`… ${rows.length - n} of ${rows.length} rows not printed (output budget). Narrow it, use --on ${machine}, or --json > file.`); break; }
       if (line.length > BUDGET) line = line.slice(0, BUDGET) + `…(+${line.length - BUDGET})`;
       used += line.length; console.log(line);
     }
