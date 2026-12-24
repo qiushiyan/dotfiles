@@ -784,7 +784,8 @@ reboot on December 7 moved its volume from device 16777232 to 16777231, and
 ran one query against the live index, which rewrote the device number in the
 checkpoints. The 43 whose files had moved were updated by hand. Afterwards
 stock 0.5.0 gave no warnings and `raw()` answered 40 of 40. The index from
-before is in `~/.obelisk-backup-2026-12-24` on mini2. The 2,193 prefixed
+before was deleted the same day, once the live one was seen to hold all of it.
+The 2,193 prefixed
 sessions keep their prefix, and 6bfc8504 and e253b0aa stay stored twice.
 
 ### The index split by a reboot
