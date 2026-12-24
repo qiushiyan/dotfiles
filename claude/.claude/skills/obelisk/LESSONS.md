@@ -827,6 +827,14 @@ All nine answers were right, so this shows less effort, not better answers,
 and one run per cell cannot tell a small gain from noise. One run of the third
 kind forgot to exclude the asking session and read this session's own answer.
 
+**What two fresh readers changed.** One used the finished text on the
+questions of the saved cases and answered all four. One compared old and new
+and found nine losses, all fixed: Codex's injected `# AGENTS.md` blocks, skill
+bodies and heartbeats were a third of its user turns (now filtered in code);
+only agy's voices sit in envoy projects; `session_id =` misses prefixed ids;
+`MATCH` rejects punctuation; Codex edits have no `file_path`; and script
+output has no limit.
+
 **Cut, and what each guarded.** The printed session id and typed query path
 (#10–12: the tables exclude the session), the hot schema's join traps (#1:
 `calls` has them joined), the budget and `| head` rules (#3: `obq` limits

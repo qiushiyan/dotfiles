@@ -27,7 +27,7 @@ quoting gets awkward. The dialect is SQLite, read-only.
 
 - **`turns`**`(session_id, uuid, timestamp, role, text, title, project, source)`:
   what the user typed and what the agent told them. Tool traffic, thinking,
-  subagent briefs, compaction summaries and harness notices are already out.
+  subagent briefs, summaries and injected instructions are already out.
 - **`calls`**`(session_id, id, message_uuid, timestamp, name, command, file_path,
   input_json, result, is_error, is_sidechain, title, project, source)`: every
   tool call with its result, subagents' included. `command` is the shell
@@ -44,7 +44,7 @@ Both leave out your own session unless the statement names its id
 ## Shapes worth copying
 
 ```sql
--- one session, from a short id
+-- one session, from a short or full id; stored ids can carry a prefix, so match with LIKE
 SELECT timestamp, role, text FROM turns
 WHERE session_id = (SELECT id FROM sessions WHERE id LIKE '%3b49bfe0%') ORDER BY timestamp;
 
@@ -55,41 +55,45 @@ WHERE messages_fts MATCH 'worktree cleanup' ORDER BY rank LIMIT 10;
 
 -- did Y come up while working on X? Find X's sessions, then look for Y inside them
 SELECT timestamp, session_id, text FROM turns
-WHERE session_id IN (SELECT session_id FROM turns WHERE role = 'user' AND text LIKE '%Rex%')
+WHERE session_id IN (SELECT id FROM sessions WHERE title LIKE '%Rex%' OR git_branch LIKE '%rex%')
   AND text LIKE '%Time Machine%' ORDER BY timestamp LIMIT 20;
 
--- each correction beside the report it answers
+-- each correction beside the report it answers; a long user turn is usually a brief
 SELECT u.timestamp, u.text, (SELECT a.text FROM turns a WHERE a.session_id = u.session_id
   AND a.role = 'assistant' AND a.timestamp < u.timestamp ORDER BY a.timestamp DESC LIMIT 1) AS report
-FROM turns u WHERE u.role = 'user' AND u.text LIKE '%revert%' AND u.timestamp > '2026-12-01' LIMIT 10;
+FROM turns u WHERE u.role = 'user' AND u.text LIKE '%revert%' AND length(u.text) < 1000
+  AND u.timestamp > '2026-12-01' LIMIT 10;
 
 -- how a CLI is used
 SELECT source, COUNT(*) AS calls, COUNT(DISTINCT session_id) AS sessions
 FROM calls WHERE command LIKE '%gwt list%' GROUP BY source;
 
--- who touched a file, on any machine
-SELECT timestamp, session_id, name FROM calls WHERE file_path LIKE '%/dotfiles/zsh/.zshrc' ORDER BY timestamp;
+-- who touched a file, on any machine; edits made in a shell, all of Codex's included, are in command
+SELECT timestamp, session_id, name, command FROM calls
+WHERE file_path LIKE '%/zsh/.zshrc' OR command LIKE '%zsh/.zshrc%' ORDER BY timestamp DESC LIMIT 20;
 
 -- conclusions saved earlier
 SELECT path, summary FROM memories WHERE deleted_at IS NULL AND summary LIKE '%worktree%';
 ```
 
-For a broad question, look for saved conclusions too, then read the sessions
-your first hits name.
+For a broad question, or why something was decided, look for saved conclusions
+too. Then read the sessions your first hits name.
 
 ## Before you trust a result
 
 - **An empty.** `MATCH` needs every word, so a long phrase quietly returns
-  nothing. Use two or three telling words, `OR` to widen, quotes for a phrase.
-  Once the terms are that lean, an empty is an answer.
+  nothing. Use two or three telling words and `OR` to widen. Double-quote a
+  phrase and any term with punctuation: `MATCH '"claude-code" worktree'`. Once
+  the terms are that lean, an empty is an answer.
 - **A count.** A command can merely mention the word: in a `grep`, a heredoc or
   a commit message. Read a sample first. Codex's `exec` puts a JavaScript
   program in `command`, with the shell strings inside it.
 - **A success.** `is_error` misses a failure hidden by a pipe (`cmd | tail`).
   Read `result`.
-- **The user's words.** A session another agent started also opens with a
-  `user` turn, its brief. Consult and review voices sit in projects like
-  `%-state-envoy-%`. A message the user rewound and resent appears twice; the
+- **The user's words.** A brief from another agent is a `user` turn too, often
+  opening `# Review`, `# Consult` or `You are`. Read a turn before you quote it.
+  agy's consult and review voices sit in projects like `%-state-envoy-%`;
+  Claude's and Codex's sit in the repository's own project. A message the user rewound and resent appears twice; the
   two share a `parent_uuid` in `messages`, and the later one stands.
 - **A scope.** `project` is the path with dashes, and homes differ by machine:
   use `'%-dotfiles'`. A repository's worktrees are projects of their own
@@ -112,14 +116,17 @@ rerun outside it, or report that you cannot.
 
 When the search settled something future sessions will need, such as a design
 decision or the cause of a repeated failure, end with a one-paragraph memory
-for the user to approve.
+in English for the user to approve.
 
 ## When SQL is not enough
 
-Write a script and run `obq script.mjs`. It is the body of an async function:
+Write a script, under a file name no other session would use, and run
+`obq script.mjs`. It is the body of an async function:
 `sql(statement, { name: value })` binds `:name` and returns rows, both tables
-work, and what you `return` prints as JSON keyed by machine. `raw()` and the
-other helpers are in [api-reference.md](references/api-reference.md).
+work, and what you `return` prints as JSON keyed by machine. Nothing limits
+that output, so use `LIMIT` and `substr()`. `raw()` and the other helpers are
+in [api-reference.md](references/api-reference.md); they and the base tables
+include your own session.
 
 - **Codex** session ids are `codex:<thread id>`. A subagent's messages are in
   its parent's session, under its own `agent_id`.

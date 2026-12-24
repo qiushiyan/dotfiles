@@ -50,23 +50,25 @@ Both leave out the session asking, unless the statement names its id.'
 die() { printf 'obq: %s\n' "$*" >&2; exit 2; }
 
 case ${1:-} in -h|--help) printf '%s\n' "$usage"; exit 0 ;; esac
-on=""
-if [[ ${1:-} == --on ]]; then
-  [[ $# -ge 2 ]] || die "--on needs a machine name"
-  on=$2; shift 2
-fi
-script="" here_args=() peer_args=() sql="" print=print full=""
+on="" script="" here_args=() peer_args=() sql="" print=print full="" rows=""
+# Options before the command, and again after `sql`.
+options() {
+  took=0
+  while [[ ${1:-} == --on || ${1:-} == --full || ${1:-} == --json ]]; do
+    case $1 in
+      --on) [[ $# -ge 2 ]] || die "--on needs a machine name"; on=$2; shift; took=$((took + 1)) ;;
+      --full) full=--full rows=$1 ;;
+      --json) print=json rows=$1 ;;
+    esac
+    shift; took=$((took + 1))
+  done
+}
+options "$@"; shift $took
 helper=$(cd "$(dirname "$0")" && pwd -P)/obq-sql.mjs
 if [[ ${1:-} == sql ]]; then
   mode=query; shift
-  while [[ ${1:-} == --* ]]; do
-    case $1 in
-      --full) full=--full ;;
-      --json) print=json ;;
-      *) die "sql does not take $1"$'\n'"$usage" ;;
-    esac
-    shift
-  done
+  options "$@"; shift $took
+  [[ ${1:-} != --* ]] || die "sql does not take $1"$'\n'"$usage"
   [[ $# -le 1 ]] || die "sql takes one quoted statement"$'\n'"$usage"
   if [[ $# -eq 1 ]]; then sql=$1
   # An agent's shell can leave stdin open with nothing on it.
@@ -82,7 +84,7 @@ elif [[ ${1:-} == --search ]]; then
   [[ ${#peer_args[@]} -gt 0 ]] || die "--search needs text"$'\n'"$usage"
 else
   mode=query
-  [[ $# -eq 1 ]] || die "$usage"
+  [[ $# -eq 1 && -z $rows ]] || die "$usage"
   script=$1
   [[ -f $script ]] || die "no such script: $script"
 fi

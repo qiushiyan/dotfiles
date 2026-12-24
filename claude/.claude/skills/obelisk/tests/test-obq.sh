@@ -43,11 +43,12 @@ db.exec(`CREATE TABLE sessions(id TEXT, title TEXT, project TEXT, source TEXT);
 CREATE TABLE messages(uuid TEXT, session_id TEXT, timestamp TEXT, role TEXT, text TEXT, content_type TEXT, is_meta INT, is_sidechain INT, visibility TEXT, source TEXT);
 CREATE TABLE tool_calls(id TEXT, message_uuid TEXT, session_id TEXT, name TEXT, input_json TEXT, file_path TEXT);
 CREATE TABLE tool_results(tool_use_id TEXT, content TEXT, is_error INT);
-INSERT INTO sessions VALUES ('past0000-1','Past','p','claude'),('claude-ab:self0000-1','Now','p','claude');
+INSERT INTO sessions VALUES ('past0000-1','Past','p','claude'),('claude-ab:self0000-1','Now','p','claude'),('codex:1','C','p','codex');
 INSERT INTO messages VALUES ('u1','past0000-1','1','user','fix; it','text',0,0,'visible',NULL),
  ('m1','past0000-1','2','user','a notice','text',1,0,'visible',NULL), ('b1','past0000-1','3','user','a subagent brief','text',0,1,'visible',NULL),
  ('c1','past0000-1','4','user','This session is being continued from','text',NULL,NULL,NULL,NULL), ('r1','past0000-1','5','user','tool output','tool_result',0,0,'visible',NULL),
- ('a1','past0000-1','6','assistant','done','text',0,0,'visible',NULL), ('s1','claude-ab:self0000-1','7','user','the asking session','text',0,0,'visible',NULL);
+ ('a1','past0000-1','6','assistant','done','text',0,0,'visible',NULL), ('s1','claude-ab:self0000-1','7','user','the asking session','text',0,0,'visible',NULL),
+ ('x1','codex:1','8','user','# AGENTS.md instructions for /x','text',0,0,'visible',NULL), ('x2','codex:1','9','user','\$rex open a tab','text',0,0,'visible',NULL);
 INSERT INTO tool_calls VALUES ('t1','a1','past0000-1','Bash','{"command":"gwt list"}',NULL),('t2','a1','past0000-1','exec_command','{"cmd":"gwt list"}',NULL),
  ('t3','a1','past0000-1','run_command','{"CommandLine":"gwt list"}',NULL),('t4','a1','past0000-1','exec','"gwt list"',NULL),('t5','a1','past0000-1','Read','{"file_path":"gwt list"}','x'),
  ('t6','s1','claude-ab:self0000-1','Bash','{"command":"gwt list"}',NULL);
@@ -228,13 +229,13 @@ CASE=O20; if want; then
     export STUB_HERE=db STUB_THERE=db
     run sql --json "SELECT uuid FROM turns ORDER BY timestamp"
     ok "O20 turns holds only what the user typed and the agent said, on both machines" \
-       '0 {"mac":["u1","a1","s1"],"mini":["u1","a1","s1"]}' "$rc $(j 'map_values(map(.uuid)) | tojson')"
-    run --on mac sql --json "SELECT id, is_error FROM calls WHERE command = 'gwt list' ORDER BY id"
+       '0 {"mac":["u1","a1","s1","x2"],"mini":["u1","a1","s1","x2"]}' "$rc $(j 'map_values(map(.uuid)) | tojson')"
+    run --json sql --on mac "SELECT id, is_error FROM calls WHERE command = 'gwt list' ORDER BY id"
     ok "O20 calls reads the command in every agent's shape" "t1 t2 t3 t4 t6 / t2" \
        "$(j '.mac | "\(map(.id) | join(" ")) / \(map(select(.is_error == 1).id) | join(" "))"')"
     export CLAUDE_CODE_SESSION_ID=self0000-1
     run --on mac sql --json "SELECT (SELECT COUNT(*) FROM turns) t, (SELECT COUNT(*) FROM calls) c"
-    ok "O20 the session asking is left out of both" "2 5" "$(j '.mac[0] | "\(.t) \(.c)"')"
+    ok "O20 the session asking is left out of both" "3 5" "$(j '.mac[0] | "\(.t) \(.c)"')"
     run --on mac sql --json "SELECT uuid FROM turns WHERE session_id LIKE '%self0000%'"
     ok "O20 naming it brings it back" "s1" "$(j '.mac[0].uuid')"
     printf 'const id = "past0000-1";\nreturn sql(`WITH x AS (SELECT * FROM turns WHERE session_id = :id) SELECT COUNT(*) n FROM x`, { id })[0].n;\n' > "$SANDBOX/q/uses.mjs"

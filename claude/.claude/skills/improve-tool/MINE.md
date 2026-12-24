@@ -45,7 +45,9 @@ authorship:
 - **Length and delay are not verdicts.** A short reply can approve, correct
   or restart. A new requirement can look like a repeated complaint.
 - **I tag some corrections `friction:`.**
-- **Consultants' sessions** sit in projects like `%-state-envoy-%`.
+- **Consultants' briefs.** agy's voices sit in projects like
+  `%-state-envoy-%`. Claude's and Codex's sit in the repository's own project,
+  so tell those by reading.
 
 ## Counting traps
 

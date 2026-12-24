@@ -9,6 +9,9 @@ import { readFileSync } from 'node:fs';
 const [mode, arg] = process.argv.slice(2);
 const USES_TABLES = /\b(?:FROM|JOIN)\s+(?:turns|calls)\b/i;
 
+// Codex injects these as user messages, and the index does not mark them.
+const CODEX_INJECTED = ['# AGENTS.md instructions%', '<recommended_plugins>%', '<heartbeat>%', '<skill>%', '<turn_aborted>%', '<subagent_notification>%'];
+
 // Runs inside the engine. The session asking is left out of both tables,
 // unless the statement or its parameters name it.
 const prelude = ids => `{
@@ -18,7 +21,8 @@ const prelude = ids => `{
     FROM messages m JOIN sessions s ON s.id = m.session_id
     WHERE m.content_type = 'text' AND m.role IN ('user', 'assistant') AND COALESCE(m.is_meta, 0) = 0
       AND COALESCE(m.is_sidechain, 0) = 0 AND COALESCE(m.visibility, 'visible') = 'visible'
-      AND m.text NOT LIKE 'This session is being continued%' AND m.text NOT LIKE '[Request interrupted%'\${hide('m')}),
+      AND m.text NOT LIKE 'This session is being continued%' AND m.text NOT LIKE '[Request interrupted%'
+      AND NOT (s.source = 'codex' AND m.role = 'user' AND (${CODEX_INJECTED.map(p => `m.text LIKE '${p}'`).join(' OR ')}))\${hide('m')}),
   calls AS NOT MATERIALIZED (
     SELECT tc.session_id, tc.id, tc.message_uuid, m.timestamp, tc.name,
       CASE WHEN json_valid(tc.input_json) THEN CASE json_type(tc.input_json)
