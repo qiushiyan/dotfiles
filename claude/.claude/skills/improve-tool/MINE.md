@@ -35,9 +35,8 @@ which machines answered.
 ## Whose words are these?
 
 A driver, a neighbouring agent and a consultant's brief all arrive in the
-user role. Start from Obelisk's `turns` table with `role = 'user'`, which has
-already dropped harness notices, summaries and subagent briefs. Then read for
-authorship:
+user role. Start from Obelisk's `turns` table with `role = 'user'`, which drops
+harness notices, summaries and subagent briefs. Then read for authorship:
 
 - **My corrections rarely name the tool.** "Please revert" and "go ahead"
   decide a pass. Take every later turn in the session, each with the report
@@ -45,13 +44,10 @@ authorship:
 - **Length and delay are not verdicts.** A short reply can approve, correct
   or restart. A new requirement can look like a repeated complaint.
 - **I tag some corrections `friction:`.**
-- **Consultants' briefs.** agy's voices sit in projects like
-  `%-state-envoy-%`. Claude's and Codex's sit in the repository's own project,
-  so tell those by reading.
 
 ## Counting traps
 
-- **Every agent's shell.** Count on `command` in Obelisk's `calls` table.
+- **Every agent's shell.** Count on `command` in Obelisk's `calls`;
   `name = 'Bash'` misses Codex and agy.
 - **Copies.** A session moved between machines keeps its id. Compare paths
   relative to home, and deduplicate sessions and calls.
