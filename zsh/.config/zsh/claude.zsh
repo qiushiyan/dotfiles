@@ -78,8 +78,9 @@ typeset -ga CLAUDE_X_BYPASS=(--dangerously-skip-permissions)
 # on the command line beats the table; CLAUDE_CODE_EFFORT_LEVEL beats both.
 # Like every table here, edits reach a shell at its next init (zshreload).
 typeset -ga CLAUDE_X_EFFORT=(
-  "$HOME/wiki"      high
-  "$HOME/dotfiles"  high
+  "$HOME/wiki"                high
+  "$HOME/dotfiles"            high
+  "$HOME/dev/qiushiyan.dev"   high
 )
 # The primary (default ~/.claude) answers to its login's local part, as every
 # extra's short alias does. Which login it holds is a fact about the machine,
