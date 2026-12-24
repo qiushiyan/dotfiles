@@ -35,14 +35,9 @@ which machines answered.
 ## Whose words are these?
 
 A driver, a neighbouring agent and a consultant's brief all arrive in the
-user role. Start from this filter, then read for authorship:
-
-```sql
-m.role='user' AND m.content_type='text'
-AND COALESCE(m.is_meta,0)=0 AND COALESCE(m.is_sidechain,0)=0
-AND m.text NOT LIKE 'This session is being continued%'
-AND m.text NOT LIKE '[Request interrupted%'
-```
+user role. Start from Obelisk's `turns` table with `role = 'user'`, which has
+already dropped harness notices, summaries and subagent briefs. Then read for
+authorship:
 
 - **My corrections rarely name the tool.** "Please revert" and "go ahead"
   decide a pass. Take every later turn in the session, each with the report
@@ -54,6 +49,8 @@ AND m.text NOT LIKE '[Request interrupted%'
 
 ## Counting traps
 
+- **Every agent's shell.** Count on `command` in Obelisk's `calls` table.
+  `name = 'Bash'` misses Codex and agy.
 - **Copies.** A session moved between machines keeps its id. Compare paths
   relative to home, and deduplicate sessions and calls.
 - **Reads and writes go through the shell too.** Count `cat`, `sed -n`,

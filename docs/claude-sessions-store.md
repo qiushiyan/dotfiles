@@ -132,8 +132,8 @@ remembers, so it sits beside the live index and never replaces it.
 
 **Each machine indexes its own store, and the skill asks both.** The laptop's
 index holds the laptop's sessions and the mini's holds the mini's. The obelisk
-skill's `scripts/obq` runs one query on both over ssh and returns one result
-keyed by machine; a machine it cannot reach is a warning, and the answer
+skill's `scripts/obq` runs one query on both over ssh and labels the answer
+by machine; a machine it cannot reach is a warning, and the answer
 covers the one that answered. Transcripts, their mirror and index rows stay
 where they were written. Carrying them would need a transport for what `twin` refuses to
 carry (`~/.claude`, `~/.codex`), would be stale between runs, and would leave

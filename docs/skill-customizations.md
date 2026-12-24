@@ -53,14 +53,19 @@ updated index. A successful search of older sessions can hide a stalled
 import.
 
 The customization earns its place through concrete query examples, a small
-working schema, bounded output, batched investigation, and safeguards against
-mistaking the current session for independent historical evidence. It also
-covers every machine: `scripts/obq` runs one query on the index of each
-machine in twin's manifest and returns one object keyed by machine, and the
-body's scoping,
-citation and memory rules are written for an index on each machine.
-Upstream's skill knows a single index. Keep those outcomes when changing the implementation or reorganizing the
-instructions.
+working schema, bounded output, and safeguards against mistaking the current
+session for independent historical evidence. `scripts/obq` supplies most of
+that in code:
+
+- it runs one query on the index of each machine in twin's manifest;
+- `obq sql` prints rows as text within a fixed limit;
+- the `turns` and `calls` tables hold what was said and what was run, and
+  leave out the session asking (`scripts/obq-sql.mjs`).
+
+Upstream's skill knows a single index and teaches JavaScript helpers. Agents
+here write SQL in over nine scripts of ten, so the body teaches SQL. Keep those
+outcomes when changing the implementation or reorganizing the instructions.
+If upstream ships tables like these, drop ours for theirs.
 The lessons carry the measurements behind them; do not replace the skill with
 the broader upstream tutorial merely because that tutorial is newer.
 
@@ -79,10 +84,9 @@ does not establish when Claude has persisted a live tool record. Preserve
 the query examples unless evidence shows a better way to achieve their goals.
 `obq` leans on engine behaviors an upgrade can change, so an upgrade rechecks
 each and runs `tests/test-obq.sh` from a scratch directory: one JSON document
-on stdout, exit 1 with `{error}` on a rejected script, identity found by the
-typed path, and how long a missing identity delays a query. A complete
-refresh can answer immediately. Check an incomplete one before dropping
-the advice about `--on`.
+on stdout, exit 1 with `{error}` on a rejected script, and a query script that
+can replace the global `sql` (how the tables reach a statement). Then run the
+examples in the skill body against the live index.
 
 Sources and receipts: [pin](../claude/.claude/skills/obelisk/.upstream/PINNED.txt),
 [lessons](../claude/.claude/skills/obelisk/LESSONS.md).

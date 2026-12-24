@@ -790,3 +790,47 @@ sessions keep their prefix, and 6bfc8504 and e253b0aa stay stored twice.
 **It can come back.** Until a release carries #418, any reboot of any machine
 can renumber the volume. The sign is that warning. Repeat the repair with one
 query from the #418 branch.
+
+## 2026-12-24 (later) — the body teaches SQL over two tables
+
+Session `6477756d`. Population: shell calls running `obq` or `obelisk --…`
+since 2026-10-06 on every machine, deduplicated by call id, that session
+excluded. 3,144 inline scripts in 437 sessions, classified by regex.
+
+- `sql()` is in 91–96% of scripts in every month since September (3,614
+  scripts); 81% use no other main helper. `messages()`, which the body taught
+  for expanding a hit, is in 1–3%. 62% are SELECTs with no logic, or one
+  SELECT per item.
+- "What the user typed" was written with 87 different filter sets. Replaying
+  the SQL part of 703 session reads, 47% admitted rows the user did not write.
+  Upper bound: filters applied later in JavaScript are not seen.
+- 45,706 Codex `exec` calls on the laptop alone are invisible to
+  `name = 'Bash'`.
+- Of 11,657 Claude user turns since November that pass `is_meta = 0 AND
+  is_sidechain = 0`, one is an interruption and none a continuation. The text
+  patterns stay in `turns` for transcripts lost before engine 0.4.0.
+- A peer no longer waits four seconds for identity (0.4 s and 0.8 s measured),
+  and `is_invoking` or `overview()` was read in 26 of 3,614 scripts.
+- No past script names `turns` or `calls` after FROM or JOIN, so none changes.
+
+**Trial.** Three past questions, one Sonnet run per cell, reference answers
+written first. An earlier build (columns named `ts`, one output limit for all
+machines); both changed on what the runs reported.
+
+| | calls | tokens | seconds |
+|---|---|---|---|
+| the body before this | 46 | 284k | 370 |
+| `sql`, both tables, a short guide | 37 | 250k | 321 |
+| a guide as short, `obq` unchanged | 48 | 286k | 324 |
+
+All nine answers were right, so this shows less effort, not better answers,
+and one run per cell cannot tell a small gain from noise. One run of the third
+kind forgot to exclude the asking session and read this session's own answer.
+
+**Cut, and what each guarded.** The printed session id and typed query path
+(#10–12: the tables exclude the session), the hot schema's join traps (#1:
+`calls` has them joined), the budget and `| head` rules (#3: `obq` limits
+output), the three rounds (#4), and the demand to say when nothing is worth
+saving (#7). The offer to save stays, for a conclusion that will be needed.
+Saving moved to `MEMORY.md`: 25 sessions saved or forgot one since mid-September
+and 100 read them.

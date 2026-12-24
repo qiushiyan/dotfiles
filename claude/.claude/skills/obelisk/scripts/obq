@@ -1,9 +1,14 @@
 #!/bin/bash
-# obq: run one obelisk query on every machine that holds sessions and print
-# one JSON object keyed by machine name.
+# obq: run one obelisk query on every machine that holds sessions.
 #
+#   obq [--on <machine>] sql [--full | --json] ["SELECT ..."]
 #   obq [--on <machine>] <script.mjs>
 #   obq [--on <machine>] --search <text>... [--nonce <token>]
+#
+# `sql` takes statements from its argument or stdin and prints rows as text;
+# the other two print one JSON object keyed by machine. Statements, and scripts
+# that name them, can use two extra tables, `turns` and `calls`: obq-sql.mjs
+# defines them and does the printing.
 #
 # Each machine indexes its own sessions. This machine's name is the word in
 # ~/.config/machine; the others are the [machines.*] tables of twin's manifest
@@ -17,7 +22,9 @@
 # machine answered. Exit 2 is a usage error.
 #
 # Here the script path reaches obelisk as typed, because the engine finds the
-# invoking session by that text in the transcript. Another machine gets the
+# invoking session by that text in the transcript. A script that uses `turns` or
+# `calls` runs from a temporary copy instead, so nothing is marked is_invoking;
+# those tables leave the session out themselves. Another machine gets the
 # script on stdin and no --nonce: the session is not in its index, and a
 # nonce it cannot find costs a search there four seconds.
 #
@@ -25,8 +32,21 @@
 # call to another machine: the engine stops a script at 30 seconds.
 set -uo pipefail
 
-usage='usage: obq [--on <machine>] <script.mjs>
-       obq [--on <machine>] --search <text>... [--nonce <token>]'
+usage='usage: obq [--on <machine>] sql [--full | --json] ["SELECT ..."]
+       obq [--on <machine>] <script.mjs>
+       obq [--on <machine>] --search <text>... [--nonce <token>]
+
+sql reads its statement from the argument or stdin; separate several with ;
+  --full  whole cells instead of one clipped line per row
+  --json  one JSON object keyed by machine
+
+Tables, beside the index'"'"'s own (sessions, messages, tool_calls, tool_results, ...):
+  turns(session_id, uuid, timestamp, role, text, title, project, source)
+      what the user typed and what the agent told them
+  calls(session_id, id, message_uuid, timestamp, name, command, file_path,
+        input_json, result, is_error, is_sidechain, title, project, source)
+      every tool call with its result; command is the shell command
+Both leave out the session asking, unless the statement names its id.'
 die() { printf 'obq: %s\n' "$*" >&2; exit 2; }
 
 case ${1:-} in -h|--help) printf '%s\n' "$usage"; exit 0 ;; esac
@@ -35,8 +55,25 @@ if [[ ${1:-} == --on ]]; then
   [[ $# -ge 2 ]] || die "--on needs a machine name"
   on=$2; shift 2
 fi
-script="" here_args=() peer_args=()
-if [[ ${1:-} == --search ]]; then
+script="" here_args=() peer_args=() sql="" print=print full=""
+helper=$(cd "$(dirname "$0")" && pwd -P)/obq-sql.mjs
+if [[ ${1:-} == sql ]]; then
+  mode=query; shift
+  while [[ ${1:-} == --* ]]; do
+    case $1 in
+      --full) full=--full ;;
+      --json) print=json ;;
+      *) die "sql does not take $1"$'\n'"$usage" ;;
+    esac
+    shift
+  done
+  [[ $# -le 1 ]] || die "sql takes one quoted statement"$'\n'"$usage"
+  if [[ $# -eq 1 ]]; then sql=$1
+  # An agent's shell can leave stdin open with nothing on it.
+  elif [[ ! -t 0 ]] && { IFS= read -r -t 5 sql || [[ -n $sql ]]; }; then sql+=$'\n'$(cat)
+  fi
+  [[ -n ${sql//[[:space:]]/} ]] || die "sql needs a statement, as one argument or on stdin"
+elif [[ ${1:-} == --search ]]; then
   mode=search; shift
   here_args=("$@")
   while [[ $# -gt 0 ]]; do
@@ -83,6 +120,14 @@ fi
 
 t=$(mktemp -d "${TMPDIR:-/tmp}/obq.XXXXXX") || die "cannot create a temporary directory"
 trap '[[ -n $t && -d $t ]] && rm -rf "$t"' EXIT
+if [[ -n $sql ]]; then
+  command -v node >/dev/null || die "node not found on PATH=$PATH"
+  script=$t/query.mjs
+  node "$helper" build <<<"$sql" >"$script" || exit 2
+elif [[ $mode == query ]] && grep -qiE '\b(from|join)[[:space:]]+(turns|calls)\b' "$script"; then
+  command -v node >/dev/null || die "node not found on PATH=$PATH"
+  node "$helper" wrap "$script" >"$t/query.mjs" && script=$t/query.mjs
+fi
 connect=${OBQ_CONNECT_TIMEOUT:-4} cap=${OBQ_TIMEOUT:-45}
 
 run_here() {
@@ -153,7 +198,11 @@ for n in "${asked[@]}"; do
   vals+=("$t/$n.val")
 done
 
-jq -c -s 'add' "${vals[@]}"
+if [[ -n $sql ]]; then
+  jq -c -s 'add' "${vals[@]}" | node "$helper" "$print" $full || status=1
+else
+  jq -c -s 'add' "${vals[@]}"
+fi
 for n in ${unreached[@]+"${unreached[@]}"}; do
   why=$(jq -r '.[].not_reached' "$t/$n.val")
   if [[ ${#answered[@]} -gt 0 ]]; then

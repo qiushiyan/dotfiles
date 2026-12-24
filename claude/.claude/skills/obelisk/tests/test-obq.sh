@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # obq asks every manifest machine and returns one object; unreachable or silent machines warn with exit 0, engine failures exit 1.
-# covers: claude/.claude/skills/obelisk/scripts/obq
+# covers: claude/.claude/skills/obelisk/scripts/obq claude/.claude/skills/obelisk/scripts/obq-sql.mjs
 #
 # Usage: bash test-obq.sh [O1 O3 ...]     (run it from a scratch directory)
 #
@@ -33,12 +33,36 @@ ONLY=("$@")
 
 JQ_DIR=$(dirname "$(command -v jq)")
 mkdir -p "$SANDBOX/bin" "$SANDBOX/peerbin" "$SANDBOX/q"
+NODE=$(command -v node); export NODE
+
+# STUB_HERE=db and STUB_THERE=db run the script for real, over a small index.
+cat > "$SANDBOX/engine.mjs" <<'EOF'
+import { readFileSync } from 'node:fs'; import { DatabaseSync } from 'node:sqlite'; import vm from 'node:vm';
+const db = new DatabaseSync(':memory:');
+db.exec(`CREATE TABLE sessions(id TEXT, title TEXT, project TEXT, source TEXT);
+CREATE TABLE messages(uuid TEXT, session_id TEXT, timestamp TEXT, role TEXT, text TEXT, content_type TEXT, is_meta INT, is_sidechain INT, visibility TEXT, source TEXT);
+CREATE TABLE tool_calls(id TEXT, message_uuid TEXT, session_id TEXT, name TEXT, input_json TEXT, file_path TEXT);
+CREATE TABLE tool_results(tool_use_id TEXT, content TEXT, is_error INT);
+INSERT INTO sessions VALUES ('past0000-1','Past','p','claude'),('claude-ab:self0000-1','Now','p','claude');
+INSERT INTO messages VALUES ('u1','past0000-1','1','user','fix; it','text',0,0,'visible',NULL),
+ ('m1','past0000-1','2','user','a notice','text',1,0,'visible',NULL), ('b1','past0000-1','3','user','a subagent brief','text',0,1,'visible',NULL),
+ ('c1','past0000-1','4','user','This session is being continued from','text',NULL,NULL,NULL,NULL), ('r1','past0000-1','5','user','tool output','tool_result',0,0,'visible',NULL),
+ ('a1','past0000-1','6','assistant','done','text',0,0,'visible',NULL), ('s1','claude-ab:self0000-1','7','user','the asking session','text',0,0,'visible',NULL);
+INSERT INTO tool_calls VALUES ('t1','a1','past0000-1','Bash','{"command":"gwt list"}',NULL),('t2','a1','past0000-1','exec_command','{"cmd":"gwt list"}',NULL),
+ ('t3','a1','past0000-1','run_command','{"CommandLine":"gwt list"}',NULL),('t4','a1','past0000-1','exec','"gwt list"',NULL),('t5','a1','past0000-1','Read','{"file_path":"gwt list"}','x'),
+ ('t6','s1','claude-ab:self0000-1','Bash','{"command":"gwt list"}',NULL);
+INSERT INTO tool_results VALUES ('t2','boom',1);`);
+const context = vm.createContext({ sql: (q, ...p) => db.prepare(q).all(...p), JSON, String });
+try { console.log(JSON.stringify(await vm.runInContext(`(async()=>{${readFileSync(process.argv[2], 'utf8')}})()`, context))); }
+catch (e) { console.log(JSON.stringify({ error: e.message })); process.exitCode = 1; }
+EOF
 
 # Engine stub for this machine: log the call, echo back what it was given.
 cat > "$SANDBOX/bin/obelisk" <<'EOF'
 #!/bin/sh
 printf '%s\n' "$*" >> "$HERE_LOG"
 case "${STUB_HERE:-ok}" in
+  db) exec "$NODE" --disable-warning=ExperimentalWarning "$ENGINE" "$2" ;;
   error) printf '{"error":"here boom","stack":"Error: here boom\\n    at x"}\n'; exit 1 ;;
   warnings)
     echo 'Warning: skipped claude artifact a: Prior Claude root identity cannot be verified' >&2
@@ -55,6 +79,7 @@ cat > "$SANDBOX/peerbin/obelisk" <<'EOF'
 #!/bin/sh
 printf '%s\tcwd=%s\n' "$*" "$PWD" >> "$THERE_LOG"
 case "${STUB_THERE:-ok}" in
+  db) exec "$NODE" --disable-warning=ExperimentalWarning "$ENGINE" "$2" ;;
   error) printf '{"error":"there boom","stack":"Error: there boom\\n    at x"}\n'; exit 1 ;;
   empty) exit 0 ;;
 esac
@@ -80,7 +105,9 @@ cd "$PEER_HOME" && HOME="$PEER_HOME" TMPDIR="$PEER_TMP" PATH="$PEER_BIN:$PATH" e
 EOF
 chmod +x "$SANDBOX/bin/obelisk" "$SANDBOX/peerbin/obelisk" "$SANDBOX/bin/ssh"
 
-export PATH="$SANDBOX/bin:$JQ_DIR:/usr/bin:/bin"
+ln -s "$NODE" "$SANDBOX/bin/node"
+export PATH="$SANDBOX/bin:$JQ_DIR:/usr/bin:/bin" ENGINE="$SANDBOX/engine.mjs"
+unset CLAUDE_CODE_SESSION_ID CODEX_THREAD_ID ANTIGRAVITY_CONVERSATION_ID
 export HERE_LOG="$SANDBOX/here.log" THERE_LOG="$SANDBOX/there.log"
 export SSH_LOG="$SANDBOX/ssh.log" SSH_ALIAS_LOG="$SANDBOX/ssh-alias.log" SSH_PID="$SANDBOX/ssh.pid"
 export PEER_HOME="$SANDBOX/peerhome" PEER_TMP="$SANDBOX/peertmp" PEER_BIN="$SANDBOX/peerbin"
@@ -194,6 +221,42 @@ CASE=O14; if want; then
     ok "O14 from mini2, both others unreachable: exit 0 on its own answer" "0 here" "$rc $(j '.mini2.where')"
     ok "O14 one warning for each, naming it" "2 1 1" \
        "$(printf '%s\n' "$err" | grep -c 'not reached') $(printf '%s\n' "$err" | grep -c 'mac not reached') $(printf '%s\n' "$err" | grep -c 'mini not reached')"
+fi
+
+CASE=O20; if want; then
+    fresh mac
+    export STUB_HERE=db STUB_THERE=db
+    run sql --json "SELECT uuid FROM turns ORDER BY timestamp"
+    ok "O20 turns holds only what the user typed and the agent said, on both machines" \
+       '0 {"mac":["u1","a1","s1"],"mini":["u1","a1","s1"]}' "$rc $(j 'map_values(map(.uuid)) | tojson')"
+    run --on mac sql --json "SELECT id, is_error FROM calls WHERE command = 'gwt list' ORDER BY id"
+    ok "O20 calls reads the command in every agent's shape" "t1 t2 t3 t4 t6 / t2" \
+       "$(j '.mac | "\(map(.id) | join(" ")) / \(map(select(.is_error == 1).id) | join(" "))"')"
+    export CLAUDE_CODE_SESSION_ID=self0000-1
+    run --on mac sql --json "SELECT (SELECT COUNT(*) FROM turns) t, (SELECT COUNT(*) FROM calls) c"
+    ok "O20 the session asking is left out of both" "2 5" "$(j '.mac[0] | "\(.t) \(.c)"')"
+    run --on mac sql --json "SELECT uuid FROM turns WHERE session_id LIKE '%self0000%'"
+    ok "O20 naming it brings it back" "s1" "$(j '.mac[0].uuid')"
+    printf 'const id = "past0000-1";\nreturn sql(`WITH x AS (SELECT * FROM turns WHERE session_id = :id) SELECT COUNT(*) n FROM x`, { id })[0].n;\n' > "$SANDBOX/q/uses.mjs"
+    run --on mac uses.mjs
+    ok "O20 a script gets the tables, beside its own WITH and parameters" "0 2" "$rc $(j .mac)"
+    unset CLAUDE_CODE_SESSION_ID
+fi
+
+CASE=O21; if want; then
+    fresh mac
+    export STUB_HERE=db
+    out=$(printf "SELECT 'a;b' x; -- note; here\nSELECT nope FROM turns;\nSELECT 2 y" | "$OBQ" --on mac sql 2>&1); rc=$?
+    ok "O21 a failed statement exits 1 and leaves the others' rows" "1 a;b 2 1" \
+       "$rc $(printf '%s\n' "$out" | sed -n '3p;$p' | tr '\n' ' ')$(printf '%s' "$out" | grep -c 'mac #2: error: no such column: nope')"
+    run --on mac sql "WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i+1 FROM n WHERE i<3000) SELECT i, printf('%0400d', i) t FROM n"
+    ok "O21 output stops at its limit and says how much is missing" "1 1" \
+       "$( [ "${#out}" -lt 30000 ] && echo 1) $(printf '%s' "$out" | grep -cE '^… [0-9]+ of 3000 rows not printed')"
+    export STUB_SSH=unreachable; run sql "SELECT 1 one"
+    ok "O21 an unreachable machine is named in the text, exit 0" "0 1" "$rc $(printf '%s' "$out" | grep -c '^== mini: not reached')"
+    out=$(sleep 12 | { began=$SECONDS; "$OBQ" sql 2>&1; echo "took $((SECONDS - began))"; })
+    ok "O21 no statement on an open stdin gives up instead of waiting" "1 1" \
+       "$(printf '%s' "$out" | grep -c 'sql needs a statement') $( [ "${out##*took }" -lt 9 ] && echo 1)"
 fi
 
 printf '\n%d passed, %d failed%s\n' "$PASS" "$FAIL" "${FAILED:+ ($FAILED )}"
