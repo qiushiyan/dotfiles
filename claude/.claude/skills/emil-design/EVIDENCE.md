@@ -214,11 +214,9 @@ last was November 18.
 - In f9a31952 ChatGPT and Claude blocked the browser and the banner was styled
   from memory, which the course skill's first rule forbids. The README has the
   way out, a screenshot from the user.
-- The description gained a trigger on the question itself. This is a
-  judgment, with thin evidence: four sessions predate the collection, and
-  of the three after this skill was created only e950fedf asked for research
-  without naming it.
+- The description briefly gained a trigger on the question itself. The user
+  had not asked for it, so it was removed the same day: the skill loads when
+  it is named.
 
 By reading only. Watch for research starting in a session that did not ask, or
-a report that runs on into variants without a stop. Narrow the description
-if it loads for research that is not about interfaces.
+a report that runs on into variants without a stop.

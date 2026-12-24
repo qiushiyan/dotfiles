@@ -1,6 +1,6 @@
 ---
 name: emil-design
-description: Use when the user names emil-design, Emil’s UI skills or aiforui to borrow a pattern, explore designs, improve or review UI, or asks how other products design something.
+description: Use when the user names emil-design, Emil’s UI skills or aiforui to borrow a pattern, explore designs, improve or review UI.
 ---
 
 # Use Emil’s UI skills
