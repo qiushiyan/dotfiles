@@ -1,13 +1,14 @@
 // The half of `obq` that knows SQL. `obq` runs it as:
 //   node obq-sql.mjs build            statements on stdin -> an engine script
-//   node obq-sql.mjs wrap <script>    a script that uses the tables -> the same with them defined
+//   node obq-sql.mjs wrap <script>    a script that uses the tables -> the same with them defined;
+//                                     exit 3 for one that does not
 //   node obq-sql.mjs print [--full]   obq's JSON on stdin -> rows as text
 // `turns` and `calls` are common table expressions put in front of a statement
 // that names them, so they work on the stock engine and change no index.
 import { readFileSync } from 'node:fs';
 
 const [mode, arg] = process.argv.slice(2);
-const USES_TABLES = /\b(?:FROM|JOIN)\s+(?:turns|calls)\b/i;
+const USES_TABLES = /\b(?:FROM|JOIN)\s+(?:[^;()]*?,\s*)?(?:turns|calls)\b/i;
 
 // Codex injects these as user messages, and the index does not mark them.
 const CODEX_INJECTED = ['# AGENTS.md instructions%', '<recommended_plugins>%', '<heartbeat>%', '<skill>%', '<turn_aborted>%', '<subagent_notification>%'];

@@ -63,6 +63,9 @@ cat > "$SANDBOX/bin/obelisk" <<'EOF'
 #!/bin/sh
 printf '%s\n' "$*" >> "$HERE_LOG"
 case "${STUB_HERE:-ok}" in
+  split)
+    for f in a b a b; do echo "Warning: skipped claude artifact $f: Prior Claude root identity cannot be verified" >&2; done
+    echo '[[{"n":1}]]'; exit ;;
   db) exec "$NODE" --disable-warning=ExperimentalWarning "$ENGINE" "$2" ;;
   error) printf '{"error":"here boom","stack":"Error: here boom\\n    at x"}\n'; exit 1 ;;
   warnings)
@@ -183,10 +186,13 @@ CASE=O4; if want; then
     fresh mac; export STUB_HERE=warnings
     run --on mac ./obq-test.mjs
     ok "O4 the query still answers" "0 here" "$rc $(j '.mac.where')"
-    ok "O4 repeated Claude warnings keep a sample and leave Codex visible" \
-"obq: mac: Warning: skipped claude artifact a: Prior Claude root identity cannot be verified
-obq: mac: Warning: incomplete codex source inventory
-obq: mac: 2 Claude root warnings in total (first shown)" "$err"
+    ok "O4 a split index is said once, with its count, beside other warnings" "2 1 1" \
+       "$(printf '%s\n' "$err" | grep -c .) $(printf '%s' "$err" | grep -c 'mac: 2 Claude sessions are frozen') $(printf '%s' "$err" | grep -c 'incomplete codex source inventory')"
+    export STUB_HERE=split; run --on mac sql "SELECT 1 n"
+    ok "O4 sql prints it with the rows, counting each session once" "0 1" \
+       "$rc $(printf '%s' "$out" | grep -c '^!! mac: 2 Claude sessions are frozen')"
+    run --on mac --json sql "SELECT 1 n"
+    ok "O4 JSON output stays JSON" "1 1" "$(j '.mac[0].n') $(printf '%s' "$err" | grep -c 'frozen')"
 fi
 
 CASE=O6; if want; then
@@ -236,9 +242,10 @@ CASE=O20; if want; then
     export CLAUDE_CODE_SESSION_ID=self0000-1
     run --on mac sql --json "SELECT (SELECT COUNT(*) FROM turns) t, (SELECT COUNT(*) FROM calls) c"
     ok "O20 the session asking is left out of both" "3 5" "$(j '.mac[0] | "\(.t) \(.c)"')"
-    run --on mac sql --json "SELECT uuid FROM turns WHERE session_id LIKE '%self0000%'"
+    run --on mac sql --json "-- a comment first
+SELECT uuid FROM turns WHERE session_id LIKE '%self0000%'"
     ok "O20 naming it brings it back" "s1" "$(j '.mac[0].uuid')"
-    printf 'const id = "past0000-1";\nreturn sql(`WITH x AS (SELECT * FROM turns WHERE session_id = :id) SELECT COUNT(*) n FROM x`, { id })[0].n;\n' > "$SANDBOX/q/uses.mjs"
+    printf 'const id = "past0000-1";\nreturn sql(`WITH x AS (SELECT t.* FROM sessions s,\n turns t WHERE s.id = t.session_id AND t.session_id = :id) SELECT COUNT(*) n FROM x`, { id })[0].n;\n' > "$SANDBOX/q/uses.mjs"
     run --on mac uses.mjs
     ok "O20 a script gets the tables, beside its own WITH and parameters" "0 2" "$rc $(j .mac)"
     unset CLAUDE_CODE_SESSION_ID

@@ -168,7 +168,7 @@ skills:
   improve-tool: {body: 1047, total: 2510}
   # raised 2026-12-03 on the user's ask: agy (Antigravity CLI) sessions join the index, with the
   # rules a query over them needs (voices' projects, empty model and skill, the frozen Codex) (+130)
-  obelisk: {body: 1116, total: 1338}
+  obelisk: {body: 1114, total: 1336}
   # raised 2026-11-05: two house rules from the agent-prose triage, a better default before
   # a new mode (three owner corrections) and structure what matters (the owner's direction)
   # Raised 2026-11-06, the planlab house-layer pass: BASELINE.md and COLD-READER.md moved in

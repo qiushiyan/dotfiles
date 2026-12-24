@@ -68,7 +68,7 @@ helper=$(cd "$(dirname "$0")" && pwd -P)/obq-sql.mjs
 if [[ ${1:-} == sql ]]; then
   mode=query; shift
   options "$@"; shift $took
-  [[ ${1:-} != --* ]] || die "sql does not take $1"$'\n'"$usage"
+  [[ ! ${1:-} =~ ^--[A-Za-z] ]] || die "sql does not take $1"$'\n'"$usage"
   [[ $# -le 1 ]] || die "sql takes one quoted statement"$'\n'"$usage"
   if [[ $# -eq 1 ]]; then sql=$1
   # An agent's shell can leave stdin open with nothing on it.
@@ -126,8 +126,7 @@ if [[ -n $sql ]]; then
   command -v node >/dev/null || die "node not found on PATH=$PATH"
   script=$t/query.mjs
   node "$helper" build <<<"$sql" >"$script" || exit 2
-elif [[ $mode == query ]] && grep -qiE '\b(from|join)[[:space:]]+(turns|calls)\b' "$script"; then
-  command -v node >/dev/null || die "node not found on PATH=$PATH"
+elif [[ $mode == query ]] && command -v node >/dev/null; then
   node "$helper" wrap "$script" >"$t/query.mjs" && script=$t/query.mjs
 fi
 connect=${OBQ_CONNECT_TIMEOUT:-4} cap=${OBQ_TIMEOUT:-45}
@@ -169,21 +168,18 @@ for i in "${!names[@]}"; do
 done
 wait
 
-status=0 answered=() unreached=() vals=()
+status=0 answered=() unreached=() vals=() notes=()
 for n in "${asked[@]}"; do
   rc=$(cat "$t/$n.rc" 2>/dev/null); rc=${rc:-1}
   first_err=$(head -n 1 "$t/$n.err" 2>/dev/null | tr -d '\r')
   if [[ $rc == 0 ]] && jq -e -s 'length == 1' "$t/$n.out" >/dev/null 2>&1; then
     jq -c --arg n "$n" '{($n): .}' "$t/$n.out" >"$t/$n.val"
-    # A single unverified Claude root can repeat this warning thousands of
-    # times. Keep a sample path and the count without burying other warnings.
-    [[ -s $t/$n.err ]] && awk -v host="$n" '
-      /^Warning: skipped claude artifact .*: Prior Claude root identity cannot be verified$/ {
-        if (++skipped > 1) next
-      }
-      { print "obq: " host ": " $0 }
-      END { if (skipped > 1) print "obq: " host ": " skipped " Claude root warnings in total (first shown)" }
-    ' "$t/$n.err" >&2
+    # One warning per session, twice over, when a reboot has split the index
+    # (LESSONS.md, "The index split by a reboot"). Say it once, in words.
+    split='^Warning: skipped claude artifact .*: Prior Claude root identity cannot be verified$'
+    frozen=$(grep -E "$split" "$t/$n.err" 2>/dev/null | sort -u | grep -c .)
+    [[ $frozen == 0 ]] || notes+=("$n: $frozen Claude sessions are frozen in the index, probably since a reboot. Their later messages and full text are missing here. Tell the user: the repair is in the obelisk skill's LESSONS.md.")
+    grep -vE "$split" "$t/$n.err" 2>/dev/null | sed "s/^/obq: $n: /" >&2
     answered+=("$n")
   elif [[ $n != "$self" && ( -e $t/$n.cut || $rc == 255 ) ]]; then
     why=$first_err; [[ -e $t/$n.cut ]] && why="no answer within ${cap}s"
@@ -205,6 +201,10 @@ if [[ -n $sql ]]; then
 else
   jq -c -s 'add' "${vals[@]}"
 fi
+# Agents often discard stderr, so text output carries the note itself.
+for note in ${notes[@]+"${notes[@]}"}; do
+  if [[ -n $sql && $print == print ]]; then echo "!! $note"; else echo "obq: $note" >&2; fi
+done
 for n in ${unreached[@]+"${unreached[@]}"}; do
   why=$(jq -r '.[].not_reached' "$t/$n.val")
   if [[ ${#answered[@]} -gt 0 ]]; then

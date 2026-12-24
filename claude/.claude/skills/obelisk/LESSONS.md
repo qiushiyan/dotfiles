@@ -787,9 +787,32 @@ stock 0.5.0 gave no warnings and `raw()` answered 40 of 40. The index from
 before is in `~/.obelisk-backup-2026-12-24` on mini2. The 2,193 prefixed
 sessions keep their prefix, and 6bfc8504 and e253b0aa stay stored twice.
 
-**It can come back.** Until a release carries #418, any reboot of any machine
-can renumber the volume. The sign is that warning. Repeat the repair with one
-query from the #418 branch.
+### The index split by a reboot
+
+Until a release carries #418, any reboot can do this to any machine. `obq`
+then says how many Claude sessions are frozen. To repair, on that machine:
+
+```bash
+b=~/.obelisk-backup-$(date +%F-%H%M); mkdir "$b" && cp -c ~/.obelisk/obelisk.sqlite* "$b"/   # stop if this fails
+git clone https://github.com/qiushiyan/obelisk /tmp/obelisk-repair && cd /tmp/obelisk-repair
+git checkout 467d8b0        # the 0.5.0 engine
+git diff 6dac5af~1 6dac5af -- packages/core/src/providers/claude.ts | git apply   # #418
+echo 'return sessions(1).length' > repair.mjs
+node packages/cli/src/obelisk.ts --query repair.mjs
+```
+
+That one query rewrites the device numbers; the installed 0.5.0 then carries
+on. Rehearsed on a throwaway home the same day. Never run the #418 branch
+itself on the live index: it is based on upstream's `main`, which converts the
+index to an unreleased format.
+
+`obq`'s note shows how many stay frozen. Those are sessions whose files have
+moved away: two on mini2. To clear them, set the device number in their
+`index_state.cursor` (fields 5 and 7, counting from 0 between the colons) to
+`stat -f %d ~/.claude`, for rows whose `jsonl_path` no longer exists. That is
+how mini2's 43 checkpoints, subagents' included, were updated.
+
+Drop this section and `obq`'s note when the pinned release has #418.
 
 ## 2026-12-24 (later) — the body teaches SQL over two tables
 

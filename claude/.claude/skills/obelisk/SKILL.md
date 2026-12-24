@@ -17,11 +17,11 @@ memory, read [MEMORY.md](MEMORY.md) first.
   ORDER BY timestamp DESC LIMIT 10"
 ```
 
-It prints one line per row, clips long cells with `…(+N)`, and says when rows
+`obq` below is short for that path. It prints one line per row, clips long cells with `…(+N)`, and says when rows
 were left out, so read the output whole. `--full` prints whole cells, `--json`
 prints JSON for a file or `jq`, and `obq --on mini2 sql …` asks one machine.
 Separate several statements with `;`. Use a heredoc (`obq sql <<'EOF'`) once
-quoting gets awkward. The dialect is SQLite, read-only.
+quoting gets awkward. It is SQLite, read-only.
 
 ## Two tables answer most questions
 
@@ -46,7 +46,7 @@ Both leave out your own session unless the statement names its id
 ```sql
 -- one session, from a short or full id; stored ids can carry a prefix, so match with LIKE
 SELECT timestamp, role, text FROM turns
-WHERE session_id = (SELECT id FROM sessions WHERE id LIKE '%3b49bfe0%') ORDER BY timestamp;
+WHERE session_id IN (SELECT id FROM sessions WHERE id LIKE '%3b49bfe0%') ORDER BY timestamp;
 
 -- by relevance, with the matched excerpt
 SELECT t.timestamp, t.session_id, t.role, snippet(messages_fts, 2, '', '', '…', 32) AS hit
@@ -92,8 +92,8 @@ too. Then read the sessions your first hits name.
   Read `result`.
 - **The user's words.** A brief from another agent is a `user` turn too, often
   opening `# Review`, `# Consult` or `You are`. Read a turn before you quote it.
-  agy's consult and review voices sit in projects like `%-state-envoy-%`;
-  Claude's and Codex's sit in the repository's own project. A message the user rewound and resent appears twice; the
+  Only agy's consult and review voices have their own projects,
+  `%-state-envoy-%`. A message the user rewound and resent appears twice: the
   two share a `parent_uuid` in `messages`, and the later one stands.
 - **A scope.** `project` is the path with dashes, and homes differ by machine:
   use `'%-dotfiles'`. A repository's worktrees are projects of their own
@@ -101,13 +101,13 @@ too. Then read the sessions your first hits name.
 - **A copy.** One session id on two machines is one session that moved; the
   copy that ends later is the whole of it.
 - **Cut text.** The index keeps 10,000 characters of a message or result. Read
-  past that with `raw(uuid, { offset, limit })` in a script, on the machine
-  that holds it.
+  past that with `raw(uuid, { offset, limit })` in a script. For a result, pass
+  `tool_results.message_uuid` (its `tool_use_id` is `calls.id`). Codex's `exec`
+  results stay cut.
 
 Times are UTC. Bound a scan by `timestamp` or `session_id`: a `LIKE` over
-everything takes seconds and stops at 30. Name any machine that was not
-reached. Cite `machine:session_id` with the time, since a session resumes only
-where it lives.
+every session can hit the 30-second limit. Name any machine that was not
+reached. Cite `machine:session_id` with the time.
 
 A failed call is answered by fixing the call. Reading the SQLite file or the
 transcripts instead misses the newest sessions, which `obq` indexes first. A
