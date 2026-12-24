@@ -16,9 +16,9 @@ inline scripts in 437 sessions, classified by regex over their text.
 - "What the user typed" was written with 87 different filter sets. Replaying
   the SQL part of 703 session reads, 47% admitted rows the user did not write.
   Upper bound: filters applied later in JavaScript are not seen.
-- 1,097 rows on `mac` since November pass `is_meta=0 AND is_sidechain=0`, and
-  none is a continuation or interruption: the text patterns in the skill only
-  matter for transcripts lost before engine 0.4.0.
+- Of 11,657 Claude user turns since November that pass `is_meta=0 AND
+  is_sidechain=0`, one is an interruption and none a continuation: the text
+  patterns in the skill only matter for transcripts lost before engine 0.4.0.
 - A peer no longer waits four seconds for identity (0.4 s and 0.8 s measured).
 
 ## Trial: three questions, one Sonnet run per cell
