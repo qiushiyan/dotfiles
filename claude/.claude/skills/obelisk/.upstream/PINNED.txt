@@ -6,7 +6,8 @@ built from tommy0103/obelisk@467d8b0). Verified 2026-12-21 excluding
 this PINNED.txt. ../references/ is a verbatim copy.
 Engine pin: @obelisk-apps/cli 0.5.0, stable latest on 2026-12-21
 (rc still 0.2.6-rc.0). All three machines verified. See ../LESSONS.md
-for the memory recall check and the outstanding Claude root warnings.
+for the memory recall check and the Claude root warnings (2026-12-24):
+adopt the first release with tommy0103/obelisk#418.
 
 Installed via pnpm global only (/Users/qiushi/Library/pnpm/bin), deliberately:
 pnpm's bin directory survives node upgrades where an nvm-scoped npm global does

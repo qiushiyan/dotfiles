@@ -770,3 +770,23 @@ schema column sets matched in isolation, a rejected write returned one
 error object and status 1, and a missing identity on an empty complete index
 returned in 0.24 s. All 36 wrapper checks passed. The engine is unchanged.
 Retain the December 14 limits on incomplete refreshes and identity timing.
+
+## 2026-12-24 — the Claude root warnings were a split index; mini2 repaired
+
+The 1,365 "Prior Claude root identity cannot be verified" warnings that the
+December 14 and 21 passes recorded and `obq` collapses were a fault. mini2's
+reboot on December 7 moved its volume from device 16777232 to 16777231, and
+0.5.0 then took `~/.claude` for another store: older sessions stopped updating,
+`raw()` returned null for them (0 of 40 sampled), and later ones got a
+`claude-b232…:` prefix. Reported as tommy0103/obelisk#417, fixed in #418.
+
+**Repaired on mini2 with the stock 0.5.0 still installed.** The patched engine
+ran one query against the live index, which rewrote the device number in the
+checkpoints. The 43 whose files had moved were updated by hand. Afterwards
+stock 0.5.0 gave no warnings and `raw()` answered 40 of 40. The index from
+before is in `~/.obelisk-backup-2026-12-24` on mini2. The 2,193 prefixed
+sessions keep their prefix, and 6bfc8504 and e253b0aa stay stored twice.
+
+**It can come back.** Until a release carries #418, any reboot of any machine
+can renumber the volume. The sign is that warning. Repeat the repair with one
+query from the #418 branch.
