@@ -37,7 +37,7 @@ expand = '''
 Run a maintenance pass over this tool: read ~/dotfiles/claude/.claude/skills/go-cli/MAINTAIN.md and follow it. Stop at its report; a review comes next. $0'''
 
 # ── UI design ──────────────────────────────────────────
-# One key per route of the emil-design skill, which owns everything each route
+# One key per way into the emil-design skill, which owns everything each route
 # does. They read the skill by path, so they work mid-message, after a
 # /compact, and in Codex. ~/dev/planlab/main/.tabtype.toml replaces
 # emil-prototype there, naming that repo's prototype harness.
@@ -45,6 +45,11 @@ Run a maintenance pass over this tool: read ~/dotfiles/claude/.claude/skills/go-
 key = "emil-prototype"
 expand = '''
 Read ~/dotfiles/claude/.claude/skills/emil-design/SKILL.md and follow its prototype route. What's wrong: $0'''
+
+[[snippets]]
+key = "emil-research"
+expand = '''
+Read ~/dotfiles/claude/.claude/skills/emil-design/SKILL.md and follow its reference route with emil-ui-research. Stop at its report; no variants or code until I ask. What to learn, and from which products: $0'''
 
 [[snippets]]
 key = "emil-improve"

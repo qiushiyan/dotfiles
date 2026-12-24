@@ -93,8 +93,8 @@ when the user asks (`drive open --cli neon` in driven batches). It has no
      `emil-finish` builds the pick. `emil-improve` is for a known UI change
      without prototyping. For advice or read-only review, use the Reference
      route in `claude/.claude/skills/emil-design/SKILL.md` and return to
-     the calling task. A question about how other products solve something
-     takes that route with the course's `emil-ui-research`. For builds,
+     the calling task. `emil-research` asks how other products solve
+     something and stops at the report. For builds,
      compare a working example in the project and replay the same action
      after integration. The private `~/dev/aiforui-skills/README.md` opens
      with a symptom guide. Search its skill clusters and project notes as

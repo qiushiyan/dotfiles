@@ -1463,3 +1463,17 @@ not test emergency merges, demo writes or the opening list.
 **Next pass compares:** what is still typed within an hour of the snippet;
 whether a break-glass use went beyond an expected step; and whether a morning
 reverses a choice taken overnight.
+
+## 2026-12-24 — emil-research
+
+Added on the user's word. Ten sessions from September to November asked for
+research into other products by hand (receipts in
+`claude/.claude/skills/emil-design/EVIDENCE.md`, same date); three came after
+the skill was created, the last on November 18. It is the Reference route with
+one course skill named, not a route of its own. The stop is the user's from
+`mini2:e950fedf`: "Focus on research for now, and we will build prototypes
+later". The user chose a key over a wider skill description, so research
+starts only when asked for.
+
+Next pass: remove it if `history.json` shows no use after five uses of the
+other emil keys.
