@@ -1,6 +1,6 @@
 ---
 name: emil-design
-description: Use when the user names emil-design, Emil’s UI skills or aiforui to borrow a pattern, explore designs, improve or review UI.
+description: Use when the user names emil-design, Emil’s UI skills or aiforui to borrow a pattern, explore designs, improve or review UI, or asks how other products design something.
 ---
 
 # Use Emil’s UI skills
@@ -19,7 +19,8 @@ lessons under the matching README heading when edits are in scope.
 - **Reference** for a question, a pattern within another task or a read-only
   review. Give the relevant rule, how it fits here and a check, or return
   findings in the caller’s format. Resume the caller’s task. Stop this
-  workflow here.
+  workflow here. “How do other products do this?” is `emil-ui-research` with
+  README § emil-ui-research in practice.
 - **Prototype** when design direction is open or unclear. Steps 2 to 6.
 - **Improve** for a known change or “no prototype”. Step 2, build directly,
   then step 6.
@@ -38,7 +39,8 @@ the empty state).
 Record timing issues in motion. Keep probes within scope.
 
 **Prototype only.** Fix what holds across directions first. For each open
-decision, name the directions you would build. Recommend a default for
+decision, name the directions you would build. Where many products have
+solved it, offer `emil-ui-research` first. Recommend a default for
 open product questions. Give this split in your first reply with the skills
 from `emil-prototype` Phase 3 and a reason for each. Wait for the answer
 before building variants.

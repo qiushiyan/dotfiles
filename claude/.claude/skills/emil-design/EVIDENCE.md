@@ -194,3 +194,31 @@ table. Clarified the scope of fixes. These checks establish interpretation
 only. Watch for a Reference run entering preview or an implementation stopping
 at advice. Revisit the compact catalog if readers need the signed-in pairing
 details to pick between skills despite the local overlap guide.
+
+## 2026-12-24 · Research into other products, on request
+
+The course added `emil-ui-research` on December 17. Obelisk across all three
+machines, September 1 through December 24: user turns naming an outside
+product beside a UI word, then sessions that read the course skills and made
+four or more web calls. A request that named no product and made few web
+calls would be missed.
+
+Ten sessions did this by hand: mac 01a07d71, 0b095280, 9ba78130, 0054111e;
+mini 4c9f87a2; mini2 da85180f, f9a31952, 97036ff7, e950fedf, b67cbe33. The
+last was November 18.
+
+- In every one the user asked for the research or named the product. None
+  was a polish or review pass, so Improve and Finish do not mention it.
+- Research fed prototype variants in e950fedf, 0054111e and 97036ff7. The
+  skill's one recommendation is therefore a stop before Prototype.
+- In f9a31952 ChatGPT and Claude blocked the browser and the banner was styled
+  from memory, which the course skill's first rule forbids. The README has the
+  way out, a screenshot from the user.
+- The description gained a trigger on the question itself. This is a
+  judgment, with thin evidence: four sessions predate the collection, and
+  of the three after this skill was created only e950fedf asked for research
+  without naming it.
+
+By reading only. Watch for research starting in a session that did not ask, or
+a report that runs on into variants without a stop. Narrow the description
+if it loads for research that is not about interfaces.
