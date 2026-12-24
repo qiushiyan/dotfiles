@@ -6,13 +6,14 @@ description: Use when the user names emil-design, Emil’s UI skills or aiforui 
 # Use Emil’s UI skills
 
 Read `~/dev/aiforui-skills/README.md` through **Choosing skills**. Search its
-cluster or project headings only as needed. Read selected skills and required
+clusters as needed. Before a preview, read your project in its sibling
+`PROJECTS.md`. Read selected skills and required
 siblings at `~/dev/aiforui-skills/<name>/SKILL.md`. They aren't installed.
 Keep `~` in handoffs and paid text private.
 
 Use a working neighbor to show what to borrow and why. Project components,
 tokens and decisions win. Report conflicts. Record transferable project
-lessons under the matching README heading when edits are in scope.
+lessons in `PROJECTS.md` when edits are in scope.
 
 ## 1. Pick the route
 
@@ -59,7 +60,7 @@ the user's reply is a paste.
 ## 4. Hand over a preview the user can open
 
 The user often reads your work from another machine, so a `localhost` link
-reaches nothing. On any machine:
+reaches nothing:
 
 - Publish the dev server with `tailscale serve --bg --https=<port>
   http://127.0.0.1:<dev port>` on a port `tailscale serve status` does not

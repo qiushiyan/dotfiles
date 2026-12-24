@@ -88,17 +88,8 @@ when the user asks (`drive open --cli neon` in driven batches). It has no
    - **Peer pane (lightweight):** `peer-consult` (`~/.agents/skills/consult/PEER.md`)
      when a second agent pane is already open in the same Rex tab — converges
      over files into one hybrid proposal without changing repo files.
-   - **UI / UX look-and-feel:** `emil-prototype` builds variants (on
-     planlab's `pl-prototype-bar`) and stops for the user's pick;
-     `emil-finish` builds the pick. `emil-improve` is for a known UI change
-     without prototyping. For advice or read-only review, use the Reference
-     route in `claude/.claude/skills/emil-design/SKILL.md` and return to
-     the calling task. `emil-research` asks how other products solve
-     something and stops at the report. For builds,
-     compare a working example in the project and replay the same action
-     after integration. The private `~/dev/aiforui-skills/README.md` opens
-     with a symptom guide. Search its skill clusters and project notes as
-     needed.
+   - **UI / UX look-and-feel:** one of the emil keys (§ UI work: which
+     snippet).
 3. **Optional spec.** On request, `/write-spec <answers>` tests premises,
    commits the agreement and checks it with a cold reader and a consult.
    Fold settled answers into it before sending `implement-spec`.
@@ -225,6 +216,56 @@ the build moving. A suggestion creates no merge hold. If the user opts
 in mid-build, have the builder cover the remaining work at the next
 milestone. A builder may write
 its own working document and continue.
+
+## UI work: which snippet
+
+Each key is a way into `claude/.claude/skills/emil-design/SKILL.md`, which
+owns what happens next. Pick by what you are thinking:
+
+| What you are thinking | Start with |
+|---|---|
+| "This feels bad, I can't say why" | `emil-prototype` |
+| "Make it better, but keep the direction" | `emil-improve` |
+| "How do others handle this?" | `emil-research`, then `emil-prototype` |
+| "Should we build this, and what is it?" | the course's `emil-product-thinking`, by name, then `emil-prototype` |
+| "It's already built, close it out" | `emil-finish` |
+
+- **Prototype or improve?** Prototype if you would need to see options to
+  choose. Improve if the layout is staying, even when the ask is open-ended.
+- **Research or not?** Research when other products have already solved the
+  problem, whatever the size: a loading button, a filter bar, how a chat
+  shows its tool calls. Skip it when the hard part is your own users'
+  workflow.
+
+Three patterns, the first being the default for open-ended work:
+
+1. **Prototype, with research in the middle.** Its first reply lists what is
+   wrong and stops. Answer with what to look up: "research the filters first,
+   then build the variants".
+2. **Research, then prototype,** when you can already name the pattern. Stay
+   in the same session and say which findings you believe. Those become
+   variants.
+3. **Research only,** out of curiosity or before a later redesign. Ask for
+   saved screenshots if you want to browse them.
+
+`emil-prototype` already runs the polish, review and production checks after
+your pick. `emil-finish` is for UI built another way, a new session, or an
+agent that stopped at the pick. A one-value tweak needs no key.
+
+What follows the key matters more than which key it is. Say what is wrong and
+why, or the decision to settle:
+
+```text
+;;emil-prototype  the metadata fights with the title, and at 390px the action falls below the fold
+;;emil-improve    selected rows are hard to spot in dark mode; keep the layout
+;;emil-research   how should filters and saved views work on a ticket queue? Look at Linear
+;;emil-finish     the second variant, with the count from the first
+```
+
+For advice or a read-only review, name `emil-design` and ask: its Reference
+route answers and returns to the task. The skills themselves are private, in
+`~/dev/aiforui-skills` (`README.md` picks a skill, `PROJECTS.md` holds each
+project's prototype notes).
 
 ## Spikes
 

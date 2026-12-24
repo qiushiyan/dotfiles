@@ -220,3 +220,23 @@ last was November 18.
 
 By reading only. Watch for research starting in a session that did not ask, or
 a report that runs on into variants without a stop.
+
+## 2026-12-24, later · Project notes leave the README
+
+The collection's README had grown to 31.5 KB, past the roughly 30 KB where
+Claude Code shows only a preview of a command's output. Since November 6 that
+happened 13 times, mostly with other files in the same command, and every
+agent went back for the rest. About 1,600 of its 4,070 words were prototype
+notes, most of them for one project. Three of the five UI sessions after the
+December 17 merge still read it whole.
+
+The project notes moved to `PROJECTS.md`, one heading per project, which
+makes two documents in the collection. "Using them in a project with its own
+design system" stays in the README, where strategic-review reads it by name.
+No UI session since November 6 opened a saved lesson, so nothing routes there.
+
+Two dry runs with the real snippets (prototype on Planlab, research on the
+ticket queue) each opened only the Planlab heading and got the README
+complete. Both still printed all of it, which now costs about 2,900 words.
+Which key to use when is the user's choice and lives in
+`docs/session-pipeline.md` § UI work: which snippet.
