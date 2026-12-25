@@ -219,8 +219,20 @@ independent Astra answer over three rounds.
   (12-22 15:07). Planlab queues releases per region, so drive needs no lock
   across batches.
 
-**Prepared, not run.** agent-experiments `drive-fork`: ten real moments for a
-baseline, and the compactions with a notice or the documents read again.
+**Replayed** (agent-experiments `drive-fork`, its `EVIDENCE.md` 12-25; Opus
+5.6, medium). Ten real moments, two draws each:
+- The three moments where a driver had approved unfinished code: right 6 of 6.
+  No sentence was added for it.
+- Told a builder to keep waiting on its bot review: 1 of 2, at 495k tokens.
+  The brief snippet has stopped that wait itself since 12-22.
+- Held a ready merge because a US load was running: 2 of 2, where the driver
+  of the day merged. Cautious rather than wrong.
+- Never sent an already polished screen back for more polish, 2 of 2.
+
+After a compaction: the migration-gate call was wrong 2 of 2 without the
+documents and right 2 of 2 with them. A notice naming them was followed before
+any other step 6 of 6, against 0 of 3 without it, although the line `drive
+listen` prints on every wake was in view. The hook waits for the user's yes.
 
 ## 2026-12-22 — prompt review after rollout
 
