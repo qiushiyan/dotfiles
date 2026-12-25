@@ -58,6 +58,9 @@ bot follows `DOGFOOD.md`.
   user's word, replacing 11-27's review on the default model and the
   launch on `x` unless asked). `docs/model-selection.md` holds what each is
   good at, as a feel and not as rules.
+- **Opus gives UI-heavy strategic reviews, even of its own builds** (12-25,
+  the user's word, after saying it for the SharePoint screens on 12-21 and
+  12-23). `docs/model-selection.md` owns it; PLANLAB.md names it at the open.
 - **A second strategic review needs a strong signal, comes after the first
   one's fold, and runs on another reviewer where there is one; two is the
   limit** (12-21, the
@@ -186,6 +189,38 @@ per PR (7 of 8 sampled, one skipped on a grant); "holds typed text" refusals
 (none in three batches). Retired, not reached: the iTELL comparisons of
 10-30 (no iTELL batch on mini2 since); a Rex restart's reopen; the 11-07
 worktree counts, which need a pass of their own.
+
+## 2026-12-25 — is the guide too long, and what a compaction costs (improve-tool pass, experiment prepared)
+
+**Ask**, the user's: do long drives lose the pipeline, and would documents
+read only when needed help, UI work first. Mac session `14048b30`, with an
+independent Astra answer over three rounds.
+
+**Corpus.** 16 Planlab batches on mini2, 11-28 to 12-23, all Claude drivers;
+172 merged PRs; the turns typed to the drivers.
+
+**Found.**
+- UI-heavy PRs (80 or more added tsx/css lines): 21 of 172, in 11 of 16
+  batches. A driver sent an emil key in two batches, both on the user's word.
+  A separate UI file is dropped: it saves little and would have changed none
+  of those.
+- Two rules broken after being read. "Keep your background wait running", 2 of
+  17 brief requests, both by `65448fa2`. Merging code not yet written, three
+  handwritten steps (`65448fa2` twice, `ce37a895`), two with no hold.
+- Seven compactions. SKILL.md may be put back, its companions are not, and
+  four drivers never properly read them again. One paid for it: `09e17b8a`
+  (12-18 15:55) had a release's record say its migration-gate override was not
+  authorized, then reversed it at 16:25 once it searched the pipeline doc.
+  This meets the 12-20 trim's condition for bringing a reread back.
+- A `SessionStart` hook matching `compact` is how to say it: ours ran after
+  all seven, before the next reply. Text over 10,000 characters is cut to a
+  preview, so a notice names files.
+- Releases since 11-25: 601, 23 failed, one on a lock another batch held
+  (12-22 15:07). Planlab queues releases per region, so drive needs no lock
+  across batches.
+
+**Prepared, not run.** agent-experiments `drive-fork`: ten real moments for a
+baseline, and the compactions with a notice or the documents read again.
 
 ## 2026-12-22 — prompt review after rollout
 
