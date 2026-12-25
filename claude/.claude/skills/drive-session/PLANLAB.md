@@ -90,8 +90,7 @@ done once this report is sent.
   area in recent sessions before it designs (the steering lesson § Checking
   it has the read).
 - **Work the user hands you** starts a new session in its own worktree.
-  Planlab sessions open in a Rex session of their own, apart from other
-  projects.
+  Planlab sessions open in their own Rex session.
 
 ## Who can be hurt decides what you ask
 
@@ -144,10 +143,10 @@ On older branches append `SR next. Request codereview, skip ci and
 polling.` to either filing key when review follows. Request the brief at
 once: the snippet stops its local poll. Add nothing about waits.
 
-Open it on the reviewer (`~/dotfiles/docs/model-selection.md`), with the
-flags `models` prints. Recap immediately and relay corrections and gaps.
-Finish or transfer live work, then close the builder with asks
-transferred. Keep the worktree. Only then send the fold.
+Open it on the reviewer (`~/dotfiles/docs/model-selection.md`; UI-heavy work
+goes to Opus), with the flags `models` prints. Recap immediately and relay
+corrections and gaps. Finish or transfer live work, then close the builder
+with asks transferred. Keep the worktree. Only then send the fold.
 
 ```bash
 drive send summary-decisions@… --snippet strategic-review-brief 'I approved D1. D2 remains provisional and holds merge. Include pending checks and recurring churn.'  # review_line is the reply

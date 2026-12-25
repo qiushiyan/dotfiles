@@ -59,6 +59,10 @@ who shaped the build and is not the reviewer's own model, so a change to
 - **Strategic review: the same rule,** applied when its tab is opened. Look
   again at what was actually built when the PR is filed; you may switch to
   the other without asking, and say why in the report.
+- **UI-heavy work: Opus gives the strategic review, in a fresh session, even
+  when Opus built it.** This is the user's standing choice. UI-heavy means
+  the change is mainly what a person sees or does on screen. A backend change
+  that also touches a card keeps the rule above.
 - **A strategic review's fixes** go to the consultant that did not write
   them, one reader. That choice was not replayed.
 - **Fable has no job.** It proposes the simplest shape for a new system, so
@@ -115,7 +119,7 @@ One clause per session in the plan carries it:
 
 ```text
 - **2 · sync-cutover**: Astra builds (settled by measurement), <reviewer> reviews. …
-- **4 · share-dialog**: Opus builds (UI), <reviewer> reviews. …
+- **4 · share-dialog**: Opus builds and reviews (UI-heavy). …
 ```
 
 ## Room
