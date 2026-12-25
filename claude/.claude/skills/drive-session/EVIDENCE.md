@@ -12,6 +12,15 @@ bot follows `DOGFOOD.md`.
   harness manages compaction. Send the reviewer the agreement and its
   changes, distinguishing approvals from provisional choices.
 
+- **A compacted driver is told by a hook what to read again, once** (12-25,
+  the user's word, after a replay). Reminders on every wake were not
+  followed. It speaks to the driving conversation alone.
+- **A driver has break-glass for expected steps day and night** (12-25, the
+  user's word). The private Planlab rule names the steps.
+- **UI guidance gets no file of its own** (12-25). UI work reaches most
+  batches, so a file read on demand saves little. Reopen it if a driver
+  misses UI work in a session it adopted.
+
 - **Planlab strategic review begins at filing** (12-19). Hand over the
   obligation to settle the final head. Continue through directed rework
   churn. Preserve the release hold for merge and closeout.
@@ -190,7 +199,7 @@ per PR (7 of 8 sampled, one skipped on a grant); "holds typed text" refusals
 10-30 (no iTELL batch on mini2 since); a Rex restart's reopen; the 11-07
 worktree counts, which need a pass of their own.
 
-## 2026-12-25 — is the guide too long, and what a compaction costs (improve-tool pass, experiment prepared)
+## 2026-12-25 — is the guide too long, and what a compaction costs (improve-tool pass)
 
 **Ask**, the user's: do long drives lose the pipeline, and would documents
 read only when needed help, UI work first. Mac session `14048b30`, with an

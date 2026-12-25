@@ -26,7 +26,8 @@ along a skill or doc here.
   here call it, and `zsh/` completes its arguments.
 - **drive:** the commands a driving Claude Code session uses to run Claude
   Code, Codex and Antigravity CLI (Neon) sessions in Rex. The `drive-session` skill here relies on drive's messages
-  (`CLAUDE.md` § Domains).
+  (`CLAUDE.md` § Domains), and `claude/.claude/hooks/driver-compacted.py` on its
+  lookup, so a machine gets the new drive before the hook.
 - **envoy:** runs headless `claude` and `codex` turns as named jobs. The
   consult, review and improve-tool skills here dispatch through it.
 - **headroom:** picks the account with quota left and launches the vendor

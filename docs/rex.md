@@ -635,7 +635,7 @@ failures. `init.lua` only loads them, and its header maps them.
 - **Agent status:** every Claude in Rex publishes its state over OSC 7501
   (`rex-agent`, from the hooks), which the app draws on the tab and in its
   Activity sidebar and notifies (§ Protocols that carry agent work). It is only what a hook
-  reported: no hook fires for a deny, an interrupt, a typed `/compact`, a
+  reported: its hooks do not see a deny, an interrupt, a typed `/compact`, a
   queued turn or a held message from another session, so the badge can read
   working or blocked for a session idle at its prompt. Code that must know
   reads Claude Code's own registry status (`sessions/<pid>.json`), as

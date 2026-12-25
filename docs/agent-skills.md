@@ -401,7 +401,9 @@ Start with `~/dev/agent-experiments/docs/experiments.md` for saved work,
 study design and model choice. Its README covers fixtures and isolation.
 For a runtime regression, follow `improve-tool/EVALS.md` to replay the
 original request. Include a follow-up when the next change matters.
-Use real sessions for a driver that runs overnight (`drive-session/DOGFOOD.md`).
+Use real sessions for a driver that runs overnight (`drive-session/DOGFOOD.md`),
+and a fork of one to test a single decision late in it or after a compaction
+(`~/dev/agent-experiments/docs/turn-replay.md` § 5).
 
 Use saved evidence or a pilot to test uncertain measures. Propose what would
 justify the change. Agree on scope, workers and judges before spending.

@@ -68,7 +68,9 @@ who shaped the build and is not the reviewer's own model, so a change to
 - **Fable has no job.** It proposes the simplest shape for a new system, so
   name it when that is the question, and check what it says is missing.
 - **The driver runs on Opus at medium effort,** which `start-session
-  --driver` sets. It was not measured on 5.6.
+  --driver` sets. Replayed on 5.6 at real decisions, it kept unfinished code
+  from its merge 6 times in 6 and missed the release hold once
+  (agent-experiments, `drive-fork`). Other models were not tried.
 
 ## Choosing the builder
 

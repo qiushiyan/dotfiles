@@ -35,10 +35,9 @@ and never the files beside it. For most sessions that is enough. A session
 driving a batch loses `PLANLAB.md` and the pipeline doc, and drivers without
 them have misjudged work by rules they had read hours before.
 
-`claude/.claude/hooks/driver-compacted.py` therefore runs on `SessionStart`
-with the `compact` matcher, and names what to read again. It asks `drive batch
-current --session` about the conversation's own id, so no other session hears
-it. If `drive` cannot say, you see one line and the model does not. Hook text
+`claude/.claude/hooks/driver-compacted.py` therefore runs after a compaction
+alone, and names what to read again. It asks `drive` about the conversation
+itself rather than its pane, so no other session hears it. If `drive` cannot say, you see one line and the model does not. Hook text
 over 10,000 characters is cut to a preview, so the notice names files rather
 than carrying them.
 
