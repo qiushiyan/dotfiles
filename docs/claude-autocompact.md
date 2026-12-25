@@ -28,6 +28,20 @@ Supported surfaces, highest priority first: `CLAUDE_CODE_AUTO_COMPACT_WINDOW`,
 `claude --autocompact`, `/autocompact`, the `autoCompactWindow` setting
 (`code.claude.com/docs/en/model-config`). All take 100k–1M.
 
+## What a compaction leaves out, and what a driver is told
+
+Claude Code puts back the start of recently invoked skills, `SKILL.md` alone,
+and never the files beside it. For most sessions that is enough. A session
+driving a batch loses `PLANLAB.md` and the pipeline doc, and drivers without
+them have misjudged work by rules they had read hours before.
+
+`claude/.claude/hooks/driver-compacted.py` therefore runs on `SessionStart`
+with the `compact` matcher, and names what to read again. It asks `drive batch
+current --session` about the conversation's own id, so no other session hears
+it. If `drive` cannot say, you see one line and the model does not. Hook text
+over 10,000 characters is cut to a preview, so the notice names files rather
+than carrying them.
+
 ## The load-bearing fact: naming a window is what enforces the threshold
 
 A model at 1M runs **reactive** on its default window — no proactive pass, the

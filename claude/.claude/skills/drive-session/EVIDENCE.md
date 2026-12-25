@@ -237,7 +237,15 @@ documents and right 2 of 2 with them. A notice naming them was followed before
 any other step 6 of 6, against 0 of 3 without it, although the line `drive
 listen` prints on every wake was in view. A genuine
 `/compact` with the real hook did the same, and an ordinary session heard
-nothing. The hook waits for the user's yes.
+nothing. Installed the
+same day on the user's word (`claude/.claude/hooks/driver-compacted.py`, drive
+`batch current --session`), and `drive listen` keeps its reminder for agy
+drivers alone. Withdraw the hook if it speaks to an ordinary session, stops
+being followed, or a reread does harm. Watch its first automatic compaction.
+
+**Break-glass by day.** Typed by hand in 11 of the 16 batches, mostly by day.
+On the user's word a driver now has it standing for the steps the bedtime text
+names; sessions driven by hand keep the old rule.
 
 ## 2026-12-22 — prompt review after rollout
 

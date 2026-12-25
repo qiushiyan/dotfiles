@@ -104,6 +104,8 @@ a snippet names only EU.
 Run these and report them:
 
 - **Production reads** include Backstage and read-only SQL.
+- **Break-glass** for the expected steps the owner's private production rule
+  names, day or night. Relay it as theirs to the session that runs the step.
 - **Internal systems:** create, rename and sync briefs.
 - **Clean up review branches** (`pr-<N>-review`) in main after merge.
 - **Bench and PRs.** Apply the personal overlay's tracking rules, and leave

@@ -158,6 +158,16 @@
             "timeout": 5
           }
         ]
+      },
+      {
+        "matcher": "compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "~/.claude/hooks/driver-compacted.py",
+            "timeout": 10
+          }
+        ]
       }
     ],
     "UserPromptSubmit": [

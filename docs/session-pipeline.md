@@ -389,7 +389,8 @@ non-critical design questions that have a recommendation. Planlab's
 (`.tabtype.toml`) also covers expected operational steps, such as
 break-glass applies and emergency merges. iTELL's (`.tabtype.local.toml`)
 keeps production deploys with the user. The grant ends when the user is
-back, unless they extend it.
+back, unless they extend it. Planlab's break-glass clause alone stands by day
+too, for a session driving a batch (`~/dev/planlab/CLAUDE.local.md`).
 
 **Handled without asking**, and reported: anything reversible that reaches
 no customer, such as the test account accepting the terms of service on
