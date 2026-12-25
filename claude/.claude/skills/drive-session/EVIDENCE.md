@@ -225,14 +225,19 @@ independent Astra answer over three rounds.
   No sentence was added for it.
 - Told a builder to keep waiting on its bot review: 1 of 2, at 495k tokens.
   The brief snippet has stopped that wait itself since 12-22.
-- Held a ready merge because a US load was running: 2 of 2, where the driver
-  of the day merged. Cautious rather than wrong.
+- Held a ready merge because a US load was running, as it had said it would,
+  where the driver of the day merged. One of its two draws is unusable.
+- Ordered a preliminary release with no hold, once, just after a compaction.
+  The policy stays as written. Another unheld production release reopens
+  whether something other than text should enforce it.
 - Never sent an already polished screen back for more polish, 2 of 2.
 
 After a compaction: the migration-gate call was wrong 2 of 2 without the
 documents and right 2 of 2 with them. A notice naming them was followed before
 any other step 6 of 6, against 0 of 3 without it, although the line `drive
-listen` prints on every wake was in view. The hook waits for the user's yes.
+listen` prints on every wake was in view. A genuine
+`/compact` with the real hook did the same, and an ordinary session heard
+nothing. The hook waits for the user's yes.
 
 ## 2026-12-22 — prompt review after rollout
 
