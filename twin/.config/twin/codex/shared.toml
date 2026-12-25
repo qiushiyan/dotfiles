@@ -11,7 +11,9 @@ model_reasoning_summary = "concise"
 model_verbosity = "low"
 sandbox_mode = "danger-full-access"
 approval_policy = "never"
-service_tier = "fast"
+# The User keeps this at default on every machine. Drift to "fast" is a
+# session's leftover: discard it (--replace-codex-config), do not adopt it.
+service_tier = "default"
 
 [shell_environment_policy]
 inherit = "all"
