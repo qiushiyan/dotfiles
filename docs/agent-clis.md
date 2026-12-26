@@ -62,6 +62,16 @@ astra --high resume --last     # explicitly choose High
 These choices apply to one launch and leave the shared config untouched.
 In a running Astra chat, `/persistent` toggles the mode.
 
+Use `!fast` to toggle Fast for this thread (`status`, `on`, `off` also work).
+`/fast` saves the shared default. For older embedded sessions, exit and resume
+the ID with the same launcher in a fresh shell. Check the tier after resuming.
+
+Window or effort overrides on Codex 0.180.0 select an embedded server without
+a control socket. Interactive Astra launches with these overrides use a private
+server after Headroom picks the account. Forcing the shared daemon silently
+drops the long window. Verify a real turn reports 380k usable tokens (95% of
+400k) after changing this path.
+
 Drive and `start-session` default to `astra --long` for Codex. The wrapper
 owns the model and window and calls `cx` for Headroom placement. An explicit
 `--model` goes directly to `cx`, with that model's own window, so the launch
