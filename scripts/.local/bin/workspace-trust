@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""workspace-trust — record ~/dev, ~/dotfiles and ~/wiki as trusted workspaces
-in every Claude Code account and in Codex, so neither asks at launch, and
-claude-planlab-overlay's cache in every Claude Code account, so its --add-dir
-does not ask either.
+"""workspace-trust — record ~/dev, ~/dotfiles, ~/wiki, ~/courses and ~/Downloads
+as trusted workspaces in every Claude Code account and in Codex, so neither asks
+at launch, and claude-planlab-overlay's cache in every Claude Code account, so
+its --add-dir does not ask either.
 
 Usage:
   workspace-trust              trust the roots and every repository under them
@@ -65,7 +65,7 @@ except ModuleNotFoundError:
         f"python3 here is {sys.version.split()[0]}"
     )
 
-ROOTS = ("dev", "dotfiles", "wiki")
+ROOTS = ("dev", "dotfiles", "wiki", "courses", "Downloads")
 # Levels below a root searched for repositories: ~/dev/itell/apps/platform is 3.
 MAX_DEPTH = 4
 SKIP_DIRS = {"node_modules"}
@@ -337,8 +337,8 @@ def update_codex(path, roots, trusted, prune, dry_run):
 def main():
     parser = argparse.ArgumentParser(
         prog="workspace-trust",
-        description="Trust ~/dev, ~/dotfiles and ~/wiki in every Claude Code account and in Codex, "
-                    "and the Planlab overlay's cache in every Claude Code account.",
+        description="Trust ~/dev, ~/dotfiles, ~/wiki, ~/courses and ~/Downloads in every Claude Code "
+                    "account and in Codex, and the Planlab overlay's cache in every Claude Code account.",
     )
     parser.add_argument("--prune", action="store_true",
                         help="also drop entries for missing directories and trust outside the roots")

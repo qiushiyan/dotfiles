@@ -181,8 +181,8 @@ Everything derives from that tree:
   cannot read the key from the environment, because Claude Code strips
   credential-named variables from the helper's process. iTELL's PostHog
   server (`POSTHOG_MCP_API_KEY`) is the instance.
-- **A folder asks to be trusted**: it is outside `~/dev`, `~/dotfiles` and
-  `~/wiki`, or the session was started without a launcher in a clone newer
+- **A folder asks to be trusted**: it is outside `~/dev`, `~/dotfiles`,
+  `~/wiki`, `~/courses` and `~/Downloads`, or the session was started without a launcher in a clone newer
   than the last launch. The Claude Code and Codex shell launchers that
   route sessions through Headroom first run
   `workspace-trust`, which records those roots and the repositories it finds
@@ -213,7 +213,8 @@ Everything derives from that tree:
   headroom is — and launches whatever it returns.
 - If the Claude overlay fails, the launcher passes the original arguments
   to headroom and the session gets the full team guide.
-- Clone unfamiliar code outside the trust roots. Claude can run a project's
+- Clone or unpack unfamiliar code outside the trust roots, which since
+  2026-12-26 include `~/Downloads`; `/tmp` still asks. Claude can run a project's
   hooks on first launch and the `x*` launchers bypass permissions. Codex
   reviews hook definitions separately from workspace trust.
 - The primary stays in `~/.claude`. Relocating it would orphan its history

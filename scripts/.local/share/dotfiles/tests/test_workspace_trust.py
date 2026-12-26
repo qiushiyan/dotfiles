@@ -72,7 +72,7 @@ def repo(path):
 
 
 def home(case):
-    """A home with three roots, repositories at several depths, a linked
+    """A home with every root, repositories at several depths, a linked
     worktree, a primary and one extra account for each vendor."""
     h = SANDBOX / case
     repo(h / "dev" / "alpha")
@@ -82,6 +82,8 @@ def home(case):
     repo(h / "dev" / "alpha" / "node_modules" / "vendored")
     repo(h / "dotfiles")
     repo(h / "wiki")
+    repo(h / "courses" / "algebra")
+    repo(h / "Downloads" / "sample")
     (h / "dev" / "by-hand").mkdir()
     (h / "dev" / ".worktrees" / "alpha" / "feat").mkdir(parents=True)
     (h / "dev" / ".worktrees" / "alpha" / "feat" / ".git").write_text(
@@ -144,7 +146,8 @@ def codex_projects(h):
 
 def expected_dirs(h):
     return sorted(str(h / p) for p in (
-        "dev", "dev/alpha", "dev/alpha/apps/nested", "dev/group/main", "dotfiles", "wiki"))
+        "dev", "dev/alpha", "dev/alpha/apps/nested", "dev/group/main", "dotfiles", "wiki",
+        "courses", "courses/algebra", "Downloads", "Downloads/sample"))
 
 
 def stamps(h):
