@@ -10,9 +10,14 @@ that work. Built-in prompt commands and doctor remain manual-only, matching thei
 availability under the global kill switch.
 
 `slides`, `whiteboard` and `design` stay off although the Artifact types they
-accompany are in use: each type (Slides, Whiteboard, Design, …) ships its own
-instructions, which arrive when Claude starts an artifact from it, so a deck
-or board needs no bundled skill.
+accompany are in use: each type (Slides, Whiteboard, Design, Data, …) ships its
+own instructions, which arrive when Claude starts an artifact from it, so a
+deck, board, UI mockup or dashboard needs no bundled skill. No setting here
+turns a type off, with one side effect: Docs and Sheets are filled through the
+claude.ai Claude Docs connector, and the settings keep every claude.ai
+connector out.
+
+`eval-builder` is off with `code-review`, the skill it tests.
 
 ## Settings boundary
 
@@ -53,12 +58,16 @@ global settings also cut what this setup never uses:
 - **Tools:** a bare name in `permissions.deny` removes the tool's definition;
   a scoped rule such as `Skill(name)` only blocks calls and saves nothing.
   `disableWorkflows` removes `Workflow` (about 23K characters) with every
-  workflow command, and `feedbackDrafts: "off"` removes `SendFeedback`.
+  workflow command.
   `ListAgents` is denied beside `SendMessage`, since it only finds sessions
   to message, and `SendToProject` with `SendToProjectContext`, since no
   work here goes to a claude.ai project. `Agent(<type>)` in the deny list
   drops that agent type from the listing (`Agent(Plan)`, with plan mode's
   tools denied too, and the catch-all `Agent(claude)`).
+- **The `REPL` form:** some auto-mode sessions carry two tools, `REPL` and
+  `Poll`, and call Bash, Read and the rest from inside a script (first seen
+  2026-12-26 on 2.1.358, on one account of two tried). Hooks that check a Bash
+  command before it runs still fire there. Compare inventories of the same form.
 - **Built-in plugins:** `enabledPlugins` turns one off by its `@builtin` id.
   `claude-platform@builtin` is off: it adds a Claude API docs server whose
   instructions send Claude to it whenever Claude or Anthropic comes up.
@@ -66,12 +75,15 @@ global settings also cut what this setup never uses:
   background agents run; denying it left sessions inventing their own waits
   (`lessons/.config/lessons/agent-tooling/usage-lessons.md`). Artifacts and
   Remote Control stay on. Artifacts are the largest per-request item, in
-  one of two forms depending on how the session started: a plain terminal
-  `claude` gets one `Artifact` tool (about 39K characters), while sessions
-  started another way, and headless `claude -p`, get the `claude-artifacts`
-  MCP server (seven tools on every request, about 19K characters, plus about
-  3K of server instructions; the rest are deferred names).
-  `enableArtifact: false` removes either. The `statusline-setup` agent stays
+  one of two forms that Claude Code picks and no setting does: the
+  `claude-artifacts` MCP server (seven tools on every request, about 19K
+  characters, plus about 3K of server instructions; the rest are deferred
+  names), or one `Artifact` tool (about 39K characters). Sessions of every
+  kind now get the server. The server's `guide` tool
+  carries the design and diagram guidance, so the two artifact skills are
+  listed only beside the `Artifact` tool.
+  `enableArtifact: false` removes the tool; whether it removes the server is
+  undocumented and untested. The `statusline-setup` agent stays
   because `/statusline` works by starting it: an agent type has no
   user-only mode, and denying it breaks the command. The built-in easel
   mod's chart tool stays too; `/config` turns automatic charts off.

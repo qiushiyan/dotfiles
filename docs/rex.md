@@ -36,8 +36,10 @@ release notes for what Rex now does itself.
 
 **The release notes are behind Discord sign-in,** in the community MCP
 (`https://www.superlogical.com/rex/community-mcp`), registered as
-`superlogical` on the `yqs@planlab.ai` account, on the laptop and mini2. Both
-steps run on the laptop, in a Rex tab there (`rex -S mac run -- …` from
+`superlogical` on the `yqs@planlab.ai` account, on the laptop and mini2, for
+sessions in `~/.cache/rex-changelog` alone: registered for every folder, its
+instructions and 11 tool names rode in each of that account's sessions. Both
+steps run from that folder on the laptop, in a Rex tab there (`rex -S mac run -- …` from
 another machine): `claude mcp login superlogical` waits for the browser's
 redirect on its own machine's localhost, so it runs where the browser is, and
 a headless read over ssh cannot reach the keychain that holds the account's

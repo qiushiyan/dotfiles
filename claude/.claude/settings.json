@@ -67,6 +67,7 @@
     "design-sync": "off",
     "doc": "off",
     "doctor": "user-invocable-only",
+    "eval-builder": "off",
     "explain-usage": "off",
     "fewer-permission-prompts": "off",
     "init": "user-invocable-only",
@@ -288,8 +289,6 @@
       }
     }
   },
-  "feedbackDrafts": "off",
-  "effortLevel": "high",
   "modelSettings": {
     "claude-opus-5-6": {
       "effortLevel": "xhigh"

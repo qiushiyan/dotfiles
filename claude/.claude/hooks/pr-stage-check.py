@@ -115,9 +115,11 @@ PROMPT_ITEM = (
     "the prompt, skill, or tool text changes on this branch.\n"
 )
 CLOSING = (
-    "\nRun any step this change still needs, then retry the command. "
-    "If what applies already ran outside the tracked skills or the user asked "
-    "to skip it, retry the command as-is — this check only runs once.\n"
+    "\nNothing in the blocked command ran: a file it was going to write, such "
+    "as the PR body, does not exist yet. Run any step this change still needs, "
+    "then run the whole command again. If what applies already ran outside the "
+    "tracked skills or the user asked to skip it, run the whole command again "
+    "now — this check only runs once.\n"
 )
 
 

@@ -70,10 +70,10 @@
 typeset -g CLAUDE_ACCOUNTS_ROOT="$HOME/.claude-accounts"
 typeset -ga CLAUDE_X_BYPASS=(--dangerously-skip-permissions)
 # Per-workspace effort for every launch that starts in $PWD (x, x-<name>,
-# claude-account). The default stays settings.json's (modelSettings, then
-# effortLevel); a launch inside a listed dir adds `--effort <level>`, which
-# Claude Code applies to that one session and never saves. Pairs of <dir>
-# <level> (low medium high xhigh max); a dir covers its subdirs, and the most
+# claude-account). The default stays settings.json's (modelSettings; a
+# model with no entry runs at its own default); a launch inside a listed dir
+# adds `--effort <level>`, which Claude Code applies to that one session and
+# never saves. Pairs of <dir> <level> (low medium high xhigh max); a dir covers its subdirs, and the most
 # specific match wins, so order carries no meaning. An explicit `--effort`
 # on the command line beats the table; CLAUDE_CODE_EFFORT_LEVEL beats both.
 # Like every table here, edits reach a shell at its next init (zshreload).
