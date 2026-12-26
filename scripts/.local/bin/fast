@@ -1,0 +1,62 @@
+#!/usr/bin/env -S uv run --script
+# /// script
+# dependencies = ["websockets>=15,<17"]
+# ///
+"""Toggle Fast for the active Codex CLI thread through its local daemon."""
+import json
+import os
+from pathlib import Path
+import sys
+
+from websockets.exceptions import WebSocketException
+from websockets.sync.client import unix_connect
+
+
+def main():
+    action = sys.argv[1:] or ["toggle"]
+    if len(action) != 1 or action[0] not in ("toggle", "status", "on", "off"):
+        sys.exit("Usage: !fast [on|off|status]")
+    thread = os.getenv("CODEX_THREAD_ID")
+    if not thread:
+        sys.exit("Run !fast inside Codex CLI.")
+    home = Path(os.getenv("CODEX_HOME", "~/.codex")).expanduser()
+    socket = os.getenv("ASTRA_CODEX_SOCKET") or home / "app-server-control/app-server-control.sock"
+    with unix_connect(str(socket), "ws://localhost/rpc", open_timeout=3, close_timeout=1) as ws:
+        def rpc(method, **params):
+            ws.send(json.dumps(dict(method=method, id=1, params=params)))
+            while True:
+                msg = json.loads(ws.recv(timeout=5))
+                if msg.get("id") != 1 or "method" in msg:
+                    continue
+                if "error" in msg:
+                    sys.exit(msg["error"]["message"])
+                return msg["result"]
+
+        rpc("initialize", clientInfo=dict(name="thread_fast", version="1"),
+            capabilities=dict(experimentalApi=True))
+        ws.send('{"method":"initialized"}')
+        # Resume only an already live thread. Don't load a second copy from disk.
+        if thread not in rpc("thread/loaded/list")["data"]:
+            sys.exit("Thread is embedded or on another server. Exit and resume from a fresh shell with astra-medium resume " + thread)
+
+        def tier():
+            return rpc("thread/resume", threadId=thread, excludeTurns=True)["serviceTier"]
+
+        current = tier()
+        if action[0] != "status":
+            enable = current != "priority" if action[0] == "toggle" else action[0] == "on"
+            target = "priority" if enable else "default"
+            if target != current:
+                rpc("thread/settings/update", threadId=thread, serviceTier=target)
+                current = tier()
+                if current != target:
+                    sys.exit(f"Requested {target}, but thread reports {current}.")
+        label = {"priority": "Fast on", "default": "Fast off", None: "model default"}
+        print(f"This thread: {label.get(current, current)}")
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except (OSError, WebSocketException) as error:
+        sys.exit(f"Cannot reach local Codex daemon: {error}")

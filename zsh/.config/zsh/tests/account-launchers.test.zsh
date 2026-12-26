@@ -1,6 +1,6 @@
 #!/usr/bin/env zsh
 # Which account each x-*/cx-* launcher hands headroom, and what a launch carries: effort, --fast, overlay args; whose --help each prints; workspace-trust runs first and never blocks.
-# covers: scripts/.local/bin/models scripts/.local/share/dotfiles/models.toml zsh/.config/zsh/claude.zsh zsh/.config/zsh/codex.zsh zsh/.config/zsh/agy.zsh
+# covers: zsh/.config/zsh/astra-bin/codex scripts/.local/bin/models scripts/.local/share/dotfiles/models.toml zsh/.config/zsh/claude.zsh zsh/.config/zsh/codex.zsh zsh/.config/zsh/agy.zsh
 #
 # A short alias that pointed at the wrong account would start a
 # bypass-permissions session there. Each probe is a `zsh -f` sourcing the
@@ -293,6 +293,39 @@ test_envoy_prefixes() {
   [[ "$(probe "$show")" == "planlab-overlay --envoy-claude|planlab-overlay --envoy-agy" ]]
 }
 
+# A private server must see the selected account and the long window. The UI
+# must receive the same socket and the original resume arguments.
+test_astra_server() {
+  sandbox || return 1
+  cat > "$SB/bin/codex" <<'PYTHON'
+#!/usr/bin/env python3
+import os, signal, socket, sys
+from pathlib import Path
+
+sock = Path(os.environ["ASTRA_CODEX_SOCKET"])
+assert os.environ["CODEX_HOME"] == str(Path.home() / "selected")
+assert "ASTRA_ORIGINAL_PATH" not in os.environ
+endpoint = "unix://" + str(sock)
+settings = ["-c", "model_context_window=400000", "-c", "model_reasoning_effort=medium"]
+if sys.argv[1] == "app-server":
+    assert sys.argv[2:] == ["--listen", endpoint, *settings]
+    listener = socket.socket(socket.AF_UNIX)
+    listener.bind(str(sock))
+    signal.pause()
+else:
+    assert sys.argv[1:] == ["--remote", endpoint, "--model", "test", *settings, "resume", "test-id"]
+    assert sock.is_socket()
+    print(sock)
+PYTHON
+  chmod +x "$SB/bin/codex"
+  local sock
+  sock=$(HOME="$H" CODEX_HOME="$H/selected" ASTRA_ORIGINAL_PATH="$SB/bin:$PATH" \
+    "$MODS/astra-bin/codex" --model test -c model_context_window=400000 \
+    -c model_reasoning_effort=medium resume test-id) || return 1
+  [[ -n "$sock" && ! -e "${sock:h}" ]]
+}
+
+t "Astra preserves the account and window and cleans up the server" test_astra_server
 t "Envoy prefixes follow available executables" test_envoy_prefixes
 t "x-* launchers: names and the account each reaches"   test_claude_launcher_names
 t "cx-* launchers: the Codex delta"                      test_codex_launcher_names

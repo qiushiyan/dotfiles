@@ -141,6 +141,15 @@ first other argument on, everything goes to codex.
   done
   local id
   id=$(command models id astra) || return
+  # Model overrides normally select embedded Codex, inaccessible to !fast.
+  # Let Headroom pick the account before starting a private server and UI.
+  if [[ -t 0 && -t 1 ]] && (( $#window + $#effort )); then
+    case ${1-} in
+      ''|resume|fork|--|*' '*)
+        local -x ASTRA_ORIGINAL_PATH="$PATH"
+        local -x PATH="$HOME/.config/zsh/astra-bin:$PATH" ;;
+    esac
+  fi
   cx --model "$id" "${window[@]}" "${effort[@]}" "$@"
 }
 
