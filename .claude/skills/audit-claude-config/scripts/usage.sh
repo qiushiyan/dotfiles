@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # usage.sh <session-id> [days=90] — tool, agent-type and skill usage on every machine, via obelisk.
 # Prints one merged object: {machines, since, sessions, tools, agents, skills}; counts are summed
-# across machines, each row with its per-machine split. A machine whose entry in `machines` is not
+# across machines, each row with its per-machine split. A skill's by_path counts the sessions that
+# named its SKILL.md in a command. A machine whose entry in `machines` is not
 # "ok" was not reached or rejected the query; the others' counts still stand.
 set -uo pipefail
 id=${1:?usage: usage.sh <session-id> [days]}; days=${2:-90}

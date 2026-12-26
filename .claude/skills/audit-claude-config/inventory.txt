@@ -1,10 +1,9 @@
 ## Probe diff (CLI 2.1.358)
 
-- **tools**: ours 58, stock 76
-  - removed by our settings: CronCreate, CronDelete, CronList, EnterWorktree, ListAgents, NotebookEdit, PushNotification, RemoteTrigger, ReportFindings, SendMessage, Workflow, mcp__claude_ai_Claude_Docs__batch, mcp__claude_ai_Claude_Docs__create, mcp__claude_ai_Claude_Docs__delete, mcp__claude_ai_Claude_Docs__export, mcp__claude_ai_Claude_Docs__guide, mcp__claude_ai_Claude_Docs__query, mcp__claude_ai_Claude_Docs__read, mcp__claude_ai_Claude_Docs__update
+- **tools**: ours 58, stock 68
+  - removed by our settings: CronCreate, CronDelete, CronList, EnterWorktree, ListAgents, NotebookEdit, PushNotification, RemoteTrigger, ReportFindings, SendMessage, Workflow
   - added by our setup: LSP
-- **mcp_servers**: ours 1, stock 2
-  - removed by our settings: claudeai
+- **mcp_servers**: ours 1, stock 1
 - **plugins**: ours 12, stock 7
   - added by our setup: jump@inline, quota@inline, swift-lsp@claude-plugins-official, themes@inline, worktree@inline
 - **agents**: ours 6, stock 6
@@ -15,7 +14,7 @@
   - removed by our settings: artifact-capabilities, batch, claude-api, claude-approvals, code-review, debug, deep-research, design, design-sync, eval-builder, fewer-permission-prompts, loop, run, run-skill-generator, schedule, simplify, slides, update-config, verify, whiteboard, workflow-authoring
   - added by our setup: agent-browser, check-memory, claude-accounts, clean-worktrees, codebase-design, consult, distill-docs, distill-handoffs, domain-modeling, drive-session, emil-design, exa, find-docs, free-disk-space, gh, go-cli, grill-with-docs, grilling, handoff, improve-codebase-architecture, improve-tool, obelisk, prompt-engineering, prototype, quota, read-email, refactoring, reflect, resolving-merge-conflicts, review, revise-prompt, rex, show-me, slack, socratic-tutor, spike, start-session, strategic-review, tailwind-best-practices, teach, test-audit, thermo-nuclear-code-quality-review, update-docs, vitest, wiki, write-email, write-prompt, write-spec, writing-for-agents, wt
 
-## Interactive session c179ba7f-3007-44b6-b223-24ebfe2c6900
+## Interactive session ccaae017-79d8-4fe0-93e9-0bcf883e1e30 (account yqs, auto mode)
 
 - **Tool definitions sent every request:** 17 tools, 39,782 chars
   - mcp__claude-artifacts__publish_files: 5,291
@@ -38,5 +37,5 @@
 - **Deferred tools** (one name each until loaded): EndConversation, ExitWorktree, LSP, McpTaskCheck, Monitor, SavePlugin, TaskStop, WebSearch, mcp__claude-artifacts__copy_asset, mcp__claude-artifacts__copy_file, mcp__claude-artifacts__create_from_type, mcp__claude-artifacts__db_get, mcp__claude-artifacts__db_list, mcp__claude-artifacts__db_profiles, mcp__claude-artifacts__db_query, mcp__claude-artifacts__db_rules_get, mcp__claude-artifacts__db_str_replace, mcp__claude-artifacts__db_usage, mcp__claude-artifacts__db_whoami, mcp__claude-artifacts__db_write, mcp__claude-artifacts__db_write_files, mcp__claude-artifacts__declare_capabilities, mcp__claude-artifacts__delete_artifact, mcp__claude-artifacts__delete_asset, mcp__claude-artifacts__describe_capabilities, mcp__claude-artifacts__describe_type, mcp__claude-artifacts__list_assets, mcp__claude-artifacts__list_files, mcp__claude-artifacts__list_types, mcp__claude-artifacts__pin_artifact, mcp__claude-artifacts__read_all_comments, mcp__claude-artifacts__read_asset, mcp__claude-artifacts__read_comments, mcp__claude-artifacts__read_declaration, mcp__claude-artifacts__read_file, mcp__claude-artifacts__read_shared_artifact, mcp__claude-artifacts__reply_comment, mcp__claude-artifacts__reply_shared_comment, mcp__claude-artifacts__resolve_comment, mcp__claude-artifacts__unpin_artifact, mcp__claude-artifacts__unwatch, mcp__claude-artifacts__upload_asset, mcp__claude-artifacts__watch, mcp__claude-code-remote__list_events, mcp__easel__chart
 - **MCP server instructions:** claude-artifacts 3,392, easel 80
 - **Agent types:** claude-code-guide, Explore, general-purpose, statusline-setup, web-fetch (4,261 chars)
-- **Skill listing:** 19 model-visible skills, 4,154 chars: agent-browser, codebase-design, consult, emil-design, exa, gh, obelisk, read-email, resolving-merge-conflicts, review, revise-prompt, rex, slack, start-session, update-docs, wiki, write-prompt, computer-use, plugin-authoring
+- **Skill listing:** 18 model-visible skills, 3,813 chars: agent-browser, codebase-design, consult, emil-design, exa, gh, obelisk, read-email, resolving-merge-conflicts, review, revise-prompt, rex, slack, start-session, update-docs, wiki, write-prompt, plugin-authoring
 - **Instruction files:** context7.md 217, snippets.md 308, worktrees.md 175, docs.md 817, scoping.md 2,439, stops.md 364, CLAUDE.md 6,231

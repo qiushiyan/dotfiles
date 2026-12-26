@@ -12,7 +12,7 @@ def mx: to_entries | map(select(.value | type == "object" and has("tools")));
   agents: ([$ok[] | .key as $m | .value.agents[] | {k: .agent, m: $m, n: .calls, last}]
     | group_by(.k) | map({agent: .[0].k, calls: (map(.n) | add), last: (map(.last) | max), by: (map({(.m): .n}) | add)})
     | sort_by(-.calls)),
-  skills: ([$ok[] | .key as $m | .value.skills[] | {k: .skill, m: $m, n: .sessions, last}]
-    | group_by(.k) | map({skill: .[0].k, sessions: (map(.n) | add), last: (map(.last) | max), by: (map({(.m): .n}) | add)})
-    | sort_by(-.sessions))
+  skills: ([$ok[] | .key as $m | .value.skills[] | {k: .skill, m: $m, n: .sessions, p: .by_path, last}]
+    | group_by(.k) | map({skill: .[0].k, sessions: (map(.n) | add), by_path: (map(.p) | add), last: (map(.last) | max), by: (map({(.m): .n}) | add)})
+    | sort_by(-.sessions, -.by_path))
 }

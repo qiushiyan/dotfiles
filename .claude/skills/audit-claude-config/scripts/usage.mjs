@@ -17,5 +17,16 @@ const agents = sql(`SELECT COALESCE(json_extract(tc.input_json, '$.subagent_type
 const skills = sql(`SELECT skill, COUNT(DISTINCT session_id) AS sessions, substr(MAX(timestamp), 1, 10) AS last
   FROM messages WHERE timestamp >= :since AND session_id <> :self AND source = 'claude'
     AND skill IS NOT NULL AND skill <> '' GROUP BY skill ORDER BY sessions DESC LIMIT 200`, p);
+// Other skills and briefs reach a skill by its file, which leaves no skill tag. Any command that
+// names the file counts, a search or an edit included.
+const paths = {};
+for (const r of sql(`SELECT session_id, COALESCE(file_path, '') || ' ' || COALESCE(command, '') AS text FROM calls
+  WHERE timestamp >= :since AND session_id <> :self AND source = 'claude'
+    AND (file_path LIKE '%/skills/%/SKILL.md' OR command LIKE '%/skills/%/SKILL.md%')`, p)) {
+  for (const m of r.text.matchAll(/skills\/([a-z0-9-]+)\/SKILL\.md/g)) (paths[m[1]] ??= new Set()).add(r.session_id);
+}
+for (const s of skills) s.by_path = paths[s.skill]?.size ?? 0;
+const tagged = new Set(skills.map((s) => s.skill));
+for (const [skill, ids] of Object.entries(paths)) if (!tagged.has(skill)) skills.push({ skill, sessions: 0, last: null, by_path: ids.size });
 const sessions = sql(`SELECT COUNT(*) AS n FROM sessions WHERE started_at >= :since AND id <> :self AND source = 'claude'`, p)[0].n;
 return { since, sessions, tools, agents, skills };

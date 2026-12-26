@@ -3,7 +3,8 @@
 
     inventory.py <scratch-dir> <session-id>
 
-1. Starts two headless probes in <scratch-dir> (never in the dotfiles checkout):
+1. Starts two headless probes in <scratch-dir> (never in the dotfiles checkout), on the
+   account <session-id> ran on:
    "ours" with every settings source, "stock" with project settings only. Each
    init event lists tools, skills, slash commands, agents, plugins and MCP
    servers; the diff is what the global settings take away or add.
@@ -23,10 +24,35 @@ import subprocess
 import sys
 
 
+def config_dir():
+    return os.environ.get("CLAUDE_CONFIG_DIR") or os.path.expanduser("~/.claude")
+
+
+def transcript(sid):
+    paths = glob.glob(os.path.join(config_dir(), "projects", "*", f"{sid}.jsonl"))
+    if not paths:
+        sys.exit(f"no transcript for session {sid} under {config_dir()}/projects")
+    return [json.loads(line) for line in open(paths[0])]
+
+
+def use_account_of(lines):
+    """Point the probes at the account the session ran on, since tools and gated skills differ
+    by account. Returns its name, without the mail domain."""
+    owner = next((d.get("accountUuid") for d in lines if d.get("type") == "session-owner"), None)
+    for path in glob.glob(os.path.expanduser("~/.claude-accounts/*/.claude.json")):
+        try:
+            account = (json.load(open(path)).get("oauthAccount") or {}).get("accountUuid")
+        except (OSError, ValueError):
+            continue
+        if owner and account == owner:
+            os.environ["CLAUDE_CONFIG_DIR"] = os.path.dirname(path)
+            return os.path.basename(os.path.dirname(path)).split("@")[0]
+    return "unknown"
+
+
 def settings_env():
-    root = os.environ.get("CLAUDE_CONFIG_DIR") or os.path.expanduser("~/.claude")
     try:
-        return set(json.load(open(os.path.join(root, "settings.json"))).get("env", {}))
+        return set(json.load(open(os.path.join(config_dir(), "settings.json"))).get("env", {}))
     except (OSError, ValueError):
         return set()
 
@@ -71,20 +97,16 @@ def diff(ours, stock):
     print()
 
 
-def size_session(sid):
-    root = os.environ.get("CLAUDE_CONFIG_DIR") or os.path.expanduser("~/.claude")
-    paths = glob.glob(os.path.join(root, "projects", "*", f"{sid}.jsonl"))
-    if not paths:
-        sys.exit(f"no transcript for session {sid} under {root}/projects")
-    seen, shape = {}, None
-    for line in open(paths[0]):
-        d = json.loads(line)
+def size_session(sid, lines, account):
+    seen, shape, mode = {}, None, None
+    for d in lines:
         if d.get("type") == "api-request-shape" and shape is None:
             shape = d["shape"]
+        mode = mode or d.get("permissionMode")
         if d.get("type") == "attachment":
             a = d["attachment"]
             seen.setdefault(a.get("type"), a)
-    print(f"## Interactive session {sid}\n")
+    print(f"## Interactive session {sid} (account {account}, {mode} mode)\n")
     if shape:
         tools = sorted(shape["tools"], key=lambda t: -len(json.dumps(t)))
         total = sum(len(json.dumps(t)) for t in tools)
@@ -117,8 +139,10 @@ def main():
     if os.path.exists(os.path.join(scratch, ".git")) or os.path.realpath(scratch).startswith(os.path.realpath(os.path.expanduser("~/dotfiles"))):
         sys.exit("run the probes from a scratch directory, not a checkout")
     os.makedirs(scratch, exist_ok=True)
+    lines = transcript(sid)
+    account = use_account_of(lines)
     diff(probe(scratch, "ours", []), probe(scratch, "stock", ["--setting-sources", "project"], stock=True))
-    size_session(sid)
+    size_session(sid, lines, account)
 
 
 if __name__ == "__main__":

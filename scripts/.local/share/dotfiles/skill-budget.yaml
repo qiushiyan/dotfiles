@@ -283,7 +283,9 @@ skills:
   # raised 2026-12-10: LEDGER.md grows a row per kept item (find-docs hidden, not
   # deleted), and step 6 says a new row raises this record by hand (+23 body)
   # raised 2026-12-26: a ledger row for gh, kept model-visible (+22)
-  audit-claude-config: {body: 926, total: 1171}
+  # raised 2026-12-26 on the user's word, from running the audit: hooks are judged, the docs are
+  # searched rather than asked of a subagent, and a measured session matches the baseline's (+203)
+  audit-claude-config: {body: 1129, total: 1371}
   # raised 2026-12-17 on the user's word: replying to a started tab outside a batch, with its script (+69)
   # raised 2026-12-18 on the user's word: a planning session asks a tab a question in its own name (+66)
   # raised 2026-12-20 on the user's word: a planned session opens on the plan's model (+5)
