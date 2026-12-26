@@ -140,10 +140,10 @@ which owns the free-space floor and also runs the check in its daily sweep.
 It frees only what deleted files hold, never a disk full of live ones.
 
 It deletes only the local snapshots a finished backup supersedes, and keeps the
-newer ones, which may be the only copy of a recently deleted file. A stalled
-backup therefore does not stop it: in the 18 hours without one on 2026-12-22,
-an earlier rule that wanted a recent backup kept everything while free space
-fell to 99 GiB. What goes with those snapshots is a file that came and went
+newer ones, which may be the only copy of a recently deleted file. How old
+that backup is does not matter: backups stall for most of a day on the busy
+days that fill the disk, so a rule that waits for a recent one stands down
+when it is needed. What goes with those snapshots is a file that came and went
 between two backups, or in a folder kept off the drive. With the drive
 unplugged it keeps them all and logs why; a low disk then needs a person. It
 reads the drive's snapshot list because `tmutil latestbackup` needs Full Disk
