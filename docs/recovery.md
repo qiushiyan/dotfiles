@@ -139,13 +139,16 @@ experiments can fill the disk while `du` finds nothing. The
 which owns the free-space floor and also runs the check in its daily sweep.
 It frees only what deleted files hold, never a disk full of live ones.
 
-It thins only when a backup finished recently. With the drive unplugged or
-backups failing, the local snapshots are the only copy of a recently deleted
-file, so it keeps them and logs why; a low disk then needs a person. It reads
-the drive's snapshot list because `tmutil latestbackup` needs Full Disk
+It deletes only the local snapshots a finished backup supersedes, and keeps the
+newer ones, which may be the only copy of a recently deleted file. A stalled
+backup therefore does not stop it: in the 18 hours without one on 2026-12-22,
+an earlier rule that wanted a recent backup kept everything while free space
+fell to 99 GiB. What goes with those snapshots is a file that came and went
+between two backups, or in a folder kept off the drive. With the drive
+unplugged it keeps them all and logs why; a low disk then needs a person. It
+reads the drive's snapshot list because `tmutil latestbackup` needs Full Disk
 Access, which a terminal has and a launchd job does not: try any change to it
-under launchd. On mac and mini, which have no destination, nothing thins the
-daily snapshots.
+under launchd. On mac and mini, which have no destination, it does nothing.
 
 The agent puts `~/.local/share/dotfiles/asimov` first on PATH, where a
 `tmutil` shim answers asimov's `addexclusion` by writing the exclusion
@@ -191,7 +194,7 @@ tmutil listbackups                           # backups on the drive (needs Full 
 tmutil isexcluded <path>                     # whether a path is backed up
 asimov --dry-run                             # dependency folders asimov would exclude now
 tail ~/Library/Logs/asimov.log               # what the scheduled runs excluded
-tail ~/Library/Logs/snapshot-thin.log        # free space each hour, and what was thinned or kept
+tail ~/Library/Logs/snapshot-thin.log        # free space each hour, and what was deleted or kept
 /usr/bin/log show --last 1d --info --predicate 'subsystem == "com.apple.TimeMachine" AND (eventMessage CONTAINS "Successfully completed" OR eventMessage CONTAINS "Backup failed")'   # each run's outcome
 ```
 

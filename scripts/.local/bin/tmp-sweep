@@ -14,11 +14,11 @@ Default daily run (no target flags) sweeps:
      --days 3` (which owns fixture lock/recipe semantics) when present.
   5. Time Machine local snapshot thinning guard: when a Time Machine backup
      destination is configured (e.g. mini2's T7) and real free space on
-     /System/Volumes/Data is below 150 GiB, run `tmutil thinlocalsnapshots`
-     (leaving sole-recovery local snapshots on mac and mini untouched). It
-     stands down unless a backup finished in the last 3 hours: with the drive
-     unplugged or backups failing, those snapshots are the only copy of a
-     recently deleted file. On mini2 com.qiushi.snapshot-thin runs this target
+     /System/Volumes/Data is below 150 GiB, delete every local snapshot the
+     drive's newest backup supersedes, however old that backup is. Newer ones
+     stay, because they may be the only copy of a recently deleted file; so do
+     all of them when the drive cannot be read, and on mac and mini, which
+     have no destination. On mini2 com.qiushi.snapshot-thin runs this target
      alone every hour, since a busy day fills the disk between daily runs.
 
 Passing any explicit target flag (--root, --private-tmp, --next-root,
@@ -69,8 +69,6 @@ NEXT_PRUNE_NAMES = {".git", "node_modules"}
 NEXT_MAX_DEPTH = 5
 FIXTURE_DAYS = 3
 DEFAULT_THIN_BELOW_GIB = 150
-# Hourly backups on a busy day finish up to 2h15m apart.
-BACKUP_MAX_AGE_HOURS = 3
 SPACE_PATH = "/System/Volumes/Data"
 
 Candidate = namedtuple("Candidate", ("path", "label", "days", "guards"))
@@ -365,19 +363,22 @@ def tm_destination(tmutil_cmd):
     return None
 
 
-def hours_since_backup(destination):
-    """Hours since the newest backup on the drive finished; None when it cannot
-    be read, as when the drive is unplugged. `tmutil latestbackup` needs Full
+def superseded_before(destination):
+    """The stamp before which the drive's newest backup supersedes a local
+    snapshot; None when it cannot be read, as when the drive is unplugged.
+
+    A backup copies a snapshot taken when it starts but is named for when it
+    finishes, hours later on a busy day, so its own name proves too much.
+    Backups run one at a time: the newest started after the one before it
+    finished, and that finish is the stamp. `tmutil latestbackup` needs Full
     Disk Access, which a launchd job lacks; the drive's snapshot list does not."""
     mount = re.search(r"^Mount Point\s*: (.+)$", destination, re.M)
     if not mount:
         return None
     cmd = os.environ.get("TMP_SWEEP_DISKUTIL_CMD", "/usr/sbin/diskutil")
     r = subprocess.run([cmd, "apfs", "listSnapshots", mount[1]], capture_output=True, text=True)
-    stamps = re.findall(r"com\.apple\.TimeMachine\.(\d{4}-\d{2}-\d{2}-\d{6})\.backup", r.stdout)
-    if r.returncode != 0 or not stamps:
-        return None
-    return (time.time() - time.mktime(time.strptime(max(stamps), "%Y-%m-%d-%H%M%S"))) / 3600
+    stamps = sorted(re.findall(r"com\.apple\.TimeMachine\.(\d{4}-\d{2}-\d{2}-\d{6})\.backup", r.stdout))
+    return stamps[-2] if r.returncode == 0 and len(stamps) > 1 else None
 
 
 def maybe_thin_snapshots(threshold_gib, dry):
@@ -389,26 +390,27 @@ def maybe_thin_snapshots(threshold_gib, dry):
         return
     st = os.statvfs(SPACE_PATH)
     free_bytes = st.f_bavail * st.f_frsize
-    threshold_bytes = int(threshold_gib * GIB)
-    if free_bytes >= threshold_bytes:
+    if free_bytes >= int(threshold_gib * GIB):
         return
-    age = hours_since_backup(destination)
-    if age is None or age > BACKUP_MAX_AGE_HOURS:
-        why = "no backup can be read" if age is None else f"the last backup finished {age:.1f}h ago"
-        print(f"kept local snapshots (free {gib(free_bytes)} < {threshold_gib:.0f} GiB, but {why})")
+    low = f"free {gib(free_bytes)} < {threshold_gib:.0f} GiB"
+    before = superseded_before(destination)
+    if before is None:
+        print(f"kept local snapshots ({low}, but no backup can be read)")
         return
-    reclaim_bytes = max(threshold_bytes - free_bytes, 100 * GIB)
+    r = subprocess.run([cmd, "listlocalsnapshotdates", "/"], capture_output=True, text=True)
+    dates = re.findall(r"^\d{4}-\d{2}-\d{2}-\d{6}$", r.stdout, re.M)
+    old = sorted(d for d in dates if d < before)
     if dry:
-        print(f"would thin local snapshots (free {gib(free_bytes)} < {threshold_gib:.0f} GiB; target {gib(reclaim_bytes)})")
+        print(f"would delete {len(old)} of {len(dates)} local snapshots, those before {before} ({low})")
         return
-    r = subprocess.run(
-        [cmd, "thinlocalsnapshots", "/", str(reclaim_bytes), "4"],
-        capture_output=True, text=True,
-    )
-    if r.returncode != 0:
-        print(f"tmp-sweep: thinlocalsnapshots failed ({r.returncode}): {r.stderr.strip()}", file=sys.stderr)
-    else:
-        print(f"thinned local snapshots (free was {gib(free_bytes)} < {threshold_gib:.0f} GiB)")
+    gone = 0
+    for date in old:
+        r = subprocess.run([cmd, "deletelocalsnapshots", date], capture_output=True, text=True)
+        if r.returncode == 0:
+            gone += 1
+        else:
+            print(f"tmp-sweep: deletelocalsnapshots {date} failed ({r.returncode}): {r.stderr.strip()}", file=sys.stderr)
+    print(f"deleted {gone} of {len(dates)} local snapshots, those before {before} ({low})")
 
 
 def unmatched_tmpdir_size(root):

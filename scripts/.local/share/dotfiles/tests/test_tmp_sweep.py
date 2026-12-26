@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Only untouched, unopened scratch and inactive .next* past their age go; links go as links; fixture pruning delegates to agent-experiments; snapshot thinning gates on TM destination and a recent backup; lsof fails closed; bad roots are refused.
+# Only untouched, unopened scratch and inactive .next* past their age go; links go as links; fixture pruning delegates to agent-experiments; snapshot thinning deletes only what a finished backup supersedes; lsof fails closed; bad roots are refused.
 # covers: scripts/.local/bin/tmp-sweep
 """
 Usage: python3 test_tmp_sweep.py [T1 T4 ...]
@@ -243,7 +243,7 @@ if want("T12"):  # fixture pruning delegates to agent-experiments fixture prune 
        log.read_text().strip().splitlines())
     ok("T12 forwards output", True, "fixtures: pruned 1 entries" in p_run.stdout)
 
-if want("T13"):  # low-free-space thinning gates on TM destination, >=100 GiB floor, urgency 4, and -n
+if want("T13"):  # low-free-space thinning deletes only local snapshots a finished backup supersedes
     tdir = SANDBOX / "T13"
     tdir.mkdir(parents=True)
     log = tdir / "thin.log"
@@ -251,66 +251,47 @@ if want("T13"):  # low-free-space thinning gates on TM destination, >=100 GiB fl
     stub_diskutil = tdir / "diskutil"
     stub_diskutil.write_text(f"#!/bin/sh\n[ \"$3\" = '{tdir}/T7 Backup' ] && cat {backups}\n")
     stub_diskutil.chmod(0o755)
-    stub_with_dest = tdir / "tmutil-with-dest"
-    stub_with_dest.write_text(
-        f"#!/bin/sh\n"
-        f"if [ \"$1\" = destinationinfo ]; then printf 'Name          : T7 Backup\\nMount Point   : {tdir}/T7 Backup\\n'; exit 0; fi\n"
-        f"echo \"$@\" >> {log}\n"
-    )
-    stub_with_dest.chmod(0o755)
 
-    def finished(hours_ago):
-        backups.write_text("".join(
-            time.strftime("|   Name:        com.apple.TimeMachine.%Y-%m-%d-%H%M%S.backup\n",
-                          time.localtime(time.time() - h * 3600)) for h in (hours_ago + 1, hours_ago)))
+    # The 14:00 backup began after the 11:30 one finished, so the 12:00 and
+    # 13:00 snapshots may be newer than what it copied.
+    local = [f"2026-01-02-{h}0000" for h in ("09", "10", "11", "12", "13", "15")]
+    superseded = [f"deletelocalsnapshots {d}" for d in local[:3]]
+    listed = "\\n".join(["Snapshot dates for all disks:", *local])
 
-    finished(1)
-    with_dest = {"TMP_SWEEP_THIN_CMD": str(stub_with_dest), "TMP_SWEEP_DISKUTIL_CMD": str(stub_diskutil)}
-    stub_no_dest = tdir / "tmutil-no-dest"
-    stub_no_dest.write_text(
-        f"#!/bin/sh\n"
-        f"if [ \"$1\" = destinationinfo ]; then echo 'No destinations configured.' >&2; exit 1; fi\n"
-        f"echo \"$@\" >> {log}\n"
-    )
-    stub_no_dest.chmod(0o755)
+    def tmutil(name, destination):
+        stub = tdir / name
+        stub.write_text(
+            f"#!/bin/sh\ncase \"$1\" in\n"
+            f"destinationinfo) {destination} ;;\n"
+            f"listlocalsnapshotdates) printf '{listed}\\n' ;;\n"
+            f"*) echo \"$@\" >> {log} ;;\nesac\n"
+        )
+        stub.chmod(0o755)
+        return {"TMP_SWEEP_THIN_CMD": str(stub), "TMP_SWEEP_DISKUTIL_CMD": str(stub_diskutil)}
 
-    # No TM destination (mac/mini): never thins even below threshold
-    p_nodest = sweep("--thin-below-gib", "9999999", env={"TMP_SWEEP_THIN_CMD": str(stub_no_dest)})
-    ok("T13 no-dest exit", 0, p_nodest.returncode)
-    ok("T13 no-dest skips thin", False, log.exists())
+    with_dest = tmutil("tmutil-with-dest",
+                       f"printf 'Name          : T7 Backup\\nMount Point   : {tdir}/T7 Backup\\n'")
+    no_dest = tmutil("tmutil-no-dest", "echo 'No destinations configured.' >&2; exit 1")
 
-    # With TM destination + dry-run: does not call thinlocalsnapshots
-    p_dry = sweep("-n", "--thin-below-gib", "9999999", env=with_dest)
-    ok("T13 dry exit", 0, p_dry.returncode)
-    ok("T13 dry no stub call", False, log.exists())
+    def finished(*stamps):
+        backups.write_text("".join(f"|   Name:        com.apple.TimeMachine.{s}.backup\n" for s in stamps))
 
-    # With TM destination below threshold: calls thinlocalsnapshots / <>=100GiB> 4
-    p = sweep("--thin-below-gib", "9999999", env=with_dest)
-    ok("T13 trigger exit", 0, p.returncode)
-    args_parts = log.read_text().strip().split() if log.exists() else []
-    ok("T13 stub args shape", ["thinlocalsnapshots", "/", "4"],
-       [args_parts[0], args_parts[1], args_parts[3]] if len(args_parts) == 4 else args_parts)
-    ok("T13 stub reclaim >= 100 GiB", True,
-       len(args_parts) == 4 and int(args_parts[2]) >= 100 * 2**30)
+    def thin(*args, env=with_dest):
+        """Exit code, and what tmutil was told to delete."""
+        log.unlink(missing_ok=True)
+        p = sweep(*args, env=env)
+        return p.returncode, log.read_text().splitlines() if log.exists() else [], p.stdout
 
-    # Above threshold or threshold 0: does not thin
-    log.unlink()
-    p2 = sweep("--thin-below-gib", "0.000001", env=with_dest)
-    ok("T13 quiet exit", 0, p2.returncode)
-    ok("T13 quiet no call", False, log.exists())
-    p3 = sweep("--thin-below-gib", "0", env=with_dest)
-    ok("T13 zero exit", 0, p3.returncode)
-    ok("T13 zero no call", False, log.exists())
-
-    # The last backup is stale, or the drive is gone: the snapshots are the only copy, so they stay
-    finished(4)
-    p_stale = sweep("--thin-below-gib", "9999999", env=with_dest)
-    ok("T13 stale backup keeps snapshots", (0, False, True),
-       (p_stale.returncode, log.exists(), "kept local snapshots" in p_stale.stdout))
+    finished("2026-01-02-103000", "2026-01-02-113000", "2026-01-02-140000")
+    ok("T13 low space deletes the superseded", (0, superseded), thin("--thin-below-gib", "9999999")[:2])
+    ok("T13 dry run deletes nothing", (0, []), thin("-n", "--thin-below-gib", "9999999")[:2])
+    ok("T13 enough space deletes nothing", (0, []), thin("--thin-below-gib", "0.000001")[:2])
+    ok("T13 no destination deletes nothing", (0, []), thin("--thin-below-gib", "9999999", env=no_dest)[:2])
+    finished("2026-01-02-140000")
+    ok("T13 a lone backup proves nothing", (0, []), thin("--thin-below-gib", "9999999")[:2])
     backups.unlink()
-    p_gone = sweep("--thin-below-gib", "9999999", env=with_dest)
-    ok("T13 unreadable backup keeps snapshots", (0, False, True),
-       (p_gone.returncode, log.exists(), "kept local snapshots" in p_gone.stdout))
+    code, calls, out = thin("--thin-below-gib", "9999999")
+    ok("T13 unreadable drive keeps snapshots", (0, [], True), (code, calls, "kept local snapshots" in out))
 
 if want("T14"):  # default no-flag branch runs cleanly in dry-run with isolated HOME
     fake_home = SANDBOX / "T14" / "home"
