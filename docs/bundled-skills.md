@@ -12,12 +12,15 @@ availability under the global kill switch.
 `slides`, `whiteboard` and `design` stay off although the Artifact types they
 accompany are in use: each type (Slides, Whiteboard, Design, Data, …) ships its
 own instructions, which arrive when Claude starts an artifact from it, so a
-deck, board, UI mockup or dashboard needs no bundled skill. No setting here
-turns a type off, with one side effect: Docs and Sheets are filled through the
+deck, board, UI mockup or dashboard needs no bundled skill. No setting turns
+one type off, and an unused type costs nothing: the list of types arrives only
+when Claude starts an artifact. One switch here has a side effect: Docs and Sheets are filled through the
 claude.ai Claude Docs connector, and the settings keep every claude.ai
 connector out.
 
 `eval-builder` is off with `code-review`, the skill it tests.
+`computer-use`, which works native Mac apps by screenshot and click, is
+manual-only.
 
 ## Settings boundary
 

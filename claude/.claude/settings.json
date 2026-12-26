@@ -59,6 +59,7 @@
     "code-review": "off",
     "commit": "off",
     "commit-push-pr": "user-invocable-only",
+    "computer-use": "user-invocable-only",
     "cowork-plugin": "off",
     "dataviz": "user-invocable-only",
     "debug": "off",
