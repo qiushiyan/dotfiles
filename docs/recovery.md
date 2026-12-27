@@ -25,14 +25,12 @@ cost, and after a loss to know where each piece comes back from.
 - **Rebuildable state:** the tool that writes it — `skill-sync` for synced
   skills, `theme-set` for Ghostty's generated theme, `pnpm install` for
   `node_modules`.
-- **Claude session transcripts:** ccclean's mirror on each machine,
-  `~/.ccclean/mirror/projects`, copied hourly and never pruned; a transcript
-  the store lost is copied back from there (`docs/claude-sessions-store.md`
-  § Retention belongs to ccclean). On mini2, Time Machine backs up the mirror
-  too.
+- **Claude session transcripts:** on mini2, Time Machine; on the laptop and
+  the mini, the daily local snapshots. What keeps Claude Code from deleting
+  them is `docs/claude-sessions-store.md` § Retention is set machine-wide.
 - **Files an agent session wrote or edited:** as a last resort, agent session
-  history. The tool calls carry the written content, which the mirror keeps
-  byte-exact and obelisk's index keeps searchable; the obelisk skill queries
+  history. The tool calls carry the written content, which the transcripts
+  keep byte-exact and obelisk's index keeps searchable; the obelisk skill queries
   it.
 
 ## Credentials in 1Password
@@ -116,7 +114,7 @@ places own the list:
 
 Build output is matched by name only beside a `package.json`, because planlab
 tracks source under `src/generated` and `public/generated`; the suite guards
-that. The ccclean mirror and obelisk's index stay backed up: neither can be
+that. The transcripts and obelisk's index stay backed up: neither can be
 rebuilt whole.
 
 **`~/dev/agent-experiments/runs` is the exception:** it cannot be rebuilt, and

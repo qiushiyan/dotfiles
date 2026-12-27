@@ -163,8 +163,8 @@ Everything derives from that tree:
   `x-check` (`headroom check`) — a FAIL line names which reverse-engineered
   assumption broke. It also covers the session-sharing machinery: a
   `topology[...]` line per account, and one `settings:` and one
-  `retention:` line (`docs/claude-sessions-store.md` § Retention belongs to
-  ccclean).
+  `retention:` line (`docs/claude-sessions-store.md` § Retention is set
+  machine-wide).
 - **Launcher refuses with a topology error**: that account's `projects`
   became a real directory again, or a wrong link. The error names the end
   state; the manual repair is in `docs/claude-sessions-store.md` § Repairing

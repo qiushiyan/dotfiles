@@ -66,51 +66,43 @@ The worktree mod runs `/cd` for this reason, when the turn that made the
 worktree ends (`docs/claude-mods.md` § worktree). Worktrees of a trusted repo
 move without a trust prompt; any other directory asks the user first.
 
-## Retention belongs to ccclean
+## Retention is set machine-wide
 
-**Claude Code's retention sweep is not trusted to keep history.** It has
-deleted transcripts far younger than `cleanupPeriodDays`: one pass took 961
-laptop sessions with the setting at 365, and upstream reports the same with
-it at decades (`anthropics/claude-code#41458`, the issue whose fix would
-retire the mirror below). Nothing in this setup relies on the setting to
-keep a transcript.
+Claude Code deletes transcripts older than `cleanupPeriodDays`, 30 days unless
+a setting says otherwise, in a sweep soon after a session starts. Two files
+set it to 36500, which never fires:
 
-**The mirror is the record.** `ccclean mirror` copies `~/.claude/projects`
-and `history.jsonl` into `~/.ccclean/mirror` and never deletes from it. The
-`com.qiushi.ccclean-mirror` agent (`launchd-mac/`, `launchd-mini/`) runs it
-hourly on each machine, logging every run to
-`~/Library/Logs/ccclean-mirror.log`. Each machine mirrors only its own store,
-for the reason the next section gives for obelisk. On the mini, Time Machine
-backs the mirror up as well. On the laptop, which has no backup destination,
-the mirror guards against the sweep but not against the disk failing. How
-the mirror decides what to copy, set aside and report is in
-`~/dev/ccclean/DESIGN.md` § The mirror.
+- **`/Library/Application Support/ClaudeCode/managed-settings.json`**, on each
+  machine, is the one that protects the history. Claude Code applies a managed
+  value even when the settings files below it cannot be read.
+- **The shared `settings.json`** agrees with it, and is not enough alone.
+  Every account reaches it through a symlink, and a session that finds the
+  link broken for a moment drops the user settings for the rest of its life
+  and sweeps the shared store at 30 days (Claude Code issue 116529, open;
+  reproduced on 2.1.358, where the managed file stops it). The laptop lost 961
+  sessions to a 30-day sweep with the setting at 365.
 
-**A notification titled "Claude transcripts vanished"** means one run found
-ten or more transcripts gone from the store with no cause it recognizes,
-neither a `/cd` move nor `ccclean archive`. The files are already in the
-mirror. Their paths and the Claude Code version are in the log, and the
-version is the evidence the upstream issue needs.
+The managed file needs the machine's password, so `twin dotfiles apply` never
+writes it and an agent hands this step to you. A new machine needs it before
+its first transcripts turn 30 days old:
 
-**The setting is a floor.** `cleanupPeriodDays` is pinned to 36500 in the
-shared `settings.json`, so a sweep that honours it never fires. Every
-account's sweep prunes the shared store with its own settings, so the store
-keeps the shortest period any account names; linking one `settings.json`
-into every account makes retention one policy by construction. `headroom
-check` guards both halves: its `settings:` line fails unless every account
-sharing the store, the primary included, reads one `settings.json`, and its
-`retention:` line prints the period and fails when accounts disagree or
-leave `cleanupPeriodDays` unset, since Claude Code's 30-day default would
-then prune the shared store.
+```bash
+d="/Library/Application Support/ClaudeCode"
+sudo mkdir -p "$d" && echo '{"cleanupPeriodDays": 36500}' | sudo tee "$d/managed-settings.json" && sudo chmod 644 "$d/managed-settings.json"
+```
 
-**What leaves the store on purpose is ccclean's policy**, a Python CLI in
-`~/dev/ccclean` that `twin tools install ccclean` installs on each machine.
-Nothing in this repo wraps it; its rules and their evidence live in
-`~/dev/ccclean/DESIGN.md`. It judges sessions by human turns rather than
-age, refuses to prune anything obelisk has not fully indexed, and its `gc`
-sweep collects the account-local per-session state that deleting a shared
-transcript would otherwise strand in every account that recorded any. A
-transcript it prunes stays in the mirror.
+A policy pushed from an account's claude.ai admin console outranks the file
+and makes Claude Code ignore it. `/status` names the source in use on its
+`Setting sources` line.
+
+`headroom check` guards the shared file: its `settings:` line fails unless
+every account sharing the store, the primary included, reads one
+`settings.json`, and its `retention:` line prints the period and fails when
+accounts disagree or leave it unset. It does not read the managed file.
+
+**Nothing copies the store aside.** On mini2 Time Machine backs it up; on the
+laptop and the mini a transcript deleted some other way comes back only from
+a daily local snapshot, kept 7 days, and after that only as obelisk's rows.
 
 ## obelisk is a search index, never an archive
 
@@ -119,22 +111,15 @@ every account's sessions.
 
 **Index incrementally; never `obelisk --build`.** A force rebuild keeps only
 sessions whose files are still on disk. The index also holds sessions that
-left the store before that machine's mirror began, and for those the index
-row is the last record in existence. It is a lossy one: obelisk truncates
+have left the store, and for those the index row is the last record in existence. It is a lossy one: obelisk truncates
 every message at 10,000 characters (`TEXT_LIMIT` in its `parsing.js`) and
 keeps `toolUseResult` only for its `filePath`.
-
-**Full fidelity comes from the mirror.** The mirror is laid out as a Claude
-root, so an index of everything it holds, byte-exact, is a build under a
-scratch `HOME` whose `.obelisk/settings.json` sets `providerRoots.claude` to
-`~/.ccclean/mirror`. That index lacks the sessions only the live index
-remembers, so it sits beside the live index and never replaces it.
 
 **Each machine indexes its own store, and the skill asks both.** The laptop's
 index holds the laptop's sessions and the mini's holds the mini's. The obelisk
 skill's `scripts/obq` runs one query on both over ssh and labels the answer
 by machine; a machine it cannot reach is a warning, and the answer
-covers the one that answered. Transcripts, their mirror and index rows stay
+covers the one that answered. Transcripts and index rows stay
 where they were written. Carrying them would need a transport for what `twin` refuses to
 carry (`~/.claude`, `~/.codex`), would be stale between runs, and would leave
 the laptop's whole history at rest on the mini, which is not a trust boundary

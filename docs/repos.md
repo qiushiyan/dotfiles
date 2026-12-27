@@ -36,9 +36,6 @@ along a skill or doc here.
 - **claude-steps:** shows what ran in each Claude Code session. The Rex
   steps sidecar and its label config are here
   (`claude-steps/.config/claude-steps/config.toml`; `docs/rex.md`).
-- **ccclean:** keeps the Claude session store's retention and its mirror
-  (`docs/claude-sessions-store.md`). `twin tools install ccclean` builds it
-  on each machine, and the `com.qiushi.ccclean-mirror` agents run it.
 - **gwt:** places worktrees and decides when one may be removed. The zsh
   `gwt` function, the worktree mod and the clean-worktrees skill call it
   (`docs/worktrees.md`).
@@ -83,7 +80,7 @@ them out of upgrades, sweeps, compatibility checks, plans and reports, and
 let no change wait for them. The user reopens one by asking for it.
 
 - **greenflag** (`~/dev/greenflag`): retired.  
-- **ccclean** (~/dev/ccclean/): retired
+- **ccclean** (`~/dev/ccclean`): retired; nothing here runs it.
 - **Planlab's steward** (`services/steward` in planlab, with its skills and
   its host): frozen. It follows this repository's `main` by itself, and what
   that does to it needs no attention. Envoy and headroom keep the contracts

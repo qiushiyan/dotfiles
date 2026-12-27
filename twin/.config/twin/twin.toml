@@ -117,10 +117,6 @@ url = "https://github.com/qiushiyan/aws-login.git"
 path = "~/dev/brief"
 url = "https://github.com/qiushiyan/brief.git"
 
-[repos.ccclean]
-path = "~/dev/ccclean"
-url = "https://github.com/qiushiyan/ccclean.git"
-
 [repos.claude-steps]
 path = "~/dev/claude-steps"
 url = "https://github.com/qiushiyan/claude-steps.git"
@@ -185,10 +181,6 @@ repo = "aws-login"
 [tools.brief]
 method = "make-install"
 repo = "brief"
-
-[tools.ccclean]
-method = "make-install"
-repo = "ccclean"
 
 [tools.claude-steps]
 method = "make-install"

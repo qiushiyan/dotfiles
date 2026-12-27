@@ -341,6 +341,9 @@ twin files enroll <target> --copy-missing                # on any machine, for e
 twin dotfiles apply --load-agents                        # there
 ```
 
+Then write the file that keeps Claude Code from deleting transcripts, which needs
+the password (`docs/claude-sessions-store.md` § Retention is set machine-wide).
+
 macOS loads nothing from a `~/Library/Fonts` created after the login, and
 restarting `fontd` does not change that: restart the machine once the Brewfile's
 fonts are in, then check with `ghostty +list-fonts --family="JetBrainsMono Nerd Font"`.

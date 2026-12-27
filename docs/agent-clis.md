@@ -27,7 +27,7 @@ the same pattern.
 ### Claude Code
 
 - **Accounts & launchers:** `docs/claude-accounts.md` — `x*` launchers in `zsh/.config/zsh/claude.zsh` delegate routing and validation to `~/dev/headroom`; engine fixes belong in that repository.
-- **Session store & retention:** `docs/claude-sessions-store.md` — one `~/.claude/projects/` store shared across accounts, retention via `ccclean`, search via `obelisk`.
+- **Session store & retention:** `docs/claude-sessions-store.md` — one `~/.claude/projects/` store shared across accounts, retention set by a managed file on each machine, search via `obelisk`.
 - **Mods:** `docs/claude-mods.md` — in-session hooks with UI (`quota`, `worktree`, `themes`) loaded across every account.
 - **Auto-compaction:** `docs/claude-autocompact.md` — window-based threshold and why the `env` block does not reach it, and the hook that has a compacted driver read its documents again.
 - **Ctrl+G prompt helpers:** `docs/claude-prompt-completion.md` (slash completion) and `docs/claude-prompt-reference.md` (reply reference).
