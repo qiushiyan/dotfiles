@@ -49,6 +49,9 @@ vim_mode_default = true
 # committed branch diff; the terminal title, which a Rex pane header draws,
 # carries session/runtime health. Codex owns the changing runtime values, so
 # no rollout-log parsing is involved.
+# thread-id is what `drive` tells a Codex tab's conversation by, as nothing else
+# of Codex's says which one a tab shows (~/dev/drive, internal/session/codex.go):
+# without it, drive refuses every new Codex tab. Last, where it is least read.
 status_line = [
   "git-branch",
   "pull-request-number",
@@ -60,6 +63,7 @@ terminal_title = [
   "five-hour-limit",
   "weekly-limit",
   "model-with-reasoning",
+  "thread-id",
 ]
 pet = "disabled"
 screen_reader_detection_done = true
