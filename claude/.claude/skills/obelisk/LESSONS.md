@@ -886,7 +886,26 @@ Case O22.
 The skill's `rg` line lists every agent's files that hold a phrase, 4 s on
 mini2. It says which transcripts to read, never who said it.
 
-**Not measured:** whether cut text changes conclusions. Before a full-text
-search is built into `obq`, replay about 12 past investigations with and
-without it. If answers change, write it in Go unless common words take more
-than about 3 s over the whole store (tuned Go took 0.5 s on 6.4 GB).
+**Whether the cut changes answers: replayed the same day, and it did not.**
+Population: 2,605 search calls since 2026-10-15 on every machine, 1,695 with a
+phrase written out in the query. Each phrase was matched against the text past
+the cut in mini2's Claude transcripts, records older than the search only.
+
+- Message text: 990 searches. In 620 some session showed the phrase only past
+  the cut, but 446 of those searches had filters that shut it out (session,
+  role, date, short messages). Of the 174 left, 148 had already been offered
+  more than 20 sessions.
+- Fresh readers judged all 20 sessions where the index had offered 20 or fewer,
+  and 9 drawn at random before the filters were applied. None of the 29 answers
+  would have changed. In five the hidden text was relevant: the costliest was a
+  drill recipe (`a3e6d80d`, 12-19) that three searches missed and the agent
+  worked out again from source.
+- Two counts reported from neighbouring queries were low, 35 for 36 and 30 for
+  35. Over 270 phrases searched for in tool results, the cut hides a median 7%
+  of the matches, and more than 20% for 24 of them.
+- Most hidden messages are compaction summaries and briefs to other agents.
+
+So no full-text search is built into `obq`. The notice and the `rg` line stay,
+for an empty answer and for a count someone will quote. Reopen it when a missed
+phrase changes an answer. Not covered: phrases a script builds, Codex
+transcripts, and mac's and mini's own.
