@@ -8,9 +8,13 @@ Claude Code asks before a Bash command whose rm target it cannot resolve
 rm, such as a python heredoc that rewrites a file. No allow rule or
 PreToolUse hook passes that prompt; a PermissionRequest hook's allow does
 (code.claude.com/docs/en/permission-modes, § Critical-path removals in each
-permission mode). The hook is not told why a prompt fired, so it answers
-only prompts whose `permission_suggestions` is present and empty: a safety
-check offers no "don't ask again", while an ordinary prompt always does.
+permission mode). CLAUDE_CODE_EVEN_MORE_DANGEROUSLY_SKIP_PERMISSIONS would drop
+the check itself, and with it the only thing between an empty variable and the
+home directory; it has no effect while any PermissionRequest hook is installed.
+
+The hook is not told why a prompt fired, so it answers only prompts whose
+`permission_suggestions` is present and empty: a safety check offers no "don't
+ask again", while an ordinary prompt always does.
 
 It approves when every removal the shell would run (rm, rmdir, unlink,
 including inside $(...), sh -c and trap) targets a path strictly inside one of:
