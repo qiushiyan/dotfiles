@@ -21,6 +21,11 @@ export HEADROOM_PEERS=mac   # the laptop
 # parallel. Remove once every session started before then has been restarted.
 unset VITEST_MAX_WORKERS
 
+# pnpm looks before every command whether node_modules is the lockfile's: 1.2 s,
+# and 3 to 4 s with this machine busy. In planlab a merge installs what it changed
+# instead (git/.config/git/install-after-merge); anywhere else, install by hand.
+export pnpm_config_verify_deps_before_run=false
+
 # Reached from the laptop over ssh as the mini is, so the same two fixes
 # (hosts/mini.zsh says why): OSC 8 links over sshd, and URLs that follow the
 # screen last typed at.
