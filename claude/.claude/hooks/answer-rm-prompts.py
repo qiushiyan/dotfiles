@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""PermissionRequest(Bash) hook: approve Claude Code's dangerous-rm prompt
-when this hook can show the command's removals are safe, so an unattended
-session keeps going instead of losing the command to the prompt's timeout.
+"""PermissionRequest(Bash) hook: answer Claude Code's dangerous-rm prompt, so
+that nobody has to. It approves when it can show the command's removals are
+safe, and otherwise refuses and tells the agent how to send the command again.
 
 Claude Code asks before a Bash command whose rm target it cannot resolve
 (`rm -rf $S/x`), and before one it cannot parse well enough to rule out an
@@ -13,16 +13,27 @@ only prompts whose `permission_suggestions` is present and empty: a safety
 check offers no "don't ask again", while an ordinary prompt always does.
 
 It approves when every removal the shell would run (rm, rmdir, unlink,
-including inside $(...), sh -c and trap) targets a path strictly inside a
-temp directory (/tmp or $TMPDIR, but nothing above a session's own folder in
-Claude Code's /tmp/claude-<uid>). A target may be literal, `~`, a variable
-this same command set to a value the hook can resolve (`$S`, `${S}`,
-`${S:?}`), and globs or braces below such a path. A command with no removal
-is approved, since Claude Code would have run it had its parser read it. The
-prompt is left for a person, or the drive bot, whenever a target is a
-substitution, a variable set elsewhere or in a loop, a relative path with
-no absolute cd before it in the command, or anything outside the temp directories, and whenever
-xargs, parallel or find feed rm, find deletes, or eval runs a string.
+including inside $(...), sh -c and trap) targets a path strictly inside one of:
+- a temp directory (/tmp or $TMPDIR, but nothing above a session's own folder
+  in Claude Code's /tmp/claude-<uid>)
+- a linked worktree under ~/dev/.worktrees, but not the worktree or its .git
+- a topic's folder in ~/dev/.handoffs/<repo>/<topic>
+
+A target may be literal, `~`, a variable this same command set to a value the
+hook can resolve (`$S`, `${S}`, `${S:?}`), and globs or braces below such a
+path. A part known only at run time (a loop variable, `$1`) may follow a
+directory that could itself go, since an empty value then removes no more than
+that. In a worktree, which can hold uncommitted work, the last part must also
+have some literal text. A command that names no removal is approved, since
+Claude Code would have run it had its parser read it.
+
+It refuses when a target is a substitution, starts with a variable set
+elsewhere, climbs with `..` past a variable, is relative with no absolute cd
+before it in the command, or lies anywhere else, and when xargs, parallel or
+find feed rm, find deletes, or eval runs a string. The refusal costs the agent
+one more call: a removal named by literal paths, on its own, reaches no prompt
+unless it is one of Claude Code's critical paths. If this hook cannot run at
+all, the prompt is shown.
 
 The shell reading is block-dangerous-git.py's lexer, loaded from beside this
 file; a failure to load it or to parse leaves the prompt alone. Each answer
@@ -47,13 +58,22 @@ DECLARERS = {"export", "local", "typeset", "declare", "readonly"}
 REBINDERS = {"for", "select", "read", "getopts", "unset", "mapfile", "readarray"}
 APPEND = re.compile(r"[A-Za-z_][A-Za-z0-9_]*\+=")
 GLOB = re.compile(r"[*?\[{]")
-VARIABLE = re.compile(r"\$\{([A-Za-z_][A-Za-z0-9_]*)(:\?[^}]*)?\}|\$([A-Za-z_][A-Za-z0-9_]*)")
+VARIABLE = re.compile(r"\$\{([A-Za-z_][A-Za-z0-9_]*|[0-9])(:\?[^}]*)?\}|\$([A-Za-z_][A-Za-z0-9_]*|[0-9$])")
+UNKNOWN = "\0"  # stands in a word for a value known only at run time
+REMOVAL = re.compile(r"\b(rm|rmdir|unlink)\b|-delete\b")
 FROM_ENV = ("HOME", "TMPDIR")
 DEFAULT_LOG = os.path.expanduser("~/.local/state/claude/rm-prompts.jsonl")
 
 
+REFUSAL = (
+    "Nothing in this command ran, because a hook could not show that its removals are safe: %s. "
+    "Send the removal again as a command of its own that names each target by a literal absolute path, "
+    "and send the rest separately. This is the expected way through, not a workaround. "
+    "If a target is not something this session made, leave it and tell the user.")
+
+
 class Defer(Exception):
-    """The command cannot be shown safe; the prompt stays."""
+    """The command cannot be shown safe."""
 
 
 def temp_roots():
@@ -63,9 +83,39 @@ def temp_roots():
     return roots
 
 
+def in_worktree(real):
+    """Whether `real` is strictly inside a linked worktree under
+    ~/dev/.worktrees. A linked worktree's .git is a file; a main checkout's is
+    a directory, and does not count."""
+    root = os.path.dirname(real)
+    home = os.path.realpath(os.path.expanduser("~/dev/.worktrees"))
+    while root.startswith(home + "/"):
+        if os.path.isfile(os.path.join(root, ".git")):
+            return real != os.path.join(root, ".git")
+        root = os.path.dirname(root)
+    return False
+
+
+def in_handoff(real):
+    """Whether `real` is strictly inside ~/dev/.handoffs/<repo>/<topic>."""
+    home = os.path.realpath(os.path.expanduser("~/dev/.handoffs")) + "/"
+    return real.startswith(home) and real[len(home):].count("/") >= 2
+
+
+def safe_partial(path):
+    """Whether removing `path`, which holds an UNKNOWN part, is safe."""
+    if ".." in path.split("/"):
+        return False
+    parent = os.path.dirname(path.split(UNKNOWN, 1)[0])
+    if not safe_target(parent):
+        return False
+    last = path.rstrip("/").rsplit("/", 1)[-1]
+    return not in_worktree(os.path.realpath(parent)) or bool(re.search(r"\w", last.replace(UNKNOWN, "")))
+
+
 def safe_target(path):
     """Whether removing `path` (absolute, normalized, maybe globbed) stays
-    strictly inside a temp directory."""
+    strictly inside a directory this hook may clear."""
     parts = path.split("/")
     fixed = next((i for i, p in enumerate(parts) if GLOB.search(p)), len(parts))
     real = os.path.realpath("/".join(parts[:fixed]) or "/")
@@ -77,7 +127,7 @@ def safe_target(path):
         # Each project's folder holds every session's scratchpad: only a
         # session's own folder and what is under it may go.
         return real.count("/") - claude.count("/") >= 2
-    return any(real.startswith(r + "/") for r in temp_roots())
+    return any(real.startswith(r + "/") for r in temp_roots()) or in_worktree(real) or in_handoff(real)
 
 
 class Reading:
@@ -90,29 +140,31 @@ class Reading:
         self.traps = []
 
     def expand(self, word):
-        """The word with ~ and known variables expanded, or None."""
+        """The word with ~ and variables expanded, each unknown value as
+        UNKNOWN, or None for a word this does not read."""
         if "`" in word or "$(" in word:
             return None
         if word == "~" or word.startswith("~/"):
             word = "${HOME}" + word[1:]
         elif word.startswith("~"):
             return None
-        unknown = []
 
         def value(m):
             name = m.group(1) or m.group(3)
             v = self.vars[name] if name in self.vars else (
                 os.environ.get(name) if name in FROM_ENV else None)
-            if not v:
-                unknown.append(name)
-                return ""
-            return v
+            return v or UNKNOWN
         out = VARIABLE.sub(value, word)
-        return None if unknown or "$" in out else out
+        return None if "$" in out else out
+
+    def known(self, word):
+        """The word expanded, or None when any part of it is unknown."""
+        out = self.expand(word)
+        return None if out is None or UNKNOWN in out else out
 
     def assign(self, word):
         name, _, raw = word.partition("=")
-        self.vars[name] = self.expand(raw)
+        self.vars[name] = self.known(raw)
 
     def run(self, src):
         """Read `src` command by command. A ( or ` opens a subshell, whose cd
@@ -160,6 +212,12 @@ class Reading:
             for a in args:
                 if sh.ASSIGNMENT.match(a):
                     self.assign(a)
+        elif name == "for" and args[1:2] == ["in"]:
+            # When every word is a path that could itself go, so could anything
+            # below it, whichever word the variable holds: the first stands for all.
+            words = [] if cut else [self.known(w) for w in args[2:]]
+            safe = words and all(w and os.path.isabs(w) and safe_target(os.path.normpath(w)) for w in words)
+            self.vars[args[0]] = words[0] if safe else None
         elif name in REBINDERS:
             # Whatever these bind is known only at run time.
             for a in args:
@@ -187,7 +245,7 @@ class Reading:
                 raise Defer("%s feeding a removal" % name)
 
     def change_dir(self, operands):
-        target = self.expand(operands[0]) if operands else os.environ.get("HOME")
+        target = self.known(operands[0]) if operands else os.environ.get("HOME")
         if not target or target == "-":
             self.cwd = None
         elif os.path.isabs(target):
@@ -206,15 +264,21 @@ class Reading:
                 targets.append(a)
         for t in targets:
             path = self.expand(t)
-            if path is None:
+            if path is None or path.startswith(UNKNOWN):
                 raise Defer("%s target %s cannot be resolved" % (name, t))
+            if "$" in t and ".." in t.split("/"):
+                raise Defer("%s target %s climbs past a variable" % (name, t))
             if not os.path.isabs(path):
                 if not self.cwd:
                     raise Defer("%s target %s is relative to an unknown directory" % (name, t))
                 path = os.path.join(self.cwd, path)
+            if UNKNOWN in path:
+                if not safe_partial(path):
+                    raise Defer("%s target %s cannot be resolved" % (name, t))
+                continue
             path = os.path.normpath(path) + ("/" if path.endswith("/") else "")
             if not safe_target(path):
-                raise Defer("%s target %s is not below a temp directory" % (name, path))
+                raise Defer("%s target %s is outside the directories this hook may clear" % (name, path))
 
 
 def shell_script(args):
@@ -229,9 +293,10 @@ def shell_script(args):
 
 
 def verdict(command):
-    """None to approve, or why the prompt stays. A relative target counts
-    only after an absolute cd in the command: the payload's cwd need not be
-    the shell's."""
+    """None to approve, or why not. A relative target counts only after an
+    absolute cd in the command: the payload's cwd need not be the shell's."""
+    if not REMOVAL.search(command):
+        return None
     try:
         Reading(None).run(command)
     except Defer as d:
@@ -265,9 +330,8 @@ def main():
         reason = "hook error: %r" % e
     log({"at": time.strftime("%Y-%m-%dT%H:%M:%S"), "session": payload.get("session_id"),
          "approved": reason is None, "why": reason, "cwd": payload.get("cwd"), "command": command[:300]})
-    if reason is None:
-        print(json.dumps({"hookSpecificOutput": {
-            "hookEventName": "PermissionRequest", "decision": {"behavior": "allow"}}}))
+    decision = {"behavior": "allow"} if reason is None else {"behavior": "deny", "message": REFUSAL % reason}
+    print(json.dumps({"hookSpecificOutput": {"hookEventName": "PermissionRequest", "decision": decision}}))
     return 0
 
 
