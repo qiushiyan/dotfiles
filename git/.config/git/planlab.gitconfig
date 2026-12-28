@@ -26,3 +26,11 @@
 [maintenance]
 	auto = false
 	strategy = incremental
+# A merge that changed dependencies installs them (install-after-merge says when
+# and what it leaves out). Hooks named in config run beside a repository's own.
+[hook "install-after-merge"]
+	event = post-merge
+	command = ~/.config/git/install-after-merge merge
+[hook "install-after-conflicted-merge"]
+	event = post-commit
+	command = ~/.config/git/install-after-merge commit

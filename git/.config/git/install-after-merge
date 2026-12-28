@@ -1,0 +1,48 @@
+#!/bin/sh
+# Brings an installed checkout's node_modules up to a merge that changed its
+# dependencies. planlab.gitconfig runs it as a hook of its own, beside whatever
+# hooks the repository has: .githooks/post-merge there is a stub git-lfs writes
+# into each checkout. pnpm would look before every command, for 1.2 s and 3 to
+# 4 s on a busy machine, and hosts/mini2.zsh turns that off.
+#
+#   install-after-merge merge    post-merge: a merge or a fast-forward
+#   install-after-merge commit   post-commit: a merge that stopped on conflicts
+#                                ends in a commit, and git runs no post-merge
+#
+# Not covered: switching branches, a rebase or a reset (type-check then names
+# the command to run), and a checkout with nothing installed.
+#
+# The merge has happened by now and stands whatever this does, so a failure is
+# said and never returned.
+case $1 in
+  merge) before=ORIG_HEAD ;;
+  commit) before=HEAD^1; git rev-parse -q --verify 'HEAD^2' >/dev/null || exit 0 ;;
+  *) exit 0 ;;
+esac
+root=$(git rev-parse --show-toplevel) && cd "$root" || exit 0
+changed=$(git diff --name-only "$before" HEAD -- '*pnpm-lock.yaml' '*pnpm-workspace.yaml' '*package.json' 2>/dev/null)
+[ -n "$changed" ] || exit 0
+# An install runs scripts that use git, which must find the checkout for themselves.
+unset $(git rev-parse --local-env-vars)
+
+# Each changed file belongs to the nearest directory with a lockfile: the root,
+# or one of those that install on their own (bench, taodesk).
+printf '%s\n' "$changed" | while read -r file; do
+  dir=$(dirname "$file")
+  until [ "$dir" = . ] || [ -f "$dir/pnpm-lock.yaml" ]; do dir=$(dirname "$dir"); done
+  echo "$dir"
+done | sort -u | while read -r dir; do
+  [ -f "$dir/pnpm-lock.yaml" ] && [ -d "$dir/node_modules" ] || continue
+  set -- pnpm install --frozen-lockfile
+  # One inside another's workspace and no part of it would install the outer one.
+  [ -f "$dir/pnpm-workspace.yaml" ] || set -- "$@" --ignore-workspace
+  where=$root; [ "$dir" = . ] || where=$root/$dir
+  echo "The merge changed dependencies: running $* in $where" >&2
+  if out=$(cd "$dir" && CI=true "$@" </dev/null 2>&1); then
+    echo "Installed." >&2
+  else
+    printf '%s\n' "$out" | tail -15 >&2
+    echo "THE INSTALL FAILED, so node_modules is not this lockfile's. Run: cd $where && $*" >&2
+  fi
+done
+exit 0
