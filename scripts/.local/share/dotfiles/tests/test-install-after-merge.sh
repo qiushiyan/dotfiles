@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # A merge that changes dependencies installs them, by the hook planlab.gitconfig defines, and nothing else does.
-# covers: git/.config/git/install-after-merge git/.config/git/planlab.gitconfig
+# covers: git/.config/git/install-after-merge git/.config/git/planlab.gitconfig zsh/.config/zsh/hosts/mini2.zsh
 #
 # ISOLATION. A sandbox HOME whose .gitconfig includes the real planlab.gitconfig,
 # sandbox repositories, and a pnpm that only records its call. The suite cds into
@@ -22,6 +22,9 @@ unset XDG_CONFIG_HOME GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE
 mkdir -p "$HOME/.config" bin
 ln -s "$GITDIR" "$HOME/.config/git"
 printf '[user]\n\tname = test\n\temail = test@example.com\n[init]\n\tdefaultBranch = develop\n[include]\n\tpath = ~/.config/git/planlab.gitconfig\n' > "$HOME/.gitconfig"
+# The real host files, and this one the machine whose file turns pnpm's check off.
+ln -s "$(cd "$GITDIR/../../../zsh/.config/zsh" && pwd)" "$HOME/.config/zsh"
+echo mini2 > "$HOME/.config/machine"
 printf '#!/bin/sh\necho "${PWD#"%s"/} $*" >> "$CALLS"\n[ -z "${PNPM_FAILS:-}" ] || { echo "ERR_PNPM_OUTDATED"; exit 1; }\n' "$SANDBOX" > bin/pnpm
 chmod +x bin/pnpm
 
@@ -81,6 +84,12 @@ git worktree add -q ../linked -b linked develop~3 2>/dev/null; calls > /dev/null
 cd ../linked && git merge -q --no-edit develop 2>/dev/null; ok "a new worktree with nothing installed" "" "$(calls | sed 's/own-hook;//')"
 mkdir node_modules; cd ../repo && on_develop pnpm-lock.yaml && cd ../linked
 git merge -q --no-edit develop 2>/dev/null; ok "an installed linked worktree installs itself" "linked install --frozen-lockfile;" "$(calls | sed 's/own-hook;//')"
+
+for machine in mac mini ''; do
+    echo "$machine" > "$HOME/.config/machine"; [ -n "$machine" ] || rm "$HOME/.config/machine"
+    cd ../repo && on_develop pnpm-lock.yaml && cd ../linked
+    git merge -q --no-edit develop 2>/dev/null; ok "nothing on '${machine:-a machine with no name}', where pnpm still looks" "" "$(calls | sed 's/own-hook;//')"
+done
 
 echo "$PASS passed, $FAIL failed"
 [ "$FAIL" -eq 0 ] || { printf "FAILED:$FAILED\n"; exit 1; }
