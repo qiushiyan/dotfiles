@@ -1477,3 +1477,28 @@ starts only when asked for.
 
 Next pass: remove it if `history.json` shows no use after five uses of the
 other emil keys.
+
+## 2026-12-28 — hillclimb asks who waits before it picks a benchmark
+
+Four sessions between December 17 and 23 pasted the key with a story about a
+friend who had found a 10x. The Loopy one (`mini2:codex:01a283ee`) built a
+sound benchmark on a workspace with 1,271 wiki pages. The people it was for
+start in new, small sandboxes, which a report in its checkout already said.
+
+**Tried** on that request, Opus 5.6 working and grading
+(`mini2:~/dev/agent-experiments/runs/perf-decisions-1228` and
+`perf-lookfirst-1228`, each with its rule fixed in `protocol.md`).
+
+| Change | Result |
+|---|---|
+| Six edits at once, spending advice included | No difference seen, 8 and 7 of 8 outcome checks. Not adopted |
+| This line alone, three draws each | 5 of 6 primary checks against 3 of 6 |
+
+The second met its rule at the lowest edge, on one case, and its interval
+includes zero. All six sessions found the report either way. The owner
+approved the line as cheap and removable. The friend story itself was never
+compared with a plain request.
+
+**Next pass compares** whether a climb names the people who wait, with a
+figure, before its first baseline. Remove the line if they already do so
+without it.
