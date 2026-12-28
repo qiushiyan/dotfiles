@@ -100,8 +100,12 @@ too. Then read the sessions your first hits name.
   (`'%worktrees-<repo>-%'`; planlab's are `'%worktrees-main-%'`).
 - **A copy.** One session id on two machines is one session that moved; the
   copy that ends later is the whole of it.
-- **Cut text.** The index keeps 10,000 characters of a message or result. Read
-  past that with `raw(uuid, { offset, limit })` in a script. For a result, pass
+- **Cut text.** The index keeps the first 10,000 characters of a message,
+  command or result, and a search misses the rest. Where that matters, list the
+  transcripts that hold a phrase, on each machine:
+  `rg -lFz --no-ignore --hidden 'phrase' ~/.claude/projects ~/.codex/sessions ~/.gemini/antigravity-cli/brain`
+  (they are JSON, so no quotes or line breaks in it). Read past the cut with
+  `raw(uuid, { offset, limit })` in a script. For a result, pass
   `tool_results.message_uuid` (its `tool_use_id` is `calls.id`). Codex's `exec`
   results stay cut.
 

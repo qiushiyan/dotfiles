@@ -866,3 +866,27 @@ output), the three rounds (#4), and the demand to say when nothing is worth
 saving (#7). The offer to save stays, for a conclusion that will be needed.
 Saving moved to `MEMORY.md`: 25 sessions saved or forgot one since mid-September
 and 100 read them.
+
+## 2026-12-28 — a search says it read only the start of each text
+
+On mini2, 8% of 352,884 tool results in Claude's top-level sessions are longer
+than the 10,000 characters the index keeps, and 19% of all result text lies past
+that point. "worktree cleanup" matched 15 indexed Claude turns and 17 in the
+transcripts: three the index missed hold it at characters 19,951, 20,377 and
+20,973, and one it found is capitalised, which the transcript search did not
+match. Rows came back, so nothing told the reader that others were missing.
+
+`obq` now ends the answer to a text search with one line saying what the index
+holds: `LIKE` or `GLOB` on `text`, `result`, `content`, `command` or
+`input_json`, `instr` on one, and `MATCH`. A pattern tied to the text's start
+(`'gwt %'`) gets none, since the cut cannot hide it. JSON and script output
+carry it on stderr. A filter written in a script's JavaScript goes unseen.
+Case O22.
+
+The skill's `rg` line lists every agent's files that hold a phrase, 4 s on
+mini2. It says which transcripts to read, never who said it.
+
+**Not measured:** whether cut text changes conclusions. Before a full-text
+search is built into `obq`, replay about 12 past investigations with and
+without it. If answers change, write it in Go unless common words take more
+than about 3 s over the whole store (tuned Go took 0.5 s on 6.4 GB).

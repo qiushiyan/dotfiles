@@ -2,6 +2,8 @@
 //   node obq-sql.mjs build            statements on stdin -> an engine script
 //   node obq-sql.mjs wrap <script>    a script that uses the tables -> the same with them defined;
 //                                     exit 3 for one that does not
+//   node obq-sql.mjs searches         a statement or script on stdin -> exit 0 when it looks for
+//                                     something inside a text the index cuts, else 3
 //   node obq-sql.mjs print [--full]   obq's JSON on stdin -> rows as text
 // `turns` and `calls` are common table expressions put in front of a statement
 // that names them, so they work on the stock engine and change no index.
@@ -9,6 +11,10 @@ import { readFileSync } from 'node:fs';
 
 const [mode, arg] = process.argv.slice(2);
 const USES_TABLES = /\b(?:FROM|JOIN)\s+(?:[^;()]*?,\s*)?(?:turns|calls)\b/i;
+
+// A pattern tied to a text's start ('gwt %') is safe from the cut; one built at run time may not be.
+const CUT_TEXT = String.raw`\b(?:text|result|content|command|input_json)`;
+const SEARCHES = new RegExp(String.raw`${CUT_TEXT}\s+(?:NOT\s+)?(?:LIKE|GLOB)\s+(?!'[^%*$'])|\binstr\s*\(\s*(?:\w+\.)?${CUT_TEXT}\s*,|_fts\s+MATCH\b`, 'i');
 
 // Codex injects these as user messages, and the index does not mark them.
 const CODEX_INJECTED = ['# AGENTS.md instructions%', '<recommended_plugins>%', '<heartbeat>%', '<skill>%', '<turn_aborted>%', '<subagent_notification>%'];
@@ -109,6 +115,8 @@ if (mode === 'build') {
   const script = readFileSync(arg, 'utf8');
   if (!USES_TABLES.test(script)) process.exit(3);
   process.stdout.write(prelude(ownIds()) + script);
+} else if (mode === 'searches') {
+  process.exitCode = SEARCHES.test(readFileSync(0, 'utf8')) ? 0 : 3;
 } else if (mode === 'print' || mode === 'json') {
   const answers = JSON.parse(readFileSync(0, 'utf8'));
   const failed = Object.values(answers).some(a => Array.isArray(a) && a.some(set => !Array.isArray(set)));

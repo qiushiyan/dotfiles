@@ -50,7 +50,7 @@ Both leave out the session asking, unless the statement names its id.'
 die() { printf 'obq: %s\n' "$*" >&2; exit 2; }
 
 case ${1:-} in -h|--help) printf '%s\n' "$usage"; exit 0 ;; esac
-on="" script="" here_args=() peer_args=() sql="" print=print full="" rows=""
+on="" script="" searches="" here_args=() peer_args=() sql="" print=print full="" rows=""
 # Options before the command, and again after `sql`.
 options() {
   took=0
@@ -125,8 +125,10 @@ trap '[[ -n $t && -d $t ]] && rm -rf "$t"' EXIT
 if [[ -n $sql ]]; then
   command -v node >/dev/null || die "node not found on PATH=$PATH"
   script=$t/query.mjs
+  node "$helper" searches <<<"$sql" && searches=1
   node "$helper" build <<<"$sql" >"$script" || exit 2
 elif [[ $mode == query ]] && command -v node >/dev/null; then
+  node "$helper" searches <"$script" && searches=1
   node "$helper" wrap "$script" >"$t/query.mjs" && script=$t/query.mjs
 fi
 connect=${OBQ_CONNECT_TIMEOUT:-4} cap=${OBQ_TIMEOUT:-45}
@@ -201,6 +203,8 @@ if [[ -n $sql ]]; then
 else
   jq -c -s 'add' "${vals[@]}"
 fi
+# Rows that match hide the one that did not, so a search says this whatever it found.
+[[ -z $searches || ${#answered[@]} -eq 0 ]] || notes+=("This searched the index, which holds only the first 10,000 characters of each message, command and result. A phrase further in is missed, even when other rows match. Where that would matter: the obelisk skill, \"Cut text\".")
 # Agents often discard stderr, so text output carries the note itself.
 for note in ${notes[@]+"${notes[@]}"}; do
   if [[ -n $sql && $print == print ]]; then echo "!! $note"; else echo "obq: $note" >&2; fi

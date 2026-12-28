@@ -267,5 +267,28 @@ CASE=O21; if want; then
        "$(printf '%s' "$out" | grep -c 'sql needs a statement') $( [ "${out##*took }" -lt 9 ] && echo 1)"
 fi
 
+CASE=O22; if want; then
+    # The index holds the start of each text, so a search inside one can miss.
+    fresh mac
+    export STUB_HERE=db
+    notice='first 10,000 characters'
+    said() { run --on mac sql "$1"; printf '%s' "$out" | grep -c "$notice"; }
+    for q in "SELECT uuid FROM turns WHERE text LIKE '%fix%'" "SELECT uuid FROM turns WHERE t.text NOT LIKE '%' || 'x'" \
+        "SELECT id FROM calls WHERE instr(command, 'gwt') > 0" "SELECT id FROM calls c WHERE c.result GLOB '*boom*'" \
+        "SELECT t.uuid FROM messages_fts f JOIN turns t ON t.uuid = f.uuid WHERE messages_fts MATCH 'fix'"; do
+        ok "O22 a text search says what it covered: $q" 1 "$(said "$q")"
+    done
+    for q in "SELECT uuid FROM turns WHERE title LIKE '%Past%'" "SELECT id FROM calls WHERE command LIKE 'gwt %'" "SELECT substr(text, 1, 5) FROM turns"; do
+        ok "O22 a query that reads no text's inside does not: $q" 0 "$(said "$q")"
+    done
+    run --on mac --json sql "SELECT uuid FROM turns WHERE text LIKE '%fix%'"
+    ok "O22 JSON output stays JSON, the notice beside it" "u1 1" "$(j '.mac[0].uuid') $(printf '%s' "$err" | grep -c "$notice")"
+    printf 'return sql(`SELECT uuid FROM turns WHERE text LIKE :p`, { p: "%%fix%%" });\n' > "$SANDBOX/q/finds.mjs"
+    run --on mac finds.mjs
+    ok "O22 a script that searches is told too" "u1 1" "$(j '.mac[0].uuid') $(printf '%s' "$err" | grep -c "$notice")"
+    run --on mac uses.mjs
+    ok "O22 a script that does not is not" 0 "$(printf '%s' "$err" | grep -c "$notice")"
+fi
+
 printf '\n%d passed, %d failed%s\n' "$PASS" "$FAIL" "${FAILED:+ ($FAILED )}"
 [ "$FAIL" -eq 0 ]
