@@ -185,7 +185,7 @@ skills:
   # as a fixing procedure) so read-only reviewers reach the rules
   # in one hop, and four rules were restored or added: say what to do, a done that asks for the
   # whole job, hedges as no-ops, co-location. Family body 1,598 -> 1,623.
-  prompt-engineering: {body: 967, total: 3159}
+  prompt-engineering: {body: 962, total: 3158}
   refactoring: {body: 643, total: 643}
   resolving-merge-conflicts: {body: 117, total: 117}
   # raised 2026-11-17 on the user's word: GPT-6.2 Astra runs on high, a spelled-out Astra ID too (+6 body, +6 total)

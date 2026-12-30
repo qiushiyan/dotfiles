@@ -254,11 +254,10 @@ claude/.claude/skills/<skill>/SKILL.md      the skill-specific gist + pointers u
 
 A reader that judges and does not edit (a reviewer, a consult voice, a cold
 reader) is sent to `prompt-engineering/SKILL.md` by path, never to
-`revise-prompt`: it needs the bar, not a procedure that edits, and Claude
-reviewers sent to `revise-prompt` reached the rules behind it 1 time in 24.
-The rulebook is user-invoked only, so a pointer names its path; the Skill
-tool refuses it. Its evidence log's open comparisons say what would reverse
-this.
+`revise-prompt`: it needs the bar, not a procedure that edits. Claude
+reviewers sent to `revise-prompt` reached the rules behind it 1 time in 24,
+and 37 of 53 did when their brief named the path. The rulebook is
+user-invoked only, so a pointer names its path; the Skill tool refuses it.
 
 A general rule about *how to write any agent-facing document* goes in the
 rulebook (original, editable) — including one a project's house guide

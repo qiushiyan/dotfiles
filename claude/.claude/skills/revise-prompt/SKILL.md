@@ -5,9 +5,9 @@ description: Revise model-facing text that exists. Use when a prompt, skill, CLA
 
 # Revise model-facing text
 
-Change text a model reads (prompts, skills, `CLAUDE.md`, briefs, snippets, tool text) so its reader does better, growing only by what the fix needs. Most passes polish what a session touched, new text included, with no failure in hand. Failures and review findings enter at `§ Starting from a failure or a finding`. A review asked not to edit runs the house rules' pass and reports in its format, without editing. Text not yet written goes to [`write-prompt`](../write-prompt/SKILL.md).
+Change text a model reads (prompts, skills, `CLAUDE.md`, briefs, snippets, tool text) so its reader does better: a short, clear mental model, and room to work where the method is its own. Grow it only by what the fix needs. Most passes polish what a session touched, new text included. Failures and review findings enter at `§ Starting from a failure or a finding`. A review asked not to edit runs the house rules' pass and reports in its format, without editing. Text not yet written goes to [`write-prompt`](../write-prompt/SKILL.md).
 
-You are done when every surface in scope has had the pass, each defect is fixed in its owning layer and checked, nothing working breaks, and your report says what changed or that nothing needed to.
+You are done when every surface in scope has had the pass, each defect is fixed in its owning layer and checked, and nothing working breaks.
 
 Read [`../prompt-engineering/SKILL.md`](../prompt-engineering/SKILL.md) first, plus any companion your surface needs, and run its pass (`## The pass`).
 
@@ -38,4 +38,4 @@ A review finding is the instance: confirm it holds against the source, then star
 
 ## Report
 
-Lead with any assumed user choice, then each surface's task sentence. List each finding with its fix, each deliberate keep with its reason, or state nothing needed changing. Say what was verified by running and what only by reading.
+Lead with assumed user choices, then each surface's task sentence. List each finding with its fix, each deliberate keep with its reason, or state nothing needed changing. Say what was verified by running and what only by reading.

@@ -23,12 +23,16 @@ over `tool_calls` reads of the file and user turns naming it.
 
 ## Open comparisons
 
-- **Reviewer reach** (2026-12-01): Claude review and consult sessions whose
-  brief names this file by path; share that read it (baseline: 1 of 24
-  Claude reviewers reached it through `revise-prompt`). Reverse the reviewer
-  routing if the share stays under a half after a month. Then blind-grade
-  paired Claude and Codex reviews of the same PRs on their model-facing
-  findings, to learn whether reading it changes what reviewers find.
+- **Does reading the rules change a review?** Reach is settled (2026-12-30):
+  37 of 53 Claude reviewers whose brief named this file read it, against 1 of
+  24. Blind-grade paired Claude and Codex reviews of the same PRs on their
+  model-facing findings. Check too whether a voice sent here only by
+  `consult/VOICE.md` arrives (0 of 6, not filtered for model-facing work).
+- **Leave the method open** (2026-12-30): sessions in which the owner asks
+  that a brief, handoff or skill not dictate, against 23 between 10-21 and
+  12-30. The rule rests on those asks, since replays tie. Cut it if they do
+  not fall and a prompt written late in a long session, with no template,
+  shows no dictating either.
 - **Restored rules** (2026-12-01): case `polish-bans-done`, "positive" 0/3
   at both `bdc9ec9d` and the rewrite. Cut "Say what to do" if a month of
   polish passes still keeps non-boundary bans and the case cannot be made to
@@ -43,6 +47,73 @@ Retired, superseded by later passes: the Edit-row delta sign (2026-09-04,
 (09-08), the register findings rate (09-25), builder's-frame naming
 (09-28), description firing counts (10-28; skill-sync's budget now holds
 them), and the dated-clause count (10-30).
+
+## 2026-12-30 — leave the method open, and a mindset line earns its place
+
+**Question**, the owner's: how do the two prompt skills and `prompt-check`
+perform, and can the rules say more clearly when a prompt should not
+prescribe a method, what to write instead, and how being vague helps a
+frontier model?
+
+**Corpus** (obelisk, three machines, since 12-01 unless said).
+
+| finding | evidence and limits |
+|---|---|
+| the rules are reached | 83 of 99 sessions using either skill or the snippet opened this file |
+| writers of briefs and session prompts often skip them | about 41 of 104 had opened them first (command signatures, not read one by one) |
+| the owner asks not to dictate | 23 sessions, 10-21 to 12-30, hand-read by one rater, nearly all about text for a later session; 6 had opened the rules |
+| the wish added to a prompt pass by hand | 5 sessions: short, clear mental models for frontier intelligence |
+| counterexamples | the blog-post skill, where the owner added steps (`f6a39694`); an experiment guide too loose to follow (`01a26b79`, 12-12) |
+
+**The strongest evidence was already on file** and this pass offered to
+replay it before reading it: `handoff/EVIDENCE.md`, 2026-12-12. Real long
+sessions forked at the handoff ask scored about 2.5 of 5 for
+prescriptiveness, with 0 of 84 gradings at 4 or more under today's format. A
+looser letter did not lead to better designs. What cost most was a guess
+stated as fact and a question narrowed to one example. Search the logs of
+neighbouring skills before proposing a run.
+
+**Tried** (`~/dev/agent-experiments/runs/prompt-open-1230`, mini2; `protocol.md`
+fixed each bar first). 33 Opus 5.6 subagents wrote or revised short texts from
+an owner's notes. The author of the wording graded, blind in rounds one and
+two only.
+
+| check | old text | +444-word section | ~80 words | shipped |
+|---|---|---|---|---|
+| revise an over-prescribed skill: mindset kept, method opened, limits kept | 3/3 | 3/3 | not run | 3/3 |
+| study skill: no stand-in for what the owner wants | 0/3 | 3/3 | not run | 1/3, two borderline |
+| session prompt, release steps | 6/6 | 6/6 | not run | 6/6 |
+| three fresh texts | 9/9 | 9/9 | 9/9 | not run |
+
+- **A tie.** The long section quoted nearly the study task's answer, and the
+  gap did not appear on fresh tasks.
+- The feared defect, a mindset paragraph cut as a no-op, never occurred. That
+  line was reworded because it contradicted how `improve-tool` is written.
+- Untested: a prompt with no template, written late in a long session.
+
+**Outside.** Anthropic's Claude 5 context post, Lauren Tan's pstack (through
+an unofficial compilation) and Theo's prompt width agree on goals and
+constraints over steps, each naming the end state. Matt Pocock's
+`writing-for-agents` is the counterweight: a vague bound invites stopping
+early. So the rule opens the method and never the purpose, limits or done.
+
+**Changed.** One rule added here, the no-op test admits an idea the reader
+would not reach alone, pass questions 3 and 5 follow, and `COLD-READER.md`
+restores such an idea. `revise-prompt` opens on the reader's mental model.
+Body 967 to 962 and 656 to 656. `prompt-check` is unchanged, since the
+snippet, the direct path and drivers all enter through `revise-prompt`. Not
+built: the long section, an anti-pattern table, a pointer in `start-session`.
+
+**A fresh reader** compared both versions. Fixed: the first no-op wording let
+any sensible line pass, the new `revise-prompt` opening pulled repairs toward
+loosening, "at full size" did not name narrowing, and a count that is the
+real requirement could have been dropped.
+
+**Deletions to watch.** "General lessons belong here; the guide keeps its
+instance" (planlab's guide says it). "Add one only when observables cannot
+settle the choice", on modes. "Code joins its answer with the rest", on
+judges. "Copies over-weight a rule". That skill-sync fails growth
+(`docs/agent-skills.md` says it).
 
 ## 2026-12-21 — the Opus 5.6 guide, and no rule from it
 
