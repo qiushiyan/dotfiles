@@ -174,7 +174,8 @@ Everything derives from that tree:
   the Claude login, so it is per-account like the login itself. A server
   every account should reach authenticates with a static key instead: the
   project's `.mcp.json` declares it with `"Authorization": "Bearer ${NAME}"`,
-  and `~/.secrets` exports `NAME`. When a plugin ships a server at the same
+  and `~/.secrets` sets `NAME`, which reaches a session only in a checkout that
+  the table in `zsh/.config/zsh/secrets.zsh` gives it to. When a plugin ships a server at the same
   URL, the declared one replaces it and the plugin's skills and hooks keep
   working. Two traps: a set `Authorization` header disables OAuth for that
   server, so an unset variable is a failed connection; and a `headersHelper`

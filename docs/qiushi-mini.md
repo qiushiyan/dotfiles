@@ -300,9 +300,10 @@ labels.
   through the link into the clone, where it is an uncommitted edit to
   `claude/.claude/settings.json`: commit and push it, or discard it.
 
-**Context7:** `find-docs` runs `pnpm dlx ctx7@latest` (pnpm is in § Toolchain),
-and Codex's context7 MCP server reads the same key: `CONTEXT7_API_KEY` in
-`~/.secrets.shared`, which `twin` carries and `.zshrc` sources.
+**Context7:** `find-docs` runs `ctx7` (`scripts/.local/bin/ctx7`, through pnpm,
+which is in § Toolchain), and Codex runs the context7 MCP server. Both start
+through `with-secrets`, which hands them `CONTEXT7_API_KEY` from
+`~/.secrets.shared`; `twin` carries that file.
 
 **Codex:** `~/.codex/config.toml` is rendered here by `twin dotfiles apply`
 from the shared source and `twin/.config/twin/codex/mini.toml`, which pins

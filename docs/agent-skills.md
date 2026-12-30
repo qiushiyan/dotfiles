@@ -89,8 +89,9 @@ engine update and why.
   out, read the PR directly before reporting its state.
 - **Engines inside the skill:** `find-docs` runs `ctx7@latest` through the
   package manager (`pnpm dlx` here), so the skill update is the whole upgrade.
-  It prefers a globally installed `ctx7`; none is installed, since a global
-  copy would need upgrades of its own.
+  It prefers an installed `ctx7`, which here is our wrapper
+  (`scripts/.local/bin/ctx7`): it adds the API key and runs the same
+  `pnpm dlx ctx7@latest`, so there is no copy to upgrade.
 - **agent-browser:** one global installation, owned by pnpm. The managed
   `SKILL.md` is a discovery stub; the installed CLI serves the working guides
   (`agent-browser skills get core`), so upgrading the stub alone updates

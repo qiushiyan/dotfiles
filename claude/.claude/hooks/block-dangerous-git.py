@@ -22,6 +22,9 @@ pkill: macOS takes no option after the pattern. It reads one there, and the
 words after it, as more patterns, and signals every process any of them
 matches. Only that order is refused; killing by name or command line passes.
 
+A command that names a file of saved tokens is judged by token_files.py, here
+so that it costs no process of its own.
+
 The command is split the way the shell splits it, into simple commands on
 ; && || | & ( ) ` and newlines, and each git argv is judged whatever its flag
 order, behind keywords, VAR=value prefixes and precommand wrappers (env, sudo,
@@ -73,6 +76,8 @@ ASSIGNMENT = re.compile(r"[A-Za-z_][A-Za-z0-9_]*=")
 # macOS pkill's options that take a value, and the signal it reads only first.
 PKILL_VALUES = "FGPUdgtu"
 PKILL_SIGNAL = re.compile(r"-(\d+|[A-Z][A-Z0-9]+)")
+# Files of saved tokens: token_files.py judges a command that names one.
+TOKEN_FILES = re.compile(r"\.planlab\b(?!\.)|\.secrets\b|\.bench\b")
 EXPANDED = re.compile(r"[$`]|^~")
 # git's global options that take the next word as their value.
 GIT_GLOBAL_ARG = {"-C", "-c", "--git-dir", "--work-tree", "--namespace",
@@ -504,7 +509,16 @@ def main():
         command = json.load(sys.stdin)["tool_input"]["command"]
     except Exception:
         return 0
-    hit = verdict(command) if isinstance(command, str) else None
+    if not isinstance(command, str):
+        return 0
+    if TOKEN_FILES.search(command):
+        sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
+        import token_files
+        refused = token_files.check(command, sys.modules[__name__])
+        if refused:
+            sys.stderr.write(refused)
+            return 2
+    hit = verdict(command)
     if not hit:
         return 0
     kind, label = hit

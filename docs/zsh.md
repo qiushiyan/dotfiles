@@ -135,10 +135,17 @@ that did not load, or a host file that did not load from its marker.
   (Homebrew's), never an alias, so an active virtualenv still wins.
 - **Package manager** — pnpm preferred over npm.
 - **Editing** — `set -o vi`; vim keybindings everywhere.
-- **Secrets** — untracked, mode `600`, sourced by `.zshrc` from two files:
+- **Secrets** — untracked, mode `600`, read by `.zshrc` from two files:
   `~/.secrets.shared`, the keys every machine uses, which `twin` carries
   between them, then `~/.secrets`, this machine's own, which never leaves it.
-  A key's reach is decided by the file it is written in.
+  A key's reach is decided by the file it is written in. **No program inherits
+  a key**: agents printed them into transcripts with `env` and `ps eww`.
+  `$NAME` works at the prompt. A program gets a key in a checkout that
+  the table in `secrets.zsh` gives it to, or through `with-secrets NAME -- <command>`,
+  which `pi`, `ctx7` and Codex's context7 server already go through. A new
+  tool that reads a key from its environment needs one or the other. An app,
+  pane or server started before 30 December 2026 keeps the old environment
+  until it restarts.
 
 ## Completion dump
 

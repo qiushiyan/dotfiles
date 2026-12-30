@@ -119,6 +119,31 @@
             "command": "~/.claude/hooks/pr-stage-check.py"
           }
         ]
+      },
+      {
+        "matcher": "Read",
+        "hooks": [
+          {
+            "type": "command",
+            "if": "Read(~/.planlab/**)",
+            "command": "~/.claude/hooks/token_files.py"
+          },
+          {
+            "type": "command",
+            "if": "Read(~/.secrets)",
+            "command": "~/.claude/hooks/token_files.py"
+          },
+          {
+            "type": "command",
+            "if": "Read(~/.secrets.shared)",
+            "command": "~/.claude/hooks/token_files.py"
+          },
+          {
+            "type": "command",
+            "if": "Read(~/.bench/.env)",
+            "command": "~/.claude/hooks/token_files.py"
+          }
+        ]
       }
     ],
     "PermissionRequest": [

@@ -96,8 +96,8 @@ export ENABLE_LSP_TOOLS=1
 # Secrets, in two files. ~/.secrets.shared holds the keys both machines use
 # and is carried between them by twin; ~/.secrets holds this machine's own
 # and never leaves it. A key's reach is decided by the file it is written in.
-[ -f ~/.secrets.shared ] && source ~/.secrets.shared
-[ -f ~/.secrets ] && source ~/.secrets
+# Programs do not inherit them: zsh/.config/zsh/secrets.zsh.
+_secrets_load
 
 # --------------------------------------------------------------------
 # 3. OH-MY-ZSH

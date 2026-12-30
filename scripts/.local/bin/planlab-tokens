@@ -4,7 +4,10 @@
 # whether the ops wall's token is accepted, and rotates the two production
 # secrets from the clipboard.
 #
-# Usage: planlab-tokens check             each token's label and expiry, and
+# Usage: planlab-tokens list              each token saved in ~/.planlab/.env:
+#                                         its name, host, workspace and expiry,
+#                                         never its value; asks no server
+#        planlab-tokens check             each token's label and expiry, and
 #                                         whether the ops wall's is accepted
 #        planlab-tokens rotate-eval       put the token on the clipboard into
 #                                         production's `app` secret as its
@@ -14,7 +17,10 @@
 #                                         secret, which the ops wall reads its
 #                                         Loopy column with (breakglass)
 #
-# One call covers every token: GET /api/admin/backstage-tokens, made with
+# `list` is also what claude/.claude/hooks/token_files.py answers a command
+# with when it would have printed that file.
+#
+# For `check`, one call covers every token: GET /api/admin/backstage-tokens, made with
 # PLANLAB_BACKSTAGE_TOKEN from ~/.planlab/.env, lists each unrevoked token
 # of that account with its expiry, the ones in AWS included. A label stands
 # for where a token is used (a machine's hostname for its device login,
@@ -45,7 +51,7 @@ WALL_URL=http://dashboard/api/loopy-status
 WALL_LABEL=infra-dashboard
 WALL_SECRET_ID=infra-dashboard-loopy-status-token
 
-usage() { sed -n '2,37p' "$0" | sed 's/^# \{0,1\}//'; }
+usage() { sed -n '2,43p' "$0" | sed 's/^# \{0,1\}//'; }
 die() { printf 'planlab-tokens: %s\n' "$*" >&2; exit 1; }
 # ~ for $HOME. The ~ comes from a variable: bash 5.2+ expands a literal one back to $HOME, and bash 3.2 keeps a backslash before an escaped one.
 tilde() { local t="~"; printf %s "${1/#$HOME/$t}"; }
@@ -109,6 +115,30 @@ where() {
     *) if [[ ${2:-} == device ]]; then echo "renew it with \`planlab-login-all\`, which logs in on every machine"
        else echo "put it wherever this one is used"; fi ;;
   esac
+}
+
+# list_saved: what ~/.planlab/.env holds, without a value. A saved token is
+# <host>:<secret> or <host>:<workspace>:<secret>; what comes before the secret
+# is shown only when it has that form. `planlab backstage login` saves a
+# token's expiry beside it with a fingerprint of the token it belongs to.
+list_saved() {
+  local names name raw where login host now
+  [[ -r $ENV_FILE ]] || die "cannot read $(tilde "$ENV_FILE")"
+  now=$(date +%s)
+  names=$(sed -nE 's/^(export )?([A-Za-z_][A-Za-z0-9_]*)=.+/\2/p' "$ENV_FILE" | grep -E 'TOKEN|KEY|SECRET|PASSWORD' | sort -u)
+  while IFS= read -r name; do
+    [[ -n $name ]] || continue
+    raw=$(value "$ENV_FILE" "$name"); where="no host saved with it"; login=""
+    if [[ $raw =~ ^([a-z0-9.-]+\.[a-z]+|localhost|127\.0\.0\.1)(:[0-9]{2,5})?(:[a-z0-9-]{1,40})?:[^:]+$ ]]; then
+      host=${BASH_REMATCH[1]}${BASH_REMATCH[2]}; where=$host
+      [[ -n ${BASH_REMATCH[3]} ]] && where="$host, workspace ${BASH_REMATCH[3]#:}"
+    fi
+    [[ $name == *BACKSTAGE_TOKEN* ]] && login=$(value "$ENV_FILE" "${name/BACKSTAGE_TOKEN/BACKSTAGE_LOGIN_EXPIRES}")
+    if [[ -n $login && ${login##*:} == "$(printf %s "${raw##*:}" | shasum -a 256 | cut -c1-12)" ]]; then
+      login=$(date -ju -f '%Y-%m-%dT%H:%M:%S' "${login%%.*}" +%s 2>/dev/null) && where+=", $(when "$login" "$now")"
+    fi
+    printf '  %-42s %s\n' "$name" "$where"
+  done <<<"$names"
 }
 
 check() {
@@ -242,6 +272,7 @@ rotate_dashboard() {
 }
 
 case ${1:-} in
+  list) [[ $# -eq 1 ]] || { usage >&2; exit 2; }; list_saved ;;
   check) [[ $# -eq 1 ]] || { usage >&2; exit 2; }; check ;;
   rotate-eval) [[ $# -eq 1 ]] || { usage >&2; exit 2; }; rotate_eval ;;
   rotate-dashboard) [[ $# -eq 1 ]] || { usage >&2; exit 2; }; rotate_dashboard ;;

@@ -1,0 +1,4 @@
+#!/bin/sh
+# ctx7 — the current Context7 CLI, with the key from ~/.secrets.shared. The
+# find-docs skill runs an installed `ctx7` before anything else.
+exec with-secrets CONTEXT7_API_KEY -- pnpm dlx ctx7@latest "$@"

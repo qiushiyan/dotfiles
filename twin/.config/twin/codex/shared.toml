@@ -27,8 +27,8 @@ timeout = 5
 additionalContextLimit = 10000
 
 [mcp_servers.context7]
-command = "npx"
-args = ["-y", "@upstash/context7-mcp"]
+command = "with-secrets"
+args = ["CONTEXT7_API_KEY", "--", "npx", "-y", "@upstash/context7-mcp"]
 startup_timeout_sec = 40
 
 [features]

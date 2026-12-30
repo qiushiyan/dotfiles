@@ -50,8 +50,8 @@ Pi cannot distinguish the two; use `Ctrl+J`.
 
 ## Providers and credentials
 
-- **OpenRouter (primary):** authenticates from `OPENROUTER_API_KEY` exported by
-  untracked `~/.secrets.shared` (`pi auth check --provider openrouter`).
+- **OpenRouter (primary):** authenticates from `OPENROUTER_API_KEY` in
+  untracked `~/.secrets.shared`, which the shell's `pi` function passes it (`pi auth check --provider openrouter`).
   Refresh available model slugs with `pi update --models`, and switch or pin
   favorites with `/pick` and `/fav` (`~/.pi/agent/model-picker-state.json`).
 - **ChatGPT (`openai-codex`, fleet default):** sign in separately on each
@@ -61,8 +61,8 @@ Pi cannot distinguish the two; use `Ctrl+J`.
   another provider. Never copy OAuth tokens.
 - **Radius (`radius.earendil.com`):** Earendil's own gateway can be added
   anytime with `pi auth login radius` if evaluated later.
-- **Exa (web search/fetch):** authenticates from `EXA_API_KEY` exported by
-  untracked `~/.secrets.shared`; keep the key out of
+- **Exa (web search/fetch):** authenticates from `EXA_API_KEY` in untracked
+  `~/.secrets.shared`, passed the same way; keep the key out of
   `~/.pi/agent/web-search.json` so `twin` carries it across machines.
 
 ## Codex models in Pi: context and compaction
