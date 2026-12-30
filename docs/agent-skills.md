@@ -87,8 +87,10 @@ engine update and why.
   Read the checks once the stream attaches and after each event. A suite
   finishing can leave others pending. If access fails or the stream times
   out, read the PR directly before reporting its state.
-- **Engines inside the skill:** `find-docs` runs `npx ctx7@latest`, so the
-  skill update is the whole upgrade.
+- **Engines inside the skill:** `find-docs` runs `ctx7@latest` through the
+  package manager (`pnpm dlx` here), so the skill update is the whole upgrade.
+  It prefers a globally installed `ctx7`; none is installed, since a global
+  copy would need upgrades of its own.
 - **agent-browser:** one global installation, owned by pnpm. The managed
   `SKILL.md` is a discovery stub; the installed CLI serves the working guides
   (`agent-browser skills get core`), so upgrading the stub alone updates
