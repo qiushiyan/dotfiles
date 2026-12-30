@@ -7,6 +7,10 @@ bot follows `DOGFOOD.md`.
 
 ## Decisions that stand
 
+- **A finishing batch still sends `next-milestone`, saved and not asked**
+  (12-30, the user's yes). Told to skip it, drivers closed sessions whose
+  report named it as the next step (`tabtype/EVIDENCE.md`, same day).
+
 - **Build from the consult by default** (12-22). Only a user request for
   that session adds a formal spec. Builders choose their own notes. Each
   harness manages compaction. Send the reviewer the agreement and its

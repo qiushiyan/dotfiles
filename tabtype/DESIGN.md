@@ -65,8 +65,9 @@ its release while sharing the review stop. Keep `push-and-twin` separate
 for work already on main. The user can ask for that finish without also
 requesting a new review, merge or release.
 
-The user controls scope and permission separately. `finish-batch` limits
-new work. `go-to-bed` grants the overnight steps it names. Either order works.
+The user controls scope and permission separately. `finish-batch` stops
+new work from starting and has what the batch finds saved for later. It
+names the next milestone because "leave new work in handoffs" alone lost it. `go-to-bed` grants the overnight steps it names. Either order works.
 
 `tabtype/EVIDENCE.md` holds the usage counts a removal or an addition is
 argued from: which snippets sessions expand, which phrases are typed by hand
@@ -129,7 +130,8 @@ default: stopping on those is the failure the snippet exists to prevent.
 
 `next-milestone` holds its last step for the user's pick, where another
 design question is built on its recommendation: a brief rewritten on a
-recommendation is what the next milestone's session starts from.
+recommendation is what the next milestone's session starts from. In a batch
+under `finish-batch` the driver has it saved instead, marked as not picked yet.
 
 `review-then-closeout` continues only when the review skill's report would
 open on nothing needing the user. A finding judged foundational stops it, and

@@ -49,9 +49,13 @@ Park and note a step Drive cannot take.
 
 **Finish this batch** (`finish-batch`). Use `drive record grant` with the
 user's words and scope beginning `LIMIT:` so `drive status` carries it.
-Finish agreed work, including fixes and reviews unless tabs are restricted.
-Leave new work in handoffs. Skip next-milestone asks and starts. A later
-addition admits only that item. Merge gates stay independent.
+Start nothing beyond the agreed work, and don't ask to. Before `recap`, have
+each session save its finds, and note the links. Where a landed milestone has
+more to come:
+
+```bash
+drive send sr-pool-drain@… --snippet next-milestone "We're finishing this batch, so don't wait for my pick. Save your recommendation and its evidence in a brief, marked as not picked yet, and publish it. Leave the planned order alone."
+```
 
 ## Each step
 
@@ -68,14 +72,9 @@ before advancing. Infer nothing else from missing runs or commit counts
   reviewer, then `drive close BUILDER@… --asks-to SR`. Keep a builder only
   while it owns live work, such as a running verification, never just for
   review, merge or release, and name that work in your next message.
-- **Design.** Personal tools default to `consult-then-build`. For a design
-  checkpoint or requested spec use `consult-design`, then § Sending.
-  Build settled designs on recommendations unless a spec was requested. Report open decisions and review limits.
-- **Optional spec.** Suggest one only for a concrete reader and risk,
-  in the plan or separately before building.
-  Continue without waiting. Only an explicit yes for that session warrants
-  `/write-spec`. A late yes covers remaining work at the next milestone.
-  Builders may write their own notes or specs.
+- **Design and optional spec.** Follow `session-pipeline.md` § Choosing the
+  path, then § Sending. Report open decisions and review limits. Only the
+  user's explicit yes for that session sends `/write-spec`.
 - **Hold only dependent work.** Name what waits in the step ("D3 has
   no recommendation. Build the rest and stop before the EC2 run.").
   Record the ask immediately. Park (`drive park pool-drain@… "<what it needs>"`)
@@ -237,6 +236,7 @@ Hold-only parks recap at finish. Closeout records owed reads (PLANLAB.md
 - **Done without asking:** actions/defaults taken (with passed-over
   options) and anything left in place with why.
 - **Waiting on evidence:** what settles each, its progress, when to look again.
+- **Saved for later** (finishing a batch): each find in a line, with its link.
 - **Per session** (window + label): outcome (finished/parked/yielded/halted),
   quoted recap (trimmed of items already in Needs you / Done), stages sent,
   defaults taken, and anything touching user-owned state.

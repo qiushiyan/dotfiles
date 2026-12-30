@@ -207,7 +207,11 @@ Help me recover the idea behind this. Start with the problem we faced and the ch
 [[snippets]]
 key = "finish-batch"
 expand = '''
-Finish this batch. Keep the agreed work, its fixes, checks and reviews. Leave new work in handoffs and skip next-milestone asks. If I add an item, admit just that one. Record the limit. Keep existing approval and merge rules. $0'''
+Finish this batch without adding to it. Take the agreed work to its finish, with its fixes, checks and reviews. Start no other work, however small or ready, and open a session only when the agreed work needs one.
+
+Save what the batch finds for later: bugs, fixes, speed-ups and next milestones. The session that found it writes it into the handoffs or docs, with its evidence, before it closes. When a milestone lands with more to come, still send `next-milestone`, and have the session save its recommendation there without waiting for my pick. List what was saved, with links, in the final report.
+
+A fault our own changes caused gets fixed here. One that was already there gets saved. If I add an item, admit just that one. Approval and merge rules stay as they are. $0'''
 
 [[snippets]]
 key = "push-and-twin"

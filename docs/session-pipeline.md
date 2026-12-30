@@ -171,14 +171,15 @@ planlab runs `pl-closeout` (at the end of `merge-when-ready`;
 covers a PR merged outside a session). Elsewhere (including itell's
 `closeout`), `/distill-handoffs` retires the spent brief.
 
-Unless the user limited the batch to its agreed work (`finish-batch`),
-on a multi-milestone track send `next-milestone` to the session holding
+On a multi-milestone track send `next-milestone` to the session holding
 the last milestone's work (builder, or planlab review session) once merged
 or ready to merge and before opening the next milestone. It reconsiders
 what comes next from the work and usage; this question waits for the user's
 pick (never rewrite a brief or open the next session on recommendation
 alone). If the user diverges from the plan, that session updates the
-sequence and next brief.
+sequence and next brief. In a batch limited by `finish-batch` nothing waits:
+the session saves its recommendation in the brief, marked as not picked yet,
+and the user picks when planning the next batch.
 
 A brief written to start another session must list every applicable stage by name from
 entry to finish so none are silently dropped.
@@ -376,9 +377,13 @@ the user comes back to everything else done.
   customers use the feature (and any other migration) rides the merge and
   release below.
 
-The `finish-batch` limit keeps work within agreed deliverables. A design-only
-session can leave an implementation brief. An agreed implementation still
-gets its fixes and reviews. A later explicit addition covers only that item.
+The `finish-batch` limit keeps work within agreed deliverables and saves what
+the batch finds. A fault the batch's own changes caused is agreed work. If
+undoing them would not stop it, it is an older fault: save it without asking,
+even if the batch made it more common. Where a card already holds the
+evidence, a handoff line linking it is enough. A design-only session saves
+its design in an implementation brief. An agreed implementation still gets
+its fixes and reviews. A later explicit addition covers only that item.
 The driver records the limit under a `LIMIT:` scope in the batch grants
 so a fresh wake sees it in status. It leaves merge permissions unchanged.
 

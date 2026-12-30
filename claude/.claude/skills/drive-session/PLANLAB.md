@@ -246,12 +246,13 @@ after a merge elsewhere.
   merge step. A PR comment alone reminds nobody.
 - **A session left waiting** on people or a release posts a PR comment: what
   is left, what it waits on, and how to finish.
-- **A merged milestone with more to come, unless finishing this batch.** after the
-  session that merged it has given its `recap`, send it `next-milestone`,
-  record its recommendation as an ask and park it on that ask. The ask waits
-  for the user's pick, with no brief rewritten on the recommendation alone.
-  When the pick is the planned milestone, close the session and open the
-  next one from the brief as it stands. Otherwise send the pick back with
-  where its edits go: the brief in the handoffs repository, and the sequence
-  doc in a worktree of its own, as a docs PR it merges once green. Then
-  close it and open the next milestone's session from that brief.
+- **A merged milestone with more to come.** After the session that merged it
+  has given its `recap`, send it `next-milestone`.
+  - **Finishing this batch:** use SKILL.md's form and record no ask. Close
+    the session once the brief is published, unless it still owes agreed work.
+  - **Otherwise** record its recommendation as an ask and park it there until
+    the user picks. For the planned milestone, close the session and open the
+    next one from the brief as is. For another, send the pick back with where
+    its edits go: the brief in handoffs, and the sequence doc
+    in its own worktree, as a docs PR it merges once green. Then close it and
+    open the next session from that brief.

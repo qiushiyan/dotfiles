@@ -11,6 +11,50 @@ miss that skill. On the next no-spec builds, compare review requests for
 a missing regression test against the previous build prompt. Restore its
 explicit explanation if builders skip the test because the cue was unclear.
 
+## 2026-12-30 — `finish-batch` saves what it stops
+
+**What the user meant** (12-14, `mini2:fd666cbf`, before the key existed): no
+more sessions in this batch, "whether its suggested by a session after
+next-milestone or findings along them way, acknowledge them in docs and
+handoffs". The first draft (`codex:01a284dd`, 12-17) kept that; the shipped
+text shortened it to "skip next-milestone asks".
+
+**Corpus.** Obelisk `turns` with `role = 'user'` holding the snippet's text,
+12-17 to 12-30, three machines: 8 sends in 6 Planlab batches, 5 with
+`go-to-bed` in the same message. `drive log` for each batch after the send.
+
+- **The limit held.** No new work item was opened without the user's word.
+  This counts sessions opened, not work growing inside one.
+- **The next milestone was lost.** On 12-19 two finished sessions named a
+  `next-milestone` review as their next step and the driver closed both with
+  "No next-milestone (G5)", the limit's grant.
+- **The user's own edit was not enough.** Their first send (12-17) said to
+  keep what next-milestone asks produce. Nobody was sent the key, and the user
+  had to ask on 12-18; two briefs followed, and one became #14605.
+- `next-milestone` was sent 8 times from 12-07 to 12-16 and never from 12-17
+  on. Two of those later batches had no `finish-batch`, so it is one cause.
+
+**Changed.** The snippet names what to save and still sends `next-milestone`,
+saved as not picked. `drive-session` SKILL.md, PLANLAB.md and the pipeline doc
+carried the same skip rule and changed with it. An older fault is saved
+without an ask, even one the batch made more common (the user's yes, 12-30).
+"Record the limit" left the snippet: SKILL.md owns it. To pay for the words,
+SKILL.md's design and spec bullets became a pointer to the pipeline doc's
+§ Choosing the path, keeping the rule that only a yes sends `/write-spec`.
+
+**Checked** on the two real 12-19 closeouts, by fresh Opus readers planning
+the driver's commands with nothing executed. Old text: `next-milestone` sent
+at 0 of 4 moments. Candidate: 4 of 4. Final wording: 2 of 2. None started new
+work. One probe of the shortened spec route kept its stop. A cold reader's
+five gaps are folded in: a report line, a save before `recap`, a session that
+still owes work stays open, the test for an older fault, design-only sessions.
+
+**Next pass compares** the next batches that carry the key: is a brief marked
+"not picked yet" left for each landed milestone with more to come, and does
+the next `route-recap` read it? If desks pass over them, save one line instead
+of a full `next-milestone` turn. If the user keeps adding saved faults back,
+let the driver ask about ones the batch made worse.
+
 ## 2026-12-22 — both consult snippets ask Opus and Astra
 
 `consult-design` named Fable and Astra, `consult-then-build` Fable alone. The
