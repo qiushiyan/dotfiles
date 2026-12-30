@@ -132,12 +132,12 @@ that output, so use `LIMIT` and `substr()`. `raw()` and the other helpers are
 in [api-reference.md](references/api-reference.md); they and the base tables
 include your own session.
 
-- **Codex** session ids are `codex:<thread id>`. A subagent's messages are in
-  its parent's session, under its own `agent_id`.
-- **agy** ids are `antigravity-cli:<conversation id>`. Its `model` and `skill`
-  are empty: the model is in a message's `raw()` text, and a skill invocation
-  is a turn beginning `/<name>`.
-- **A voice missing from the index** left its brief, answer and stream in
+- **Codex** ids are `codex:<thread id>`. Subagents are in the parent's
+  session, by `agent_id`. A session with a second file
+  (`rollout-*<thread id>_*.jsonl`) has lost earlier messages: read the files.
+- **agy** ids are `antigravity-cli:<conversation id>`. `model` and `skill` are
+  empty: the model is in `raw()` text, a skill invocation begins `/<name>`.
+- **A voice missing from the index** left its files in
   `~/.local/state/envoy/jobs/<job>/<round>/`.
 - **`/obelisk recap …`** follows [recap/overview.md](references/recap/overview.md).
 

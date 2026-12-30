@@ -951,12 +951,19 @@ repair above, written for the 0.5.0 engine, on a newer index.
 
 - **Self-contained mode has a fault to check first:** a subagent transcript that
   was replaced or truncated fails with `tool_call id "…" is used twice` on every
-  build. Stay on the default `external` until it is fixed.
+  build (#516). Stay on the default `external` until it is fixed.
 
 On a clone of mini2's index with every device number shifted, #418 on the 1.0
 code gave no identity warning and no new prefix, and `raw()` answered 200 of 200.
 One Codex session stored in two rollout files was skipped as `Conflicting or
-unverifiable Codex roots`, so a reboot can still cost a Codex session. Not
-reported upstream.
+unverifiable Codex roots`, so on 1.0 a reboot can still freeze such a session.
+
+**Continued Codex sessions lose messages, on 0.5.0 too (#515).** Codex continues
+a session in `rollout-<time>-<thread>_<page>.jsonl`. Message ids are the thread
+and the line number, so the second file overwrites the first line by line, and
+`raw()` is null for what is left of it. Measured the same day: 14 sessions (3 on
+the laptop, 11 on mini2, none on the mini) miss 77 of the 467 distinct texts in
+their earlier files, and none in their last. A rebuild does not help. The body
+says to read the files; drop that line when a pinned release fixes #515.
 
 Not verified: the laptop's and the mini's indexes, `serve`, `remote`, `compact`.
