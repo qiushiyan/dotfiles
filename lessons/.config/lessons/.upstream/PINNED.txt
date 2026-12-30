@@ -1,11 +1,10 @@
-Pinned from mattpocock/skills @ 558baad, reviewed 2026-12-30: no mirrored file changed since 6634aff.
-Previous pins: 6634aff (2026-12-21), 4ae2317 (2026-10-31).
+Upstream: mattpocock/skills skills/engineering/codebase-design @ 558baad362af1352fb24c7998d758ba15ed8d581
+Upstream: mattpocock/skills skills/engineering/tdd @ 558baad362af1352fb24c7998d758ba15ed8d581
+Upstream: mattpocock/skills skills/engineering/improve-codebase-architecture/SKILL.md @ 558baad362af1352fb24c7998d758ba15ed8d581
 
-Mirrored: skills/engineering/codebase-design/{SKILL,DEEPENING,DESIGN-IT-TWICE}.md,
+Reviewed 2026-12-30: no mirrored file changed since 6634aff (2026-12-21).
+Mirrored here: codebase-design/{SKILL,DEEPENING,DESIGN-IT-TWICE}.md,
 tdd/{SKILL,mocking,tests}.md, improve-codebase-architecture/SKILL.md.
-Refresh: clone the repo into an empty scratch directory, diff each mirrored file
-against this copy, judge the delta (docs/skill-customizations.md § Lessons),
-copy the files over, and rewrite this record.
 
 Verdicts for 4ae2317 → 6634aff:
 - Adopt mock drift in testing/mocking-and-fixtures.md and the audit question

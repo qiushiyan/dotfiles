@@ -1,66 +1,25 @@
-Before upgrading, read docs/skill-customizations.md in the dotfiles repo
-(the obelisk entry). It owns the customization intent and preservation constraints.
+Upstream: tommy0103/obelisk-skill skills/obelisk @ 4c4f4476becdc43987fac34ad244fea59a0f0fb6 reviewed d32d1b9
+Hold: tommy0103/obelisk#418 engine stays at 0.5.0 and the skill at 4c4f447
 
-Pinned from tommy0103/obelisk-skill skills/obelisk/ @ 4c4f447 (2026-12-14,
-built from tommy0103/obelisk@467d8b0). Verified 2026-12-21 excluding
-this PINNED.txt. ../references/ is a verbatim copy.
-Engine pin: @obelisk-apps/cli 0.5.0, the newest stable release on 2026-12-30.
-npm's `latest` tag points at 1.0.0-rc.1, a prerelease, so an unpinned install
-or `pnpm outdated -g` offers it. Reviewed 2026-12-30 with skill d32d1b9 and
-deferred: it still splits the index when a reboot renumbers the volume.
-Adopt the first release with tommy0103/obelisk#418, or one that passes the
-script in #417. ../LESSONS.md (2026-12-30) has the rehearsal and what the
-skill's new layout means for ../references/. All three machines run 0.5.0.
+The hold: 1.0.0-rc.1 still splits the index when a reboot renumbers the volume.
+Lift it with the first stable release that has #418, or one that passes the
+script in tommy0103/obelisk#417. The skill's new layout documents 1.0 commands,
+so it moves with the engine. ../LESSONS.md (2026-12-30) has the rehearsal.
 
-claude-device-renumber-0.5.0.patch here is ours, not upstream's: #418 for the
-0.5.0 engine, used by the repair in ../LESSONS.md. Keep it through a refresh of
-this directory and delete it with that section.
+This directory mirrors the pinned commit, and ../references/ is a copy of its
+references. claude-device-renumber-0.5.0.patch is ours: #418 for the 0.5.0
+engine, used by the repair in ../LESSONS.md. Delete it with that section.
 
-Installed via pnpm global only (/Users/qiushi/Library/pnpm/bin), deliberately:
-pnpm's bin directory survives node upgrades where an nvm-scoped npm global does
-not. On 2026-08-24 there were briefly two copies -- an npm global at 0.2.5
-shadowing a pnpm global still at 0.2.2 -- and a version without --nonce loses
-invocation identity silently, so the npm copy was removed rather than kept in
-sync. Do not reinstall with `npm install -g`. Each machine has its own
-pnpm global copy. The shared pin lives in
-~/dotfiles/twin/.config/twin/twin.toml ([tools.obelisk]): upgrade by changing
-that pin, then `twin tools install obelisk` on each machine. `twin status`
-names a machine whose installed version differs from it.
+The engine's version is pinned in twin/.config/twin/twin.toml ([tools.obelisk]),
+so `twin sync tools` installs it on every machine and `twin status` names one that
+differs. Keep one pnpm-global copy per machine: a second one from npm shadowed
+it with an older version (2026-08-24). Pin the exact version, since pnpm can
+serve a stale `latest` for a day after a release.
 
-Pin the exact version when upgrading: pnpm's packument cache serves a stale
-`latest` for a day or so after a release, and `pnpm add -g
-@obelisk-apps/cli@latest` installed 0.2.4 while printing "0.2.5 is available".
+- Never run `obelisk install`: it replaces ../SKILL.md with upstream's.
+- Never run `obelisk --build` on the live index (docs/claude-sessions-store.md).
 
-History: previous pins fc8e584 (2026-12-09), 4eb18f4 (2026-12-03), 84b5825 (2026-11-28), e7c0e35 (2026-11-01), e883398 (2026-10-21), 5b8c789 (2026-10-08), 3e045af (2026-09-23), b164d90 (2026-09-14), 109b8b1 (2026-08-26), 3226391 (2026-08-24). Before that the skill lived in
-tommy0103/obelisk skill-doc/ (pin 7c1b478, 2026-08-04). It now ships from its own docs-only repo.
-
-Upgrade the engine during every skill-upgrade pass, even if the skill hash is
-unchanged. Resolve the registry's current version and dist-tags first, note
-whether the selected release is a prerelease, then install that exact version:
-
-  pnpm view @obelisk-apps/cli version dist-tags --json
-  # Set the exact version in twin.toml, then on each machine after pulling
-  twin tools install obelisk
-  obelisk --version
-  type -a obelisk
-
-Keep the single pnpm installation. Verify the hot schema and affected helper
-behavior against the new runtime in an isolated database, then run a CLI query
-with a temporary HOME. Any live query must use incremental indexing; never
-use `obelisk --build` on the live index (docs/claude-sessions-store.md).
-Recheck every LESSONS.md item, remove workarounds whose failure is fixed, and
-record the installed engine version and verification limits here and there.
-
-DO NOT run `obelisk install`. It shells out to `npx skills add
-tommy0103/obelisk-skill`, which would overwrite the personalized ../SKILL.md.
-Refresh the skill by hand in a fresh temporary checkout:
-
-  git clone https://github.com/tommy0103/obelisk-skill <temporary-checkout>
-  diff -r --exclude=PINNED.txt --exclude='*.patch' <temporary-checkout>/skills/obelisk .
-
-Run the diff from this directory. Fold useful changes into ../SKILL.md under
-docs/skill-customizations.md; replace this directory and ../references/ with
-the new pristine copies, retaining this pin. Record the reviewed commit even
-when only part of its guidance is adopted. Run skill-sync and skill-sync --check
-from dotfiles after the skill review. A pass is complete when skill and engine
-are both current and verified, or a deferred update is explicitly recorded.
+Previous pins: fc8e584 (2026-12-09), 4eb18f4 (2026-12-03), 84b5825 (2026-11-28),
+e7c0e35 (2026-11-01), e883398 (2026-10-21), 5b8c789 (2026-10-08), 3e045af
+(2026-09-23), b164d90 (2026-09-14), 109b8b1 (2026-08-26), 3226391 (2026-08-24).
+Before that the skill lived in tommy0103/obelisk skill-doc/ (7c1b478, 2026-08-04).

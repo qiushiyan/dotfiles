@@ -141,5 +141,5 @@ include your own session.
   `~/.local/state/envoy/jobs/<job>/<round>/`.
 - **`/obelisk recap …`** follows [recap/overview.md](references/recap/overview.md).
 
-To upgrade Obelisk or change this skill, start from
-[PINNED.txt](.upstream/PINNED.txt) and [LESSONS.md](LESSONS.md).
+Upgrade Obelisk with `/upgrade-skills` in `~/dotfiles`. Before changing this
+skill, read [LESSONS.md](LESSONS.md).

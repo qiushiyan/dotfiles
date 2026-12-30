@@ -1,5 +1,8 @@
 # LESSONS — receipts behind the personalized obelisk skill
 
+What the skill is for and what a change must keep: the Obelisk entry in
+[skill-customizations.md](../../../../docs/skill-customizations.md#obelisk).
+
 > Update when: an upstream upgrade is folded in (re-check every item against
 > the new version), or a new friction shows up in practice. Worth re-running
 > the measurement after a month of new usage to see if the fixes held.

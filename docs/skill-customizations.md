@@ -1,46 +1,18 @@
 # Maintaining customized skills
 
-This is the decision guide for updating skills we have adapted from upstream.
-Read the relevant entry before changing a customized skill. A successful
-update brings useful upstream improvements into our workflow while preserving
-the reasons the customization exists.
+What each skill we adapted from upstream is for, and what an update must keep.
+[`/upgrade-skills`](../.claude/skills/upgrade-skills/SKILL.md) owns how an
+update is found, judged and recorded, and reads the entry here first.
 
-## What each document owns
-
-- **This document:** the purpose of each customization, its preservation
-  constraints, and the judgment to apply when upstream changes.
+- **This document:** each customization's purpose and preservation constraints.
 - **The skill's `SKILL.md`:** instructions for doing the work today. Keep
   maintenance history out of the execution path.
-- **`.upstream/PINNED.txt`:** source, reviewed revision, and the procedure for
-  checking or restoring the baseline. Private source contents stay gitignored.
-- **`LESSONS.md`:** evidence behind local choices and the verdicts from update
-  reviews. A past workaround is a hypothesis to recheck when its cause changes.
+- **`.upstream/PINNED.txt`:** the reviewed upstream commit, any hold, and the
+  verdicts. Private source contents stay gitignored.
+- **`LESSONS.md`:** evidence behind local choices. A past workaround is a
+  hypothesis to recheck when its cause changes.
 
 [Agent skills](agent-skills.md) owns installation, sharing, and ownership tiers.
-Customized bodies stay outside the CLI lockfile; otherwise an automatic update
-can overwrite them. An externally linked skill is not a customization: the
-project or application its folder link points into owns and updates it.
-
-## How to judge an upstream change
-
-Compare the new upstream with the pinned upstream first. Comparing it only
-with our body mixes new upstream work with deliberate local differences.
-Then classify the delta against the relevant purpose below:
-
-- **Adopt** corrections or capabilities that help the intended workflow and
-  are supported by the installed tool. Rewrite them in the local skill's
-  structure, with examples where those make the workflow reliable.
-- **Defer** changes that depend on unavailable runtime behavior or unresolved
-  evidence. Record what would make them applicable.
-- **Leave upstream** host-specific or general-purpose material outside our
-  intended workflow, and changes already covered by local guidance.
-- **Retire a customization** when its original problem is demonstrably fixed.
-  Preserve the outcome, not the historical workaround or its exact wording.
-
-For each changed behavior, check the implementation or run an isolated probe.
-Revisit the lessons that depend on it. Record the verdicts and verification
-limits before advancing the pin; a pin means the delta was reviewed, not that
-every upstream sentence was adopted. An empty upstream delta needs no body edit.
 
 ## Obelisk
 
@@ -75,10 +47,8 @@ Broaden host coverage when there is a workflow that needs it. Keep infrequent
 details in the upstream references rather than expanding the main procedure.
 
 **Update judgment:** distinguish published documentation from installed CLI
-capabilities. A skill upgrade includes checking and upgrading the pnpm-owned
-CLI, even if the upstream skill has no changes; the pin owns the commands.
-After the engine update, recheck the schema and the lessons against that
-runtime, retiring workarounds whose failures are fixed. For an identity-resolution
+capabilities. After an engine update, recheck the schema and the lessons against
+that runtime, retiring workarounds whose failures are fixed. For an identity-resolution
 change, check the runtime and self-exclusion behavior before relaxing a guard. A synthetic resolver test
 does not establish when Claude has persisted a live tool record. Preserve
 the query examples unless evidence shows a better way to achieve their goals.
@@ -132,11 +102,30 @@ managed `writing-for-agents` skill. They are not a verbatim fork. Their
 purpose is one coherent rulebook for model-facing text, shaped by our
 measured usage.
 
-Judge upstream writing improvements against that purpose; do not create a
-second authoritative writing guide. Skill mechanics remain a direct reference
-to upstream. The [sync procedure in agent-skills.md](agent-skills.md#the-rulebook-and-its-upstream-sibling--how-they-stay-in-sync)
-owns the review method; the rulebook's
-[evidence log](../claude/.claude/skills/prompt-engineering/EVIDENCE.md) records the fold baseline and each sync's decisions.
+Do not create a second authoritative writing guide. `writing-for-agents` is
+installed and never edited, so what an update adds is only what the rulebook
+has not judged yet. Put each changed passage in one of three places:
+
+1. **Graduate** a general writing rule that is new or sharper than ours.
+   Rewrite it into the section it belongs to (a house rule, a companion file,
+   or a step of `write-prompt` or `revise-prompt`), never pasted, then run the
+   rulebook's pass on what changed.
+2. **Mechanics** (frontmatter, invocation, routers) need nothing:
+   `SKILL-MECHANICS.md` is read directly.
+3. **Covered or rejected:** already carried, or against a measured lesson or an
+   owner decision. One line says which, so the next review does not repeat it.
+
+Record the verdicts and the new folder hash in the rulebook's
+[evidence log](../claude/.claude/skills/prompt-engineering/EVIDENCE.md), and
+commit the installed update apart from the rulebook's change. Every other
+mention of `writing-for-agents` in this repo should name `SKILL-MECHANICS.md`
+or an ownership rule; one that sends a reader to it for a general rule is a
+pointer the fold missed.
+
+**Another author's writing guide** (a gist, someone's fork) goes through the
+same three, once, instead of being installed beside the rulebook. Test a
+candidate whose value is a claim about what agents do before it graduates; the
+agent-prose entry (2026-11-05) is the worked example.
 
 ## Test audit
 
@@ -176,14 +165,16 @@ two-adapter rule, the five test shapes), each lesson's bar, and the local
 choices upstream does not share, such as the refactor step inside a slice.
 
 **Adopt:** methodology corrections and new criteria. **Leave upstream:**
-interaction model, tool wording and report formats. The pin, the refresh
-steps and each reviewed delta's verdicts are in
+interaction model, tool wording and report formats. The pin and each reviewed
+delta's verdicts are in
 [`.upstream/PINNED.txt`](../lessons/.config/lessons/.upstream/PINNED.txt).
 
 ## Adding another customization
 
 Before treating another skill as a maintained fork, record its purpose, what
 must survive updates, the changes worth adopting, and the evidence needed to
-retire its local workarounds. Add its source pin and link any lessons. When the
+retire its local workarounds. Add `.upstream/PINNED.txt`, opening with the
+`Upstream: <owner>/<repo> <path> @ <commit>` line the check reads, and link any
+lessons. When the
 owner's intent is unknown, say what is evidenced and what remains unknown;
 do not manufacture a rationale from the diff.

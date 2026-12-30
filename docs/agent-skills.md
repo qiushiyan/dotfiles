@@ -27,105 +27,45 @@ same-named bundled skills, such as `skill-creator`. Personal availability is
 shared; invocation controls and compatibility with agent-specific tools remain
 agent-specific. Plugin skills belong to their plugin managers, outside this tree.
 
-## Installing and updating
+## Installing
 
 Use the [Skills CLI](https://github.com/vercel-labs/skills) with the two intended
 agents explicitly selected:
 
 ```bash
 npx skills@latest add <owner/repo> --skill <name> -g -a claude-code codex -y
-npx skills@latest update -g -y
 ```
 
-Global scope matters: a bare noninteractive update inside a repo can select
-project scope. `update` reinstalls for every detected agent and has no
-agent-selection flag, so an installation limited to Claude and Codex uses the
-explicit `add`. `update` checks upstream hashes and does not repair local
-drift: to restore a missing managed skill, repeat its `add` with the source in
-the global lockfile; `make install` restores the tracked bodies and lockfile
-without a network install.
+Then run the invocation sync below. Global scope matters: a bare
+noninteractive command inside a repo can select project scope. To restore a
+missing managed skill, repeat its `add` with the source in the global lockfile;
+`make install` restores the tracked bodies and lockfile without a network
+install. Keep custom forks out of the lockfile, because updates replace them.
 
 **The CLI must see one directory.** Claude's skill path and the canonical
 store resolve to the same place, so the CLI keeps a real skill directory
 instead of replacing it with an agent link. Keep that equality when changing
 the Stow layout.
 
-Before an update, check `git status`; afterward, review the skill and lockfile
-diffs together and run the invocation sync below. A successful update summary
-is insufficient: every managed skill needs a resolving upstream `skillPath`,
-and a renamed or retired path is skipped. Reinstall a confirmed rename under
-its current name, then reconcile references. Keep custom forks out of the
-lockfile, because updates replace them; `skills remove` deletes skill files as
-well as tracking, so stop managing a retained fork by removing only its
-lockfile entry.
+**Externally linked skills** (a symlinked folder in `ls -l
+claude/.claude/skills`) belong to the project the link points into, whose
+release or install updates skill and program together. Preserve the link. A
+tracked link into a `~/dev` project is relative to the skills directory, so it
+resolves under either machine's home; the owning project's `make skills` writes
+it that way. terminal-browser's skill is unwanted, but its own `setup` and
+`upgrade` write the link back as an absolute path, so the path stays gitignored
+and its `off` override keeps a rewritten link hidden.
 
-### Skills with engines
+## Upgrading
 
-The Skills CLI replaces skill files; it does not upgrade global packages or
-applications, and a matching skill hash says nothing about engine currency.
-An upgrade pass therefore updates each engine too: check the active executable
-with `type -a`, resolve the current release from its owner, update through its
-existing package manager, and verify both the version and a small functional
-probe. Report skill and engine results separately, including any deferred
-engine update and why.
+[`/upgrade-skills`](../.claude/skills/upgrade-skills/SKILL.md) owns the whole
+process: installed skills, adapted copies, the programs they run, and every
+machine. Asking for it in a sentence works too. Its `check.py` says what is
+behind and changes nothing.
 
-- **Obelisk:** a customized skill whose pnpm-owned `@obelisk-apps/cli` has
-  its own release stream. Its `.upstream/PINNED.txt` owns the upgrade
-  procedure; `docs/skill-customizations.md` owns what to preserve.
-- **Externally linked skills** (a symlinked folder in `ls -l
-  claude/.claude/skills`): the link's owner updates skill and engine together
-  — the owning `~/dev` project's release or install. Preserve the link. A tracked
-  link into a `~/dev` project is relative to the skills directory, so it
-  resolves under either machine's home; the owning project's `make skills`
-  writes it that way. terminal-browser's skill is unwanted, but its own
-  `setup` and `upgrade` write the link back as an absolute path, so the path
-  stays gitignored and its `off` override keeps a rewritten link hidden.
-- **gh:** Homebrew owns the CLI on each machine (`brew upgrade gh`). Check
-  access with `gh event subscription list`. An empty list means the account
-  can list subscriptions. Verify delivery on a PR with running checks using
-  the [one-shot listener](../claude/.claude/skills/gh/references/events.md).
-  Read the checks once the stream attaches and after each event. A suite
-  finishing can leave others pending. If access fails or the stream times
-  out, read the PR directly before reporting its state.
-- **Engines inside the skill:** `find-docs` runs `ctx7@latest` through the
-  package manager (`pnpm dlx` here), so the skill update is the whole upgrade.
-  It prefers an installed `ctx7`, which here is our wrapper
-  (`scripts/.local/bin/ctx7`): it adds the API key and runs the same
-  `pnpm dlx ctx7@latest`, so there is no copy to upgrade.
-- **agent-browser:** one global installation, owned by pnpm. The managed
-  `SKILL.md` is a discovery stub; the installed CLI serves the working guides
-  (`agent-browser skills get core`), so upgrading the stub alone updates
-  neither the guides nor the browser engine. Run the commands below, exercise
-  open → snapshot → click in a fresh named session and close it. Remove
-  any npm-global duplicate `type -a` shows from its Node prefix. The CLI is
-  not in twin's manifest, so neither `twin sync` nor a pull carries it: run
-  the same commands and probe on every machine (`ssh mac`, `ssh mini`,
-  mini2), pinning the version the first machine installed.
-
-```bash
-agent_browser_version="$(pnpm view agent-browser version)"
-pnpm add -g "agent-browser@$agent_browser_version"
-agent-browser skills get core
-agent-browser install
-agent-browser --version
-type -a agent-browser
-
-# The observation and the final snapshot should both show "Done".
-(
-  set -e
-  session="upgrade-$$"
-  probe_browser() { agent-browser --session "$session" "$@"; }
-  trap 'probe_browser close' EXIT
-  probe_browser open 'data:text/html,<button onclick="this.textContent=&quot;Done&quot;">Go</button>'
-  probe_browser snapshot -i
-  probe_browser click @e1 --observe
-  probe_browser snapshot -i
-)
-```
-
-On Chrome, `--observe` reports what changed after the action. A deferred
-render can land later. If the expected result is missing, wait for its
-text before taking another snapshot.
+`find-docs` has no program to upgrade: it prefers an installed `ctx7`, which
+here is our wrapper (`scripts/.local/bin/ctx7`). The wrapper adds the API key
+and runs `pnpm dlx ctx7@latest`.
 
 ## Shared procedures, global rules, and composed skills
 
@@ -155,9 +95,7 @@ listed in the adjacent `planlab-overlay.toml`. Editing that text needs
 no `skill-sync`.
 
 `grill-with-docs` composes `grilling` with `domain-modeling`; the upstream
-`grill-me` alias adds nothing beyond `grilling`, so it is not installed. When
-updating a composed skill, check its named skill dependencies as well as its
-file hashes.
+`grill-me` alias adds nothing beyond `grilling`, so it is not installed.
 
 ## Controlling invocation
 
@@ -280,7 +218,7 @@ or an entry in `docs/skill-customizations.md` identifies a customization.
 | tier | tell | edit policy | where our own lessons about it go |
 |---|---|---|---|
 | **Managed** — installed from upstream and kept current (`writing-for-agents`, `find-docs`, …) | in the lockfile, no `.upstream/` | never edit the body; `skills update` reverts it silently. Behaviour changes go through `skillOverrides` (above) | a lesson under `lessons/` that the consuming skill points at (`agent-tooling/usage-lessons.md` is the rulebook's companion) |
-| **Customized** — upstream-derived with local changes (`obelisk`, `tailwind-best-practices`) | a pin or documented provenance and local changes; absent from the lock | edit freely; upgrade by hand, using `PINNED.txt` and `LESSONS.md` where present | in the skill's own lessons and body |
+| **Customized** — upstream-derived with local changes (`obelisk`, `tailwind-best-practices`) | a pin or documented provenance and local changes; absent from the lock | edit freely; upstream changes come in through `/upgrade-skills` | in the skill's own lessons and body |
 | **Original** — ours (`review`, `consult`, `improve-tool`, `handoff`, …) | authored here, no managed upstream | edit freely | in the body, or in a lesson when several skills share the rule |
 
 **`rex` belongs to Rex.** `rex skill setup`, or the app's `Install Rex for
@@ -328,57 +266,6 @@ rule about *one skill's* domain goes in that skill. Lessons are not skills — n
 frontmatter, not invokable, reached only by a pointer — and
 `lessons/.config/lessons/CLAUDE.md` carries the conversion rules between the
 two forms.
-
-### The rulebook and its upstream sibling — how they stay in sync
-
-`prompt-engineering/SKILL.md` is ours and the **one home** for general writing
-rules; `writing-for-agents/` (from `mattpocock/skills`) is reached only for
-`SKILL-MECHANICS.md`. Rules flow one way: the sibling's body is never edited,
-so an update can only carry rules the rulebook has not judged yet. Each sync
-records the upstream folder hash and its verdicts as the newest entry in
-`prompt-engineering/EVIDENCE.md`; whatever upstream adds after that entry is
-unreviewed.
-
-**The sync, monthly or when a pass on the rulebook runs:**
-
-```bash
-S=claude/.claude/skills/writing-for-agents
-BEFORE=$(git log -1 --format=%h -- $S)              # last synced state
-npx skills@latest update writing-for-agents -g -y
-git diff $BEFORE -- $S                               # the upstream delta, read whole
-```
-
-Triage every hunk into one bin and write the verdicts into
-`prompt-engineering/EVIDENCE.md` with the new folder hash from
-`~/.agents/.skill-lock.json` (an empty delta is recorded too):
-
-1. **Graduate** — a general writing rule new or sharper than the rulebook's.
-   Rewrite it into the section it belongs to (a house rule, a companion file,
-   or a step of `write-prompt` or `revise-prompt`), never pasted, then run
-   the rulebook's pass on what changed: an upstream addition is a reason
-   to be better, not longer.
-2. **Mechanics** — frontmatter, invocation, or routers. Nothing to do;
-   `SKILL-MECHANICS.md` is read directly.
-3. **Covered or rejected** — already carried, or contradicting a measured
-   lesson or an owner decision. One line saying which, so the next sync does
-   not re-judge it.
-
-Commit the sibling's update and the rulebook's change separately, so the
-upstream delta stays readable in history. Close with the pointer check: every
-hit should name `SKILL-MECHANICS.md` or the ownership rules above, and one that
-sends a reader to the sibling's body for a general rule is a pointer the fold
-missed.
-
-```bash
-grep -rn "writing-for-agents" --exclude-dir=.git . | grep -v "skills/writing-for-agents/"
-```
-
-**Another author's writing guide** (a gist, someone's fork of the sibling)
-goes through the same three bins, once, instead of being installed beside
-the rulebook. Test a candidate whose value is a claim about what agents do
-before it graduates, and record the verdicts as one entry in
-`prompt-engineering/EVIDENCE.md`; the agent-prose entry (2026-11-05) is the
-worked example.
 
 ## Reflecting on recent work
 

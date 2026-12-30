@@ -78,8 +78,8 @@ Forked from [mattpocock/skills](https://github.com/mattpocock/skills) (the TDD
 and codebase-architecture skills), consolidated into `codebase-design/` and
 `testing/`, and tuned for headless agents. They replace the retired standalone
 `tdd` and `improve-codebase-architecture` skills. `.upstream/` mirrors the
-pinned upstream files; `.upstream/PINNED.txt` holds the pin, how to refresh
-it, and the verdicts on each reviewed delta. Each lesson's provenance line
+pinned upstream files; `.upstream/PINNED.txt` holds the pin and each
+reviewed delta's verdicts; `/upgrade-skills` in dotfiles refreshes it. Each lesson's provenance line
 names its source files.
 
 ## Consumers

@@ -1,10 +1,7 @@
-Before upgrading, read docs/skill-customizations.md in the dotfiles repo
-(the test-audit entry). It owns the customization intent and what an update
-must preserve.
+Upstream: openclaw/openclaw .agents/skills/test-audit @ bf3646103f7c3ad96ff3ecadb7c6b794c3e8eb6d
 
-Pinned from openclaw/openclaw .agents/skills/test-audit/ @ bf3646103f7c3ad96ff3ecadb7c6b794c3e8eb6d
-(reviewed 2026-12-30). SKILL.md, CAMPAIGN.md and references/audit.md in this directory
-are that pristine upstream copy, fetched 2026-12-30.
+Reviewed 2026-12-30. SKILL.md, CAMPAIGN.md and references/audit.md here mirror
+that commit.
 
 Review of d2b2140 -> bf36461:
 - Adopted in testing/mocking-and-fixtures.md: assert the arguments a mock

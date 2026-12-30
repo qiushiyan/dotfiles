@@ -638,9 +638,9 @@ surface, triggered on "an agent that acts or reports across turns".
 
 Fold baseline for the upstream sibling: `writing-for-agents` at folder hash
 `ad2925850efb8973a72d2e666f7a975f9a2d4a9b` (lockfile `updatedAt` 2026-08-29),
-absorbed in `bfb4b83`. The sync procedure is `docs/agent-skills.md` § "The
-rulebook and its upstream sibling"; the next sync records its hash and
-per-hunk verdicts here.
+absorbed in `bfb4b83`. How an update is judged is in
+`docs/skill-customizations.md` § "The writing rulebook and its upstream
+reference"; the next change records its hash and verdicts here.
 
 ## 2026-09-08 — second pass: the shape of a document
 

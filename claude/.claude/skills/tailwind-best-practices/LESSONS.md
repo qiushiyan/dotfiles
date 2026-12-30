@@ -2,7 +2,7 @@
 
 The [customization guide](../../../../docs/skill-customizations.md#tailwind-best-practices)
 owns the purpose and preservation constraints. `.upstream/PINNED.txt` owns the
-source revision and update procedure.
+source revision, and `/upgrade-skills` the update procedure.
 
 ## Initial baseline — 2026-09-09
 
