@@ -909,3 +909,44 @@ So no full-text search is built into `obq`. The notice and the `rg` line stay,
 for an empty answer and for a count someone will quote. Reopen it when a missed
 phrase changes an answer. Not covered: phrases a script builds, Codex
 transcripts, and mac's and mini's own.
+
+## 2026-12-30 — 1.0.0-rc.1 rehearsed and deferred; skill delta 4c4f447 → d32d1b9
+
+The CLI's npm `latest` is `1.0.0-rc.1` (2026-12-28), a prerelease. Pins stay at
+0.5.0 and 4c4f447 on every machine. Both versions ran side by side on APFS
+clones of mini2's 6.1 GB index (`OBELISK_HOME`, live HOME).
+
+**Why not yet.** #418 is unmerged and conflicts with `main`. The script in #417
+gives the same split on both versions: after a renumbering, `raw()` is null and
+new sessions get a `claude-…:` prefix. Upgrading would keep the fault and put the
+repair above, written for the 0.5.0 engine, on a newer index.
+
+**What the upgrade would do:**
+
+- One query of 2 min 3 s migrates the index, past `obq`'s 45 s, so a peer reads
+  as `not_reached` until it is done. The file grows from 6.1 to 6.7 GB.
+- Nothing is lost: every message, call, result and session id is still there.
+  Added: 23,008 visible Codex `thinking` rows and 2,046 visible Codex rows of
+  injected text (`is_meta = 1`). 1,573 rows that Codex subagents inherited from
+  their parent become `hidden`. Codex user turns go from 2,385 to 2,390.
+- Four of the body's query shapes return the same number of rows at the same
+  warm speed, so the new covering indexes do not help `LIKE` over text or `calls`.
+- 0.5.0 reads and refreshes a migrated index, so a rollback needs no backup.
+- What `obq` leans on holds: `{error}` with exit 1, a replaceable `sql`, named
+  bindings, the read-only guards. `obq sql` ran on the RC. (The wrapper suite,
+  58 passed, stubs the engine and says nothing about the RC.)
+
+**New in 1.0, for the pass that adopts it:**
+
+- **`obelisk serve` and `remote`** sync every machine into one index, which could
+  retire `obq`'s ssh fan-out. Not yet: the sync daemon re-parses whole
+  transcripts on each append (#504), and ids gain a `<machine>@` prefix.
+- **`sessionStorageMode: self-contained`** keeps whole turns in the index, so
+  `raw()` survives a deleted transcript. Search still sees 10,000 characters, and
+  the store never deletes transcripts (`docs/claude-sessions-store.md`).
+- **`turns` and `calls`** are not upstream (#421 is open), so ours stay.
+- **The skill** folds query-patterns, pitfalls, retrieval-semantics and
+  memory-workflow into its body and documents 1.0 commands. Taking it now would
+  describe commands 0.5.0 lacks. Nothing in it corrects our body.
+
+Not verified: the laptop's and the mini's indexes, `serve`, `remote`, `compact`.

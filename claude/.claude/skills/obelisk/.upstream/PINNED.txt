@@ -4,10 +4,13 @@ Before upgrading, read docs/skill-customizations.md in the dotfiles repo
 Pinned from tommy0103/obelisk-skill skills/obelisk/ @ 4c4f447 (2026-12-14,
 built from tommy0103/obelisk@467d8b0). Verified 2026-12-21 excluding
 this PINNED.txt. ../references/ is a verbatim copy.
-Engine pin: @obelisk-apps/cli 0.5.0, stable latest on 2026-12-21
-(rc still 0.2.6-rc.0). All three machines verified. See ../LESSONS.md
-for the memory recall check and the Claude root warnings (2026-12-24):
-adopt the first release with tommy0103/obelisk#418.
+Engine pin: @obelisk-apps/cli 0.5.0, the newest stable release on 2026-12-30.
+npm's `latest` tag points at 1.0.0-rc.1, a prerelease, so an unpinned install
+or `pnpm outdated -g` offers it. Reviewed 2026-12-30 with skill d32d1b9 and
+deferred: it still splits the index when a reboot renumbers the volume.
+Adopt the first release with tommy0103/obelisk#418, or one that passes the
+script in #417. ../LESSONS.md (2026-12-30) has the rehearsal and what the
+skill's new layout means for ../references/. All three machines run 0.5.0.
 
 Installed via pnpm global only (/Users/qiushi/Library/pnpm/bin), deliberately:
 pnpm's bin directory survives node upgrades where an nvm-scoped npm global does
