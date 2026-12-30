@@ -72,7 +72,7 @@ class Check(unittest.TestCase):
 
     def test_versions(self):
         self.assertNotIn("behind", self.report(npm=("2.0.0-rc.1", ["0.9.0", "1.0.0", "2.0.0-rc.1"]))[1])
-        self.assertRegex(self.report(npm=("0.10.0", ["0.9.0", "0.10.0"]), have="0.9.0")[1], r"behind +obelisk +stable 0\.10\.0")
+        self.assertRegex(self.report(npm=("0.10.0", ["0.9.0", "0.10.0"]), have="0.9.0")[1], r"behind +agent-browser +stable 0\.10\.0")
 
     def test_a_cleared_hold_is_work(self):
         with tempfile.TemporaryDirectory() as root:
@@ -85,6 +85,17 @@ class Check(unittest.TestCase):
                 self.assertRegex(self.report(CHANGED="c")[1], r"changed +thing")  # moved past what we read
                 self.assertRegex(self.report(OLD="1234567")[1], r"held +thing")
                 self.assertRegex(self.report(ISSUE="MERGED")[1], r"cleared +thing.*\n\n1 to look at")
+
+    def test_a_held_program_is_not_behind_until_its_hold_clears(self):
+        with tempfile.TemporaryDirectory() as root:
+            pin = Path(root) / "obelisk/.upstream/PINNED.txt"
+            pin.parent.mkdir(parents=True)
+            pin.write_text("Upstream: a/b c @ 1234567\nHold: a/b#1 stays at 0.9.0\n\n1.0.0 and 2.0.0-rc.1 lose rows.\n")
+            with mock.patch.object(check, "pin_files", lambda: [pin]):
+                self.assertRegex(self.report(npm=("2.0.0", ["2.0.0"]), have="0.9.0")[1], r"behind +obelisk")  # nobody tried it
+                self.assertRegex(self.report(have="0.9.0")[1], r"held +obelisk +stable 1\.0\.0")
+                self.assertRegex(self.report(have="0.9.0")[1], r"behind +gh ")
+                self.assertRegex(self.report(have="0.9.0", ISSUE="CLOSED")[1], r"behind +obelisk")
 
     def test_a_pin_it_cannot_parse_stops_it(self):
         with tempfile.TemporaryDirectory() as root:

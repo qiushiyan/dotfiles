@@ -65,7 +65,9 @@ behind and changes nothing.
 
 `find-docs` has no program to upgrade: it prefers an installed `ctx7`, which
 here is our wrapper (`scripts/.local/bin/ctx7`). The wrapper adds the API key
-and runs `pnpm dlx ctx7@latest`.
+and runs `pnpm dlx ctx7@latest`. Inside this repository the skill skips the
+wrapper, because it refuses a program from the repository being worked on, and
+runs the same command without the key.
 
 ## Shared procedures, global rules, and composed skills
 

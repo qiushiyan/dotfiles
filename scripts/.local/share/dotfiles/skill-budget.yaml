@@ -296,7 +296,9 @@ skills:
   start-session: {body: 268, total: 268}
   reflect: {body: 615, total: 615}
   free-disk-space: {body: 359, total: 359}
-  upgrade-skills: {body: 1090, total: 1090}
+  # +20: which commit to pin when upstream describes a release we do not run yet,
+  # where two models split in a sandboxed upgrade (2026-12-30)
+  upgrade-skills: {body: 1109, total: 1109}
 # Every lesson file at its word count, under the same ratchet: the consult and
 # review voices read these each round. Dot-directories (the pinned upstream
 # copies) are skipped; skill-sync records a new file and drops a removed one.

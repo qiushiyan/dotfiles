@@ -2,15 +2,16 @@
 """What an upgrade pass has to look at: upstream changes, program versions, holds.
 
   check.py                        compare everything with upstream; changes nothing
-  check.py diff <name> [<since>]  what upstream changed in one adapted copy since our
-                                  pin, or since another commit; keeps the clone it read
+  check.py diff <name> [<since>]  what upstream changed in one adapted copy since the
+                                  commit we last read, or since another one
 
 Installed skills come from the Skills CLI lockfile, whose folder hash is GitHub's
 tree id. Adapted copies are every tracked .upstream/PINNED.txt, read from its lines
 
   Upstream: <owner>/<repo> <path> @ <commit>     one or more; what our copy is based on.
       A held one ends in "reviewed <commit>", how far we have read past it.
-  Hold: <owner>/<repo>#<number> <what waits>     any number
+  Hold: <owner>/<repo>#<number> <what waits>     any number; name each release it
+      rules out somewhere in the file, since a release it does not name is work
 
 Exit 2 when something could not be checked; it is never reported as unchanged.
 """
@@ -53,7 +54,7 @@ def read_pins(files):
             raise ValueError(f"{file}: needs lines of the form 'Upstream: owner/repo path @ commit'")
         if len(HOLD.findall(text)) != len(re.findall(r"^Hold:", text, re.M)):
             raise ValueError(f"{file}: a hold reads 'Hold: owner/repo#number what waits'")
-        pins[name] = {"upstream": upstream, "holds": HOLD.findall(text)}
+        pins[name] = {"upstream": upstream, "holds": HOLD.findall(text), "text": text}
     return pins
 
 
@@ -168,8 +169,14 @@ def check():
             rows.append(("unreadable", name, str(error)[:160]))
             continue
         have = {box: found[name] for box, found in boxes.items() if isinstance(found, dict)}
-        level = all(version == stable for version in have.values())
-        rows.append(("same" if level else "behind", name,
+        state = "same" if all(version == stable for version in have.values()) else "behind"
+        pin = pins.get(name, {"holds": []})
+        waiting = any((github[(repo, int(number))] or {}).get("state") == "OPEN" for repo, number, _ in pin["holds"])
+        # A hold covers the releases its PINNED.txt names; a newer one has not been tried.
+        if (state == "behind" and waiting and len(set(have.values())) == 1 and None not in have.values()
+                and re.search(rf"(?<![\w.-]){re.escape(stable)}(?![\w-]|\.\d)", pin["text"])):
+            state = "held"
+        rows.append((state, name,
                      f"stable {stable}; " + ", ".join(f"{box} {version or 'missing'}" for box, version in have.items())))
         if note:
             rows.append(("note", name, note))
@@ -200,15 +207,21 @@ def diff(name, since=None):
     if name not in pins:
         sys.exit(f"no adapted copy named {name}: {', '.join(sorted(pins))}")
     root = Path(tempfile.mkdtemp(prefix="upgrade-skills-"))
-    for repo, path, commit, _ in pins[name]["upstream"]:
-        clone = root / repo.replace("/", "_")
-        if not clone.exists():
-            run("gh", "repo", "clone", repo, str(clone), "--", "-q", "--filter=blob:none", "--no-checkout", timeout=300)
-        git = ("git", "-C", str(clone))
-        run(*git, "checkout", "HEAD", "--", path, timeout=300)
-        print(f"{repo} {path}: {since or commit} -> {run(*git, 'rev-parse', 'HEAD').strip()}, new files in {clone / path}")
-        print(run(*git, "log", "--format=%h %cs %s", f"{since or commit}..HEAD", "--", path))
-        print(run(*git, "diff", since or commit, "HEAD", "--", path, timeout=300))
+    for repo, path, commit, reviewed in pins[name]["upstream"]:
+        # Two commits, not a clone: some of these repositories take most of a gigabyte.
+        old, date = run("gh", "api", f"repos/{repo}/commits/{since or reviewed or commit}", "--jq", ".sha, .commit.committer.date").split()
+        new = run("gh", "api", f"repos/{repo}/commits/HEAD", "--jq", ".sha").strip()
+        folder = root / repo.replace("/", "_")
+        git = ("git", "-C", str(folder), "-c", "credential.helper=!gh auth git-credential")
+        if not folder.exists():
+            run("git", "init", "-q", str(folder))
+            run(*git, "remote", "add", "origin", f"https://github.com/{repo}")
+        run(*git, "fetch", "-q", "--depth", "1", "--filter=blob:none", "origin", old, new, timeout=300)
+        run(*git, "checkout", "-q", new, "--", path, timeout=300)
+        print(f"{repo} {path}: {old} -> {new}, new files in {folder / path}")
+        print(run("gh", "api", "-X", "GET", f"repos/{repo}/commits", "-f", f"path={path}", "-f", f"since={date}", "-f", "per_page=50",
+                  "--jq", f'.[] | select(.sha != "{old}") | .sha[:7] + " " + .commit.committer.date[:10] + " " + (.commit.message | split("\n")[0])'))
+        print(run(*git, "diff", old, new, "--", path, timeout=300))
     return 0
 
 

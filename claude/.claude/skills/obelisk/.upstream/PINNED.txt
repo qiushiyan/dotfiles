@@ -16,6 +16,10 @@ differs. Keep one pnpm-global copy per machine: a second one from npm shadowed
 it with an older version (2026-08-24). Pin the exact version, since pnpm can
 serve a stale `latest` for a day after a release.
 
+Releases since 0.2.6 have no notes. Read the pull requests merged in
+tommy0103/obelisk between the two releases' dates (`pnpm view @obelisk-apps/cli
+time`), and its open issues.
+
 - Never run `obelisk install`: it replaces ../SKILL.md with upstream's.
 - Never run `obelisk --build` on the live index (docs/claude-sessions-store.md).
 
