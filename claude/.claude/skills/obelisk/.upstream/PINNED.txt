@@ -12,6 +12,10 @@ Adopt the first release with tommy0103/obelisk#418, or one that passes the
 script in #417. ../LESSONS.md (2026-12-30) has the rehearsal and what the
 skill's new layout means for ../references/. All three machines run 0.5.0.
 
+claude-device-renumber-0.5.0.patch here is ours, not upstream's: #418 for the
+0.5.0 engine, used by the repair in ../LESSONS.md. Keep it through a refresh of
+this directory and delete it with that section.
+
 Installed via pnpm global only (/Users/qiushi/Library/pnpm/bin), deliberately:
 pnpm's bin directory survives node upgrades where an nvm-scoped npm global does
 not. On 2026-08-24 there were briefly two copies -- an npm global at 0.2.5
@@ -52,7 +56,7 @@ tommy0103/obelisk-skill`, which would overwrite the personalized ../SKILL.md.
 Refresh the skill by hand in a fresh temporary checkout:
 
   git clone https://github.com/tommy0103/obelisk-skill <temporary-checkout>
-  diff -r --exclude=PINNED.txt <temporary-checkout>/skills/obelisk .
+  diff -r --exclude=PINNED.txt --exclude='*.patch' <temporary-checkout>/skills/obelisk .
 
 Run the diff from this directory. Fold useful changes into ../SKILL.md under
 docs/skill-customizations.md; replace this directory and ../references/ with

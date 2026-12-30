@@ -795,9 +795,9 @@ then says how many Claude sessions are frozen. To repair, on that machine:
 
 ```bash
 b=~/.obelisk-backup-$(date +%F-%H%M); mkdir "$b" && cp -c ~/.obelisk/obelisk.sqlite* "$b"/   # stop if this fails
-git clone https://github.com/qiushiyan/obelisk /tmp/obelisk-repair && cd /tmp/obelisk-repair
+git clone https://github.com/tommy0103/obelisk /tmp/obelisk-repair && cd /tmp/obelisk-repair
 git checkout 467d8b0        # the 0.5.0 engine
-git diff 6dac5af~1 6dac5af -- packages/core/src/providers/claude.ts | git apply   # #418
+git apply ~/.agents/skills/obelisk/.upstream/claude-device-renumber-0.5.0.patch   # #418, for this engine
 echo 'return sessions(1).length' > repair.mjs
 node packages/cli/src/obelisk.ts --query repair.mjs
 ```
@@ -916,7 +916,7 @@ The CLI's npm `latest` is `1.0.0-rc.1` (2026-12-28), a prerelease. Pins stay at
 0.5.0 and 4c4f447 on every machine. Both versions ran side by side on APFS
 clones of mini2's 6.1 GB index (`OBELISK_HOME`, live HOME).
 
-**Why not yet.** #418 is unmerged and conflicts with `main`. The script in #417
+**Why not yet.** #418 is unmerged (rebased onto the 1.0 code the same day). The script in #417
 gives the same split on both versions: after a renumbering, `raw()` is null and
 new sessions get a `claude-…:` prefix. Upgrading would keep the fault and put the
 repair above, written for the 0.5.0 engine, on a newer index.
@@ -948,5 +948,15 @@ repair above, written for the 0.5.0 engine, on a newer index.
 - **The skill** folds query-patterns, pitfalls, retrieval-semantics and
   memory-workflow into its body and documents 1.0 commands. Taking it now would
   describe commands 0.5.0 lacks. Nothing in it corrects our body.
+
+- **Self-contained mode has a fault to check first:** a subagent transcript that
+  was replaced or truncated fails with `tool_call id "…" is used twice` on every
+  build. Stay on the default `external` until it is fixed.
+
+On a clone of mini2's index with every device number shifted, #418 on the 1.0
+code gave no identity warning and no new prefix, and `raw()` answered 200 of 200.
+One Codex session stored in two rollout files was skipped as `Conflicting or
+unverifiable Codex roots`, so a reboot can still cost a Codex session. Not
+reported upstream.
 
 Not verified: the laptop's and the mini's indexes, `serve`, `remote`, `compact`.
