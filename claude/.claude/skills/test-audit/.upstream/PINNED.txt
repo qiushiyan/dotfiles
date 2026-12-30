@@ -2,9 +2,16 @@ Before upgrading, read docs/skill-customizations.md in the dotfiles repo
 (the test-audit entry). It owns the customization intent and what an update
 must preserve.
 
-Pinned from openclaw/openclaw .agents/skills/test-audit/ @ d2b2140b971083533b61f2832c60a773175a5fa4
-(reviewed 2026-12-21). SKILL.md, CAMPAIGN.md and references/audit.md in this directory
-are that pristine upstream copy, fetched 2026-12-21.
+Pinned from openclaw/openclaw .agents/skills/test-audit/ @ bf3646103f7c3ad96ff3ecadb7c6b794c3e8eb6d
+(reviewed 2026-12-30). SKILL.md, CAMPAIGN.md and references/audit.md in this directory
+are that pristine upstream copy, fetched 2026-12-30.
+
+Review of d2b2140 -> bf36461:
+- Adopted in testing/mocking-and-fixtures.md: assert the arguments a mock
+  receives, since a fixed answer hides a caller that drops one. Upstream says
+  it in openclaw-testing's "What to keep", which the skill now points at.
+- The rest moves the authoring gate there and the retention bar into
+  references/audit.md. Both were already carried here.
 
 Review of 3195fba -> d2b2140:
 - Adopted in testing/test-quality.md: distinguish broken behaviour from a

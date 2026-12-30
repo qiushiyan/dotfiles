@@ -1,5 +1,5 @@
-Pinned from mattpocock/skills @ 6634aff, reviewed 2026-12-21.
-Previous pin: 4ae2317 (2026-10-31).
+Pinned from mattpocock/skills @ 558baad, reviewed 2026-12-30: no mirrored file changed since 6634aff.
+Previous pins: 6634aff (2026-12-21), 4ae2317 (2026-10-31).
 
 Mirrored: skills/engineering/codebase-design/{SKILL,DEEPENING,DESIGN-IT-TWICE}.md,
 tdd/{SKILL,mocking,tests}.md, improve-codebase-architecture/SKILL.md.

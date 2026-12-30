@@ -15,9 +15,9 @@ Use real collaborators and inject boundary dependencies through fixtures. Check 
 ## Check boundary mocks for drift
 
 Check what the dependency returns, throws and writes against a recorded
-exchange, its documented contract or a contract test. Types can confirm
-the shape while leaving the failure path ambiguous. The example SDK resolves
-a decline with a status. A rejected promise would test a different path.
+exchange, its documentation or a contract test. Types miss failure paths:
+this SDK resolves a decline, so a mock that rejects tests another path.
+Assert arguments too: a fixed answer hides a caller that drops one.
 
 ## Mocking external modules with vi.mock
 
