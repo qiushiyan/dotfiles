@@ -11,7 +11,7 @@ miss that skill. On the next no-spec builds, compare review requests for
 a missing regression test against the previous build prompt. Restore its
 explicit explanation if builders skip the test because the cue was unclear.
 
-## 2026-12-31 — nine keys and three skills retired
+## 2026-12-31 — eight keys and three skills retired
 
 **The user meant** fewer names to remember: a key earns its place by being
 sent, and one nobody sends goes unless a driver needs it.
@@ -26,7 +26,6 @@ twice. A driver's step reaches a session as `@…/sends/<step>.md`, so Obelisk
 |---|---|---|---|
 | `implement-spec` | 14, last 11-08 | about 40, last 12-22 | the build message in `drive-session/SKILL.md`; specs are opt-in |
 | `spike-check` | 1, 10-06 | none | `/spike`; `consult-then-build` spikes on its own |
-| `steering` | 14, last 12-09 | none | both consults load `codebase-design` |
 | `blind-pair` | 3, last 12-18 | none | `blind-pair-retro` (16); `/start-session` for a fresh pair |
 | `help-me-reply` | 0 | none | the slack skill drafts |
 | `revisit` | 1, the day it was added | none | the question in plain words |
@@ -38,6 +37,8 @@ twice. A driver's step reaches a session as `@…/sends/<step>.md`, so Obelisk
   decision brief (`drive brief`) lists only open questions. Of 117 December
   recaps on mini2, 55 followed `strategic-review-brief`, and one (12-28,
   `day-three-quick`) named four things its brief had left out.
+- `steering`: 14 by hand, last 12-09. Both consults load `codebase-design`,
+  but the user wants the path at hand.
 - `what-changed-for-me`, unused, until its trial's month is up (01-17).
 - Planlab's four batch-planning keys, last sent 11-25.
 

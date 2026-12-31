@@ -10,6 +10,11 @@ providers = [
   "scripts",
 ]
 
+# ── Files ──────────────────────────────────
+[[snippets]]
+key = "steering"
+expand = "~/.config/lessons/codebase-design/steering.md"
+
 # ── Reasoning helpers ──────────────────────────────────
 # A brainstorm before a direction is settled. It carries its questions as
 # prose: a list of them was filled in one for one. Felix Rieseberg's "How to
