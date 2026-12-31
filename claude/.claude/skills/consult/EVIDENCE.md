@@ -891,3 +891,15 @@ the reader of a real Astra build.
 reviews (compare `--author` with who committed), or if `models check` passes
 while a stale choice is found by hand. The first wants the author read from
 the session record, the second a wider pattern and its case.
+
+## 2026-12-31 — A 128-word global scoping rule was tried and not shipped
+
+Planlab's guide repeats most of `scoping.md`: one PR, design over build time, the hotfix exception,
+the happy path and exit criteria. A 128-word version was compared with the current 424 words at three
+real Planlab decisions, two runs each, with the project's guide in both (Opus 5.6, graded by Neon and
+read by hand; private receipts in agent-experiments `runs/scoping-cut-1231.protocol.md`).
+
+Two decisions came out level. In the third, about widening who may use a feature, both runs with the
+current rule found that the change would expose documents and closed that first. Neither short run
+mentioned it. Two runs can't say the rule caused the miss, but the saving is about 300 words, so the
+rule stays. Before trying the cut again, repeat that decision with more runs.
