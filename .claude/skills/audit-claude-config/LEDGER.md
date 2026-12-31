@@ -13,7 +13,7 @@ when its per-request cost grew or what it depends on changed.
 
 | Item | Why | Decided |
 |---|---|---|
-| `grill-with-docs`, `improve-codebase-architecture`, `refactoring`, `show-me`, `tailwind-best-practices`, `vitest`, `test-audit`, `teach` | wanted on hand; user-invoked or manual-only, so they cost no context | 2026-12-04 |
+| `grilling`, `grill-with-docs`, `improve-codebase-architecture`, `tailwind-best-practices`, `show-me`, `test-audit` | wanted on hand; user-invoked or manual-only, so they cost no context | 2026-12-31 |
 | `spike`, `codebase-design` | reached by file path from other skills and briefs: `by_path` in the usage counts | 2026-12-04 |
 | `socratic-tutor` | new skill, not yet in use | 2026-12-04 |
 | `add-theme` | rare by nature: runs when a theme is ported | 2026-12-04 |

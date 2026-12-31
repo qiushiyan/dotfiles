@@ -165,3 +165,9 @@ expand = "1. Commit the finished work if any is uncommitted, then start a full r
 [[snippets]]
 key = "review-then-closeout"
 expand = "Review this branch with astra through the review skill. In parallel, use pl-verify where tests cannot prove the branch's claims."
+
+# Retired 2026-12-31: the build message says it.
+
+[[snippets]]
+key = "implement-spec"
+expand = "Reread the settled spec to rebuild your mental model on the goals and implementation tenets, then implement end to end. Commit at milestones. If code disproves a decision, report the change of"

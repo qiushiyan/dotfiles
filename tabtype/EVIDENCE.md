@@ -11,6 +11,43 @@ miss that skill. On the next no-spec builds, compare review requests for
 a missing regression test against the previous build prompt. Restore its
 explicit explanation if builders skip the test because the cue was unclear.
 
+## 2026-12-31 — nine keys and three skills retired
+
+**The user meant** fewer names to remember: a key earns its place by being
+sent, and one nobody sends goes unless a driver needs it.
+
+**Counts.** By hand, TabType's own record (`~/.config/tabtype/history.json`
+on mini2 and the laptop, entries back to 09-28). By a driver, `key` in
+`~/.local/state/drive/batches/*/events.jsonl`, where each send is written
+twice. A driver's step reaches a session as `@…/sends/<step>.md`, so Obelisk
+`turns` misses it.
+
+| Key | By hand | By a driver | Instead |
+|---|---|---|---|
+| `implement-spec` | 14, last 11-08 | about 40, last 12-22 | the build message in `drive-session/SKILL.md`; specs are opt-in |
+| `spike-check` | 1, 10-06 | none | `/spike`; `consult-then-build` spikes on its own |
+| `steering` | 14, last 12-09 | none | both consults load `codebase-design` |
+| `blind-pair` | 3, last 12-18 | none | `blind-pair-retro` (16); `/start-session` for a fresh pair |
+| `help-me-reply` | 0 | none | the slack skill drafts |
+| `revisit` | 1, the day it was added | none | the question in plain words |
+| `roadmap`, `postal`, `address` | 1, 0, 0 | none | nothing |
+
+**Kept on the user's word:**
+
+- `recap`, as the driver's own key: 0 by hand, about 240 by drivers. The
+  decision brief (`drive brief`) lists only open questions. Of 117 December
+  recaps on mini2, 55 followed `strategic-review-brief`, and one (12-28,
+  `day-three-quick`) named four things its brief had left out.
+- `what-changed-for-me`, unused, until its trial's month is up (01-17).
+- Planlab's four batch-planning keys, last sent 11-25.
+
+Skills `vitest`, `refactoring` and `teach` went: the sessions that opened
+them were maintaining or discussing skills. `tailwind-best-practices` and
+the grilling and architecture skills stay on the user's word.
+
+**Next pass** drops `what-changed-for-me` if it is still at zero, and checks
+that the first specs built without `implement-spec` were reread.
+
 ## 2026-12-30 — `finish-batch` saves what it stops
 
 **What the user meant** (12-14, `mini2:fd666cbf`, before the key existed): no

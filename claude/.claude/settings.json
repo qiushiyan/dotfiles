@@ -93,7 +93,6 @@
     "whiteboard": "off",
     "workflow-authoring": "off",
     "workshop": "user-invocable-only",
-    "vitest": "user-invocable-only",
     "test-audit": "user-invocable-only",
     "socratic-tutor": "user-invocable-only",
     "writing-for-agents": "user-invocable-only",

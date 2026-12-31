@@ -15,7 +15,7 @@ After onboarding, send each unsettled session the same design stage:
 
 ```bash
 drive send summary-decisions@… --snippet consult-design   # the consultants settle the design; it ends with its decisions
-drive send summary-decisions@… --snippet spike-check      # next, where the design rests on an assumption reading cannot settle
+drive send summary-decisions@… '/spike Design moment. Report before building.'   # next, if reading can't settle an assumption
 ```
 
 A larger UI or UX change shows its design (the pipeline doc's stage 2), a

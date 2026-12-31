@@ -10,14 +10,13 @@ Choose what the second reader should know before they form a view.
 
 ## Independent discovery
 
-Use `;;blind-pair` followed by the question. The [attended launcher](start-session.md)
-opens a new tab with Claude and Codex side by side. Both investigate read
-only. Put a requested slash command first in the question. The launcher
-translates a leading skill for Codex and keeps the read-only instruction
-at the end. Using two fresh sessions keeps the launcher's history out of both
-first answers. The same prompt still leaves each provider its own tools
-and instructions. Give both the same clarification or remember where
-their inputs diverged.
+Ask the [attended launcher](start-session.md) for Claude and Codex side by
+side on the same verbatim question, each working alone and read only and
+stopping at a recommendation. Put a requested slash command first in the
+question. The launcher translates a leading skill for Codex. Using two fresh
+sessions keeps the launcher's history out of both first answers. The same
+prompt still leaves each provider its own tools and instructions. Give both
+the same clarification or remember where their inputs diverged.
 
 For example, ask both to explain a surprising queue delay from the same
 trace. If only one notices a retry, inspect the retry's timestamps. After

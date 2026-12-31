@@ -80,9 +80,9 @@ when the user asks (`drive open --cli neon` in driven batches). It has no
    - Both consult snippets use the repeating shape rule in
      `~/.config/lessons/codebase-design/steering.md`. Walk the next change
      and identify what catches a missed edit.
-   - **Blind first pass.** Use `blind-pair` to compare independent answers
-     from two fresh sessions. After brainstorming, use `blind-pair-retro`
-     to keep this session as one side and have it interview a fresh peer.
+   - **Blind first pass.** After brainstorming, use `blind-pair-retro` to
+     keep this session as one side and have it interview a fresh peer. For two
+     fresh sessions on one question, ask `/start-session` for the pair.
      See [consultation patterns](consultation.md)
      for choosing a peer, a design consultant or a fresh reviewer.
    - **Peer pane (lightweight):** `peer-consult` (`~/.agents/skills/consult/PEER.md`)
@@ -92,7 +92,8 @@ when the user asks (`drive open --cli neon` in driven batches). It has no
      snippet).
 3. **Optional spec.** On request, `/write-spec <answers>` tests premises,
    commits the agreement and checks it with a cold reader and a consult.
-   Fold settled answers into it before sending `implement-spec`.
+   Fold settled answers into it before asking for the build, which starts
+   by rereading it.
 4. **Build.** Normally tell the session to build the settled design
    directly. Commit at milestones. When code disproves a decision,
    adapt the approach and report it. Pause the affected work if the
@@ -156,14 +157,12 @@ when the user asks (`drive open --cli neon` in driven batches). It has no
    settles the final head with `pl-land`. Without a fold the driver sends
    that step separately. By hand, `merge-when-ready` can settle and merge
    together once you approve.
-10. **Recap.** Once finished or stopped for the user, `recap` explains from
-    the diff what changed, what was verified, and what waits; `/show-me`
-    answers narrower follow-ups later.
+10. **Recap.** In a driven batch the driver sends `recap` once a session has
+    finished or stopped for the user: from the diff, what changed, what was
+    verified, and what waits. By hand, ask in plain words, or run `/show-me`.
 
 For an attended follow-up, `what-changed-for-me` walks one task before
-and after. Use `revisit` for why the design exists and whether it still
-fits. For an unanswered thread, `help-me-reply` checks whether a reply
-would help and leaves a draft.
+and after.
 
 After merge (§ Who decides; `PLANLAB.md` / `ITELL.md` § After the PR),
 planlab runs `pl-closeout` (at the end of `merge-when-ready`;
@@ -199,7 +198,7 @@ For personal tools, the driver normally sends `consult-then-build`.
 Use `consult-design` when the user wants a design checkpoint or a formal
 spec before implementation. Planlab and iTELL use that checkpoint for
 unsettled designs. Build on recommendations and hold merge for open
-design decisions under `PLANLAB.md` or `ITELL.md`. Use `spike-check` when
+design decisions under `PLANLAB.md` or `ITELL.md`. Run `/spike` when
 a premise still needs testing.
 
 Suggest a formal spec only when a durable agreement would prevent a
@@ -274,9 +273,9 @@ A spike is throwaway code that settles an assumption reading the code
 cannot, before the build commits to it, and it may kill the approach
 (`claude/.claude/skills/spike/SKILL.md`). `/write-spec` runs them when
 requested, `consult-then-build` after its consult round,
-`go-cli-maintain` throughout its pass, and `spike-check` asks for them on
-their own and ends at their verdicts: by hand the build waits for the user
-to read them, and in a driven batch the next step sends it on. In planlab they run on the real stack,
+`go-cli-maintain` throughout its pass, and `/spike` alone ends at its
+verdicts: by hand the build waits for the user to read them, and in a driven
+batch the next step sends it on. In planlab they run on the real stack,
 on the rig `pl-verify`'s patterns give for the question (the lane, a
 container, the `planlab-personal` AWS account's kits), cleaned up afterwards;
 planlab's `consult-then-build` says so. In itell they run in the

@@ -182,9 +182,9 @@ Send land, merge and closeout separately by snippet key to preserve stops.
 Append instructions. Use first person without driver mechanics or ask IDs.
 Relay actual approvals, provisional choices and outstanding holds through review.
 
-On spec approval send `/write-spec` with the answers. Have the session commit
-settled decisions there before `implement-spec`. Otherwise adapt this,
-omitting inapplicable holds:
+On spec approval send `/write-spec` with the answers. Once committed,
+open the build with “Reread the spec.” Adapt this, omitting inapplicable
+holds:
 
 <example>
 Build the settled design end to end. Take your recommendations on open questions.

@@ -124,26 +124,6 @@
       "sourceUrl": "https://github.com/janestreet/agent_skills.git",
       "updatedAt": "2026-11-19T11:35:14.299Z"
     },
-    "teach": {
-      "commit": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
-      "installedAt": "2026-09-09T08:53:19.749Z",
-      "pluginName": "mattpocock-skills",
-      "skillFolderHash": "7ae07617979cbb2ad1a90bc4668c2f4f60538e30",
-      "skillPath": "skills/productivity/teach/SKILL.md",
-      "source": "mattpocock/skills",
-      "sourceType": "github",
-      "sourceUrl": "https://github.com/mattpocock/skills.git",
-      "updatedAt": "2026-12-21T13:15:49.544Z"
-    },
-    "vitest": {
-      "installedAt": "2026-09-09T08:53:21.430Z",
-      "skillFolderHash": "be4e34bc66369fd35b4de2ed50d9f3e8af5b133a",
-      "skillPath": "skills/vitest/SKILL.md",
-      "source": "antfu/skills",
-      "sourceType": "github",
-      "sourceUrl": "https://github.com/antfu/skills.git",
-      "updatedAt": "2026-10-24T09:21:24.795Z"
-    },
     "writing-for-agents": {
       "installedAt": "2026-08-05T22:55:52.196Z",
       "pluginName": "mattpocock-skills",

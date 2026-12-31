@@ -15,11 +15,9 @@ the stop    → where the turn ends and whose decision comes next
 ```
 
 A snippet that restates a skill's discipline is a second home that drifts, so
-it names the skill's own term and leaves the rest there: `spike-check` and
-`review-verify` name the spike skill's design and verification moments. Where
-a snippet departs from the skill it says so in words, as `spike-check` does
-when it asks for every assumption the approach fails without, against the
-skill's default of the costliest one.
+it names the skill's own term and leaves the rest there: `review-verify` names
+the spike skill's verification moment. Where a snippet departs from the skill
+it says so in words.
 
 Planlab's `review-verify` and `verify` are the exception that keeps text: the
 target-and-risk paragraph won its replays as request text, so it stays in
@@ -116,7 +114,6 @@ consult-then-build   → at the finished build, unless the round leaves what a d
 consult-docs         → at its report after folding confirmed findings locally (no push, PR or brief sync)
 peer-consult         → at one converged hybrid proposal and genuine unresolved forks, repo unchanged
 peer-review          → at its report after verifying and folding confirmed fixes locally (no push, PR or sync)
-implement-spec       → at the finished build
 be-ambitious         → at its directions and its questions, the repository unchanged
 next-milestone       → at its recommendation; the sequence and the brief change on the user's pick
 closeout             → once the branch is removed, or at a failing check with the merge unpushed

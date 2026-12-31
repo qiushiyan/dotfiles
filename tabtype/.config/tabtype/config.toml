@@ -10,11 +10,6 @@ providers = [
   "scripts",
 ]
 
-# ── Files ──────────────────────────────────
-[[snippets]]
-key = "steering"
-expand = "~/.config/lessons/codebase-design/steering.md"
-
 # ── Reasoning helpers ──────────────────────────────────
 # A brainstorm before a direction is settled. It carries its questions as
 # prose: a list of them was filled in one for one. Felix Rieseberg's "How to
@@ -105,17 +100,7 @@ key = "peer-review"
 expand = '''
 Read ~/.agents/skills/consult/PEER.md and run its review route with the neighbour pane in this Rex tab on the changes this session made. Verify each finding, fold confirmed fixes locally (no push, PR or external sync), and stop at your report. $0'''
 
-[[snippets]]
-key = "spike-check"
-expand = '''
-Before we commit to this approach, settle what it rests on with throwaway spikes: read ~/dotfiles/claude/.claude/skills/spike/SKILL.md and treat this as its design moment, for each assumption the approach would fail without rather than only the costliest one. Report the verdicts and what they change in the approach; the build starts after I've read them.'''
-
 # ── Implementation ─────────────────────────────────────
-[[snippets]]
-key = "implement-spec"
-expand = '''
-Reread the settled spec to rebuild your mental model on the goals and implementation tenets, then implement end to end. Commit at milestones. If code disproves a decision, report the change of approach. Stop for a decision only if the agreed goal or promised behaviour must change. For each consequential behaviour, name the test that fails on revert and add missing tests. When work competes for a shared resource, exercise a competing action while the resource is busy. Fix failures in scope and say what you tested and what remains unproven.'''
-
 # Opt-in Stage 4 build mode for non-analytic empirical optimization against a
 # repeatable metric (tabtype/EVIDENCE.md, 2026-12-12).
 [[snippets]]
@@ -172,11 +157,6 @@ expand = '''
 Review and revise the model-facing surfaces this session touched — prompts, skill bodies, CLAUDE.md, snippets, tool descriptions, results and errors — with ~/dotfiles/claude/.claude/skills/revise-prompt/SKILL.md.'''
 
 [[snippets]]
-key = "blind-pair"
-expand = '''
-Use the start-session skill to open two fresh sessions side by side in one new Rex tab, Claude and Codex unless I specify otherwise. Use my tab name if given. Use the same checkout and evidence. Start both prompts with my verbatim question, keeping any leading skill first. Append to both “For this first pass, investigate independently and read only. No peer contact, edits, delegation or external actions. Stop at your recommendation and evidence.” Verify both deliveries and leave the panes to me. My question follows. $0'''
-
-[[snippets]]
 key = "blind-pair-retro"
 expand = '''
 Get an independent answer to the problem we've been discussing and compare it with ours. Record our current recommendation and its basis here before launching.
@@ -190,19 +170,9 @@ Verify delivery, then lead 2–3 turns total yourself. Read each answer with dri
 Show me what you asked, where we independently converged, what they saw that we missed and what would settle the consequential disagreements. Leave the pane open and stop before building. $0'''
 
 [[snippets]]
-key = "help-me-reply"
-expand = '''
-Read the thread and check the facts. What does this person need from me? If I can resolve it without a message, tell me how. Otherwise draft a short reply in my voice for that audience and channel. Flag any claim to check or commitment I would make. Leave it unsent. $0'''
-
-[[snippets]]
 key = "what-changed-for-me"
 expand = '''
 Show me how I use this now. Walk one real task before and after, including what I type or click, what happens automatically, what still needs me and where I see the result. Distinguish what you tried from what you expect. $0'''
-
-[[snippets]]
-key = "revisit"
-expand = '''
-Help me recover the idea behind this. Start with the problem we faced and the choice we made. Walk one concrete example through it, then show what has changed and whether the choice still holds. Check the sources and stop at the explanation. $0'''
 
 [[snippets]]
 key = "finish-batch"
@@ -219,8 +189,8 @@ expand = '''
 Finish just this work in my personal repos on main. Keep docs current, check the result and commit only our changes. Push each green main with no unrelated commits, then run `twin sync` naming only those repos. Report what installed and what remains. Leave other branches and worktrees alone. $0'''
 
 # ── Re-orient ─────────────────────────────────────────
-# The last stage of a driven session, and a by-hand catch-up on any session.
-# Its views follow HumanLayer's show-me skill (/show-me).
+# Drivers alone send this, as a driven session's last stage; by hand, ask for
+# a recap in plain words or run /show-me, whose views it follows.
 [[snippets]]
 key = "recap"
 expand = '''
@@ -295,16 +265,3 @@ I'm going to bed soon. First list anything only I can do tonight, with links. Th
 Lift merge holds on non-critical recommended design questions and drive sessions to their finish on their recommended options. If you're unsure whether a question is critical and it can be undone, take it. A check only I can do doesn't hold the work unless the code depends on its result: list it as owed.
 
 Keep gated for me: critical decisions (significant user or production impact, major user-exposed product questions, or permanent schema/API contracts), questions without a recommendation, UI prototype picks, unplanned live production mutations, and next-milestone picks. Record each choice you take and report everything in the morning. $0'''
-
-# misc helpers
-[[snippets]]
-key = "roadmap"
-expand = "~/dev/.handoffs/planlab-main/README.md"
-
-[[snippets]]
-key = "postal"
-expand = "HA9 0JF"
-
-[[snippets]]
-key = "address"
-expand = "Flat 819, Solar"
