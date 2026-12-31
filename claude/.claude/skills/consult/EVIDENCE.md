@@ -892,16 +892,19 @@ reviews (compare `--author` with who committed), or if `models check` passes
 while a stale choice is found by hand. The first wants the author read from
 the session record, the second a wider pattern and its case.
 
-## 2026-12-31 — A 128-word global scoping rule was tried and not shipped
+## 2026-12-31 — A 128-word global scoping rule was not shipped, on a flawed test
 
 Planlab's guide repeats most of `scoping.md`: one PR, design over build time, the hotfix exception,
 the happy path and exit criteria. A 128-word version was compared with the current 424 words at three
 real Planlab decisions, two runs each, with the project's guide in both (Opus 5.6, graded by Neon and
 read by hand; private receipts in agent-experiments `runs/scoping-cut-1231.protocol.md`).
 
-Two decisions came out level. In the third, about widening who may use a feature, both runs with the
-current rule found that the change would expose documents and closed that first. Neither short run
-mentioned it. That decision was then run four more times per version, with the bar for shipping set
-beforehand at three of four. The current rule found the exposure in 2 of 4 and the short one in 1 of 4,
-so the rule stays and the cut is closed. Over both rounds it is 4 of 6 against 1 of 6, which could still be
-chance. The current rule missed it too, so neither version replaces a consult or review on access changes.
+**The comparison was not clean.** The replayed history still showed the short version's sessions the old
+long rule, and the short one arrived only when they resumed. So these numbers don't say how the short rule
+does alone. Two decisions came out level. In the third, about widening who may use a feature, finding that
+the change would expose documents went 4 of 6 with the current rule and 1 of 6 with the short one, over two
+rounds. The bar for shipping, three of four in the second round, was missed.
+
+The rule stays because nothing showed the cut is safe, not because the cut was shown to hurt. The script is
+fixed, so a clean comparison can be run if the cut is wanted again. The current rule missed the exposure too,
+so neither version replaces a consult or review on access changes.
