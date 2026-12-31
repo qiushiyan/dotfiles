@@ -901,5 +901,7 @@ read by hand; private receipts in agent-experiments `runs/scoping-cut-1231.proto
 
 Two decisions came out level. In the third, about widening who may use a feature, both runs with the
 current rule found that the change would expose documents and closed that first. Neither short run
-mentioned it. Two runs can't say the rule caused the miss, but the saving is about 300 words, so the
-rule stays. Before trying the cut again, repeat that decision with more runs.
+mentioned it. That decision was then run four more times per version, with the bar for shipping set
+beforehand at three of four. The current rule found the exposure in 2 of 4 and the short one in 1 of 4,
+so the rule stays and the cut is closed. Over both rounds it is 4 of 6 against 1 of 6, which could still be
+chance. The current rule missed it too, so neither version replaces a consult or review on access changes.
