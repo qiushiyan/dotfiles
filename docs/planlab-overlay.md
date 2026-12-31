@@ -13,8 +13,9 @@ brief supply the question and the reader's authority. A personal workspace
 grant never gives a read-only reviewer permission to write.
 
 Go to [the next review](#run-the-next-review) to revisit the prompt library,
-[setup](planlab.md#changing-it) to edit or activate it, and
-[the December 2026 evidence](2026-12-15-planlab-overlay.md) for the original
+[setup](planlab.md#changing-it) to edit or activate it,
+[the 31 December review](2026-12-31-planlab-overlay.md) for the latest changes
+and [the 15 December evidence](2026-12-15-planlab-overlay.md) for the original
 measurements and limitations.
 
 ## What earns space at startup?

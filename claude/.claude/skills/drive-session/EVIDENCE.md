@@ -25,6 +25,10 @@ bot follows `DOGFOOD.md`.
   batches, so a file read on demand saves little. Reopen it if a driver
   misses UI work in a session it adopted.
 
+- **The driver leaves churn permission out of its messages** (12-31, the
+  user's yes). The personal Planlab rules grant it. The driver sends it only
+  to a session that stopped on directed churn anyway.
+
 - **Planlab strategic review begins at filing** (12-19). Hand over the
   obligation to settle the final head. Continue through directed rework
   churn. Preserve the release hold for merge and closeout.
@@ -527,6 +531,19 @@ text.
 what a thing is (baseline 29 of 138), and reminders to close tabs (baseline
 4 in two batches). Reverse the compaction cut if a driver acts on a stale
 belief after one.
+
+## 2026-12-31 — Churn permission comes from the rule alone
+
+Supersedes the 12-19 entry's "the driver carries permission" and its next
+compare of complete permission delivery. The rule landed the same day, and
+52 messages drivers saved from 21 to 29 December still carried `--churn-ok`.
+Two Claude sessions on 29 December passed the flag with no churn text found
+in their messages (`175e74bb`, `4f552980`; the index truncates). Codex and
+agy receive the same rule and were not observed.
+
+**Next compare:** sessions that stop on churn from the user's own fold.
+Restore the sentence to the examples if one costs a wait overnight.
+`q-fold-churn` still holds. `q-paused-release-merge` no longer asks for it.
 
 ## 2026-12-19 — Planlab CI at the strategic review handoff
 

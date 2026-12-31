@@ -148,7 +148,7 @@ skills:
   # raised 2026-12-23 on the user's word: the Astra launch is astra --long again (+1)
   # raised 2026-12-25 on the user's word: break-glass for expected steps stands by day too (+26)
   # raised 2026-12-31 on the user's word: drivers also ask for spikes in plain words (+60 total)
-  drive-session: {body: 1897, total: 10207}
+  drive-session: {body: 1897, total: 10194}
   # raised 2026-11-05: MAINTAIN.md, the recurring maintenance pass over a tool, which
   # sessions had assembled by hand in five waves since 09-29 (tabtype/EVIDENCE.md), and
   # the body's one-line route to it

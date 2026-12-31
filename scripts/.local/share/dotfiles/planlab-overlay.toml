@@ -8,7 +8,7 @@ keep = [
   "pl-verify", "pl-ui-patterns", "pl-deploy-main-app-prod",
   "pl-commit", "pl-tidy", "pl-merge-develop", "pl-pr", "pl-handle-code-review", "pl-land",
   "pl-backstage-db", "pl-planlab-cli", "pl-prisma-migrate", "pl-cloudwatch-logs",
-  "pl-bench-cli", "pl-bench-pages",
+  "pl-bench-cli", "pl-bench-pages", "pl-burnsgrind",
 ]
 # Keep explicit workflow dependencies callable without their descriptions.
 name_only = [
@@ -21,7 +21,7 @@ off = ["pl-steward", "pl-deploy-steward"]
 personal = ["planlab-skills/pl-closeout", "planlab-skills/pl-colleague-pr"]
 
 [agents]
-rules = ["scope.md", "workflow.md", "stops.md", "support-tickets.md"]
+rules = ["scope.md", "workflow.md", "stops.md"]
 drop_sections = ["Optional session transcript sharing", "Scheduling corpus capture"]
 drop_paragraphs = ["Track substantive coding work in Bench"]
 drop_lines = ["- `hub/AGENTS.md`", "- `playgrounds/autoandy/AGENTS.md`", "- `delivery-team/"]

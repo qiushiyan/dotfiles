@@ -162,17 +162,17 @@ drive close summary-decisions@… --asks-to sr-summary-decisions
 ### Settle without a release hold
 
 - **Fixes.** Name questions that block merge.
-  `Fold all in except F3. I answer F4 before merge. For churn from my
-  fold, continue with --churn-ok. Settle without merging.`
+  `Fold all in except F3. I answer F4 before merge. Settle without
+  merging.`
 - **No strategic review.** The builder settles at filing.
 - **Clean review, late skip or unfinished checks.** Send `Run pl-land
   through outstanding reviews and final CI. Report ready with SHA.
   Do not merge.`
 
-**Churn counts `fixed` commits.** Carry fold permission through
-settlement, merge and replacement sessions only for directed rework. Take
-other churn to the planned review or ask the user with the recurring
-problem, structural fix and residual risk.
+**Churn counts `fixed` commits.** Sessions may already continue past churn
+from directed rework. To one that stops anyway, send `That churn is my fold.
+Continue with --churn-ok.` Take other churn to the planned review or ask the
+user, with the problem, structural fix and residual risk.
 
 **CI tests the commit.** Follow pl-land for final labels (`ci` and
 `ci:merge`), failures and runner retries. Unknown or unrun checks block.
@@ -225,15 +225,14 @@ for missing verdicts. Ask about dropped or substituted checks with the
 original evidence.
 
 ```bash
-drive send sr-summary-decisions@… --snippet merge-when-ready --hold release "Merge only <SHA>. For churn from my fold, continue with --churn-ok. Sync only for conflict or a needed fix. If the head changes, needs a push or checks need work, stop before pushing, waiting or merging. Leave no merge armed."
+drive send sr-summary-decisions@… --snippet merge-when-ready --hold release "Merge only <SHA>. Sync only for conflict or a needed fix. If the head changes, needs a push or checks need work, stop before pushing, waiting or merging. Leave no merge armed."
 drive send sr-summary-decisions@… --snippet recap   # after closeout
 ```
 
-Omit churn permission without directed rework. On hand-back let the turn
-and jobs finish. Send fixes and settlement unheld, without merge approval.
-Reacquire when ready. Serialize overlapping merges. Repeat `--hold release`
-for every merge or closeout, including handwritten steps and `closeout`
-after a merge elsewhere.
+On hand-back let the turn and jobs finish. Send fixes and settlement unheld,
+without merge approval. Reacquire when ready. Serialize overlapping merges.
+Repeat `--hold release` for every merge or closeout, including handwritten
+steps and `closeout` after a merge elsewhere.
 
 - **Release freeze or paused cutover.** Hold affected or unsafe merges.
   Comment on the PR and park with `--until` or on the cutover ask.
