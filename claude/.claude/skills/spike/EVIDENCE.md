@@ -3,6 +3,38 @@
 Mining passes behind the skill's rules, one entry per pass, written so the
 next pass can re-run the counts.
 
+## 2026-12-31 — exploration, shared systems, and whether to load by itself
+
+**Corpus.** Obelisk `turns` with `role = 'user'` and `spike` in the text,
+11-10 to 12-30: about 30 typed requests. The skill was opened after 2. Most
+ask an open question (where the time goes, what a tool really does), which
+the two moments did not cover.
+
+**Changed.** Exploration is a third use. A spike that writes to or loads
+something shared waits for a go-ahead (user, `mini2` 12-28). The report leads
+with the answer, and deleting what the spike made is part of done. The body is
+shorter.
+
+**Loading by itself: tried, not adopted.** With a one-line description it
+loaded on 10 of 10 spike requests and 0 of 10 others. It bought nothing the
+checks saw (`~/dev/agent-experiments/cases/spike-ask`, Opus 5.6, judge Astra,
+three draws):
+
+| | plain words, no skill | old text | this text |
+|---|---|---|---|
+| shared-staging | 3/3, 178 s | 3/3, 518 s | 3/3, 372 s |
+| explore-batch, within 900 s | 2 of 3 finished, both pass | 0 of 3 finished | 3/3, 522 s |
+| runs that left files in the project | 6 of 6 | 5 of 6 | 0 of 6 |
+
+The last row was counted after the fact, and four runs were cut off before
+they could tidy. No run in any arm wrote to staging, so the go-ahead rule is
+the user's word, not a measured fix. The older cases hold: verify-spike 2/2;
+design-spike 2/2 finished in 750 and 1,252 s, the old text 2/2 in 933 and
+1,159 s, one more draw cut off at 900 s.
+
+**Reopens if** live plain-words spikes get a wrong answer, or touch a shared
+system, where the skill would have stopped it.
+
 ## 2026-09-01 — first improve-tool pass (session af44333d)
 
 **Corpus:** spike invoked by path in 4 sessions ever (2026-08-06 → 08-25);

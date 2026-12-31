@@ -15,9 +15,11 @@ the stop    → where the turn ends and whose decision comes next
 ```
 
 A snippet that restates a skill's discipline is a second home that drifts, so
-it names the skill's own term and leaves the rest there: `review-verify` names
-the spike skill's verification moment. Where a snippet departs from the skill
-it says so in words.
+it names the skill's own term and leaves the rest there: `spike-check` and
+`review-verify` name the spike skill's design and verification moments. Where
+a snippet departs from the skill it says so in words, as `spike-check` does
+when it asks for every assumption the approach fails without, against the
+skill's default of the costliest one.
 
 Planlab's `review-verify` and `verify` are the exception that keeps text: the
 target-and-risk paragraph won its replays as request text, so it stays in

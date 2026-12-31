@@ -198,7 +198,7 @@ For personal tools, the driver normally sends `consult-then-build`.
 Use `consult-design` when the user wants a design checkpoint or a formal
 spec before implementation. Planlab and iTELL use that checkpoint for
 unsettled designs. Build on recommendations and hold merge for open
-design decisions under `PLANLAB.md` or `ITELL.md`. Run `/spike` when
+design decisions under `PLANLAB.md` or `ITELL.md`. Use `spike-check` when
 a premise still needs testing.
 
 Suggest a formal spec only when a durable agreement would prevent a
@@ -273,9 +273,9 @@ A spike is throwaway code that settles an assumption reading the code
 cannot, before the build commits to it, and it may kill the approach
 (`claude/.claude/skills/spike/SKILL.md`). `/write-spec` runs them when
 requested, `consult-then-build` after its consult round,
-`go-cli-maintain` throughout its pass, and `/spike` alone ends at its
-verdicts: by hand the build waits for the user to read them, and in a driven
-batch the next step sends it on. In planlab they run on the real stack,
+`go-cli-maintain` throughout its pass, and `spike-check` asks for them on
+their own and ends at their verdicts: by hand the build waits for the user
+to read them, and in a driven batch the next step sends it on. In planlab they run on the real stack,
 on the rig `pl-verify`'s patterns give for the question (the lane, a
 container, the `planlab-personal` AWS account's kits), cleaned up afterwards;
 planlab's `consult-then-build` says so. In itell they run in the

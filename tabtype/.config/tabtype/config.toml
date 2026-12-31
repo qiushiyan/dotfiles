@@ -105,6 +105,11 @@ key = "peer-review"
 expand = '''
 Read ~/.agents/skills/consult/PEER.md and run its review route with the neighbour pane in this Rex tab on the changes this session made. Verify each finding, fold confirmed fixes locally (no push, PR or external sync), and stop at your report. $0'''
 
+[[snippets]]
+key = "spike-check"
+expand = '''
+Before we commit to this approach, settle what it rests on with throwaway spikes: read ~/dotfiles/claude/.claude/skills/spike/SKILL.md and treat this as its design moment, for each assumption the approach would fail without rather than only the costliest one. Report the verdicts and what they change in the approach; the build starts after I've read them.'''
+
 # ── Implementation ─────────────────────────────────────
 # Opt-in Stage 4 build mode for non-analytic empirical optimization against a
 # repeatable metric (tabtype/EVIDENCE.md, 2026-12-12).

@@ -11,7 +11,8 @@ straight on. After onboarding, each gets the same design stage:
 
 ```bash
 drive send invite-links@… --snippet consult-design   # it ends with its decisions
-drive send invite-links@… '/spike Design moment. Report before building.'   # next, if reading can't settle an assumption
+drive send invite-links@… --snippet spike-check      # next, if reading can't settle what the design rests on
+drive send invite-links@… 'Before building, run some spikes: does an invite link survive the org being renamed? Report, then delete what they made.'   # or one question, in your own words
 # a larger UI or UX change: after the key, what is wrong in the user's words; it builds variants and stops at them
 drive send org-homepage@… --snippet emil-prototype 'The org homepage reads as a list of links.'
 # the user's pick, in their words
