@@ -892,7 +892,7 @@ reviews (compare `--author` with who committed), or if `models check` passes
 while a stale choice is found by hand. The first wants the author read from
 the session record, the second a wider pattern and its case.
 
-## 2026-12-31 — A 128-word global scoping rule was not shipped, on a flawed test
+## 2026-12-31 — The global scoping rule goes from 424 words to 128
 
 Planlab's guide repeats most of `scoping.md`: one PR, design over build time, the hotfix exception,
 the happy path and exit criteria. A 128-word version was compared with the current 424 words at three
@@ -910,3 +910,14 @@ the current rule found the exposure in 2 of 6 and the short one in 3 of 6. The b
 case too weak if the current rule found it twice or less, so the result did not change the live rule. On the
 other two decisions the short version dropped one check once in each. Both versions missed the exposure in 7 of
 12 runs together, so neither replaces a consult or review on access changes.
+
+**Adopted the same day on the user's call,** as no sign of being worse. It did not meet the bar set before the
+clean rerun, so do not cite this as proof that the two are equal. The text that went is in `scoping.md` before
+this entry's commit: the hotfix and estimate rules, reasons for splitting a PR and exit criteria before waiting.
+Planlab's guide says all four, but its waiting rule covers customer paths only.
+
+**Open comparison.** Read the next 20 substantial Planlab changes made after this commit, driven and manual,
+Claude and Codex. Count the user's corrections and review findings that a removed sentence would have
+prevented: a feature split without a constraint, an unasked estimate, a wait with nothing that settles it, or a
+safeguard with no harm named. One that the missing sentence plainly explains puts that sentence back. None
+closes the comparison.
