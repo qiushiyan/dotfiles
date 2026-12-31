@@ -5,18 +5,19 @@ Evidence log for `claude/.claude/skills/codebase-design/` and `lessons/.config/l
 ## Decisions that stand
 
 - **Unpinned front door (`claude/.claude/skills/codebase-design/SKILL.md`), one content home (`lessons/.config/lessons/codebase-design/`), one upstream pin (`lessons/.config/lessons/.upstream/PINNED.txt`).** Eliminated the split brain where 82 of 140 `/strategic-review` sessions read the stale CLI-managed `SKILL.md` while only 9 read the owned `deep-modules.md`.
-- **`steering.md` and `composition.md` are both required (since 2026-12-09, `9fb84010`); the other companions stay situational in `lessons/codebase-design/README.md`.** The ablation below tested `steering.md`; `composition.md` was not tested in it. In Phase 2 ablation across Opus and Neon (`phase2-opus-1209`, `phase2-neon-1209`), binary checks saturated even without a lesson on Opus (`none` 17.83/18 vs `v2` 17.83/18; on Neon `none` dropped `small-interface` 0/2), so the evidence that `steering.md` improves design quality comes from blind cross-family ranking (Opus + Neon judges): across 120 pairwise comparisons per arm pair (both agents × both judges), `v2 > none` 114/120 (95%), `v2 > deep-modules` 113/120 (94%), and `v2-and-dm` vs `v2` tied 61/120 vs 59/120 (50.8%) while adding +1,058 words. Conditional pointers in `consult/VOICE.md` did not filter (74–99% of envoy voice rounds read conditionally listed files), so the front door names its required reads and points to a single companion table in `codebase-design/README.md`.
+- **The page stands on its own and the lessons are optional for design and build work (since 2026-12-31).** Adopted as no worse, not as better: see the entry below. Strategic reviews and specs still require `steering.md` and `composition.md`, and so do review voices, named in `BAR.md`, `SPEC-BAR.md` and `consult/VOICE.md`, because the comparison did not cover them.
+- **What `steering.md` earned (2026-12-09).** In Phase 2 ablation across Opus and Neon (`phase2-opus-1209`, `phase2-neon-1209`), binary checks saturated even without a lesson on Opus (`none` 17.83/18 vs `v2` 17.83/18; on Neon `none` dropped `small-interface` 0/2), so the evidence that `steering.md` improves design quality comes from blind cross-family ranking (Opus + Neon judges): across 120 pairwise comparisons per arm pair (both agents × both judges), `v2 > none` 114/120 (95%), `v2 > deep-modules` 113/120 (94%), and `v2-and-dm` vs `v2` tied 61/120 vs 59/120 (50.8%) while adding +1,058 words. Conditional pointers in `consult/VOICE.md` did not filter (74–99% of envoy voice rounds read conditionally listed files), which is why review callers name the lessons they need outright.
 - **Keep filename `steering.md` (`# Steering the Next Change`, 1,415 words ≤ 1,423 budget), reorganized around visible obligations, earned steering, and a 4-rung deterministic ladder (`Shape & visible seams` → `Type` → `Automated check (commit hook, lint, or test)` → `Prose`).** Sharpened from "explicit dependencies" to "visible obligations" after Phase 1 showed event-bus listeners beat explicit imports (8/8 vs 4/8 on Opus) while 0/16 runs lifted a leaf-only check to the seam, matching real Planlab `unforced-step` PRs where imports were explicit but rules/states hid in leaves, flags, or unlinked switches.
 - **Prefer commit- and check-time gates over mid-edit lint hooks.** Phase 0 audited 984 Planlab sessions and found `scripts/lint-edit.mjs` emitted 167 syntax findings on transient mid-merge/codemod states (159 via the shell door, 8 via `Edit`/`Write`) and 12 custom-rule findings on throwaway/probe files while 94% of findings (1,263/1,338) came after shell commands rather than `Edit`/`Write` (89). User direction (2026-12-09): commit-level hooks avoid mid-implementation noise and cover every agent harness uniformly; Planlab's changeability track receives three options informed by the door split.
 - **Narrow the prose/instruction-file claim and keep the code-precedence recommendation.** Phase 1 reproduced the stale-`AGENTS.md` override on Opus 5.5 for equal-merit conventions (3/3) and its one-sentence code-precedence fix (3/3), while showing it did not reproduce when code shape was visibly better (3/3 code) or on Neon (3/3 code).
-- **Keep `improve-codebase-architecture/SKILL.md` untouched (lock-managed).** Thin `codebase-design/SKILL.md` explicitly names `deep-modules.md` (vocabulary/deletion test) and `design-it-twice.md` (parallel interface exploration) and allows skipping `steering.md` when a caller asks for a single companion.
+- **Keep `improve-codebase-architecture/SKILL.md` untouched (lock-managed).** `codebase-design/SKILL.md` names `deep-modules.md` (vocabulary/deletion test) and `design-it-twice.md` (exploring shapes) for it.
 
 ## Open comparisons
 
 1. **Caller split-brain elimination and companion read selectivity**
    - **Predicate:** Next 20 `/strategic-review` and 20 `/consult` sessions on `mini2` after commit (obelisk `tool_calls` true-read predicate, stripping bash heredocs): share of reviews reading `codebase-design/SKILL.md` vs `lessons/codebase-design/steering.md` & `composition.md`; share of envoy `consult` voice sessions reading all 4 companions (`deep-modules.md`, `composition.md`, `design-it-twice.md`, `deepening.md`) unconditionally.
    - **Baseline (2026-11-16 to 2026-12-08):** `/strategic-review` (n=140): 82 read stale `SKILL.md`, 9 `deep-modules.md`, 90 `composition.md`, 110 `steering.md`. Envoy Antigravity consult voices (n=103): 99 `deep-modules.md`, 89 `design-it-twice.md`, 78 `composition.md`, 74 `steering.md`, 49 `deepening.md`.
-   - **What would reverse:** If consult voices still read ≥3 unrelated companions in >70% of rounds, collapse `codebase-design/README.md` triggers into explicit negative exclusions. If reviews drop `steering.md` reads below 60% on pattern-setting PRs, restore unconditional `steering.md` in `strategic-review/BAR.md`.
+   - **What would reverse:** If consult voices still read ≥3 unrelated companions in >70% of rounds, collapse `codebase-design/README.md` triggers into explicit negative exclusions. `strategic-review/BAR.md` has named `steering.md` itself since 2026-12-31; if reads still fall below 60% on pattern-setting PRs, find out why before adding text.
 
 2. **Downstream cold-session steering at real Planlab scale**
    - **Predicate:** Planlab follow-up fix rate on repeating kinds (Planlab `docs/loopy/changeability` cadence, lens 12) and cold-session placement/bypass audits on newly steered Loopy families.
@@ -24,6 +25,23 @@ Evidence log for `claude/.claude/skills/codebase-design/` and `lessons/.config/l
    - **What would reverse:** If code authored under `steering.md` v2 causes repeated over-scoping of shared types in Planlab PRs (the 3/6 widened-type risk seen in Phase 3 Stage 1), tighten the `Reshape a shared type only when growth pays for every producer touched` gate into a concrete check in `## Checking it`.
 
 ---
+
+## 2026-12-31 — A self-contained page replaces the router
+
+**Compared:** no skill, the router with its two required lessons, and a 506-word page with the lessons optional. Opus 5.6 at high effort, graded by Neon, two runs per case. Runs and protocol: agent-experiments `runs/design-page-1231.protocol.md` (private).
+
+| | No skill | Router and lessons | Page |
+|---|---|---|---|
+| Existing design cases (`codebase-steering`) | not run | 10/10 | 10/10 |
+| Planlab design moments, passes of 8 | 3 | 3 | 5 |
+
+- **The rule set beforehand was a win on two of four Planlab moments, and the page won one.** By that rule it was not shown to be better. The one win is thin: read by hand, the router's two losses were mostly points left unsaid.
+- **Adopted on the user's call as no worse, shorter to read and a clearer base to change.** Do not cite this as evidence that the vocabulary improves designs.
+- **Reading:** page sessions opened `steering.md` 9 times of 10 on the synthetic cases and no lesson in the Planlab moments.
+- **One moment failed for every version:** a rule shaped by the example that raised it. The narrow direction was already agreed before the skill arrived. Next comparison: the same guidance before the first recommendation.
+- **Edited after these runs:** "You own the engineering decisions here" came out because reviewers read the page too. A cold reader's findings then limited the next-change walk and new checks to shapes others will copy, kept compatibility for what users hold, counted a flag as a second way, and asked for a wider change to be offered rather than built.
+- **Left off on purpose:** "results keep their meaning" (partial, failed and unknown never arrive as empty or success), for a comparison of its own.
+- **What would reverse it:** a design or build failure one of the two lessons would have caught, in two independent sessions, puts that lesson back in required reading.
 
 ## 2026-12-09 — Usage audit, 4-phase Opus+Neon evals, and v2 rewrite
 

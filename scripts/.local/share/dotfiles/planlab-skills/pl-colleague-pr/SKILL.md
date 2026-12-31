@@ -33,7 +33,7 @@ pl-loopy-onboarding; otherwise read the nearest `AGENTS.md`.
 
 - **Correctness:** bugs, missing cases, what breaks on real data, the tests the change needs.
 - **Design:** read `~/dotfiles/claude/.claude/skills/codebase-design/SKILL.md` and
-  `~/.config/lessons/codebase-design/steering.md`, and judge the PR by them: a second way beside an
+  `~/.config/lessons/codebase-design/steering.md` with `composition.md`, and judge the PR by them: a second way beside an
   existing one, a rule in the wrong module, a shape the next change will copy.
 - **Text a model reads** (a Loopy skill, a prompt, tool text): a pass with
   `~/dotfiles/claude/.claude/skills/revise-prompt/SKILL.md`.

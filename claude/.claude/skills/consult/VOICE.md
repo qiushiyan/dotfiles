@@ -56,5 +56,7 @@ A clean review needs no filler.
 ## Specialist guidance
 
 For structure or interfaces, read `~/.agents/skills/codebase-design/SKILL.md`.
+When reviewing committed work, also read the `steering.md` and `composition.md`
+it points to.
 Judge model-facing text with `~/.agents/skills/prompt-engineering/SKILL.md`.
 When asked for tenets use `~/.config/lessons/collaboration/tenets.md`.

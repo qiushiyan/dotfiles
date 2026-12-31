@@ -1,13 +1,13 @@
 # Codebase Design
 
-Codebase design and steering lessons for code that both humans and cold coding sessions can change safely.
+Lessons for code that humans and cold sessions can change safely.
 
-**Start here (required):**
+**Start with `~/.agents/skills/codebase-design/SKILL.md`.** Reviews and specs also read:
 
 - [`steering.md`](steering.md) — what a change leaves for the next cold session: visible obligations, earned steering, the deterministic mechanism ladder (ordered by when checks fire), and the next-change walk.
 - [`composition.md`](composition.md) — joining or extending an existing call path: the trace, pass-throughs, accretion vs integration, lava layers, and connascence.
 
-**Open only when it matches the task:**
+**Open what matches the task:**
 
 | Lesson | Read when |
 |---|---|

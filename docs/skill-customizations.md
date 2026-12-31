@@ -155,10 +155,12 @@ consult, review and design-stage snippets hand to an agent. `codebase-design/`
 and `testing/` are forked from mattpocock/skills (codebase-design, tdd,
 improve-codebase-architecture) and consolidated, one home per concept, for
 headless readers. `claude/.claude/skills/codebase-design/SKILL.md` is an owned
-thin front door (unpinned from `.skill-lock.json`) that routes into
-`lessons/.config/lessons/codebase-design/` (`steering.md` and `composition.md`
-required; other companions via `README.md`), so upstream methodology updates flow through `.upstream/PINNED.txt`
-alone rather than a duplicate managed skill copy.
+short page (unpinned from `.skill-lock.json`) that stands on its own for design
+and build work and names when each lesson in
+`lessons/.config/lessons/codebase-design/` is worth opening. Strategic
+reviews, review voices and specs name `steering.md` and `composition.md` themselves. Upstream
+methodology updates flow through `.upstream/PINNED.txt` alone rather than a
+duplicate managed skill copy.
 
 **Preserve:** the named terms consumers cite (the deletion test, the
 two-adapter rule, the five test shapes), each lesson's bar, and the local

@@ -10,7 +10,8 @@ Read each applicable standard in full:
 - `~/.config/lessons/collaboration/finding-classes.md`, for finding class tags;
 - `~/dotfiles/claude/.claude/skills/thermo-nuclear-code-quality-review/SKILL.md`,
   for code quality and the "code judo" reshape;
-- `~/.agents/skills/codebase-design/SKILL.md`, for codebase design and steering;
+- `~/.agents/skills/codebase-design/SKILL.md`, with `steering.md` and
+  `composition.md` from the folder it names, for codebase design and steering;
 - `~/.config/lessons/testing/test-quality.md`, for tests;
 - `~/dotfiles/claude/.claude/skills/prompt-engineering/SKILL.md`, when the
   PR changes text a model reads or how an agent’s tool behaves. Read it with the project's prompting guide (Planlab:

@@ -35,7 +35,7 @@ the work ready.
   prompt judgment here; they are not gates.
 - **Codebase design:** `../codebase-design/SKILL.md` (and
   `~/.config/lessons/codebase-design/deep-modules.md` for seams and the
-  deletion test). Apply the deletion test to each module you suspect is
+  deletion test, `composition.md` beside it for tracing call paths). Apply the deletion test to each module you suspect is
   shallow.
 - **Test audit:** `../test-audit/SKILL.md`, which finds the tests to add,
   repair and delete. Use area scope for each package, or its `CAMPAIGN.md`

@@ -29,7 +29,8 @@ project at hand.
 The vocabulary the spec's decisions are made in, in `~/.config/lessons/`;
 trim only for a contained change:
 
-- `~/.agents/skills/codebase-design/SKILL.md` (skip `steering.md` only for a
+- `~/.agents/skills/codebase-design/SKILL.md`, with `steering.md` and
+  `composition.md` from the folder it names (skip `steering.md` only for a
   contained change with no repeating shape).
 - `testing/tdd-loop.md` and `testing/mocking-and-fixtures.md`: `## The bar`
   of each.

@@ -77,9 +77,9 @@ when the user asks (`drive open --cli neon` in driven batches). It has no
      benefit, who else could be affected, the merge conditions and
      measurements due later in the conclusion. Recommend an answer to
      each open question and explain the consequences.
-   - Both consult snippets use the repeating shape rule in
-     `~/.config/lessons/codebase-design/steering.md`. Walk the next change
-     and identify what catches a missed edit.
+   - Both consult snippets load the `codebase-design` page. For a repeating
+     shape they also ask the session to walk the next change and identify
+     what catches a missed edit.
    - **Blind first pass.** After brainstorming, use `blind-pair-retro` to
      keep this session as one side and have it interview a fresh peer. For two
      fresh sessions on one question, ask `/start-session` for the pair.
