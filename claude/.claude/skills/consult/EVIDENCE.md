@@ -905,6 +905,8 @@ does alone. Two decisions came out level. In the third, about widening who may u
 the change would expose documents went 4 of 6 with the current rule and 1 of 6 with the short one, over two
 rounds. The bar for shipping, three of four in the second round, was missed.
 
-The rule stays because nothing showed the cut is safe, not because the cut was shown to hurt. The script is
-fixed, so a clean comparison can be run if the cut is wanted again. The current rule missed the exposure too,
-so neither version replaces a consult or review on access changes.
+**Clean rerun, same day (20 runs, each session checked to see only its own version).** The gap did not repeat:
+the current rule found the exposure in 2 of 6 and the short one in 3 of 6. The bar set beforehand called the
+case too weak if the current rule found it twice or less, so the result did not change the live rule. On the
+other two decisions the short version dropped one check once in each. Both versions missed the exposure in 7 of
+12 runs together, so neither replaces a consult or review on access changes.
